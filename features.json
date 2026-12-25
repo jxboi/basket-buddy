@@ -371,7 +371,7 @@
       "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
       "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and \"Hi, Mei!\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "empty-jar",
@@ -383,7 +383,7 @@
       "The outline has a spoken label, is at least 44 px and works with the keyboard",
       "With the usual eight receipts there is no outline and no bare peg"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "new-profile",
@@ -394,7 +394,7 @@
       "All five shops are awake, the path joins them all, and the dog stands at the start of the path without covering a shop or the words",
       "Tapping a shop brings the dog, and tapping it again puts it to sleep"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "first-receipt",
@@ -407,6 +407,6 @@
       "The other sample receipts save the same as in docs/more-receipts.md and docs/when-unsure.md",
       "The same receipt again is a repeat and leaves 23 coins"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
