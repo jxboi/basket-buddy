@@ -14,6 +14,10 @@ export interface Earned {
   coins: number;
   /** Local date, YYYY-MM-DD. */
   date: string;
+  /** Which receipt it was, so that a repeat is noticed. The ones hanging there at the start are other visits. */
+  receipt?: ReceiptId;
+  /** The shopper's answer about its unclear item, so that the basket never asks twice. */
+  sure?: boolean;
 }
 
 /** How the next photo comes out. Only the test control can make it a bad one. */
@@ -90,24 +94,40 @@ export const tripQuestion = (state: State) => question(tripReceipt(state), state
 /** The savings have to wait for an answer. */
 export const mustAsk = (state: State) => state.trip?.sure === null && tripQuestion(state) !== undefined;
 
-export const answer = (state: State, sure: boolean): State => (state.trip ? { ...state, trip: { ...state.trip, sure } } : state);
+export function answer(state: State, sure: boolean): State {
+  const { trip } = state;
+  if (!trip) return state;
+  const receipts = state.receipts.map(r => (r.receipt === trip.receipt ? { ...r, sure } : r));
+  return { ...state, receipts, trip: { ...trip, sure } };
+}
+
+const earnedBefore = (state: State, id: ReceiptId) => state.receipts.find(r => r.receipt === id);
+
+/** The first time the receipt being looked at was sent, when this is not that time. */
+export const repeated = ({ trip, receipts }: State): Earned | undefined =>
+  trip && !receipts.some(r => r.id === trip.id) ? receipts.find(r => r.receipt === trip.receipt) : undefined;
 
 export const setNextPhoto = (state: State, nextPhoto: Photo): State => ({ ...state, nextPhoto });
 
 export const putInView = (state: State, inView: ReceiptId): State => ({ ...state, inView });
 
-/** Taking the photo starts a new trip, even when the sample receipt is the same. */
+/** Taking the photo starts a new trip. An answer given when the same receipt was sent before still holds. */
 export const snap = (state: State, now: Date): State => ({
   ...state,
-  trip: { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, date: localDate(now), receipt: state.inView, sure: null },
+  trip: {
+    id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+    date: localDate(now),
+    receipt: state.inView,
+    sure: earnedBefore(state, state.inView)?.sure ?? null,
+  },
 });
 
-/** Adds the coins of the current trip. Doing it again changes nothing. */
+/** Adds the coins of the current trip. Doing it again, or with a receipt that was sent before, changes nothing. */
 export function earn(state: State): State {
   const { trip, receipts } = state;
-  if (!trip || receipts.some(r => r.id === trip.id)) return state;
+  if (!trip || receipts.some(r => r.id === trip.id) || repeated(state)) return state;
   const receipt = RECEIPTS[trip.receipt];
-  return { ...state, receipts: [{ id: trip.id, date: trip.date, shop: receipt.shop, coins: coinsFor(receipt) }, ...receipts] };
+  return { ...state, receipts: [{ id: trip.id, date: trip.date, shop: receipt.shop, coins: coinsFor(receipt), receipt: trip.receipt }, ...receipts] };
 }
 
 /** The dog arrives at a shop and it wakes up. */
@@ -142,12 +162,17 @@ export function parse(text: string | null): State {
       s.trip.receipt ??= 'fairprice';
       s.trip.sure ??= null;
     }
+    // They did not keep which receipt it was either, but each shop has only one sample receipt
+    if (Array.isArray(s?.receipts)) {
+      for (const r of s.receipts) if (!r.receipt && !String(r.id).startsWith('sample-') && isReceipt(r.shop)) r.receipt = r.shop;
+    }
     const ok =
       s &&
       Array.isArray(s.receipts) &&
       s.receipts.every(
         (r: any) =>
-          typeof r.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && /^\d{4}-\d{2}-\d{2}$/.test(r.date),
+          typeof r.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && /^\d{4}-\d{2}-\d{2}$/.test(r.date) &&
+          (r.receipt === undefined || isReceipt(r.receipt)) && [undefined, true, false].includes(r.sure),
       ) &&
       SHOPS.every(({ id }) => typeof s.awake?.[id] === 'boolean' && isPlace(s.places?.[id])) &&
       (isShop(s.dog) || isPlace(s.dog)) &&

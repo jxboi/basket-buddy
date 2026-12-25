@@ -23,7 +23,8 @@ export function Camera() {
   const shopName = shop(receipt.shop).name;
   // Lines sit closer on a long receipt, and paper too tall for the corners is seen from further away
   const line = items.length > 8 ? 25 : 32;
-  const rows = 78 + (items.length - 1) * line;
+  const rowAt = (i: number) => 78 + i * line;
+  const rows = rowAt(items.length - 1);
   const height = rows + 90;
   const scale = Math.min(1, TALLEST / height);
   // The last photo, when it was a bad one. Then the camera shows it, with an outline round the missing part.
@@ -66,7 +67,7 @@ export function Camera() {
           <rect width="228" height={end} rx="3" fill="#FFFFFF" />
           <text x="114" y="45" textAnchor="middle" fontSize="22" fontWeight="600">{shopName}</text>
           {items.slice(0, cut ? -1 : undefined).map((item, i) => (
-            <g key={item.id} className={isBlurred(i) ? 'blurry' : undefined} transform={`translate(0 ${78 + i * line})`}>
+            <g key={item.id} className={isBlurred(i) ? 'blurry' : undefined} transform={`translate(0 ${rowAt(i)})`}>
               <text x="20">{item.printed}</text>
               <text x="208" textAnchor="end">{amount(item.paid)}</text>
             </g>
@@ -81,7 +82,7 @@ export function Camera() {
             </>
           )}
           <g className="missing" fill="none" stroke="#4A1030" strokeWidth={3 / scale} strokeDasharray={`${7 / scale} ${7 / scale}`}>
-            {photo === 'blurred' && <rect x="8" y={78 + (firstBlurred - 0.72) * line} width="212" height={blurredCount * line} rx="12" />}
+            {photo === 'blurred' && <rect x="8" y={rowAt(firstBlurred) - line + 9} width="212" height={blurredCount * line} rx="12" />}
             {cut && <path d={`M1.5 ${end + 8}V${height - 12}q0 10.5 10.5 10.5H216q10.5 0 10.5 -10.5V${end + 8}`} />}
           </g>
         </g>

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { ShopFront } from '../art/Shops';
 import { go } from '../router';
+import { getState, repeated } from '../store';
 import { Screen } from './Screen';
 
 // The third shop comes to a stop at 4.4 seconds
 const WAIT = 4600;
-const next = () => go('coins', { replace: true });
+const next = () => go(repeated(getState()) ? 'repeat' : 'coins', { replace: true });
 
 const Leg = ({ x, swing }: { x: number; swing: string }) => (
   <g transform={`translate(${x} 176)`}>
