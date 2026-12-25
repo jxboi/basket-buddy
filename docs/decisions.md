@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: A new shopper is chosen in the test control, and the app still opens as Mei with 120 coins. Every approved picture and check starts from there.
+- 2026-12-25: Nobody is asked for a name. The first minute gives a tip, and "Hi there!" is friendly without one.
+- 2026-12-25: For a new shopper every shop is awake. The app cannot know where they go, and "Nothing cheaper nearby" after comparing with no shop would be a guess.
+- 2026-12-25: The empty line shows a dashed outline with "+?" where the first receipt will hang, in place of a sentence. Dashes already mean "something is missing here" on the savings and camera screens. It opens the camera, so the page is not a dead end.
+- 2026-12-25: The coins screen keeps its approved picture for a first receipt, with a jar that looks half full. It is a celebration, and the coin jar page shows the real number.
+- 2026-12-25: The judge's two optional points on the repeat are done. A poke during the swing is ignored, and the waving arm finishes before it waves again. The focus outline sits inside the receipt's box, clear of the bubble.
 - 2026-12-25: A sample receipt that already earned its coins is a repeat when it is snapped again. This replaces "snapped again and again" from the first slice, and one check of `done` now uses a second shop. "Start over" makes every receipt new.
 - 2026-12-25: A repeat is greeted after the loading screen, on its own page in place of the coins. It still leads to the savings, because prices and awake shops may have changed, so the photo was not for nothing.
 - 2026-12-25: The receipt itself says that its coins are in the jar. Without that, a shopper who sees no coins may think something broke.

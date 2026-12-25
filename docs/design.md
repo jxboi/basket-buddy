@@ -75,8 +75,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
-- **Profile:** "Hi, Mei!", "120 coins", "Shops I go to".
-- **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec".
+- **Profile:** "Hi, Mei!", "120 coins", "Shops I go to". Without a name: "Hi there!".
+- **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "Good shop! Nothing cheaper nearby".
 
 ## When the app is unsure
