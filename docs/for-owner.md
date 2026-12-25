@@ -2,7 +2,7 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
-- **When does the build start?** It is on hold until you say go.
+- **Is this picture right for a receipt with nothing cheaper?** There was no approved one, so Claude drew it in the same style: [nothing-cheaper.png](pictures/nothing-cheaper.png). The app uses it until you say otherwise.
 - What can coins buy, and who pays for it? Until this is settled the app promises nothing.
 - Is 1 coin for each item and 3 for each new price the right balance?
 - Should a receipt that was already sent earn nothing? Recommended: yes, nothing.
