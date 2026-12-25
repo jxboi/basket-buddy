@@ -192,9 +192,9 @@
     "checks": [
       "\"Done\" goes to the opening screen, and the jar shows 143",
       "The coin jar shows 143, and its first receipt is FairPrice +23 with today's date",
-      "Snapping again ends at 166"
+      "Snapping another receipt, from Sheng Siong, ends at 149"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "kept",
@@ -325,5 +325,41 @@
       "The next photo after a bad one is clear again, and \"Start over\" also goes back to clear"
     ],
     "status": "passing"
+  },
+  {
+    "id": "repeat-noticed",
+    "screen": "repeat",
+    "description": "A receipt that was already sent is greeted like an old friend",
+    "checks": [
+      "Finish the FairPrice receipt and snap it again: after the loading screen, in place of the coins, one receipt hangs on a line and says \"Hey, we've met!\" and \"My 23 coins are in your jar\"",
+      "The receipt shows its shop and the day it was first sent",
+      "Poked, the receipt swings and waves",
+      "It works for all five sample receipts, each with its own shop and coins, also when other receipts were sent in between",
+      "A receipt snapped for the first time never gets this screen, also right after \"Start over\" and when the shop already has a receipt on the washing line"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "repeat-no-coins",
+    "screen": "repeat",
+    "description": "A repeat earns nothing and changes nothing",
+    "checks": [
+      "After FairPrice twice, the opening screen and the coin jar show 143, and the washing line has nine receipts",
+      "Reloading the repeat screen, or going back and forward, still shows 143 and nine receipts",
+      "Reloading the coins screen of a first photo still says \"+23 coins\", not that it was sent before",
+      "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "repeat-still-helps",
+    "screen": "repeat",
+    "description": "A repeat still shows the savings",
+    "checks": [
+      "\"See my savings\" on a repeated FairPrice receipt leads to $6.40 less, and then to the five items",
+      "With Giant put to sleep in between, the repeat shows $4.20 less",
+      "A repeated Don Don Donki receipt does not ask about the milk again: after \"Yes\" the first time it goes straight to $4.35 less, and after \"No\" to $3.10 less"
+    ],
+    "status": "failing"
   }
 ]

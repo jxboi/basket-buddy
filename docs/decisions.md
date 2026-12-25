@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: A sample receipt that already earned its coins is a repeat when it is snapped again. This replaces "snapped again and again" from the first slice, and one check of `done` now uses a second shop. "Start over" makes every receipt new.
+- 2026-12-25: A repeat is greeted after the loading screen, on its own page in place of the coins. It still leads to the savings, because prices and awake shops may have changed, so the photo was not for nothing.
+- 2026-12-25: The receipt itself says that its coins are in the jar. Without that, a shopper who sees no coins may think something broke.
+- 2026-12-25: The repeat hangs from a peg on a line, as receipts do on the coin jar page, so the picture says that it is already there. It is one receipt with a face, not that page's row of receipts.
+- 2026-12-25: The answer about an unclear item is kept with the receipt, because the basket asks at most once for each receipt.
+- 2026-12-25: The judge's two optional points on the unsure cases are done: the outline on Giant's blurred photo clears the lines around it, and Don Don Donki's −$3.10 sits inside its dashed box.
 - 2026-12-25: An old price is listed with its day but adds nothing to the saving. The design rules say doubtful items stay out of the total and also that an old price is shown, and this does both.
 - 2026-12-25: When only old prices are cheaper, the answer is still "Good shop! Nothing cheaper nearby". A headline built on an old price would be a guess.
 - 2026-12-25: The basket asks after the coins, on its own page. The owner wants the coins straight after loading, and the savings must not change after they are shown.

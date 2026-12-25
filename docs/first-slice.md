@@ -22,7 +22,7 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 - **Savings and items:** compare only with shops that are awake. An item counts when an awake shop sells it for less. Both receipts on the savings screen are drawn true to scale, so the gap is the real saving.
 - **Nothing cheaper:** when no awake shop is cheaper, the savings screen says "Good shop! Nothing cheaper nearby" and its button is "Done". There is no approved picture of this. Draw it in the same style and add it to `docs/for-owner.md`.
 - **After "Done":** the opening screen shows the new number of coins, and the receipt hangs first on the washing line with today's date.
-- **Snapping again:** the same sample receipt counts as a new one each time, so the flow can be tried again and again. A real version must not do this.
+- **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
 - **Profile:** tap a shop, or drag the dog to it, and he trots over and wakes it. Tap the shop he is at to put it to sleep. Drag a shop anywhere on the map and it never covers another. The path joins the shops that are awake, from top to bottom.
 - **Coin jar:** receipts hang newest first and the line swipes sideways. Tap one and its coins leap out and drop back, while the top shows how many, which shop and which day. Then it goes back to the total. The jar never looks fuller than it can hold.
 - **Settings icon:** leave it off the profile until there is something behind it.

@@ -23,6 +23,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Coins | `4-coins.png` | Celebrate the receipt |
+| Repeat | none approved yet, see [repeat.png](pictures/repeat.png) | Greet a receipt that was already sent |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Savings | `5-savings.png` | Show paid next to could pay |
 | Items | `6-items.png` | Show which items cost less, and where |
@@ -69,6 +70,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Coins:** "+23 coins". Button: "See my savings".
+- **Repeat:** "Hey, we've met!" with "My 23 coins are in your jar". Button: "See my savings".
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
