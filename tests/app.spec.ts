@@ -171,6 +171,26 @@ test('walk-dog: tap, tap again, drag, and empty grass', async ({ page }) => {
   await expect(page.locator('.shop[aria-pressed=true]')).toHaveText(['FairPrice', 'Sheng Siong', 'Giant', 'Don Don Donki']);
 });
 
+test('walk-dog: one poke gives one hop', async ({ page }) => {
+  await page.goto('/#/profile');
+  const dog = page.locator('.dog');
+  const moves = () => page.locator('.trot').evaluate(d => d.getAnimations().length);
+  await dog.tap();
+  expect(await moves()).toBe(1);
+  await expect.poll(moves).toBe(0);
+  const cold = shopButton(page, 'Cold Storage');
+  await cold.tap();
+  await expect(cold).toHaveAttribute('aria-pressed', 'true');
+  expect(await moves()).toBe(0);
+  const map = (await page.locator('.map').boundingBox())!;
+  const grass = { x: map.x + map.width * 0.56, y: map.y + map.height * 0.9 };
+  await swipe(page, await middle(dog), grass, () => expect.poll(moves).toBe(1));
+  await expect(dog).not.toHaveClass(/carried/);
+  expect(await moves()).toBe(0);
+  await dog.tap();
+  expect(await moves()).toBe(1);
+});
+
 test('move-shops: follow the finger, never cover, stay inside', async ({ page }) => {
   await page.goto('/#/profile');
   await page.waitForTimeout(1500);

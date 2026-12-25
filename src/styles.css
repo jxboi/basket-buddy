@@ -533,7 +533,7 @@ h2 {
 }
 @keyframes arrive {
   from {
-    transform: translateY(60px);
+    transform: translateY(20px);
   }
   60% {
     transform: translateY(-12px);

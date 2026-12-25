@@ -102,7 +102,7 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
   };
 
   const tap = (index: number) => (e: MouseEvent) => {
-    if (drag.wasDrag()) return;
+    if (drag.isEcho()) return;
     // Slide a receipt that is cut off fully into view
     const el = line.current!;
     const slip = e.currentTarget as HTMLElement;

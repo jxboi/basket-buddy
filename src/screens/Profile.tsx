@@ -5,7 +5,7 @@ import { MapShop } from '../art/Shops';
 import { SHOPS, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { beside, dogFromShare, dogInside, dogToShare, inside, nudge, road, roadPath, settle, shopUnder, spotsFor, toShare, type Size } from '../map';
-import { calm, useGlide } from '../motion';
+import { calm, hop, useGlide } from '../motion';
 import { go } from '../router';
 import { moveDog, moveShop, toggle, totalCoins, update, useApp, visit, type Place } from '../store';
 import { BackArrow, Screen } from './Screen';
@@ -59,7 +59,7 @@ function ShopMap() {
   const [target, setTarget] = useState<ShopId | null>(null);
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [greeted, setGreeted] = useState(false);
-  const [barks, setBarks] = useState(0);
+  const dogArt = useRef<HTMLSpanElement>(null);
   const [news, setNews] = useState('');
 
   const spots = spotsFor(state.places, size);
@@ -91,7 +91,6 @@ function ShopMap() {
   }, []);
 
   const tapShop = (id: ShopId) => {
-    if (drag.wasDrag()) return;
     setGreeted(true);
     if (target || state.dog !== id) return setTarget(id);
     update(s => toggle(s, id));
@@ -104,6 +103,9 @@ function ShopMap() {
     setLanded(id);
   };
 
+  const click = (answer: () => void) => () => !drag.isEcho() && answer();
+  const poke = () => hop(dogArt.current);
+
   const grabShop = (id: ShopId) => (e: Press<HTMLElement>) => {
     const from = spots[id];
     let place = from;
@@ -114,6 +116,7 @@ function ShopMap() {
         setLanded(null);
         setHeld({ what: id, place });
       },
+      onTap: () => tapShop(id),
       onEnd(tap) {
         setHeld(null);
         if (!tap) dropShop(id, settle(place, others(id), size) ?? from);
@@ -129,6 +132,7 @@ function ShopMap() {
         place = dogInside({ x: from.x + dx / size.unit, y: from.y + dy / size.unit }, size);
         setHeld({ what: 'dog', place });
       },
+      onTap: poke,
       onEnd(tap) {
         setHeld(null);
         if (tap) return;
@@ -168,7 +172,7 @@ function ShopMap() {
           <button
             key={id} type="button" className={`shop ${mood}`} style={{ ...at(spots[id]), '--wait': `${0.3 + i * 0.12}s` } as CSSProperties}
             aria-pressed={state.awake[id]} aria-describedby="shop-help"
-            onPointerDown={grabShop(id)} onClick={() => tapShop(id)} onKeyDown={pressKey(id)}
+            onPointerDown={grabShop(id)} onClick={click(() => tapShop(id))} onKeyDown={pressKey(id)}
           >
             <MapShop colour={colour} awake={state.awake[id]} held={isHeld} />
             <span>{name}</span>
@@ -178,9 +182,9 @@ function ShopMap() {
       <button
         type="button" className={`dog ${dogCarried ? 'carried' : target ? 'walking' : ''}`} style={at(dog)}
         aria-label="Your dog. Drag him to a shop, or press a shop to send him there"
-        onPointerDown={grabDog} onClick={() => !drag.wasDrag() && setBarks(n => n + 1)}
+        onPointerDown={grabDog} onClick={click(poke)}
       >
-        <span key={barks} className={barks ? 'trot hop' : 'trot'}><Dog ring /></span>
+        <span ref={dogArt} className="trot"><Dog ring /></span>
       </button>
       <p className="spoken" role="status">{news}</p>
     </section>

@@ -17,7 +17,7 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 
 - **Opening:** the first tip shows at once. Poking the basket swaps the grocery and the tip, in order, and goes round again after the third. The tips stay the same whichever shops are awake.
 - **Camera:** a picture of the sample receipt stands in for the camera view, so no permission is asked for. The round button takes the photo. The cross goes back.
-- **Loading:** moves on by itself after about 4 seconds, and a tap skips it.
+- **Loading:** moves on by itself after about 4.6 seconds, and a tap skips it.
 - **Coins:** 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward.
 - **Savings and items:** compare only with shops that are awake. An item counts when an awake shop sells it for less. Both receipts on the savings screen are drawn true to scale, so the gap is the real saving.
 - **Nothing cheaper:** when no awake shop is cheaper, the savings screen says "Good shop! Nothing cheaper nearby" and its button is "Done". There is no approved picture of this. Draw it in the same style and add it to `docs/for-owner.md`.

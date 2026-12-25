@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: The loading screen lasts 4.6 seconds instead of 4, so the third shop comes to a stop before the screen changes. The judge suggested it.
 - 2026-12-25: On the first map the shops stand up to 6 px from where the mock-up has them. On a small phone the mock-up's places touch each other, which left the arrow keys no room to move a shop.
 - 2026-12-25: Claude built the whole first slice on one branch and one pull request, left unmerged for the verifier and the judge. The features share their screens and data, and the slice is what the owner wants to try.
 - 2026-12-25: Claude chose Vite, React and TypeScript, with Vitest for the sums and Playwright for the screens. Common tools, no backend, and it runs with one command.

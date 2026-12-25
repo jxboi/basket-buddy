@@ -3,7 +3,8 @@ import { ShopFront } from '../art/Shops';
 import { go } from '../router';
 import { Screen } from './Screen';
 
-const WAIT = 4000;
+// The third shop comes to a stop at 4.4 seconds
+const WAIT = 4600;
 const next = () => go('coins', { replace: true });
 
 const Leg = ({ x, swing }: { x: number; swing: string }) => (
