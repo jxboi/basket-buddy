@@ -228,7 +228,7 @@
       "The choice is kept after a reload, and \"Start over\" goes back to FairPrice",
       "On the savings screen of a FairPrice photo, choosing Giant and then going back still shows $6.40"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-length",
@@ -239,7 +239,7 @@
       "Each paper lies wholly inside the white corners, with no line of text over another",
       "The FairPrice receipt looks the same as before"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "own-coins",
@@ -250,7 +250,7 @@
       "After each one, the first receipt on the washing line has that shop's name, those coins and today's date",
       "After FairPrice and then Giant, the jar shows 190"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-saving",
@@ -262,7 +262,7 @@
       "Every amount fits on its receipt, and nothing overlaps",
       "With every shop asleep, each receipt says \"Good shop! Nothing cheaper nearby\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-items",
@@ -274,6 +274,6 @@
       "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
       "The shop that gave the receipt is never listed as cheaper"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
