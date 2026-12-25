@@ -25,6 +25,8 @@ export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
 
 export interface State {
+  /** Who to greet, or null for a new shopper. */
+  name: string | null;
   /** Newest first. The coins in the jar are always the sum of these. */
   receipts: Earned[];
   awake: Awake;
@@ -46,6 +48,7 @@ const KEY = 'basket-buddy/v1';
 const earned = (shop: ShopId, coins: number, date: string): Earned => ({ id: `sample-${date}`, shop, coins, date });
 
 export const firstState = (): State => ({
+  name: 'Mei',
   receipts: [
     earned('fairprice', 28, '2026-12-22'),
     earned('giant', 19, '2026-12-17'),
@@ -68,6 +71,15 @@ export const firstState = (): State => ({
   trip: null,
   inView: 'fairprice',
   nextPhoto: 'clear',
+});
+
+/** Before the first receipt. Every shop is awake, because the app cannot know yet where this shopper goes. */
+export const newShopper = (): State => ({
+  ...firstState(),
+  name: null,
+  receipts: [],
+  awake: { fairprice: true, shengsiong: true, giant: true, coldstorage: true, donki: true },
+  dog: { x: 0.67, y: 0.03 }, // At the start of the path
 });
 
 export const totalCoins = (state: State) => state.receipts.reduce((sum, r) => sum + r.coins, 0);
@@ -153,8 +165,9 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 export function parse(text: string | null): State {
   try {
     const s = JSON.parse(text ?? 'null');
-    // Kept by earlier versions, which had only the FairPrice receipt, no questions and no bad photos
+    // Kept by earlier versions, which had only Mei, the FairPrice receipt, no questions and no bad photos
     if (s) {
+      if (s.name === undefined) s.name = 'Mei';
       s.inView ??= 'fairprice';
       s.nextPhoto ??= 'clear';
     }
@@ -168,6 +181,7 @@ export function parse(text: string | null): State {
     }
     const ok =
       s &&
+      (s.name === null || typeof s.name === 'string') &&
       Array.isArray(s.receipts) &&
       s.receipts.every(
         (r: any) =>

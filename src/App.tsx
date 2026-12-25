@@ -11,7 +11,7 @@ import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Repeat } from './screens/Repeat';
 import { Savings } from './screens/Savings';
-import { firstState, mustAsk, PHOTOS, putInView, repeated, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
+import { firstState, mustAsk, newShopper, PHOTOS, putInView, repeated, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
 
 const SCREENS: Record<Route, ComponentType> = {
   '': Opening,
@@ -48,16 +48,12 @@ export function App() {
   }, [route, wanted]);
 
   const Current = SCREENS[route];
-  // The test control starts the camera afresh, also when it is already open
+  // The test control starts a screen afresh, also when it is already open
   const [fresh, setFresh] = useState(0);
-  const startOver = () => {
-    update(firstState);
-    go('');
-  };
-  const openCamera = (change: (state: State) => State) => {
+  const open = (route: Route, change: (state: State) => State) => {
     update(change);
     setFresh(n => n + 1);
-    go('camera');
+    go(route);
     scrollTo({ top: 0 }); // On a phone the test control is below the app
   };
   return (
@@ -76,7 +72,7 @@ export function App() {
         <h3 id="receipts">Receipt to snap</h3>
         <div role="group" aria-labelledby="receipts">
           {RECEIPT_IDS.map(id => (
-            <button key={id} type="button" aria-pressed={state.inView === id} onClick={() => openCamera(s => putInView(s, id))}>
+            <button key={id} type="button" aria-pressed={state.inView === id} onClick={() => open('camera', s => putInView(s, id))}>
               {shop(RECEIPTS[id].shop).name}, {RECEIPTS[id].items.length} items
             </button>
           ))}
@@ -84,12 +80,13 @@ export function App() {
         <h3 id="photo">Next photo</h3>
         <div role="group" aria-labelledby="photo">
           {PHOTOS.map(photo => (
-            <button key={photo} type="button" aria-pressed={state.nextPhoto === photo} onClick={() => openCamera(s => setNextPhoto(s, photo))}>
+            <button key={photo} type="button" aria-pressed={state.nextPhoto === photo} onClick={() => open('camera', s => setNextPhoto(s, photo))}>
               {photo[0]!.toUpperCase() + photo.slice(1)}
             </button>
           ))}
         </div>
-        <button type="button" onClick={startOver}>Start over</button>
+        <button type="button" onClick={() => open('', firstState)}>Start over</button>
+        <button type="button" onClick={() => open('', newShopper)}>Start as a new shopper</button>
       </aside>
     </>
   );

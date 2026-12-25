@@ -617,6 +617,92 @@ test('repeat-still-helps: the basket does not ask twice', async ({ page }) => {
   }
 });
 
+test('repeat-noticed: a second poke never makes the receipt jump', async ({ page }) => {
+  await toCoins(page);
+  await sendAgain(page, 'FairPrice');
+  await heading(page, "Hey, we've met!");
+  const swing = page.locator('.swing');
+  const time = () => swing.evaluate(s => (s.getAnimations()[0]?.currentTime as number | undefined) ?? null);
+  await expect.poll(time).toBeNull();
+  // In one go, so the time between the two pokes is certain
+  const [before, after] = await page.locator('.hang').evaluate(async (hang: HTMLElement) => {
+    const now = () => hang.querySelector('.swing')!.getAnimations()[0]?.currentTime as number;
+    hang.click();
+    await new Promise(done => setTimeout(done, 200));
+    const at = now();
+    hang.click();
+    return [at, now()];
+  });
+  expect(before).toBeGreaterThan(50);
+  expect(after).toBeGreaterThanOrEqual(before!);
+});
+
+test('new-start, new-profile: a tip first, and no name', async ({ page }) => {
+  await page.getByRole('button', { name: /^The basket/ }).tap();
+  await main(page, 'Start as a new shopper').tap();
+  await heading(page, 'Psst! Eggs are $7.50 today');
+  await expect(page.locator('.coin-tag')).toHaveText('0');
+  await expect(main(page, 'Snap my receipt')).toBeInViewport({ ratio: 1 });
+  await page.reload();
+  await expect(page.locator('.coin-tag')).toHaveText('0');
+  await page.waitForTimeout(300);
+  await page.locator('.dog-button').tap();
+  await heading(page, 'Hi there!');
+  await expect(page.locator('.coin-line')).toHaveText('0 coins');
+  await expect(page.locator('.shop[aria-pressed=true]')).toHaveCount(5);
+  const dog = (await page.locator('.dog').boundingBox())!;
+  for (const what of [...(await page.locator('.shop').all()), page.locator('.map h2')]) {
+    const box = (await what.boundingBox())!;
+    const apart = box.x >= dog.x + dog.width || dog.x >= box.x + box.width || box.y >= dog.y + dog.height || dog.y >= box.y + box.height;
+    expect(apart).toBe(true);
+  }
+  await page.goto('/#/');
+  await putToSleep(page, 'FairPrice');
+  await main(page, 'Start over').tap();
+  await expect(page.locator('.coin-tag')).toHaveText('120');
+  await page.goto('/#/jar');
+  await expect(page.locator('.slip')).toHaveCount(8);
+  await page.goto('/#/profile');
+  await heading(page, 'Hi, Mei!');
+});
+
+test('empty-jar, first-receipt: from nothing to the first coins', async ({ page }) => {
+  await main(page, 'Start as a new shopper').tap();
+  await page.waitForTimeout(300);
+  await page.locator('.coin-tag').tap();
+  await heading(page, '0 coins');
+  await expect(page.locator('.disc')).toHaveCount(0);
+  const outline = page.getByRole('button', { name: 'Your first receipt will hang here. Snap it' });
+  const place = (await outline.boundingBox())!;
+  expect(Math.min(place.width, place.height)).toBeGreaterThanOrEqual(44);
+  await page.waitForTimeout(300);
+  await outline.tap();
+  await page.getByRole('button', { name: 'Close camera' }).tap();
+  await heading(page, '0 coins');
+  await outline.press('Enter');
+  await takePhoto(page);
+  await heading(page, '+23 coins');
+  await main(page, 'See my savings').tap();
+  await heading(page, 'Same groceries,$6.40 less');
+  await page.goto('/#/');
+  await expect(page.locator('.coin-tag')).toHaveText('23');
+  await page.goto('/#/jar');
+  await heading(page, '23 coins');
+  await expect(outline).toHaveCount(0);
+  const receipt = page.locator('.line').getByRole('button');
+  await expect(receipt).toHaveCount(1);
+  await expect(receipt).toHaveAccessibleName(/^FairPrice, .*, 23 coins$/);
+  expect((await receipt.boundingBox())!.x).toBeCloseTo(place.x, 0);
+  await expect(page.locator('.disc')).toHaveCount(5);
+  await page.waitForTimeout(300);
+  await receipt.tap();
+  await heading(page, '+23 coins');
+  await sendAgain(page, 'FairPrice');
+  await heading(page, "Hey, we've met!");
+  await page.goto('/#/');
+  await expect(page.locator('.coin-tag')).toHaveText('23');
+});
+
 test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toSavings(page);
