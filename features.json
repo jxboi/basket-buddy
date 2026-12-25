@@ -228,7 +228,7 @@
       "The choice is kept after a reload, and \"Start over\" goes back to FairPrice",
       "On the savings screen of a FairPrice photo, choosing Giant and then going back still shows $6.40"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-length",
@@ -288,7 +288,7 @@
       "With FairPrice, Sheng Siong and Giant asleep, and with every other receipt, it does not ask",
       "Reloading the question keeps it, and it earns the 15 coins only once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "old-price",
@@ -300,7 +300,7 @@
       "With Giant asleep, Green tea is not listed",
       "With only Giant awake, Green tea is listed but adds nothing: $2.30 less after \"Yes\" and $2.20 after \"No\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "no-other-price",
@@ -310,7 +310,7 @@
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $36.90 paid",
       "With every shop awake, Mochi is not in the list and nothing is said about it"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "bad-photo",
@@ -324,6 +324,6 @@
       "It works with the shortest and the longest receipt, and the outline stays inside the white corners",
       "The next photo after a bad one is clear again, and \"Start over\" also goes back to clear"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
