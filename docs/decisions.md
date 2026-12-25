@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: On the first map the shops stand up to 6 px from where the mock-up has them. On a small phone the mock-up's places touch each other, which left the arrow keys no room to move a shop.
 - 2026-12-25: Claude built the whole first slice on one branch and one pull request, left unmerged for the verifier and the judge. The features share their screens and data, and the slice is what the owner wants to try.
 - 2026-12-25: Claude chose Vite, React and TypeScript, with Vitest for the sums and Playwright for the screens. Common tools, no backend, and it runs with one command.
 - 2026-12-25: Claude chose to scale the mock-ups down to a height of 690 and to share out any extra height between the parts. Nothing scrolls or is squeezed from 320×568 up.

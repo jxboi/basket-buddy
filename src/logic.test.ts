@@ -70,6 +70,17 @@ describe('map', () => {
     }
   });
 
+  it.each([...sizes, { w: 390, h: 535 }])('moves every shop with every arrow key from the first map on %j', size => {
+    const spots = spotsFor(firstState().places, size);
+    for (const { id } of SHOPS) {
+      const others = SHOPS.filter(s => s.id !== id).map(s => spots[s.id]);
+      for (const [dx, dy] of [[-16, 0], [16, 0], [0, -16], [0, 16]] as const) {
+        const to = nudge(spots[id], dx, dy, others, size);
+        expect((to.x - spots[id].x) * dx + (to.y - spots[id].y) * dy, `${id} ${dx},${dy}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('draws a path of the same length whichever shops are awake, through the ones that are', () => {
     const size = sizes[0]!;
     const spots = spotsFor(firstState().places, size);

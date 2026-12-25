@@ -201,6 +201,22 @@ test('move-shops: follow the finger, never cover, stay inside', async ({ page })
   await expect.poll(async () => (await giant.boundingBox())!.y).toBeLessThan(box.y - 5);
 });
 
+test('move-shops: every arrow key moves every shop from the first map', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/profile');
+  for (const name of ['FairPrice', 'Sheng Siong', 'Giant', 'Cold Storage', 'Don Don Donki']) {
+    for (const [key, axis, way] of [['ArrowUp', 'y', -1], ['ArrowDown', 'y', 1], ['ArrowLeft', 'x', -1], ['ArrowRight', 'x', 1]] as const) {
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      const button = shopButton(page, name);
+      const before = (await button.boundingBox())![axis];
+      await button.focus();
+      await page.keyboard.press(key);
+      expect(((await button.boundingBox())![axis] - before) * way, `${name} ${key}`).toBeGreaterThan(0.5);
+    }
+  }
+});
+
 for (const [asleep, title, could, items] of [
   ['Giant', 'Same groceries,$4.20 less', '$47.75', 3],
   ['Sheng Siong', 'Same groceries,$2.20 less', '$49.75', 2],

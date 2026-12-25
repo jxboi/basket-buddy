@@ -19,7 +19,7 @@ const APART = { x: 114, y: 128 };
 
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
-const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 64, bottom: h - SHOP.h - 12 });
+const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 58, bottom: h - SHOP.h - 6 });
 
 export function inside(p: Place, size: Size): Place {
   const r = room(size);
@@ -61,8 +61,16 @@ export function settle(p: Place, others: Place[], size: Size): Place | null {
   return best;
 }
 
-/** One press of an arrow key: a small step, or a jump past a shop that is in the way. */
+/**
+ * One press of an arrow key: a small step, a shorter one when a shop is close,
+ * or a jump past a shop that is right in the way.
+ */
 export function nudge(from: Place, dx: number, dy: number, others: Place[], size: Size): Place {
+  const full = Math.hypot(dx, dy);
+  for (let far = full; far >= 1; far--) {
+    const next = inside({ x: from.x + (dx * far) / full, y: from.y + (dy * far) / full }, size);
+    if (Math.hypot(next.x - from.x, next.y - from.y) >= 1 && isFree(next, others)) return next;
+  }
   let step = from;
   for (;;) {
     const next = inside({ x: step.x + dx, y: step.y + dy }, size);
