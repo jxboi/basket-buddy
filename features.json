@@ -217,5 +217,63 @@
       "The whole flow works with the keyboard alone"
     ],
     "status": "passing"
+  },
+  {
+    "id": "choose-receipt",
+    "screen": "camera",
+    "description": "The test control puts another sample receipt in front of the camera",
+    "checks": [
+      "Outside the phone it lists FairPrice, Sheng Siong, Giant and Cold Storage with their number of items, and FairPrice is chosen at first",
+      "Tapping Giant opens the camera with the Giant receipt, and nothing inside the phone offers a choice",
+      "The choice is kept after a reload, and \"Start over\" goes back to FairPrice",
+      "On the savings screen of a FairPrice photo, choosing Giant and then going back still shows $6.40"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "any-length",
+    "screen": "camera",
+    "description": "A receipt of any length fits in the camera",
+    "checks": [
+      "The Sheng Siong receipt shows 3 items and 13.75, Giant 17 items and 108.45, and Cold Storage 6 items and 47.50",
+      "Each paper lies wholly inside the white corners, with no line of text over another",
+      "The FairPrice receipt looks the same as before"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "own-coins",
+    "screen": "coins",
+    "description": "Each receipt earns its own coins",
+    "checks": [
+      "Sheng Siong stops at \"+6 coins\", Giant at \"+47 coins\" and Cold Storage at \"+12 coins\"",
+      "After each one, the first receipt on the washing line has that shop's name, those coins and today's date",
+      "After FairPrice and then Giant, the jar shows 190"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "any-saving",
+    "screen": "savings",
+    "description": "Paid next to could pay holds for small and large savings",
+    "checks": [
+      "Sheng Siong: $0.25 less, $13.75 and $13.50. Giant: $9.70 less, $108.45 and $98.75. Cold Storage: $11.40 less, $47.50 and $36.10",
+      "The heights of the two receipts match their amounts, within 1%",
+      "Every amount fits on its receipt, and nothing overlaps",
+      "With every shop asleep, each receipt says \"Good shop! Nothing cheaper nearby\""
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "any-items",
+    "screen": "items",
+    "description": "The list of items works for one item and for many",
+    "checks": [
+      "Sheng Siong lists 1 item, Giant 12 and Cold Storage 6, in the order in docs/more-receipts.md, each with its own drawing",
+      "Giant's items scroll by finger and by keyboard, from Toilet rolls to Carrots, while \"All together\", −$9.70 and \"Done\" stay in view",
+      "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
+      "The shop that gave the receipt is never listed as cheaper"
+    ],
+    "status": "failing"
   }
 ]
