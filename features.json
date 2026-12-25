@@ -285,7 +285,7 @@
       "\"Yes\" leads to $4.35 less and could pay $32.55, with Milk in the list",
       "\"No\" leads to $3.10 less and could pay $33.80, with no Milk in the list. You paid stays $36.90",
       "Going back from the savings shows the question again, and the other answer changes the result",
-      "With Sheng Siong asleep, and with every other receipt, it does not ask",
+      "With FairPrice, Sheng Siong and Giant asleep, and with every other receipt, it does not ask",
       "Reloading the question keeps it, and it earns the 15 coins only once"
     ],
     "status": "failing"
@@ -298,7 +298,7 @@
       "With the Don Don Donki receipt, Green tea is last in the list, at Giant, with 5.90, 4.90 and \"seen 3 Nov\", and no saving",
       "The savings listed add up to the total shown, without Green tea",
       "With Giant asleep, Green tea is not listed",
-      "With only Giant awake and the kitchen towel counted, Green tea still adds nothing: $1.80 less"
+      "With only Giant awake, Green tea is listed but adds nothing: $2.30 less after \"Yes\" and $2.20 after \"No\""
     ],
     "status": "failing"
   },

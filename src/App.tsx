@@ -1,7 +1,6 @@
-import { useEffect, type ComponentType } from 'react';
-import { RECEIPT_IDS, RECEIPTS, shop, type ReceiptId } from './data';
+import { useEffect, useState, type ComponentType } from 'react';
+import { RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { go, isStrayTap, useRoute, type Route } from './router';
-import { compare } from './savings';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Coins } from './screens/Coins';
@@ -9,14 +8,16 @@ import { Items } from './screens/Items';
 import { Loading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { Profile } from './screens/Profile';
+import { Question } from './screens/Question';
 import { Savings } from './screens/Savings';
-import { firstState, putInView, tripReceipt, update, useApp, type State } from './store';
+import { firstState, mustAsk, PHOTOS, putInView, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
 
 const SCREENS: Record<Route, ComponentType> = {
   '': Opening,
   camera: Camera,
   loading: Loading,
   coins: Coins,
+  question: Question,
   savings: Savings,
   items: Items,
   profile: Profile,
@@ -25,9 +26,12 @@ const SCREENS: Record<Route, ComponentType> = {
 
 /** Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(route: Route, state: State): Route {
-  const needsTrip = route === 'loading' || route === 'coins' || route === 'savings' || route === 'items';
+  const result = route === 'savings' || route === 'items';
+  const needsTrip = result || route === 'loading' || route === 'coins' || route === 'question';
   if (needsTrip && !state.trip) return '';
-  if (route === 'items' && !compare(tripReceipt(state), state.awake).saving) return 'savings';
+  if (result && mustAsk(state)) return 'question';
+  if (route === 'question' && !tripQuestion(state)) return 'savings';
+  if (route === 'items' && !tripResult(state).saving) return 'savings';
   return route;
 }
 
@@ -40,12 +44,15 @@ export function App() {
   }, [route, wanted]);
 
   const Current = SCREENS[route];
+  // The test control starts the camera afresh, also when it is already open
+  const [fresh, setFresh] = useState(0);
   const startOver = () => {
     update(firstState);
     go('');
   };
-  const choose = (id: ReceiptId) => {
-    update(s => putInView(s, id));
+  const openCamera = (change: (state: State) => State) => {
+    update(change);
+    setFresh(n => n + 1);
     go('camera');
     scrollTo({ top: 0 }); // On a phone the test control is below the app
   };
@@ -57,7 +64,7 @@ export function App() {
           if (isStrayTap(e.nativeEvent)) e.stopPropagation();
         }}
       >
-        <Current />
+        <Current key={fresh} />
       </div>
       <aside className="test-control" aria-label="Test control">
         <h2>Test control</h2>
@@ -65,8 +72,16 @@ export function App() {
         <h3 id="receipts">Receipt to snap</h3>
         <div role="group" aria-labelledby="receipts">
           {RECEIPT_IDS.map(id => (
-            <button key={id} type="button" aria-pressed={state.inView === id} onClick={() => choose(id)}>
+            <button key={id} type="button" aria-pressed={state.inView === id} onClick={() => openCamera(s => putInView(s, id))}>
               {shop(RECEIPTS[id].shop).name}, {RECEIPTS[id].items.length} items
+            </button>
+          ))}
+        </div>
+        <h3 id="photo">Next photo</h3>
+        <div role="group" aria-labelledby="photo">
+          {PHOTOS.map(photo => (
+            <button key={photo} type="button" aria-pressed={state.nextPhoto === photo} onClick={() => openCamera(s => setNextPhoto(s, photo))}>
+              {photo[0]!.toUpperCase() + photo.slice(1)}
             </button>
           ))}
         </div>

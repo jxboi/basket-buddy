@@ -29,4 +29,4 @@ One more receipt, from Don Don Donki, total $36.90. It has 6 items and 3 new pri
 | Yes | $4.35 | $32.55 | Toilet rolls, Milk, Noodles, Kitchen towel, Green tea |
 | No | $3.10 | $33.80 | Toilet rolls, Noodles, Kitchen towel, Green tea |
 
-With Sheng Siong asleep the milk is not cheaper anywhere awake, so the basket does not ask.
+With only Giant awake, "Yes" saves $2.30 and "No" saves $2.20. With FairPrice, Sheng Siong and Giant asleep, the milk is not cheaper anywhere awake, so the basket does not ask.

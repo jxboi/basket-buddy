@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, type Receipt, type ReceiptId, type ShopId } from './data';
-import { coinsFor, type Awake } from './savings';
+import { coinsFor, compare, question, type Awake } from './savings';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
 export interface Place {
@@ -16,6 +16,10 @@ export interface Earned {
   date: string;
 }
 
+/** How the next photo comes out. Only the test control can make it a bad one. */
+export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
+export type Photo = (typeof PHOTOS)[number];
+
 export interface State {
   /** Newest first. The coins in the jar are always the sum of these. */
   receipts: Earned[];
@@ -23,10 +27,14 @@ export interface State {
   places: Record<ShopId, Place>;
   /** Beside a shop, or standing somewhere on the grass. */
   dog: ShopId | Place;
-  /** The receipt being looked at. Its id is what stops coins being added twice. */
-  trip: { id: string; date: string; receipt: ReceiptId } | null;
+  /**
+   * The receipt being looked at. Its id is what stops coins being added twice.
+   * `sure` is the shopper's answer about the unclear item, or null before there is one.
+   */
+  trip: { id: string; date: string; receipt: ReceiptId; sure: boolean | null } | null;
   /** The sample receipt in front of the camera, chosen in the test control. */
   inView: ReceiptId;
+  nextPhoto: Photo;
 }
 
 const KEY = 'basket-buddy/v1';
@@ -55,6 +63,7 @@ export const firstState = (): State => ({
   dog: 'fairprice',
   trip: null,
   inView: 'fairprice',
+  nextPhoto: 'clear',
 });
 
 export const totalCoins = (state: State) => state.receipts.reduce((sum, r) => sum + r.coins, 0);
@@ -74,12 +83,23 @@ export const shortDate = (date: string) => {
 /** The receipt being looked at. Screens that show it are never open without one. */
 export const tripReceipt = (state: State): Receipt => RECEIPTS[state.trip?.receipt ?? state.inView];
 
+export const tripResult = (state: State) => compare(tripReceipt(state), state.awake, state.trip?.sure === true);
+
+export const tripQuestion = (state: State) => question(tripReceipt(state), state.awake);
+
+/** The savings have to wait for an answer. */
+export const mustAsk = (state: State) => state.trip?.sure === null && tripQuestion(state) !== undefined;
+
+export const answer = (state: State, sure: boolean): State => (state.trip ? { ...state, trip: { ...state.trip, sure } } : state);
+
+export const setNextPhoto = (state: State, nextPhoto: Photo): State => ({ ...state, nextPhoto });
+
 export const putInView = (state: State, inView: ReceiptId): State => ({ ...state, inView });
 
 /** Taking the photo starts a new trip, even when the sample receipt is the same. */
 export const snap = (state: State, now: Date): State => ({
   ...state,
-  trip: { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, date: localDate(now), receipt: state.inView },
+  trip: { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, date: localDate(now), receipt: state.inView, sure: null },
 });
 
 /** Adds the coins of the current trip. Doing it again changes nothing. */
@@ -113,9 +133,15 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 export function parse(text: string | null): State {
   try {
     const s = JSON.parse(text ?? 'null');
-    // Kept by the first version, which had only the FairPrice receipt
-    if (s) s.inView ??= 'fairprice';
-    if (s?.trip) s.trip.receipt ??= 'fairprice';
+    // Kept by earlier versions, which had only the FairPrice receipt, no questions and no bad photos
+    if (s) {
+      s.inView ??= 'fairprice';
+      s.nextPhoto ??= 'clear';
+    }
+    if (s?.trip) {
+      s.trip.receipt ??= 'fairprice';
+      s.trip.sure ??= null;
+    }
     const ok =
       s &&
       Array.isArray(s.receipts) &&
@@ -125,8 +151,9 @@ export function parse(text: string | null): State {
       ) &&
       SHOPS.every(({ id }) => typeof s.awake?.[id] === 'boolean' && isPlace(s.places?.[id])) &&
       (isShop(s.dog) || isPlace(s.dog)) &&
-      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt))) &&
-      isReceipt(s.inView);
+      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt) && [null, true, false].includes(s.trip.sure))) &&
+      isReceipt(s.inView) &&
+      PHOTOS.includes(s.nextPhoto);
     return ok ? s : firstState();
   } catch {
     return firstState();

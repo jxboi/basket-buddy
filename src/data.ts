@@ -21,6 +21,16 @@ export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id)!;
 
 type Prices = Partial<Record<ShopId, number>>;
 
+/** A price nobody has seen for a while, with the day it was last seen, YYYY-MM-DD. */
+type OldPrices = Partial<Record<ShopId, { price: number; seen: string }>>;
+
+interface Product {
+  printed: string;
+  name: string;
+  prices: Prices;
+  old?: OldPrices;
+}
+
 /**
  * One price for each product at each shop, in cents, like all money here.
  * Every receipt is made from this list, so two of them can never disagree.
@@ -45,7 +55,9 @@ const PRODUCTS = {
   detergent: { printed: 'Detergent 3L', name: 'Detergent', prices: { fairprice: 1090, shengsiong: 1050, giant: 990, coldstorage: 1290 } },
   yogurt: { printed: 'Yogurt 4s', name: 'Yogurt', prices: { fairprice: 480, shengsiong: 510, giant: 540, coldstorage: 560, donki: 590 } },
   cheese: { printed: 'Cheese slices', name: 'Cheese', prices: { fairprice: 575, shengsiong: 560, giant: 620, coldstorage: 690 } },
-} satisfies Record<string, { printed: string; name: string; prices: Prices }>;
+  tea: { printed: 'Green tea 20s', name: 'Green tea', prices: { donki: 590, coldstorage: 640 }, old: { giant: { price: 490, seen: '2026-11-03' } } },
+  mochi: { printed: 'Mochi 6s', name: 'Mochi', prices: { donki: 480 } },
+} satisfies Record<string, Product>;
 
 export type GroceryId = keyof typeof PRODUCTS;
 
@@ -60,22 +72,33 @@ export interface ReceiptItem {
   newPrice: boolean;
   /** Sample prices for the same product at every shop that sells it. */
   prices: Prices;
+  /** Prices too old to count. They are shown with their day. */
+  old: OldPrices;
+}
+
+/** An item the app could not read for certain, and what it would ask: "Is this the 2 litre milk?" */
+export interface Unclear {
+  id: 'rice' | 'eggs' | 'milk';
+  printed: string;
+  ask: string;
 }
 
 export interface Receipt {
   shop: ShopId;
   items: readonly ReceiptItem[];
+  /** One at most, so a shopper never has to fill in a form. */
+  unclear?: Unclear;
 }
 
 /** A receipt from one shop. The products in `fresh` have prices the app had not seen before. */
-function receipt(from: ShopId, fresh: GroceryId[], known: GroceryId[]): Receipt {
+function receipt(from: ShopId, fresh: GroceryId[], known: GroceryId[], unclear?: Unclear): Receipt {
   const item = (id: GroceryId, newPrice: boolean): ReceiptItem => {
-    const { printed, name, prices }: { printed: string; name: string; prices: Prices } = PRODUCTS[id];
+    const { printed, name, prices, old = {} }: Product = PRODUCTS[id];
     const paid = prices[from];
     if (paid === undefined) throw new Error(`${name} has no price at ${from}`);
-    return { id, printed, name, paid, newPrice, prices };
+    return { id, printed: unclear?.id === id ? unclear.printed : printed, name, paid, newPrice, prices, old };
   };
-  return { shop: from, items: [...fresh.map(id => item(id, true)), ...known.map(id => item(id, false))] };
+  return { shop: from, items: [...fresh.map(id => item(id, true)), ...known.map(id => item(id, false))], unclear };
 }
 
 /** The sample receipts, one from a shop, in the order the test control lists them. */
@@ -88,6 +111,7 @@ export const RECEIPTS = {
     ['rice', 'eggs', 'kopi', 'milk', 'towel', 'bread', 'bananas'],
   ),
   coldstorage: receipt('coldstorage', ['chicken', 'detergent'], ['oil', 'cheese', 'apples', 'tofu']),
+  donki: receipt('donki', ['noodles', 'tea', 'mochi'], ['milk', 'towel', 'rolls'], { id: 'milk', printed: 'Fresh milk', ask: '2 litre milk' }),
 };
 
 export type ReceiptId = keyof typeof RECEIPTS;

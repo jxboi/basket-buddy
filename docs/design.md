@@ -23,6 +23,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Coins | `4-coins.png` | Celebrate the receipt |
+| Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Savings | `5-savings.png` | Show paid next to could pay |
 | Items | `6-items.png` | Show which items cost less, and where |
 | Profile | `7-profile.png` | Choose the shops to compare |
@@ -68,15 +69,17 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Coins:** "+23 coins". Button: "See my savings".
+- **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
+- **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
-- **Items:** "All together". Button: "Done".
+- **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
 - **Profile:** "Hi, Mei!", "120 coins", "Shops I go to".
 - **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec".
 - **Nothing was cheaper:** "Good shop! Nothing cheaper nearby".
 
 ## When the app is unsure
 
-Doubtful items stay out of the total.
+Doubtful items stay out of the total. How each case works is in [when-unsure.md](when-unsure.md).
 
 | Situation | What the shopper sees |
 |---|---|

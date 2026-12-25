@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CoinPile, COIN, JAR } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, TIPS, type ReceiptId, type ShopId } from './data';
 import { beside, nudge, road, settle, SHOP, shopUnder, spotsFor, toShare } from './map';
-import { coinsFor, compare, dollars, less } from './savings';
+import { coinsFor, compare, dollars, less, question } from './savings';
 import { earn, firstState, parse, putInView, shortDate, snap, totalCoins, tripReceipt, visit } from './store';
 
 const awake = (...ids: ShopId[]) => Object.fromEntries(SHOPS.map(s => [s.id, ids.includes(s.id)])) as Record<ShopId, boolean>;
@@ -25,11 +25,35 @@ describe('savings', () => {
     ['shengsiong', 3, 6, '$13.75', '$13.50', '−$0.25', 'Apples'],
     ['giant', 17, 47, '$108.45', '$98.75', '−$9.70', 'Toilet rolls Yogurt Apples Bread Rice Kopi Milk Cooking oil Chicken Cheese Noodles Carrots'],
     ['coldstorage', 6, 12, '$47.50', '$36.10', '−$11.40', 'Apples Tofu Chicken Cooking oil Cheese Detergent'],
+    ['donki', 6, 15, '$36.90', '$33.80', '−$3.10', 'Toilet rolls Noodles Kitchen towel'],
   ] as const)('adds up the %s receipt', (id, items, coins, paid, couldPay, saving, names) => {
     const result = compare(RECEIPTS[id], firstState().awake);
     expect([RECEIPTS[id].items.length, coinsFor(RECEIPTS[id])]).toEqual([items, coins]);
     expect([dollars(result.paid), dollars(result.couldPay), less(result.saving)]).toEqual([paid, couldPay, saving]);
     expect(result.cheaper.map(c => c.item.name).join(' ')).toBe(names);
+  });
+
+  // As in docs/when-unsure.md
+  it('leaves out an unclear item until the shopper is sure, and never counts an old price', () => {
+    const look = (sure: boolean, ids: ShopId[]) => {
+      const { saving, couldPay, old } = compare(RECEIPTS.donki, awake(...ids), sure);
+      return [less(saving), dollars(couldPay), old.map(o => `${o.item.name} ${o.shop} ${o.seen}`).join()];
+    };
+    const tea = 'Green tea giant 2026-11-03';
+    expect(look(true, ['fairprice', 'shengsiong', 'giant'])).toEqual(['−$4.35', '$32.55', tea]);
+    expect(look(false, ['fairprice', 'shengsiong', 'giant'])).toEqual(['−$3.10', '$33.80', tea]);
+    expect(look(true, ['giant'])).toEqual(['−$2.30', '$34.60', tea]);
+    expect(look(false, ['giant'])).toEqual(['−$2.20', '$34.70', tea]);
+    expect(look(true, ['shengsiong'])[2]).toBe('');
+    const all = compare(RECEIPTS.donki, awake(...SHOPS.map(s => s.id)), true);
+    expect([...all.cheaper, ...all.old].map(c => c.item.id)).not.toContain('mochi');
+  });
+
+  it('asks only when the answer changes the saving', () => {
+    expect(question(RECEIPTS.donki, firstState().awake)?.ask).toBe('2 litre milk');
+    expect(question(RECEIPTS.donki, awake('fairprice'))?.ask).toBe('2 litre milk');
+    expect(question(RECEIPTS.donki, awake('coldstorage'))).toBeUndefined();
+    for (const id of RECEIPT_IDS) if (id !== 'donki') expect(question(RECEIPTS[id], firstState().awake)).toBeUndefined();
   });
 
   it('never calls the shop of the receipt cheaper, nor any shop asleep', () => {
@@ -73,15 +97,15 @@ describe('state', () => {
   });
 
   it('keeps the coins of someone who used the first version', () => {
-    const { inView, trip, ...old } = earn(snap(firstState(), now));
-    const { receipt, ...oldTrip } = trip!;
-    expect(parse(JSON.stringify({ ...old, trip: oldTrip }))).toEqual({ ...old, inView, trip: { ...oldTrip, receipt } });
+    const { inView, nextPhoto, trip, ...old } = earn(snap(firstState(), now));
+    const { receipt, sure, ...oldTrip } = trip!;
+    expect(parse(JSON.stringify({ ...old, trip: oldTrip }))).toEqual({ ...old, inView, nextPhoto, trip: { ...oldTrip, receipt, sure } });
   });
 
   it('reads back what it kept, and starts fresh from anything damaged', () => {
     const kept = visit(earn(snap(firstState(), now)), 'donki');
     expect(parse(JSON.stringify(kept))).toEqual(kept);
-    for (const bad of [null, '', '{', '{}', '[]', JSON.stringify({ ...kept, awake: {} }), JSON.stringify({ ...kept, receipts: [{}] }), JSON.stringify({ ...kept, inView: 'corner shop' })]) {
+    for (const bad of [null, '', '{', '{}', '[]', JSON.stringify({ ...kept, awake: {} }), JSON.stringify({ ...kept, receipts: [{}] }), JSON.stringify({ ...kept, inView: 'corner shop' }), JSON.stringify({ ...kept, nextPhoto: 'upside down' })]) {
       expect(parse(bad)).toEqual(firstState());
     }
   });
