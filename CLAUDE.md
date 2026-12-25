@@ -1,0 +1,51 @@
+# Basket Buddy
+
+A phone web app for people who do the weekly shop in Singapore. Snap a supermarket receipt and see what the same groceries could have cost at another shop. Basket Buddy is a working name.
+
+## Build status: ON HOLD
+
+The owner has not said go. Until this line says GO, write no app code and take no feature from `features.json`. Changes to the docs and mock-ups are fine when the owner asks for them.
+
+Only the owner can lift the hold, by saying so in a message. When that happens, change the heading above to "Build status: GO", delete this section's text, log it in `docs/decisions.md`, and start with the first feature.
+
+## Read before you work
+
+- `docs/vision.md`: who it is for and what it must never be. Read before planning or adding a feature.
+- `docs/design.md`: look, wording and motion. Read before touching anything a user sees.
+- `docs/first-slice.md`: scope, behaviour and sample data for the current build. Read before building or testing.
+- `docs/mockups/`: pictures of the approved screens. Match them.
+- `docs/mockups/play/`: the same screens, working. Open `1-open.html` in a browser and play with them, because dragging, swiping and coins do not show in a picture. Take shapes, colours and timing from these files, but build the app properly: they are fixed at 390×844 and hold no real state.
+- `features.json`: what is done and what is next.
+- `docs/roadmap.md`: what comes after the first slice. Read when every feature passes or is blocked.
+- `docs/decisions.md`: choices already made and why. Read before reopening one.
+
+## How work gets done
+
+Three roles, each in a fresh thread or subagent, so nobody grades their own work.
+
+1. **Builder** takes the first feature in `features.json` with status `failing` and builds only that. It commits and says how to see it running.
+2. **Verifier** uses the `verifier` skill on the running app. Only the verifier changes a feature's status to `passing`.
+3. **Judge** uses the `judge` skill once every feature on a screen passes. Its findings go back to the builder.
+
+One builder at a time. Repeat until every feature passes and the judge approves every screen.
+
+Feature descriptions and checks in `features.json` are the contract. If one looks wrong, correct it only to match the vision or design rules, and log the change in `docs/decisions.md`.
+
+## Work without approval
+
+Once the build status is GO, the owner does not want to be asked for approval. Decide, log the choice and reason in `docs/decisions.md`, and keep going. Merge to main once the verifier passes a feature.
+
+- **The docs conflict or leave a gap:** pick the option closest to the vision, log it, continue.
+- **Stuck:** after three failed tries at the same check, or three rejections of the same thing by the judge, set the feature's status to `blocked`, add what you tried to `docs/for-owner.md`, and take the next feature.
+- **All features pass or are blocked:** take the next item in `docs/roadmap.md`, write its features and checks into `features.json` as `failing`, and continue.
+- **The roadmap is finished:** stop and report. Do not invent work to fill the time.
+
+Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data, scraping supermarket sites, promising what coins can buy, publishing the app, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
+
+A decision belongs to the owner only when a wrong guess would change what the product is or could not be undone. Put it in `docs/for-owner.md`, message the owner once with your recommendation, and carry on with other work while you wait.
+
+## Keep the repo true
+
+- This repo is public. Never commit secrets, real receipts or personal data.
+- `README.md` always has the commands to run and test the app.
+- When the owner corrects something, change the doc that owns that rule, so it is written in one place.

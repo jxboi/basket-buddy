@@ -1,0 +1,114 @@
+# Design rules
+
+How the app looks, reads and moves. The judge checks every screen against this page. The approved screens are in `docs/mockups/`, and working copies are in `docs/mockups/play/`.
+
+## The rules
+
+1. **Value first.** Give something useful before asking for anything: no camera, sign-up or permission request on opening. This rule outranks the rest.
+2. **Fun to use.** It should feel like play. Groceries, shops and receipts have faces and react to a tap.
+3. **Simple, not complicated.** When a screen feels busy, take something away. Decoration that does nothing goes first.
+4. **One job per screen.** A new task gets its own page and is never squeezed into an existing one.
+5. **Let the design say it, not text.** Assume the user is smart. Leave out labels and lines that repeat what the picture shows. Add words only when the picture fails.
+6. **Nothing competes with the main thing.** Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
+7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
+8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
+9. **Information pages stay plain.** The list of items has no face, legs or headline. Characters belong where there is little to read.
+10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
+
+## Screens
+
+| Screen | Picture | Its one job |
+|---|---|---|
+| Opening | `1-open.png` | Give a price tip straight away |
+| Camera | `2-camera.png` | Take the photo |
+| Loading | `3-loading.png` | Make the wait fun |
+| Coins | `4-coins.png` | Celebrate the receipt |
+| Savings | `5-savings.png` | Show paid next to could pay |
+| Items | `6-items.png` | Show which items cost less, and where |
+| Profile | `7-profile.png` | Choose the shops to compare |
+| Coin jar | `8-coin-jar.png` | Show where the coins came from |
+
+## Colour
+
+| Colour | Hex | Use |
+|---|---|---|
+| Pink | #FFC2D4 | Background |
+| Deep pink | #FF9DB9 | Floor, coin tag on the opening screen |
+| Plum | #4A1030 | Words, eyes, main buttons |
+| Basket red | #F2455B | The basket, shoes, pegs, shutter |
+| Yellow | #FFD34E | Coins, the cheaper receipt |
+| Coin edge | #F2B63B | Ring on a coin |
+| Brown | #6B3420 | Small words on yellow |
+| White | #FFFFFF | Speech bubble, receipts, jar |
+| Sky and street | #BFE6F5, #8CCBE3 | Loading screen only |
+| Table | #D9A47C | Camera screen only |
+| Grass and path | #BFE8CF, #F6E2B0 | Profile map only |
+
+Each shop keeps one colour everywhere: FairPrice #6FA8F5, Sheng Siong #FFD34E, Giant #8FDDB4, Cold Storage #FF9D6B, Don Don Donki #B79CF0. A shop that is asleep turns pink, #F08DAB and #FFDDE7.
+
+Font: Fredoka, large and rounded, with a sans-serif fallback.
+
+## Characters
+
+Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every grocery has its own shape, so it is recognised without a label. The basket holds one grocery at a time. The profile picture is the shopper's dog with a receipt in its mouth, never a grocery.
+
+## Motion
+
+- Things hop, bob and pop. Motion always answers a tap or shows what changed.
+- Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
+- Dragging follows the finger from the first pixel, and a dropped thing settles softly.
+- If the phone is set to reduce motion, show the finished screen at once.
+
+## Wording
+
+Short, cheerful lines, the way a friend would talk. Never "You overpaid".
+
+- **Opening tips:** "Psst! Eggs are $7.50 today" with "At Giant. Poke me for more", "Rice is $2 off its usual" with "$12.90 at Sheng Siong", "Skip milk at FairPrice" with "It is $1 less at Sheng Siong".
+- **Opening button:** "Snap my receipt".
+- **Camera:** "Fit the whole receipt".
+- **Loading:** "Checking the shops..."
+- **Coins:** "+23 coins". Button: "See my savings".
+- **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
+- **Items:** "All together". Button: "Done".
+- **Profile:** "Hi, Mei!", "120 coins", "Shops I go to".
+- **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec".
+- **Nothing was cheaper:** "Good shop! Nothing cheaper nearby".
+
+## When the app is unsure
+
+Doubtful items stay out of the total.
+
+| Situation | What the shopper sees |
+|---|---|
+| Item read, but product or size unclear | The basket asks: "Is this the 2 litre milk?" |
+| No other price known | The item stays out of the result |
+| The other price is old | The price with the day it was last seen |
+| Photo blurred or cut off | The camera again, showing which part is missing |
+| Nothing was cheaper | "Good shop! Nothing cheaper nearby" |
+
+## Access
+
+Large tap targets, dark words on light colours, and a spoken label for every character. Anything that can be dragged also works with a tap or the keyboard.
+
+## Tried and dropped
+
+The owner rejected these. Bring one back only if the owner asks.
+
+- Opening straight on the camera: it asked before it gave anything.
+- Openings as a price list, a cheapest-shop table or a buy-now-or-wait chart: they felt like Excel.
+- Opening on a shelf of sleeping and awake groceries, and on a guess-the-price game: the basket won.
+- A small egg or a plain person as the profile icon: the egg appeared twice on one screen, and the person was boring.
+- The coin jar moving together with the dog.
+- Extra groceries, dots and patterns on the basket: too much going on.
+- A cheeky face on the egg.
+- The basket chewing the receipt as the loading screen: the same character, reused.
+- "I found you $6.40" on the savings screen: not clear what it meant.
+- "See items" and "Plan my next shop" buttons: sloppy and confusing.
+- A headline, face or legs on the list of items, and a white circle behind the back arrow.
+- "Sort them by shop" and a page of items by shop: redundant.
+- Dollars saved in the jar: replaced by coins.
+- "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
+- "More items, more coins" on the coin jar page.
+- Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
+- Other coin jar ideas: a still jar, a jar to shake, a shelf of jars to fill.

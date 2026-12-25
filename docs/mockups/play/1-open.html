@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Basket buddy</title>
+<meta name="viewport" content="width=390">
+</head>
+<body>
+<template data-mockup>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#4A1030}a:hover{color:#2A0519}
+@keyframes jumpA{from{transform:translateY(120px)}60%{transform:translateY(-14px)}}
+@keyframes jumpB{from{transform:translateY(120px)}60%{transform:translateY(-14px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.a{animation:jumpA .6s ease-out}.b{animation:jumpB .6s ease-out}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.a,.b,.blink,.tilt{animation:none}}
+@keyframes tilt{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-7deg)}95%{transform:rotate(6deg)}}
+.tilt{animation:tilt 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #FFC2D4; color: #4A1030; font-family: 'Fredoka', sans-serif; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #FF9DB9"></div>
+<div style="position: absolute; left: 22px; right: 22px; top: 120px; box-sizing: border-box; height: 168px; padding: 0 26px; border-radius: 40px; background: #FFFFFF; display: flex; flex-direction: column; justify-content: center; gap: 8px" aria-live="polite">
+<h1 style="margin: 0; font-size: 37px; line-height: 1.08; font-weight: 700">{{ say }}</h1>
+<div style="font-size: 21px; line-height: 1.25; font-weight: 500">{{ sub }}</div>
+</div>
+<a href="8-coin-jar.html" aria-label="120 coins" style="position: absolute; left: 22px; top: 34px; height: 58px; padding: 0 20px 0 8px; border-radius: 29px; background: #FF9DB9; color: #4A1030; font-size: 25px; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 100 100" fill="none" style="display: block; flex: none; overflow: visible; "><g><circle cx="66" cy="6" r="9" fill="#FFD34E"></circle><circle cx="66" cy="6" r="4.5" fill="#FFE99A"></circle><rect x="14" y="28" width="72" height="68" rx="20" fill="#fff"></rect><path d="M14 58Q32 50 50 58T86 58V76Q86 96 66 96H34Q14 96 14 76Z" fill="#FFD34E"></path><rect x="18" y="15" width="48" height="13" rx="6.5" fill="#4A1030" transform="rotate(-10 42 22)"></rect><circle cx="37" cy="62" r="4.2" fill="#4A1030"></circle><circle cx="63" cy="62" r="4.2" fill="#4A1030"></circle><path d="M41 72Q50 86 59 72Z" fill="#4A1030"></path><circle cx="27" cy="71" r="4.5" fill="#FF9D6B"></circle><circle cx="73" cy="71" r="4.5" fill="#FF9D6B"></circle></g></svg>120</a>
+<a href="7-profile.html" aria-label="My profile" style="position: absolute; right: 22px; top: 26px; width: 66px; height: 66px; border-radius: 50%"><svg aria-hidden="true" width="66" height="66" viewBox="0 0 100 100" fill="none" style="display: block; flex: none; overflow: visible; "><clipPath id="dcd"><path d="M4 54A46 46 0 0 0 96 54V-20H4Z"></path></clipPath><circle cx="50" cy="54" r="46" fill="#8ED8F0"></circle><g clip-path="url(#dcd)"><ellipse cx="50" cy="102" rx="31" ry="24" fill="#C97B45"></ellipse><g class="tilt"><path d="M66 32Q70 0 86 3Q98 14 80 46Z" fill="#7A4322"></path><ellipse cx="50" cy="50" rx="29" ry="27" fill="#D98A52"></ellipse><path d="M33 27Q8 16 8 42Q9 62 24 58Q30 44 33 27Z" fill="#7A4322"></path><ellipse cx="62" cy="45" rx="11" ry="13" fill="#FFF4DA"></ellipse><ellipse cx="50" cy="62" rx="18" ry="13" fill="#FFF4DA"></ellipse><circle cx="38" cy="45" r="4.4" fill="#4A1030"></circle><circle cx="62" cy="45" r="4.4" fill="#4A1030"></circle><circle cx="39.6" cy="43.4" r="1.5" fill="#fff"></circle><circle cx="63.6" cy="43.4" r="1.5" fill="#fff"></circle><ellipse cx="50" cy="55" rx="6" ry="4.4" fill="#4A1030"></ellipse><path d="M34 68L66 66L69 94L63 91L58 95L52 91L46 96L41 92L35 95Z" fill="#fff"></path><path d="M41 76L56 75M41 83L52 82" stroke="#FF9DB9" stroke-width="3" stroke-linecap="round"></path><path d="M32 66Q41 74 50 65Q59 74 68 64" stroke="#4A1030" stroke-width="3" stroke-linecap="round"></path></g></g></svg></a>
+<svg aria-hidden="true" width="36" height="26" viewBox="0 0 54 40" style="position: absolute; left: 88px; top: 286px"><path d="M4 0H46Q34 14 44 38Q12 28 4 0Z" fill="#FFFFFF"></path></svg>
+<button type="button" onClick="{{ poke }}" aria-label="Show me another" style="position: absolute; left: 8px; top: 234px; width: 374px; height: 473px; padding: 0; border: 0; background: transparent; cursor: pointer">
+<svg aria-hidden="true" width="374" height="473" viewBox="0 0 340 430" fill="none" style="overflow: visible">
+<ellipse cx="170" cy="414" rx="128" ry="11" fill="#4A1030" opacity=".14"></ellipse>
+<path d="M54 218C54 90 286 90 286 218" stroke="#C22A45" stroke-width="15" stroke-linecap="round"></path>
+<path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38"></path>
+<g class="{{ cls }}"><g transform="{{ seat }}"><clipPath id="hbItem"><path d="{{ body }}"></path></clipPath><path d="{{ body }}" fill="{{ cs }}"></path><g clip-path="url(#hbItem)"><path d="{{ body }}" fill="{{ c }}" transform="translate(-7 -3)"></path></g><path d="{{ d1 }}" fill="{{ c1 }}"></path><g transform="{{ at }}"><ellipse cx="47" cy="0" rx="3.6" ry="4.8" fill="#4A1030"></ellipse><ellipse cx="73" cy="0" rx="3.6" ry="4.8" fill="#4A1030"></ellipse><path d="M54 10Q60 15 66 10" stroke="#4A1030" stroke-width="3" stroke-linecap="round"></path></g></g></g>
+<path d="M52 300C22 298 14 318 18 346" stroke="#F2455B" stroke-width="17" stroke-linecap="round"></path>
+<path d="M290 306C322 306 332 288 330 262" stroke="#F2455B" stroke-width="17" stroke-linecap="round"></path>
+<path d="M38 228H302L285 376Q281 408 249 408H91Q59 408 55 376Z" fill="#F2455B"></path><path d="M40 238H300L298.5 251H41.5Z" fill="#DF374E"></path><rect x="22" y="207" width="296" height="37" rx="18.5" fill="#FF6B7D"></rect>
+<g class="blink"><ellipse cx="124" cy="302" rx="11" ry="15.5" fill="#4A1030"></ellipse><circle cx="127.5" cy="296" r="4.5" fill="#FFFFFF"></circle><ellipse cx="216" cy="302" rx="11" ry="15.5" fill="#4A1030"></ellipse><circle cx="219.5" cy="296" r="4.5" fill="#FFFFFF"></circle></g>
+<ellipse cx="92" cy="334" rx="15" ry="11" fill="#FF8795"></ellipse><ellipse cx="248" cy="334" rx="15" ry="11" fill="#FF8795"></ellipse>
+<path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="#4A1030"></path><path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9"></path>
+</svg>
+</button>
+<a href="2-camera.html" style="position: absolute; left: 22px; right: 22px; bottom: 28px; min-height: 64px; border-radius: 32px; background: #4A1030; color: #FFFFFF; font-size: 21px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Snap my receipt</a>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { n: 0 };
+renderVals() {
+const all = [
+{ say: 'Psst! Eggs are $7.50 today', sub: 'At Giant. Poke me for more', y: 56, top: 52, body: 'M60 16C86 16 102 62 102 88C102 116 84 130 60 130C36 130 18 116 18 88C18 62 34 16 60 16Z', c: '#FFDDBB', cs: '#FACDA4', d1: 'M0 0', c1: '#fff', d2: 'M0 0', c2: '#fff' },
+{ say: 'Rice is $2 off its usual', sub: '$12.90 at Sheng Siong', y: 62, top: 66, body: 'M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z', c: '#FFF4DA', cs: '#F3E0B6', d1: 'M36 28Q28 10 40 6Q60 14 80 6Q92 10 84 28Q60 22 36 28Z', c1: '#E8B95B', d2: 'M0 0', c2: '#fff' },
+{ say: 'Skip milk at FairPrice', sub: 'It is $1 less at Sheng Siong', y: 76, top: 60.4, body: 'M22 52H98V136H22Z', c: '#FFFFFF', cs: '#E6ECF8', d1: 'M22 52L38 22V10H82V22L98 52Z', c1: '#4C7DE0', d2: 'M0 0', c2: '#fff' }];
+const n = this.state.n, i = all[n % 3];
+return { ...i, at: 'translate(0 ' + i.y + ')', seat: 'translate(86 ' + i.top + ') scale(1.4)', cls: n % 2 ? 'b' : 'a', poke: () => this.setState({ n: n + 1 }) };
+}
+}
+</script>
+<script src="mockup.js"></script>
+</body>
+</html>

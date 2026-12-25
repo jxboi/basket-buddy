@@ -1,0 +1,221 @@
+[
+  {
+    "id": "app-shell",
+    "screen": "all",
+    "description": "The app runs on a phone-sized screen with one command",
+    "checks": [
+      "README has working commands to install, run and test",
+      "The page loads with no console errors",
+      "At 390 px and 320 px wide there is no sideways scroll of the page",
+      "On a computer the app sits in a phone frame, with a test control outside it that says prices are samples"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "tip-now",
+    "screen": "opening",
+    "description": "The opening screen gives a price tip straight away",
+    "checks": [
+      "On first load, with no input, it shows \"Psst! Eggs are $7.50 today\" and \"At Giant. Poke me for more\" with an egg in the basket",
+      "Nothing asks for a permission, a sign-up or a photo",
+      "\"Snap my receipt\" is in view at 390×844 and at 320×568",
+      "The gaps above and below the speech bubble are equal"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "poke",
+    "screen": "opening",
+    "description": "Poking the basket brings the next tip",
+    "checks": [
+      "A tap swaps the egg for rice and the words for the rice tip",
+      "A second tap brings milk, and a third brings the egg back",
+      "Tapping quickly never shows a tip with the wrong grocery"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "opening-corners",
+    "screen": "opening",
+    "description": "The jar and the dog lead to the coin jar and the profile",
+    "checks": [
+      "The jar shows 120 and opens the coin jar screen, which can still be empty",
+      "The dog opens the profile screen, which can still be empty",
+      "The dog tilts its head now and then, and the jar stays still"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "camera",
+    "screen": "camera",
+    "description": "\"Snap my receipt\" opens the camera screen",
+    "checks": [
+      "It shows the FairPrice sample receipt with 8 items and the total 51.95 inside white corners",
+      "The browser never asks for the camera",
+      "The cross goes back to the opening screen",
+      "The round button goes to the loading screen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "loading",
+    "screen": "loading",
+    "description": "The receipt runs past the shops while the app checks",
+    "checks": [
+      "\"Checking the shops...\" shows with the receipt running past at least two shops",
+      "It moves on by itself in 3 to 5 seconds",
+      "A tap skips it"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "coins",
+    "screen": "coins",
+    "description": "The receipt earns coins straight after loading",
+    "checks": [
+      "The number counts up and stops at \"+23 coins\", with coins falling into the jar and confetti",
+      "No line explains the number or gives the total in the jar",
+      "Reloading this screen, or going back and forward, adds the 23 coins only once"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "savings",
+    "screen": "savings",
+    "description": "Paid stands next to could pay",
+    "checks": [
+      "It shows \"Same groceries, $6.40 less\", \"$51.95\", \"$45.55\" and \"−$6.40\"",
+      "The heights of the two receipts are in the ratio 45.55 to 51.95, within 1%",
+      "\"See what's cheaper\" opens the items"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "items",
+    "screen": "items",
+    "description": "The items that cost less are listed with their shop",
+    "checks": [
+      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with its shop, saving, old price and new price as in docs/first-slice.md",
+      "The savings add up to the total shown, −$6.40",
+      "Bread, Bananas and Tofu are not listed",
+      "No face, legs or headline, and the back arrow has no background"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "profile-map",
+    "screen": "profile",
+    "description": "The profile shows the shops on a map with the dog",
+    "checks": [
+      "\"Hi, Mei!\", the coins and five shops with their names",
+      "FairPrice, Sheng Siong and Giant are awake. Cold Storage and Don Don Donki are asleep",
+      "The path joins only the shops that are awake",
+      "The coins open the coin jar, and the back arrow goes to the opening screen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "walk-dog",
+    "screen": "profile",
+    "description": "The dog wakes shops and puts them to sleep",
+    "checks": [
+      "Tap Cold Storage: the dog trots there, it wakes, and the path reaches it",
+      "Tap Cold Storage again: it falls asleep and leaves the path",
+      "Drag the dog onto Don Don Donki: it wakes",
+      "Drop the dog on empty grass: he stays there and no shop changes"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "move-shops",
+    "screen": "profile",
+    "description": "Shops can be moved around the map",
+    "checks": [
+      "A dragged shop follows the finger, and the path follows while it moves",
+      "Dropped on another shop, it settles in the nearest free place and covers nothing",
+      "Let go outside the map, it stays inside it",
+      "A drag never wakes a shop or puts it to sleep",
+      "The arrow keys move a shop that has focus"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "awake-compared",
+    "screen": "savings",
+    "description": "Only shops that are awake are compared",
+    "checks": [
+      "With Giant asleep: $4.20 less, could pay $47.75, and three items",
+      "With Sheng Siong asleep: $2.20 less, could pay $49.75, and two items",
+      "Waking them both again brings back $6.40"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "nothing-cheaper",
+    "screen": "savings",
+    "description": "A receipt with nothing cheaper gets a kind answer",
+    "checks": [
+      "With Sheng Siong and Giant asleep it says \"Good shop! Nothing cheaper nearby\", with no empty list",
+      "The receipt still earns 23 coins",
+      "\"Done\" goes to the opening screen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "washing-line",
+    "screen": "coin-jar",
+    "description": "Receipts hang on a line that swipes",
+    "checks": [
+      "On first load eight receipts hang newest first, and their coins add up to 120",
+      "A finger swipe moves the line, a mouse can drag it, and the last receipt can be reached",
+      "A receipt is cut off at the right edge, so it is clear there is more",
+      "Swiping never picks a receipt"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "tap-receipt",
+    "screen": "coin-jar",
+    "description": "Tapping a receipt shows its coins",
+    "checks": [
+      "Tap Giant: coins leap out and drop back in, and the top says \"+19 coins\" and \"Giant, 17 Dec\"",
+      "The top goes back to the total by itself",
+      "Tapping a receipt that is cut off slides it fully into view",
+      "After ten quick taps no coin is left outside the jar"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "done",
+    "screen": "opening",
+    "description": "Finishing a receipt updates the app",
+    "checks": [
+      "\"Done\" goes to the opening screen, and the jar shows 143",
+      "The coin jar shows 143, and its first receipt is FairPrice +23 with today's date",
+      "Snapping again ends at 166"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "kept",
+    "screen": "all",
+    "description": "The app remembers",
+    "checks": [
+      "After a finished receipt, a moved shop and a woken shop, a reload keeps all three",
+      "\"Start over\" puts back 120 coins, eight receipts and the first map"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "accessible",
+    "screen": "all",
+    "description": "The app works for everyone",
+    "checks": [
+      "With reduced motion on, every screen appears finished and nothing loops",
+      "Every button, shop, receipt and character has a spoken label",
+      "Every tap target is at least 44 px",
+      "The whole flow works with the keyboard alone"
+    ],
+    "status": "failing"
+  }
+]

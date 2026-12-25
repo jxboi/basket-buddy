@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin jar</title>
+<meta name="viewport" content="width=390">
+</head>
+<body>
+<template data-mockup>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#4A1030}a:hover{color:#2A0519}
+.coin{position:absolute;left:0;top:0;border-radius:50%;box-sizing:border-box;background:#FFD34E;border:1.500px solid #F2B63B}
+.coin::after{content:"";position:absolute;inset:21%;border-radius:50%;border:3px solid #F2B63B}
+.grab{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.500deg)}}
+@keyframes flap{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}50%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+.slip{animation:sway 3.600s ease-in-out infinite}.s1{animation-delay:-1.300s}.s2{animation-delay:-2.400s}.s3{animation-delay:-.6s}
+.line{scrollbar-width:none;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}.line::-webkit-scrollbar{display:none}
+.on{animation:flap .6s ease-out}
+@media (prefers-reduced-motion:reduce){.slip{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #FFC2D4; color: #4A1030; font-family: 'Fredoka', sans-serif; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #FF9DB9"></div>
+<div aria-live="polite" style="position: absolute; left: 22px; right: 22px; top: 88px; text-align: center"><h1 style="margin: 0; font-size: 50px; line-height: 1; font-weight: 700">{{ big }}</h1><div style="margin-top: 10px; font-size: 21px; line-height: 1.2; font-weight: 500">{{ small }}</div></div>
+<div aria-hidden="true" style="position: absolute; left: 90px; top: 686px; width: 210px; height: 20px; border-radius: 50%; background: #4A1030; opacity: .15"></div>
+<svg aria-hidden="true" width="264" height="308" viewBox="0 0 240 280" fill="none" style="position: absolute; left: 63px; top: 402px; overflow: visible"><rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2"></rect><rect x="20" y="54" width="200" height="214" rx="54" fill="#FFFFFF"></rect></svg>
+<div aria-hidden="true" style="position: absolute; left: 63px; top: 402px"><sc-for list="{{ coins }}" as="c" hint-placeholder-count="0"><div class="coin" style="width: {{ c.d }}; height: {{ c.d }}; transform: {{ c.t }}"></div></sc-for></div>
+<svg aria-hidden="true" width="264" height="308" viewBox="0 0 240 280" fill="none" style="position: absolute; left: 63px; top: 402px; overflow: visible"><ellipse cx="90" cy="98" rx="8.500" ry="11.500" fill="#4A1030"></ellipse><ellipse cx="150" cy="98" rx="8.500" ry="11.500" fill="#4A1030"></ellipse><circle cx="92.500" cy="93.500" r="3.300" fill="#FFFFFF"></circle><circle cx="152.500" cy="93.500" r="3.300" fill="#FFFFFF"></circle><path d="M107 111Q120 134 133 111Z" fill="#4A1030" opacity="{{ smile }}"></path><ellipse cx="120" cy="117" rx="9" ry="10" fill="#4A1030" opacity="{{ wow }}"></ellipse></svg>
+<div class="line" onPointerDown="{{ pull }}" style="position: absolute; left: 0; top: 186px; width: 390px; height: 160px; overflow-x: auto; overflow-y: hidden; cursor: grab">
+<div style="position: relative; width: {{ wide }}; height: 160px; overflow: hidden">
+<svg aria-hidden="true" width="{{ wideN }}" height="60" fill="none" style="position: absolute; left: 0; top: 0"><path d="{{ rope }}" stroke="#4A1030" stroke-width="3" stroke-linecap="round"></path></svg>
+<sc-for list="{{ slips }}" as="s" hint-placeholder-count="4">
+<button type="button" class="{{ s.cls }}" onClick="{{ s.tap }}" aria-label="{{ s.label }}" style="position: absolute; left: {{ s.x }}; top: {{ s.y }}; width: 78px; height: 116px; padding: 0; border: 0; background: transparent; color: #4A1030; font: 600 15px/1.05 'Fredoka', sans-serif; transform-origin: 50% 6px; cursor: pointer"><svg aria-hidden="true" width="78" height="116" viewBox="0 0 78 116" fill="none" style="position: absolute; left: 0; top: 0"><path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill="{{ s.fill }}"></path><rect x="33" y="0" width="12" height="24" rx="4" fill="#F2455B"></rect></svg><span style="position: absolute; left: 5px; right: 5px; top: 28px; height: 34px; display: flex; align-items: center; justify-content: center; text-align: center">{{ s.name }}</span><span style="position: absolute; left: 0; right: 0; top: 66px; text-align: center; font-size: 23px; line-height: 1; font-weight: 700">{{ s.plus }}</span></button>
+</sc-for></div>
+</div>
+
+<a href="1-open.html" aria-label="Back" style="position: absolute; z-index: 1; left: 22px; top: 42px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A1030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+// Coins are real little discs: they fall, roll and bump into each other inside the jar
+class Coins {
+constructor(box, count, r) {
+this.box = box; this.r = r;
+this.list = Array.from({ length: count }, (_, i) => { const x = box.x + r + 4 + (i * 41) % (box.w - 2 * r - 8), y = box.y + box.h - r - Math.floor(i / 5) * r * 2; return { x, y, px: x, py: y, a: i * 50 }; });
+for (let i = 0; i < 420; i++) this.step(i < 240 ? Math.sin(i / 8) * 0.35 : 0, 0.5);
+}
+hold(c) {
+const { x, y, w, h, R, open } = this.box, r = this.r;
+if (c.x < x + r) c.x = x + r;
+if (c.x > x + w - r) c.x = x + w - r;
+if (c.y > y + h - r) c.y = y + h - r;
+if (!open && c.y < y + r) c.y = y + r;
+const cx = Math.max(x + R, Math.min(x + w - R, c.x)), low = y + h - R, high = y + R;
+const cy = c.y > low ? low : !open && c.y < high ? high : c.y;
+const dx = c.x - cx, dy = c.y - cy, d = Math.hypot(dx, dy);
+if (d > R - r && d > 0 && dx && dy) { c.x = cx + dx / d * (R - r); c.y = cy + dy / d * (R - r); }
+}
+step(gx, gy) {
+let fast = 0;
+for (const c of this.list) {
+let vx = (c.x - c.px) * 0.988, vy = (c.y - c.py) * 0.988;
+const v = Math.hypot(vx, vy); if (v > 14) { vx *= 14 / v; vy *= 14 / v; }
+c.px = c.x; c.py = c.y; c.x += vx + gx; c.y += vy + gy; c.a += vx * 2.2;
+}
+for (let k = 0; k < 7; k++) {
+for (let i = 0; i < this.list.length; i++) for (let j = i + 1; j < this.list.length; j++) {
+const a = this.list[i], b = this.list[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, m = this.r * 2 - d;
+if (m > 0) { const ux = dx / d * m / 2, uy = dy / d * m / 2; a.x -= ux; a.y -= uy; b.x += ux; b.y += uy; }
+}
+for (const c of this.list) this.hold(c);
+}
+for (const c of this.list) {
+const v = Math.hypot(c.x - c.px, c.y - c.py);
+if (v < 0.22) { c.px += (c.x - c.px) * 0.6; c.py += (c.y - c.py) * 0.6; }
+fast = Math.max(fast, v);
+}
+return fast;
+}
+view() { const r = this.r; return this.list.map(c => ({ d: r * 2 + 'px', t: `translate(${(c.x - r).toFixed(1)}px,${(c.y - r).toFixed(1)}px) rotate(${c.a.toFixed(0)}deg)` })); }
+}
+// Newest first; the last number is how many coins leap out
+const SLIPS = [['FairPrice', 28, '22 Dec', 6], ['Giant', 19, '17 Dec', 4], ['Sheng Siong', 23, '12 Dec', 5], ['FairPrice', 11, '6 Dec', 2], ['Cold Storage', 8, '29 Nov', 2], ['Sheng Siong', 14, '22 Nov', 3], ['Giant', 6, '15 Nov', 1], ['FairPrice', 11, '8 Nov', 2]];
+const GAP = 100, WIDE = 22 + SLIPS.length * GAP;
+const sag = x => 25 - 7 * Math.cos((x - 10) / 200 * Math.PI);
+const ROPE = 'M' + Array.from({ length: WIDE / 10 + 3 }, (_, i) => `${i * 10 - 10} ${sag(i * 10 - 10).toFixed(1)}`).join('L');
+class Component extends DCLogic {
+state = { tick: 0, on: null };
+coins = new Coins({ x: 33, y: 70, w: 198, h: 214, R: 49, open: true }, 24, 16);
+still = 0;
+componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); if (this.stop) this.stop(); }
+run() { this.still = 0; if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(t => this.frame(t)); } }
+frame(t) {
+const steps = this.last ? Math.min(3, Math.max(0, Math.floor((t - this.last) / 16.4))) : 1;
+if (steps) this.last = this.last && steps < 3 ? this.last + steps * 16.67 : t;
+for (let i = 0; i < steps * 2; i++) this.still = this.coins.step(0, 0.2) < 0.25 ? this.still + 1 : 0;
+this.setState({ tick: this.state.tick + 1 });
+this.raf = this.still > 60 ? 0 : requestAnimationFrame(n => this.frame(n));
+}
+// The coins this receipt earned leap out of the jar and drop back in
+tap(i, e) {
+if (this.moved) return;
+clearTimeout(this.timer);
+// Slide a half-hidden receipt fully into view
+const line = e.currentTarget.closest('.line'), x = 22 + i * GAP;
+const to = x < line.scrollLeft + 12 ? x - 22 : x + 78 > line.scrollLeft + 378 ? x + 78 - 368 : line.scrollLeft;
+if (to !== line.scrollLeft) line.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+this.setState({ on: i });
+[...this.coins.list].sort((a, b) => a.y - b.y).slice(0, SLIPS[i][3]).forEach((c, k) => { c.px = c.x - (k % 2 ? 1 : -1) * (0.4 + k * 0.15); c.py = c.y + 9.2 + (k % 4) * 0.7; });
+this.run();
+this.timer = setTimeout(() => this.setState({ on: null }), 2600);
+}
+// Fingers swipe the line by themselves; this lets a mouse pull it too
+pull(e) {
+this.moved = false;
+if (e.pointerType !== 'mouse' || e.button > 0 || this.stop) return;
+const line = e.currentTarget, sx = e.clientX, from = line.scrollLeft, zoom = line.getBoundingClientRect().width / line.offsetWidth || 1;
+let last = sx, speed = 0;
+const move = ev => {
+if (!this.moved && Math.abs(ev.clientX - sx) < 6) return;
+this.moved = true; speed = (ev.clientX - last) / zoom; last = ev.clientX;
+line.scrollLeft = from - (ev.clientX - sx) / zoom;
+};
+const up = () => {
+this.stop();
+const glide = () => { if (Math.abs(speed) < 0.5 || this.stop) return; line.scrollLeft -= speed; speed *= 0.93; requestAnimationFrame(glide); };
+glide();
+setTimeout(() => { this.moved = false; }, 0);
+};
+this.stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); this.stop = null; };
+window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+}
+renderVals() {
+const on = this.state.on, s = SLIPS[on];
+return { wide: WIDE + 'px', wideN: WIDE, rope: ROPE, pull: e => this.pull(e), coins: this.coins.view(), big: s ? `+${s[1]} coins` : '120 coins', small: s ? `${s[0]}, ${s[2]}` : '', smile: s ? 0 : 1, wow: s ? 1 : 0,
+slips: SLIPS.map(([name, n, day], i) => ({ name, plus: '+' + n, label: `${name}, ${day}, ${n} coins`, x: 22 + i * GAP + 'px', y: (sag(61 + i * GAP) - 9).toFixed(1) + 'px', fill: on === i ? '#FFD34E' : '#FFFFFF', cls: on === i ? 'slip on' : 'slip s' + i % 4, tap: e => this.tap(i, e) })) };
+}
+}
+</script>
+<script src="mockup.js"></script>
+</body>
+</html>
