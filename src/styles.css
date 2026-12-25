@@ -103,6 +103,26 @@ h2 {
   border-radius: 24px;
   font-weight: 600;
 }
+.test-control h3 {
+  margin: 20px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.test-control div {
+  display: grid;
+  gap: 8px;
+  justify-content: center;
+}
+.test-control div button {
+  margin: 0;
+  padding: 0 12px;
+  border-color: #d9b7c2;
+  white-space: nowrap;
+}
+.test-control div button[aria-pressed='true'] {
+  border-color: var(--plum);
+  background: var(--yellow);
+}
 @media (min-width: 640px) and (min-height: 520px) {
   body {
     background: #fff4da;
@@ -127,6 +147,9 @@ h2 {
     padding: 0;
     background: none;
     text-align: left;
+  }
+  .test-control div {
+    justify-content: stretch;
   }
 }
 
@@ -585,6 +608,28 @@ h2 {
   width: calc(54 * var(--u));
   height: calc(63 * var(--u));
   max-height: 88%;
+}
+/* Six and a half items show, so the cut one says there is more */
+.list.long,
+.long ul {
+  flex: 1 1 0;
+}
+.long ul {
+  display: block;
+  container-type: size;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.long ul::-webkit-scrollbar {
+  display: none;
+}
+.long li {
+  height: calc(100cqh / 6.5);
+  min-height: 0;
+}
+.long ul:focus-visible {
+  outline-offset: -3px;
 }
 .list b {
   display: block;

@@ -13,7 +13,7 @@ const Face = ({ y }: { y: number }) => (
   </g>
 );
 
-const SMALL: Partial<Record<GroceryId, ReactNode>> = {
+const SMALL: Record<GroceryId, ReactNode> = {
   rice: (
     <>
       <path d="M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z" fill="#FFF4DA" />
@@ -51,6 +51,118 @@ const SMALL: Partial<Record<GroceryId, ReactNode>> = {
       <path d="M22 28Q60 10 98 28Q60 46 22 28Z" fill="#E8B95B" />
       <path d="M22 110Q60 122 98 110V120Q60 132 22 120Z" fill="#2F9E6A" />
       <Face y={68} />
+    </>
+  ),
+  bread: (
+    <>
+      <path d="M26 66C6 58 8 24 38 24H82C112 24 114 58 94 66V126Q94 134 86 134H34Q26 134 26 126Z" fill="#C97B45" />
+      <path d="M35 60C20 54 22 33 40 33H80C98 33 100 54 85 60V125H35Z" fill="#FFF0D2" />
+      <Face y={78} />
+    </>
+  ),
+  bananas: (
+    <>
+      <path d="M26 20L40 16C40 62 66 92 108 94Q114 100 108 106C56 132 10 86 26 20Z" fill="#FFF3A6" />
+      <path d="M26 20L24 8H38L40 16Z" fill="#6B3420" />
+      <path d="M108 94Q114 100 108 106L100 108L100 94Z" fill="#6B3420" />
+      <g transform="translate(-7 0)"><Face y={84} /></g>
+    </>
+  ),
+  tofu: (
+    <>
+      <path d="M8 66L26 46H112L94 66Z" fill="#FFFFFF" />
+      <path d="M94 66L112 46V112L94 134Z" fill="#E9DCC6" />
+      <path d="M8 66H94V134H8Z" fill="#FFF8EA" />
+      <g transform="translate(-9 0)"><Face y={92} /></g>
+    </>
+  ),
+  oil: (
+    <>
+      <path d="M44 22H64V40Q98 48 98 74V128Q98 136 90 136H30Q22 136 22 128V74Q22 48 44 40Z" fill="#F09A3E" />
+      <path d="M72 58Q86 62 86 76V88H76V76Q76 70 70 68Z" fill="#FFD34E" />
+      <rect x="40" y="6" width="28" height="18" rx="5" fill="#E8533F" />
+      <path d="M22 96H98V124H22Z" fill="#FFF4DA" />
+      <g transform="translate(-6 0)"><Face y={76} /></g>
+    </>
+  ),
+  noodles: (
+    <>
+      <path d="M12 34L20 28L28 34L36 28L44 34L52 28L60 34L68 28L76 34L84 28L92 34L100 28L108 34V130L100 136L92 130L84 136L76 130L68 136L60 130L52 136L44 130L36 136L28 130L20 136L12 130Z" fill="#E8533F" />
+      <ellipse cx="60" cy="80" rx="38" ry="34" fill="#FFF4DA" />
+      <path d="M36 108q6 -8 12 0t12 0t12 0t12 0" stroke="#E8B95B" strokeWidth="5" strokeLinecap="round" />
+      <Face y={74} />
+    </>
+  ),
+  chicken: (
+    <>
+      <path d="M60 92V122" stroke="#FFFFFF" strokeWidth="14" strokeLinecap="round" />
+      <circle cx="51" cy="126" r="10" fill="#FFFFFF" />
+      <circle cx="69" cy="126" r="10" fill="#FFFFFF" />
+      <path d="M58 8C90 6 112 34 106 62C102 84 80 90 72 104H48C42 90 18 82 14 60C9 32 28 10 58 8Z" fill="#C97B45" />
+      <path d="M30 38Q36 24 50 21" stroke="#E3A06C" strokeWidth="7" strokeLinecap="round" />
+      <Face y={56} />
+    </>
+  ),
+  apples: (
+    <>
+      <path d="M60 44Q58 26 66 14" stroke="#6B3420" strokeWidth="7" strokeLinecap="round" />
+      <path d="M68 28Q78 10 98 16Q92 36 68 28Z" fill="#2F9E6A" />
+      <path d="M60 44C76 32 110 38 108 78C106 112 84 136 60 130C36 136 14 112 12 78C10 38 44 32 60 44Z" fill="#F2455B" />
+      <Face y={82} />
+    </>
+  ),
+  carrots: (
+    <>
+      <path d="M60 40Q30 26 34 6Q54 8 60 30Q60 8 72 2Q82 14 66 34Q80 14 96 18Q94 36 60 40Z" fill="#2F9E6A" />
+      <path d="M60 32C92 30 100 46 92 70C84 98 72 136 60 136C48 136 36 98 28 70C20 46 28 30 60 32Z" fill="#F07F2E" />
+      <path d="M46 100H60M62 114H72" stroke="#C95F1B" strokeWidth="4" strokeLinecap="round" />
+      <Face y={60} />
+    </>
+  ),
+  soy: (
+    <>
+      <path d="M48 24H72V44Q92 54 92 74V128Q92 136 84 136H36Q28 136 28 128V74Q28 54 48 44Z" fill="#6B3420" />
+      <rect x="44" y="6" width="32" height="20" rx="5" fill="#E8533F" />
+      <rect x="28" y="70" width="64" height="48" fill="#FFF4DA" />
+      <Face y={86} />
+    </>
+  ),
+  rolls: (
+    <>
+      <rect x="28" y="14" width="64" height="56" rx="10" fill="#E6ECF8" />
+      <ellipse cx="60" cy="24" rx="32" ry="12" fill="#FFFFFF" />
+      <ellipse cx="60" cy="24" rx="11" ry="4.5" fill="#C99B6A" />
+      <rect x="4" y="74" width="54" height="60" rx="10" fill="#FFFFFF" />
+      <rect x="62" y="74" width="54" height="60" rx="10" fill="#FFFFFF" />
+      <path d="M58 82V126M62 82V126" stroke="#D3DCEE" strokeWidth="3" />
+      <Face y={98} />
+    </>
+  ),
+  detergent: (
+    <>
+      <path d="M36 26H62V38H84Q106 38 106 62V128Q106 136 98 136H22Q14 136 14 128V62Q14 44 36 38Z" fill="#8E6BD8" />
+      <rect x="32" y="6" width="34" height="22" rx="5" fill="#FFFFFF" />
+      <path d="M76 52H86Q92 52 92 60V74H76Z" fill="#FFD34E" />
+      <path d="M14 108H106V128Q106 136 98 136H22Q14 136 14 128Z" fill="#6A49B0" />
+      <g transform="translate(-10 0)"><Face y={78} /></g>
+    </>
+  ),
+  yogurt: (
+    <>
+      <path d="M22 58H98L88 130Q87 136 80 136H40Q33 136 32 130Z" fill="#FFFFFF" />
+      <path d="M12 46H108V54Q108 60 102 60H18Q12 60 12 54Z" fill="#6FA8F5" />
+      <path d="M92 46L112 34L108 48Z" fill="#4C7DE0" />
+      <path d="M28 104H92L88 130Q87 136 80 136H40Q33 136 32 130Z" fill="#FF9DB9" />
+      <Face y={78} />
+    </>
+  ),
+  cheese: (
+    <>
+      <path d="M6 72L88 30Q114 44 114 72Z" fill="#FFE9A8" />
+      <path d="M6 72H114V130H6Z" fill="#F6B042" />
+      <circle cx="96" cy="112" r="9" fill="#DB9022" />
+      <circle cx="22" cy="86" r="6" fill="#DB9022" />
+      <Face y={92} />
     </>
   ),
 };

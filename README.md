@@ -11,9 +11,9 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. On a computer the app sits in a phone frame, with a "Start over" button beside it.
+Open the address it prints. On a computer the app sits in a phone frame, with a test control beside it: pick which sample receipt to snap, or start over.
 
-To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. "Start over" is below the app, one scroll down.
+To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. The test control is below the app, one scroll down.
 
 ## Test it
 

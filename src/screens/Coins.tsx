@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react';
-import { SAMPLE_RECEIPT } from '../data';
 import { calm } from '../motion';
 import { go } from '../router';
 import { coinsFor } from '../savings';
-import { earn, update } from '../store';
+import { earn, tripReceipt, update, useApp } from '../store';
 import { MainButton, Screen } from './Screen';
-
-const COINS = coinsFor(SAMPLE_RECEIPT);
 
 // Where each piece lands: left, top, turn. They all burst out of the jar at 188, 385.
 const CONFETTI: [number, number, number][] = [
@@ -23,16 +20,17 @@ const Coin = ({ x, y, r }: { x: number; y: number; r: number }) => (
 );
 
 export function Coins() {
-  const [n, setN] = useState(() => (calm() ? COINS : 0));
+  const coins = coinsFor(tripReceipt(useApp()));
+  const [n, setN] = useState(() => (calm() ? coins : 0));
   useEffect(() => update(earn), []);
   useEffect(() => {
-    if (n >= COINS) return;
+    if (n >= coins) return;
     const timer = setTimeout(() => setN(n + 1), 55);
     return () => clearTimeout(timer);
-  }, [n]);
+  }, [n, coins]);
   return (
     <Screen name="coins floor" label="Your coins">
-      <h1 aria-label={`+${COINS} coins`}>+{n} coins</h1>
+      <h1 aria-label={`+${coins} coins`}>+{n} coins</h1>
       <svg role="img" aria-label="Coins falling into your jar" viewBox="0 230 390 450" fill="none">
         {CONFETTI.map(([x, y, turn], i) => (
           <g key={i} className="confetti" style={{ '--dx': `${188 - x}px`, '--dy': `${385 - y}px` } as React.CSSProperties}>

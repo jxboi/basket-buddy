@@ -24,12 +24,16 @@ async function swipe(page: Page, from: { x: number; y: number }, to: { x: number
 async function toCoins(page: Page) {
   await page.waitForTimeout(260); // The app ignores the second half of a double tap
   await main(page, 'Snap my receipt').tap();
+  await takePhoto(page);
+  await heading(page, '+23 coins');
+}
+async function takePhoto(page: Page) {
   await page.waitForTimeout(260);
   await page.getByRole('button', { name: 'Take photo' }).tap();
   await page.waitForTimeout(260);
   await page.getByRole('button', { name: 'Skip to the result' }).tap();
-  await heading(page, '+23 coins');
 }
+const choose = (page: Page, name: string) => page.locator('.test-control').getByRole('button', { name }).tap();
 async function toSavings(page: Page) {
   await toCoins(page);
   await main(page, 'See my savings').tap();
@@ -345,6 +349,95 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
   await expect(shopButton(page, 'Cold Storage')).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('choose-receipt: only the next photo changes', async ({ page }) => {
+  const chosen = page.locator('.test-control [aria-pressed=true]');
+  await expect(page.locator('.test-control [aria-pressed]')).toHaveText(['FairPrice, 8 items', 'Sheng Siong, 3 items', 'Giant, 17 items', 'Cold Storage, 6 items']);
+  await expect(chosen).toHaveText('FairPrice, 8 items');
+  await toSavings(page);
+  await heading(page, 'Same groceries,$6.40 less');
+  await choose(page, 'Giant');
+  await expect(page.locator('.paper-photo')).toContainText('Giant');
+  await page.goBack();
+  await heading(page, 'Same groceries,$6.40 less');
+  await page.reload();
+  await heading(page, 'Same groceries,$6.40 less');
+  await expect(chosen).toHaveText('Giant, 17 items');
+  await main(page, 'Start over').tap();
+  await expect(chosen).toHaveText('FairPrice, 8 items');
+});
+
+// As in docs/more-receipts.md
+for (const r of [
+  { name: 'Sheng Siong', count: 3, coins: 6, paid: '13.75', could: '13.50', saving: '0.25', items: ['Apples'] },
+  {
+    name: 'Giant', count: 17, coins: 47, paid: '108.45', could: '98.75', saving: '9.70',
+    items: ['Toilet rolls', 'Yogurt', 'Apples', 'Bread', 'Rice', 'Kopi', 'Milk', 'Cooking oil', 'Chicken', 'Cheese', 'Noodles', 'Carrots'],
+  },
+  { name: 'Cold Storage', count: 6, coins: 12, paid: '47.50', could: '36.10', saving: '11.40', items: ['Apples', 'Tofu', 'Chicken', 'Cooking oil', 'Cheese', 'Detergent'] },
+]) {
+  test(`any-length, own-coins, any-saving, any-items: ${r.name}`, async ({ page }) => {
+    await choose(page, r.name);
+    await expect(page.locator('.paper-photo g[transform^="translate"]')).toHaveCount(r.count);
+    await expect(page.locator('.paper-photo')).toContainText(`Total${r.paid}`);
+    const inside = await page.locator('.view').evaluate(view => {
+      const corners = view.querySelector('path')!.getBoundingClientRect();
+      const paper = view.querySelector('.paper-photo rect')!.getBoundingClientRect();
+      return paper.top > corners.top && paper.bottom < corners.bottom && paper.left > corners.left && paper.right < corners.right;
+    });
+    expect(inside).toBe(true);
+
+    await takePhoto(page);
+    await heading(page, `+${r.coins} coins`);
+    await main(page, 'See my savings').tap();
+    await heading(page, `Same groceries,$${r.saving} less`);
+    for (const text of [`$${r.paid}`, `$${r.could}`, `−$${r.saving}`]) await expect(page.getByText(text, { exact: true })).toBeVisible();
+    const [paid, could] = await page.locator('.savings .paper').evaluateAll(all => all.map(p => {
+      const { width, height } = (p as SVGGraphicsElement).getBBox();
+      return { width, height };
+    }));
+    expect(could!.height / paid!.height / (Number(r.could) / Number(r.paid))).toBeCloseTo(1, 2);
+    const wide = await page.getByText(`$${r.paid}`, { exact: true }).evaluate(t => (t as unknown as SVGGraphicsElement).getBBox().width);
+    expect(wide).toBeLessThan(paid!.width - 16);
+
+    await page.waitForTimeout(260);
+    await main(page, "See what's cheaper").tap();
+    await expect(page.locator('.what b')).toHaveText(r.items);
+    await expect(page.locator('.total')).toHaveText(`All together−$${r.saving}${r.paid}${r.could}`);
+    await expect(page.locator('.total')).toBeInViewport({ ratio: 1 });
+    await expect(main(page, 'Done')).toBeInViewport({ ratio: 1 });
+    await page.goto('/#/jar');
+    await expect(page.locator('.slip').first()).toHaveAccessibleName(new RegExp(`^${r.name}, .*, ${r.coins} coins$`));
+  });
+}
+
+test('any-items: a long list scrolls by finger and by keyboard', async ({ page }) => {
+  await choose(page, 'Giant');
+  await takePhoto(page);
+  await page.waitForTimeout(300); // A tap during the fade makes Playwright scroll the page
+  await main(page, 'See my savings').tap();
+  await page.waitForTimeout(260);
+  await main(page, "See what's cheaper").tap();
+  await page.waitForTimeout(700);
+  const list = page.getByRole('list');
+  const rows = page.getByRole('listitem');
+  const box = (await list.boundingBox())!;
+  const cut = (await rows.nth(6).boundingBox())!;
+  expect(cut.y).toBeLessThan(box.y + box.height - 15);
+  expect(cut.y + cut.height).toBeGreaterThan(box.y + box.height + 15);
+  const x = box.x + box.width / 2;
+  for (let i = 0; i < 4; i++) {
+    await swipe(page, { x, y: box.y + box.height - 20 }, { x, y: box.y + 20 });
+    await page.waitForTimeout(150);
+  }
+  await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
+  await expect(main(page, 'Done')).toBeInViewport({ ratio: 1 });
+  await list.focus();
+  await page.keyboard.press('Home');
+  await expect(rows.first()).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press('End');
+  await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
+});
+
 test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toSavings(page);
@@ -361,7 +454,7 @@ test('accessible: labels, sizes, reduced motion', async ({ page }) => {
 
 test('accessible: the whole flow by keyboard', async ({ page }) => {
   const press = async (name: string | RegExp) => {
-    const target = page.getByRole('button', { name });
+    const target = page.locator('.phone').getByRole('button', { name });
     for (let i = 0; i < 20 && !(await target.evaluate(b => b === document.activeElement)); i++) await page.keyboard.press('Tab');
     await expect(target).toBeFocused();
     await page.keyboard.press('Enter');
