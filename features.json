@@ -9,7 +9,7 @@
       "At 390 px and 320 px wide there is no sideways scroll of the page",
       "On a computer the app sits in a phone frame, with a test control outside it that says prices are samples"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tip-now",
@@ -21,7 +21,7 @@
       "\"Snap my receipt\" is in view at 390×844 and at 320×568",
       "The gaps above and below the speech bubble are equal"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "poke",
@@ -32,7 +32,7 @@
       "A second tap brings milk, and a third brings the egg back",
       "Tapping quickly never shows a tip with the wrong grocery"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "opening-corners",
@@ -43,7 +43,7 @@
       "The dog opens the profile screen, which can still be empty",
       "The dog tilts its head now and then, and the jar stays still"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "camera",
@@ -55,7 +55,7 @@
       "The cross goes back to the opening screen",
       "The round button goes to the loading screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "loading",
@@ -66,7 +66,7 @@
       "It moves on by itself in 3 to 5 seconds",
       "A tap skips it"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "coins",
@@ -77,7 +77,7 @@
       "No line explains the number or gives the total in the jar",
       "Reloading this screen, or going back and forward, adds the 23 coins only once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "savings",
@@ -88,7 +88,7 @@
       "The heights of the two receipts are in the ratio 45.55 to 51.95, within 1%",
       "\"See what's cheaper\" opens the items"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "items",
@@ -100,7 +100,7 @@
       "Bread, Bananas and Tofu are not listed",
       "No face, legs or headline, and the back arrow has no background"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "profile-map",
@@ -112,7 +112,7 @@
       "The path joins only the shops that are awake",
       "The coins open the coin jar, and the back arrow goes to the opening screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "walk-dog",
@@ -124,7 +124,7 @@
       "Drag the dog onto Don Don Donki: it wakes",
       "Drop the dog on empty grass: he stays there and no shop changes"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "move-shops",
@@ -148,7 +148,7 @@
       "With Sheng Siong asleep: $2.20 less, could pay $49.75, and two items",
       "Waking them both again brings back $6.40"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nothing-cheaper",
@@ -159,7 +159,7 @@
       "The receipt still earns 23 coins",
       "\"Done\" goes to the opening screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "washing-line",
@@ -171,7 +171,7 @@
       "A receipt is cut off at the right edge, so it is clear there is more",
       "Swiping never picks a receipt"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tap-receipt",
@@ -183,7 +183,7 @@
       "Tapping a receipt that is cut off slides it fully into view",
       "After ten quick taps no coin is left outside the jar"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "done",
@@ -194,7 +194,7 @@
       "The coin jar shows 143, and its first receipt is FairPrice +23 with today's date",
       "Snapping again ends at 166"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "kept",
@@ -204,7 +204,7 @@
       "After a finished receipt, a moved shop and a woken shop, a reload keeps all three",
       "\"Start over\" puts back 120 coins, eight receipts and the first map"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
@@ -216,6 +216,6 @@
       "Every tap target is at least 44 px",
       "The whole flow works with the keyboard alone"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
