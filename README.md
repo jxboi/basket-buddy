@@ -2,8 +2,32 @@
 
 Snap a supermarket receipt and see what the same groceries could have cost at another shop. Early prototype. Every price, coin and date is an invented sample. Not affiliated with any supermarket.
 
-There is no app to run yet, and the build is on hold. The first feature adds the app and the commands to run and test it.
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the address it prints. On a computer the app sits in a phone frame, with a "Start over" button beside it.
+
+To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. "Start over" is below the app, one scroll down.
+
+## Test it
+
+```sh
+npm test                          # the sums, the map and the coins
+npx playwright install chromium   # once, to get a browser
+npm run e2e                       # every feature, by touch, at 390×844 and 320×568
+npm run build                     # type check, and build into dist/
+```
+
+`npm run e2e` builds the app and serves it on port 4173. If something is already running there, it tests that instead.
+
+When you script taps yourself, wait a quarter of a second after a new screen appears. The app ignores quicker ones, because they are usually the second half of a double tap.
 
 ## Try the mock-ups
 
-Download this repo and open `docs/mockups/play/1-open.html` in a browser. Tap through from there: the red button starts the receipt, the jar opens the coins, and the dog opens the profile.
+The approved screens are also there as loose pages. Open `docs/mockups/play/1-open.html` in a browser and tap through from there.

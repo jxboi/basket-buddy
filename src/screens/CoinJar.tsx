@@ -1,0 +1,214 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Press } from 'react';
+import { COIN, CoinPile, discsFor, leapsFor } from '../coinPhysics';
+import { shop } from '../data';
+import { useDrag } from '../drag';
+import { calm } from '../motion';
+import { shortDate, totalCoins, useApp } from '../store';
+import { BackArrow, Screen } from './Screen';
+
+const EDGE = 22;
+const SLIP = 78;
+const SHOWN = 2600;
+
+/** The height of the washing line, in design pixels. */
+const sag = (x: number) => 25 - 7 * Math.cos(((x - 10) / 200) * Math.PI);
+
+/** About 100 between receipts, adjusted so that the right edge always cuts one off. */
+const spacing = (width: number) => {
+  const room = width - EDGE - 68;
+  return room / Math.round(room / 100);
+};
+
+export function CoinJar() {
+  const state = useApp();
+  const total = totalCoins(state);
+  const [picked, setPicked] = useState<{ index: number; time: number } | null>(null);
+  const receipt = picked && state.receipts[picked.index];
+  const throwCoins = useRef<(count: number) => void>(() => {});
+
+  useEffect(() => {
+    if (!picked) return;
+    const timer = setTimeout(() => setPicked(null), SHOWN);
+    return () => clearTimeout(timer);
+  }, [picked]);
+
+  const pick = (index: number) => {
+    setPicked({ index, time: performance.now() });
+    if (!calm()) throwCoins.current(leapsFor(state.receipts[index]!.coins));
+  };
+
+  return (
+    <Screen name="jar floor" label="Coin jar">
+      <BackArrow home="" />
+      <div className="count" aria-live="polite">
+        <h1>{receipt ? `+${receipt.coins}` : total} coins</h1>
+        <p>{receipt && `${shop(receipt.shop).name}, ${shortDate(receipt.date)}`}</p>
+      </div>
+      <WashingLine picked={picked} onPick={pick} />
+      <Jar key={total} total={total} surprised={receipt !== null} throwRef={throwCoins} />
+    </Screen>
+  );
+}
+
+function WashingLine({ picked, onPick }: { picked: { index: number; time: number } | null; onPick(index: number): void }) {
+  const { receipts } = useApp();
+  const line = useRef<HTMLDivElement>(null);
+  const drag = useDrag();
+  const [width, setWidth] = useState(390);
+  const unit = useRef(1);
+  useLayoutEffect(() => {
+    const el = line.current!;
+    const measure = () => {
+      unit.current = parseFloat(getComputedStyle(el).getPropertyValue('--u')) || 1;
+      setWidth(el.clientWidth / unit.current);
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  const gap = spacing(width);
+  const long = Math.max(width, EDGE + receipts.length * gap);
+  const rope = Array.from({ length: Math.ceil(long / 10) + 3 }, (_, i) => `${i * 10 - 10} ${sag(i * 10 - 10).toFixed(1)}`);
+
+  // Fingers swipe the line by themselves. This lets a mouse pull it too.
+  const glide = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(glide.current), []);
+  const pull = (e: Press<HTMLElement>) => {
+    cancelAnimationFrame(glide.current);
+    if (e.pointerType !== 'mouse') return;
+    const el = e.currentTarget;
+    const from = el.scrollLeft;
+    let last = 0;
+    let speed = 0;
+    drag.start(e, {
+      onMove(dx) {
+        speed = dx - last;
+        last = dx;
+        el.scrollLeft = from - dx;
+      },
+      onEnd() {
+        if (calm()) return;
+        const roll = () => {
+          if (Math.abs(speed) < 0.5) return;
+          el.scrollLeft -= speed;
+          speed *= 0.93;
+          glide.current = requestAnimationFrame(roll);
+        };
+        roll();
+      },
+    });
+  };
+
+  const tap = (index: number) => (e: MouseEvent) => {
+    if (drag.isEcho()) return;
+    // Slide a receipt that is cut off fully into view
+    const el = line.current!;
+    const slip = e.currentTarget as HTMLElement;
+    const edge = EDGE * unit.current;
+    const left = slip.offsetLeft;
+    const right = left + slip.offsetWidth;
+    const hidden = left < el.scrollLeft + edge / 2 || right > el.scrollLeft + el.clientWidth - edge / 2;
+    if (hidden) {
+      const to = left < el.scrollLeft + edge / 2 ? left - edge : right + edge - el.clientWidth;
+      el.scrollTo({ left: to, behavior: calm() ? 'instant' : 'smooth' });
+    }
+    onPick(index);
+  };
+
+  return (
+    <div ref={line} className="line" role="group" aria-label="Your receipts, newest first" onPointerDown={pull}>
+      <div style={{ width: `calc(${long} * var(--u))` }}>
+        <svg className="rope" aria-hidden="true" viewBox={`0 0 ${long} 60`} fill="none">
+          <path d={`M${rope.join('L')}`} stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />
+        </svg>
+        {receipts.map((r, i) => {
+          const x = EDGE + i * gap;
+          const on = picked?.index === i;
+          return (
+            <button
+              key={r.id} type="button" className="slip" onClick={tap(i)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
+              style={{ '--x': x, '--y': (sag(x + SLIP / 2) - 9).toFixed(1), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
+            >
+              <span key={on ? picked.time : 'still'} className={on ? 'paper on' : 'paper'}>
+                <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
+                  <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill={on ? '#FFD34E' : '#FFFFFF'} />
+                  <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
+                </svg>
+                <span className="from">{shop(r.shop).name}</span>
+                <b>+{r.coins}</b>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+interface JarProps {
+  total: number;
+  surprised: boolean;
+  throwRef: React.RefObject<(count: number) => void>;
+}
+
+function Jar({ total, surprised, throwRef }: JarProps) {
+  const pile = useMemo(() => new CoinPile(discsFor(total)), [total]);
+  const layer = useRef<SVGGElement>(null);
+
+  useLayoutEffect(() => {
+    let frame = 0;
+    let last = 0;
+    let still = 0;
+    const draw = () =>
+      pile.discs.forEach((d, i) =>
+        layer.current!.children[i]!.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) rotate(${d.turn.toFixed(0)})`),
+      );
+    const run = (time: number) => {
+      // A fixed step, so coins fall at the same speed on every phone
+      const steps = last ? Math.min(3, Math.floor((time - last) / 16.4)) : 1;
+      if (steps) last = last && steps < 3 ? last + steps * 16.67 : time;
+      for (let i = 0; i < steps * 2; i++) still = pile.step(0, 0.2) < 0.25 ? still + 1 : 0;
+      draw();
+      frame = still > 60 ? 0 : requestAnimationFrame(run);
+    };
+    draw();
+    throwRef.current = count => {
+      pile.leap(count);
+      still = 0;
+      if (frame) return;
+      last = 0;
+      frame = requestAnimationFrame(run);
+    };
+    return () => {
+      cancelAnimationFrame(frame);
+      throwRef.current = () => {};
+    };
+  }, [pile, throwRef]);
+
+  return (
+    <svg className="big-jar" role="img" aria-label={`A jar with ${total} coins`} viewBox="0 0 264 308" fill="none">
+      <ellipse cx="132" cy="294" rx="105" ry="10" fill="#4A1030" opacity=".15" />
+      <g transform="scale(1.1)">
+        <rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2" />
+        <rect x="20" y="54" width="200" height="214" rx="54" fill="#FFFFFF" />
+      </g>
+      <g ref={layer}>
+        {pile.discs.map((_, i) => (
+          <g key={i} className="disc">
+            <circle r={COIN - 0.75} fill="#FFD34E" stroke="#F2B63B" strokeWidth="1.5" />
+            <circle r="7.7" stroke="#F2B63B" strokeWidth="3" />
+          </g>
+        ))}
+      </g>
+      <g transform="scale(1.1)" fill="#4A1030">
+        <ellipse cx="90" cy="98" rx="8.5" ry="11.5" />
+        <ellipse cx="150" cy="98" rx="8.5" ry="11.5" />
+        <circle cx="92.5" cy="93.5" r="3.3" fill="#FFFFFF" />
+        <circle cx="152.5" cy="93.5" r="3.3" fill="#FFFFFF" />
+        {surprised ? <ellipse cx="120" cy="117" rx="9" ry="10" /> : <path d="M107 111Q120 134 133 111Z" />}
+      </g>
+    </svg>
+  );
+}

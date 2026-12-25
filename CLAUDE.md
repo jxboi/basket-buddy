@@ -2,11 +2,7 @@
 
 A phone web app for people who do the weekly shop in Singapore. Snap a supermarket receipt and see what the same groceries could have cost at another shop. Basket Buddy is a working name.
 
-## Build status: ON HOLD
-
-The owner has not said go. Until this line says GO, write no app code and take no feature from `features.json`. Changes to the docs and mock-ups are fine when the owner asks for them.
-
-Only the owner can lift the hold, by saying so in a message. When that happens, change the heading above to "Build status: GO", delete this section's text, log it in `docs/decisions.md`, and start with the first feature.
+## Build status: GO
 
 ## Read before you work
 
