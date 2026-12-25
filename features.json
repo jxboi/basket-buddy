@@ -137,7 +137,7 @@
       "A drag never wakes a shop or puts it to sleep",
       "The arrow keys move a shop that has focus"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "awake-compared",
