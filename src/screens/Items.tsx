@@ -1,8 +1,8 @@
 import { Grocery } from '../art/Grocery';
-import { SAMPLE_RECEIPT, shop } from '../data';
+import { shop } from '../data';
 import { go } from '../router';
 import { amount, compare, less } from '../savings';
-import { useApp } from '../store';
+import { tripReceipt, useApp } from '../store';
 import { BackArrow, MainButton, Screen } from './Screen';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
@@ -17,13 +17,18 @@ const Change = ({ from, to }: { from: number; to: number }) => (
 
 const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ? 16 : 4}`).join('');
 
+/** As many items as the smallest phone has room for. With more, they scroll. */
+const FIT = 6;
+
 export function Items() {
-  const { paid, couldPay, saving, cheaper } = compare(SAMPLE_RECEIPT, useApp().awake);
+  const state = useApp();
+  const { paid, couldPay, saving, cheaper } = compare(tripReceipt(state), state.awake);
+  const long = cheaper.length > FIT;
   return (
     <Screen name="items floor" label="What's cheaper">
       <BackArrow home="savings" />
-      <div className="list">
-        <ul aria-label="Items that cost less elsewhere">
+      <div className={long ? 'list long' : 'list'}>
+        <ul aria-label="Items that cost less elsewhere" tabIndex={long ? 0 : undefined}>
           {cheaper.map(({ item, shop: id, price, saving }) => (
             <li key={item.id}>
               <Grocery id={item.id} />

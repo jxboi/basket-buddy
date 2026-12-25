@@ -2,7 +2,7 @@
 
 What to build after the first slice, in order, all on sample data. The order was proposed by Claude from the vision and design rules. The owner can change it at any time.
 
-1. **More than one receipt.** Sample receipts from other shops and of other lengths, including a long one, so the savings and items screens are tried on more than one case.
+1. **More than one receipt.** Sample receipts from other shops and of other lengths, including a long one, so the savings and items screens are tried on more than one case. Details in [more-receipts.md](more-receipts.md).
 2. **When the app is unsure.** The cases in `docs/design.md`: an unclear item, an old price, a blurred photo.
 3. **The same receipt twice.** Notice a repeat and give no coins for it, in a friendly way.
 4. **A new shopper.** The app with no receipts yet: an empty jar, an empty line and no dog's name to greet.

@@ -1,5 +1,5 @@
 import { useEffect, type ComponentType } from 'react';
-import { SAMPLE_RECEIPT } from './data';
+import { RECEIPT_IDS, RECEIPTS, shop, type ReceiptId } from './data';
 import { go, isStrayTap, useRoute, type Route } from './router';
 import { compare } from './savings';
 import { Camera } from './screens/Camera';
@@ -10,7 +10,7 @@ import { Loading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { Profile } from './screens/Profile';
 import { Savings } from './screens/Savings';
-import { firstState, update, useApp, type State } from './store';
+import { firstState, putInView, tripReceipt, update, useApp, type State } from './store';
 
 const SCREENS: Record<Route, ComponentType> = {
   '': Opening,
@@ -27,13 +27,14 @@ const SCREENS: Record<Route, ComponentType> = {
 function allowed(route: Route, state: State): Route {
   const needsTrip = route === 'loading' || route === 'coins' || route === 'savings' || route === 'items';
   if (needsTrip && !state.trip) return '';
-  if (route === 'items' && !compare(SAMPLE_RECEIPT, state.awake).saving) return 'savings';
+  if (route === 'items' && !compare(tripReceipt(state), state.awake).saving) return 'savings';
   return route;
 }
 
 export function App() {
   const wanted = useRoute();
-  const route = allowed(wanted, useApp());
+  const state = useApp();
+  const route = allowed(wanted, state);
   useEffect(() => {
     if (route !== wanted) go(route, { replace: true });
   }, [route, wanted]);
@@ -42,6 +43,11 @@ export function App() {
   const startOver = () => {
     update(firstState);
     go('');
+  };
+  const choose = (id: ReceiptId) => {
+    update(s => putInView(s, id));
+    go('camera');
+    scrollTo({ top: 0 }); // On a phone the test control is below the app
   };
   return (
     <>
@@ -56,6 +62,14 @@ export function App() {
       <aside className="test-control" aria-label="Test control">
         <h2>Test control</h2>
         <p>Prices are samples. Every price, coin and date here is made up.</p>
+        <h3 id="receipts">Receipt to snap</h3>
+        <div role="group" aria-labelledby="receipts">
+          {RECEIPT_IDS.map(id => (
+            <button key={id} type="button" aria-pressed={state.inView === id} onClick={() => choose(id)}>
+              {shop(RECEIPTS[id].shop).name}, {RECEIPTS[id].items.length} items
+            </button>
+          ))}
+        </div>
         <button type="button" onClick={startOver}>Start over</button>
       </aside>
     </>

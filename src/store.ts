@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { SAMPLE_RECEIPT, SHOPS, type ShopId } from './data';
+import { RECEIPT_IDS, RECEIPTS, SHOPS, type Receipt, type ReceiptId, type ShopId } from './data';
 import { coinsFor, type Awake } from './savings';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
@@ -24,7 +24,9 @@ export interface State {
   /** Beside a shop, or standing somewhere on the grass. */
   dog: ShopId | Place;
   /** The receipt being looked at. Its id is what stops coins being added twice. */
-  trip: { id: string; date: string } | null;
+  trip: { id: string; date: string; receipt: ReceiptId } | null;
+  /** The sample receipt in front of the camera, chosen in the test control. */
+  inView: ReceiptId;
 }
 
 const KEY = 'basket-buddy/v1';
@@ -52,6 +54,7 @@ export const firstState = (): State => ({
   },
   dog: 'fairprice',
   trip: null,
+  inView: 'fairprice',
 });
 
 export const totalCoins = (state: State) => state.receipts.reduce((sum, r) => sum + r.coins, 0);
@@ -68,17 +71,23 @@ export const shortDate = (date: string) => {
 
 // What can happen, as plain functions from one state to the next
 
-/** Taking the photo starts a new trip, even though the sample receipt is the same. */
+/** The receipt being looked at. Screens that show it are never open without one. */
+export const tripReceipt = (state: State): Receipt => RECEIPTS[state.trip?.receipt ?? state.inView];
+
+export const putInView = (state: State, inView: ReceiptId): State => ({ ...state, inView });
+
+/** Taking the photo starts a new trip, even when the sample receipt is the same. */
 export const snap = (state: State, now: Date): State => ({
   ...state,
-  trip: { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, date: localDate(now) },
+  trip: { id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`, date: localDate(now), receipt: state.inView },
 });
 
 /** Adds the coins of the current trip. Doing it again changes nothing. */
 export function earn(state: State): State {
   const { trip, receipts } = state;
   if (!trip || receipts.some(r => r.id === trip.id)) return state;
-  return { ...state, receipts: [{ ...trip, shop: SAMPLE_RECEIPT.shop, coins: coinsFor(SAMPLE_RECEIPT) }, ...receipts] };
+  const receipt = RECEIPTS[trip.receipt];
+  return { ...state, receipts: [{ id: trip.id, date: trip.date, shop: receipt.shop, coins: coinsFor(receipt) }, ...receipts] };
 }
 
 /** The dog arrives at a shop and it wakes up. */
@@ -98,11 +107,15 @@ export const moveDog = (state: State, place: Place): State => ({ ...state, dog: 
 
 const isPlace = (v: any): v is Place => Number.isFinite(v?.x) && Number.isFinite(v?.y);
 const isShop = (v: unknown): v is ShopId => SHOPS.some(s => s.id === v);
+const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === v);
 
 /** Reads what was kept on the device. Anything damaged means a fresh start. */
 export function parse(text: string | null): State {
   try {
     const s = JSON.parse(text ?? 'null');
+    // Kept by the first version, which had only the FairPrice receipt
+    if (s) s.inView ??= 'fairprice';
+    if (s?.trip) s.trip.receipt ??= 'fairprice';
     const ok =
       s &&
       Array.isArray(s.receipts) &&
@@ -112,7 +125,8 @@ export function parse(text: string | null): State {
       ) &&
       SHOPS.every(({ id }) => typeof s.awake?.[id] === 'boolean' && isPlace(s.places?.[id])) &&
       (isShop(s.dog) || isPlace(s.dog)) &&
-      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string'));
+      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt))) &&
+      isReceipt(s.inView);
     return ok ? s : firstState();
   } catch {
     return firstState();

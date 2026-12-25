@@ -19,7 +19,35 @@ export const SHOPS: readonly Shop[] = [
 
 export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id)!;
 
-export type GroceryId = 'rice' | 'eggs' | 'kopi' | 'milk' | 'towel' | 'bread' | 'bananas' | 'tofu';
+type Prices = Partial<Record<ShopId, number>>;
+
+/**
+ * One price for each product at each shop, in cents, like all money here.
+ * Every receipt is made from this list, so two of them can never disagree.
+ * `printed` is what the receipt says, and `name` is what a shopper would call it.
+ */
+const PRODUCTS = {
+  rice: { printed: 'Rice 5kg', name: 'Rice', prices: { fairprice: 1490, shengsiong: 1290, giant: 1520, coldstorage: 1650 } },
+  eggs: { printed: 'Eggs 30s', name: 'Eggs', prices: { fairprice: 890, shengsiong: 890, giant: 750, coldstorage: 980 } },
+  kopi: { printed: 'Kopi powder', name: 'Kopi', prices: { fairprice: 780, shengsiong: 660, giant: 780, donki: 850 } },
+  milk: { printed: 'Fresh milk 2L', name: 'Milk', prices: { fairprice: 695, shengsiong: 595, giant: 710, coldstorage: 745, donki: 720 } },
+  towel: { printed: 'Kitchen towel', name: 'Kitchen towel', prices: { fairprice: 690, shengsiong: 690, giant: 610, donki: 790 } },
+  bread: { printed: 'Bread', name: 'Bread', prices: { fairprice: 295, shengsiong: 295, giant: 310, coldstorage: 340 } },
+  bananas: { printed: 'Bananas', name: 'Bananas', prices: { fairprice: 230, shengsiong: 240, giant: 230, donki: 290 } },
+  tofu: { printed: 'Tofu', name: 'Tofu', prices: { fairprice: 125, shengsiong: 130, coldstorage: 165, donki: 150 } },
+  oil: { printed: 'Cooking oil 2L', name: 'Cooking oil', prices: { fairprice: 845, shengsiong: 790, giant: 890, coldstorage: 995 } },
+  noodles: { printed: 'Noodles 5s', name: 'Noodles', prices: { fairprice: 320, shengsiong: 285, giant: 310, coldstorage: 380, donki: 350 } },
+  chicken: { printed: 'Whole chicken', name: 'Chicken', prices: { fairprice: 790, shengsiong: 750, giant: 820, coldstorage: 1090 } },
+  apples: { printed: 'Apples 6s', name: 'Apples', prices: { fairprice: 395, shengsiong: 420, giant: 450, coldstorage: 520, donki: 480 } },
+  carrots: { printed: 'Carrots 1kg', name: 'Carrots', prices: { fairprice: 190, shengsiong: 160, giant: 185, coldstorage: 260 } },
+  soy: { printed: 'Soy sauce', name: 'Soy sauce', prices: { fairprice: 365, shengsiong: 340, giant: 340, coldstorage: 425, donki: 390 } },
+  rolls: { printed: 'Toilet rolls 10s', name: 'Toilet rolls', prices: { fairprice: 695, shengsiong: 720, giant: 790, coldstorage: 895, donki: 760 } },
+  detergent: { printed: 'Detergent 3L', name: 'Detergent', prices: { fairprice: 1090, shengsiong: 1050, giant: 990, coldstorage: 1290 } },
+  yogurt: { printed: 'Yogurt 4s', name: 'Yogurt', prices: { fairprice: 480, shengsiong: 510, giant: 540, coldstorage: 560, donki: 590 } },
+  cheese: { printed: 'Cheese slices', name: 'Cheese', prices: { fairprice: 575, shengsiong: 560, giant: 620, coldstorage: 690 } },
+} satisfies Record<string, { printed: string; name: string; prices: Prices }>;
+
+export type GroceryId = keyof typeof PRODUCTS;
 
 export interface ReceiptItem {
   id: GroceryId;
@@ -27,12 +55,11 @@ export interface ReceiptItem {
   printed: string;
   /** What a shopper would call it. */
   name: string;
-  /** All money is in cents. */
   paid: number;
   /** The app had not seen this price before, which earns more coins. */
   newPrice: boolean;
-  /** Sample prices for the same product at other shops. */
-  elsewhere: Partial<Record<ShopId, number>>;
+  /** Sample prices for the same product at every shop that sells it. */
+  prices: Prices;
 }
 
 export interface Receipt {
@@ -40,19 +67,31 @@ export interface Receipt {
   items: readonly ReceiptItem[];
 }
 
-export const SAMPLE_RECEIPT: Receipt = {
-  shop: 'fairprice',
-  items: [
-    { id: 'rice', printed: 'Rice 5kg', name: 'Rice', paid: 1490, newPrice: true, elsewhere: { shengsiong: 1290, giant: 1520, coldstorage: 1650 } },
-    { id: 'eggs', printed: 'Eggs 30s', name: 'Eggs', paid: 890, newPrice: true, elsewhere: { shengsiong: 890, giant: 750, coldstorage: 980 } },
-    { id: 'kopi', printed: 'Kopi powder', name: 'Kopi', paid: 780, newPrice: true, elsewhere: { shengsiong: 660, giant: 780, donki: 850 } },
-    { id: 'milk', printed: 'Fresh milk 2L', name: 'Milk', paid: 695, newPrice: true, elsewhere: { shengsiong: 595, giant: 710, coldstorage: 745, donki: 720 } },
-    { id: 'towel', printed: 'Kitchen towel', name: 'Kitchen towel', paid: 690, newPrice: true, elsewhere: { shengsiong: 690, giant: 610, donki: 790 } },
-    { id: 'bread', printed: 'Bread', name: 'Bread', paid: 295, newPrice: false, elsewhere: { shengsiong: 295, giant: 310, coldstorage: 340 } },
-    { id: 'bananas', printed: 'Bananas', name: 'Bananas', paid: 230, newPrice: false, elsewhere: { shengsiong: 240, giant: 230, donki: 290 } },
-    { id: 'tofu', printed: 'Tofu', name: 'Tofu', paid: 125, newPrice: false, elsewhere: { shengsiong: 130, coldstorage: 165, donki: 150 } },
-  ],
+/** A receipt from one shop. The products in `fresh` have prices the app had not seen before. */
+function receipt(from: ShopId, fresh: GroceryId[], known: GroceryId[]): Receipt {
+  const item = (id: GroceryId, newPrice: boolean): ReceiptItem => {
+    const { printed, name, prices }: { printed: string; name: string; prices: Prices } = PRODUCTS[id];
+    const paid = prices[from];
+    if (paid === undefined) throw new Error(`${name} has no price at ${from}`);
+    return { id, printed, name, paid, newPrice, prices };
+  };
+  return { shop: from, items: [...fresh.map(id => item(id, true)), ...known.map(id => item(id, false))] };
+}
+
+/** The sample receipts, one from a shop, in the order the test control lists them. */
+export const RECEIPTS = {
+  fairprice: receipt('fairprice', ['rice', 'eggs', 'kopi', 'milk', 'towel'], ['bread', 'bananas', 'tofu']),
+  shengsiong: receipt('shengsiong', ['apples'], ['kopi', 'bread']),
+  giant: receipt(
+    'giant',
+    ['oil', 'noodles', 'chicken', 'apples', 'carrots', 'soy', 'rolls', 'detergent', 'yogurt', 'cheese'],
+    ['rice', 'eggs', 'kopi', 'milk', 'towel', 'bread', 'bananas'],
+  ),
+  coldstorage: receipt('coldstorage', ['chicken', 'detergent'], ['oil', 'cheese', 'apples', 'tofu']),
 };
+
+export type ReceiptId = keyof typeof RECEIPTS;
+export const RECEIPT_IDS = Object.keys(RECEIPTS) as ReceiptId[];
 
 export const TIPS = [
   { grocery: 'eggs', say: 'Psst! Eggs are $7.50 today', sub: 'At Giant. Poke me for more' },

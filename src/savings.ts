@@ -29,7 +29,7 @@ export function compare(receipt: Receipt, awake: Awake): Comparison {
   for (const item of receipt.items) {
     let best: CheaperItem | null = null;
     for (const { id } of SHOPS) {
-      const price = item.elsewhere[id];
+      const price = item.prices[id];
       if (id === receipt.shop || !awake[id] || price === undefined) continue;
       if (price < (best?.price ?? item.paid)) best = { item, shop: id, price, saving: item.paid - price };
     }

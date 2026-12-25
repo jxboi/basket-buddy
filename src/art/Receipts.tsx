@@ -60,10 +60,11 @@ export function TwoReceipts({ paid, couldPay, onOpen }: { paid: number; couldPay
   const gap = top - TOP;
   // A small saving leaves too little room for the number inside the gap, so it sits on top
   const fits = gap >= 44;
+  const box = Math.max(0, gap - 9);
   return (
     <svg role="img" aria-label={`You paid ${dollars(paid)}. You could pay ${dollars(couldPay)}.`} viewBox="0 170 390 478" preserveAspectRatio="xMidYMax meet" fill="none">
-      <rect x="214" y={TOP + 2} width="142" height={Math.max(6, gap - 9)} rx={Math.min(12, (gap - 9) / 2)} stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" />
-      <text x="285" y={fits ? TOP + 2 + (gap - 9) / 2 + 8.5 : TOP - 10} textAnchor="middle" fill="#4A1030" fontSize="25" fontWeight="700">{less(paid - couldPay)}</text>
+      <rect x="214" y={TOP + 2} width="142" height={box} rx={Math.min(12, box / 2)} stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" />
+      <text x="285" y={fits ? TOP + 2 + box / 2 + 8.5 : TOP - 10} textAnchor="middle" fill="#4A1030" fontSize="25" fontWeight="700">{less(paid - couldPay)}</text>
       <Shadow x={34} />
       <Shadow x={210} />
       <Poke>

@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: Other sample receipts are chosen in the test control, not in the phone. A real shopper has no such choice, so a button on the camera would be a second job for that screen and would have to be removed later.
+- 2026-12-25: With more than six cheaper items, the list scrolls inside the yellow receipt and the total stays put. Shrinking the rows would make them unreadable, and leaving items out would make the total look wrong.
+- 2026-12-25: Three more sample receipts, not one for every shop: a short one with a tiny saving, a long one over $100, and one where everything is cheaper. Each strains a different screen. Together they need ten more products.
 - 2026-12-25: The loading screen lasts 4.6 seconds instead of 4, so the third shop comes to a stop before the screen changes. The judge suggested it.
 - 2026-12-25: On the first map the shops stand up to 6 px from where the mock-up has them. On a small phone the mock-up's places touch each other, which left the arrow keys no room to move a shop.
 - 2026-12-25: Claude built the whole first slice on one branch and one pull request, left unmerged for the verifier and the judge. The features share their screens and data, and the slice is what the owner wants to try.
