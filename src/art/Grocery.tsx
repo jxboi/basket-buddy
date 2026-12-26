@@ -129,12 +129,14 @@ const SMALL: Record<GroceryId, ReactNode> = {
   ),
   rolls: (
     <>
-      <rect x="28" y="14" width="64" height="56" rx="10" fill="#E6ECF8" />
-      <ellipse cx="60" cy="24" rx="32" ry="12" fill="#FFFFFF" />
-      <ellipse cx="60" cy="24" rx="11" ry="4.5" fill="#C99B6A" />
-      <rect x="4" y="74" width="54" height="60" rx="10" fill="#FFFFFF" />
-      <rect x="62" y="74" width="54" height="60" rx="10" fill="#FFFFFF" />
-      <path d="M58 82V126M62 82V126" stroke="#D3DCEE" strokeWidth="3" />
+      <path d="M4 34H56V112Q30 120 4 112ZM64 34H116V112Q90 120 64 112Z" fill="#D3DCEE" />
+      <ellipse cx="30" cy="34" rx="26" ry="10" fill="#E6ECF8" />
+      <ellipse cx="90" cy="34" rx="26" ry="10" fill="#E6ECF8" />
+      <ellipse cx="30" cy="34" rx="8" ry="3.5" fill="#C99B6A" />
+      <ellipse cx="90" cy="34" rx="8" ry="3.5" fill="#C99B6A" />
+      <path d="M24 66H96V128Q60 142 24 128Z" fill="#FFFFFF" />
+      <ellipse cx="60" cy="66" rx="36" ry="13" fill="#F3F6FC" />
+      <ellipse cx="60" cy="66" rx="11" ry="4.5" fill="#C99B6A" />
       <Face y={98} />
     </>
   ),
@@ -165,6 +167,25 @@ const SMALL: Record<GroceryId, ReactNode> = {
       <Face y={92} />
     </>
   ),
+  tea: (
+    <>
+      <path d="M80 44C82 14 104 18 102 44" stroke="#6B3420" strokeWidth="3" strokeLinecap="round" />
+      <rect x="92" y="42" width="22" height="26" rx="4" fill="#FFF4DA" />
+      <path d="M14 48L26 34H82L94 48Z" fill="#8CC78A" />
+      <path d="M14 48H94V130Q94 136 88 136H20Q14 136 14 130Z" fill="#2F9E6A" />
+      <rect x="14" y="62" width="80" height="48" fill="#FFF4DA" />
+      <path d="M54 132Q38 124 46 114Q60 114 70 122Q66 132 54 132Z" fill="#8CC78A" />
+      <g transform="translate(-6 0)"><Face y={80} /></g>
+    </>
+  ),
+  mochi: (
+    <>
+      <path d="M4 118Q60 96 116 118Q60 144 4 118Z" fill="#2F9E6A" />
+      <path d="M60 42C96 42 110 76 106 100C102 122 18 122 14 100C10 76 24 42 60 42Z" fill="#FFC2D4" />
+      <path d="M34 64Q42 54 54 52" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
+      <Face y={82} />
+    </>
+  ),
 };
 
 export const Grocery = ({ id }: { id: GroceryId }) => (
@@ -185,7 +206,8 @@ const SEATED = {
 };
 export type SeatedId = keyof typeof SEATED;
 
-export function Basket({ holds, pokes }: { holds: SeatedId; pokes: number }) {
+/** With `asking` it looks up at the grocery and wonders. */
+export function Basket({ holds, pokes, asking = false }: { holds: SeatedId; pokes: number; asking?: boolean }) {
   const g = SEATED[holds];
   return (
     // The box starts at the top of the grocery and ends under the shadow
@@ -213,14 +235,20 @@ export function Basket({ holds, pokes }: { holds: SeatedId; pokes: number }) {
       <rect x="22" y="207" width="296" height="37" rx="18.5" fill="#FF6B7D" />
       <g className="blink">
         <ellipse cx="124" cy="302" rx="11" ry="15.5" fill="#4A1030" />
-        <circle cx="127.5" cy="296" r="4.5" fill="#FFFFFF" />
+        <circle cx={asking ? 126 : 127.5} cy={asking ? 293 : 296} r={asking ? 5.5 : 4.5} fill="#FFFFFF" />
         <ellipse cx="216" cy="302" rx="11" ry="15.5" fill="#4A1030" />
-        <circle cx="219.5" cy="296" r="4.5" fill="#FFFFFF" />
+        <circle cx={asking ? 214 : 219.5} cy={asking ? 293 : 296} r={asking ? 5.5 : 4.5} fill="#FFFFFF" />
       </g>
       <ellipse cx="92" cy="334" rx="15" ry="11" fill="#FF8795" />
       <ellipse cx="248" cy="334" rx="15" ry="11" fill="#FF8795" />
-      <path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="#4A1030" />
-      <path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9" />
+      {asking ? (
+        <ellipse cx="170" cy="348" rx="13" ry="15" fill="#4A1030" />
+      ) : (
+        <>
+          <path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="#4A1030" />
+          <path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9" />
+        </>
+      )}
     </svg>
   );
 }

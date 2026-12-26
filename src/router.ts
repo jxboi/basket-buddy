@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { calm } from './motion';
 
-export const ROUTES = ['', 'camera', 'loading', 'coins', 'savings', 'items', 'profile', 'jar'] as const;
+export const ROUTES = ['', 'camera', 'loading', 'coins', 'question', 'savings', 'items', 'profile', 'jar'] as const;
 export type Route = (typeof ROUTES)[number];
 
 const here = (): Route => {

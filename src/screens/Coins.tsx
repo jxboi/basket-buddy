@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { calm } from '../motion';
 import { go } from '../router';
 import { coinsFor } from '../savings';
-import { earn, tripReceipt, update, useApp } from '../store';
+import { earn, getState, mustAsk, tripReceipt, update, useApp } from '../store';
 import { MainButton, Screen } from './Screen';
 
 // Where each piece lands: left, top, turn. They all burst out of the jar at 188, 385.
@@ -62,7 +62,7 @@ export function Coins() {
           </g>
         </g>
       </svg>
-      <MainButton onClick={() => go('savings')}>See my savings</MainButton>
+      <MainButton onClick={() => go(mustAsk(getState()) ? 'question' : 'savings')}>See my savings</MainButton>
     </Screen>
   );
 }

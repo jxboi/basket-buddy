@@ -1,8 +1,8 @@
 import { Grocery } from '../art/Grocery';
 import { shop } from '../data';
 import { go } from '../router';
-import { amount, compare, less } from '../savings';
-import { tripReceipt, useApp } from '../store';
+import { amount, less } from '../savings';
+import { shortDate, tripResult, useApp } from '../store';
 import { BackArrow, MainButton, Screen } from './Screen';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
@@ -21,9 +21,8 @@ const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ?
 const FIT = 6;
 
 export function Items() {
-  const state = useApp();
-  const { paid, couldPay, saving, cheaper } = compare(tripReceipt(state), state.awake);
-  const long = cheaper.length > FIT;
+  const { paid, couldPay, saving, cheaper, old } = tripResult(useApp());
+  const long = cheaper.length + old.length > FIT;
   return (
     <Screen name="items floor" label="What's cheaper">
       <BackArrow home="savings" />
@@ -34,6 +33,14 @@ export function Items() {
               <Grocery id={item.id} />
               <span className="what"><b>{item.name}</b><span>{shop(id).name}</span></span>
               <span className="money"><b>{less(saving)}</b><Change from={item.paid} to={price} /></span>
+            </li>
+          ))}
+          {/* An old price is only shown. It has no saving, so the list still adds up to the total. */}
+          {old.map(({ item, shop: id, price, seen }) => (
+            <li key={item.id}>
+              <Grocery id={item.id} />
+              <span className="what"><b>{item.name}</b><span>{shop(id).name}</span></span>
+              <span className="money"><Change from={item.paid} to={price} /><span className="seen">seen {shortDate(seen)}</span></span>
             </li>
           ))}
         </ul>

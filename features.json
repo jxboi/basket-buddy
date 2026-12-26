@@ -223,7 +223,7 @@
     "screen": "camera",
     "description": "The test control puts another sample receipt in front of the camera",
     "checks": [
-      "Outside the phone it lists FairPrice, Sheng Siong, Giant and Cold Storage with their number of items, and FairPrice is chosen at first",
+      "Outside the phone it lists FairPrice, Sheng Siong, Giant, Cold Storage and Don Don Donki with their number of items, and FairPrice is chosen at first",
       "Tapping Giant opens the camera with the Giant receipt, and nothing inside the phone offers a choice",
       "The choice is kept after a reload, and \"Start over\" goes back to FairPrice",
       "On the savings screen of a FairPrice photo, choosing Giant and then going back still shows $6.40"
@@ -273,6 +273,56 @@
       "Giant's items scroll by finger and by keyboard, from Toilet rolls to Carrots, while \"All together\", −$9.70 and \"Done\" stay in view",
       "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
       "The shop that gave the receipt is never listed as cheaper"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "unclear-item",
+    "screen": "question",
+    "description": "The basket asks about an item it is not sure of",
+    "checks": [
+      "With the Don Don Donki receipt, \"See my savings\" leads to the basket holding milk and asking \"Is this the 2 litre milk?\", with \"Fresh milk\" and \"7.20\" from the receipt",
+      "\"Yes\" leads to $4.35 less and could pay $32.55, with Milk in the list",
+      "\"No\" leads to $3.10 less and could pay $33.80, with no Milk in the list. You paid stays $36.90",
+      "Going back from the savings shows the question again, and the other answer changes the result",
+      "With FairPrice, Sheng Siong and Giant asleep, and with every other receipt, it does not ask",
+      "Reloading the question keeps it, and it earns the 15 coins only once"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "old-price",
+    "screen": "items",
+    "description": "An old price shows the day it was last seen and is not counted",
+    "checks": [
+      "With the Don Don Donki receipt, Green tea is last in the list, at Giant, with 5.90, 4.90 and \"seen 3 Nov\", and no saving",
+      "The savings listed add up to the total shown, without Green tea",
+      "With Giant asleep, Green tea is not listed",
+      "With only Giant awake, Green tea is listed but adds nothing: $2.30 less after \"Yes\" and $2.20 after \"No\""
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "no-other-price",
+    "screen": "items",
+    "description": "An item with no other price stays out of the result",
+    "checks": [
+      "Mochi is on the Don Don Donki receipt in the camera and counts in the $36.90 paid",
+      "With every shop awake, Mochi is not in the list and nothing is said about it"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "bad-photo",
+    "screen": "camera",
+    "description": "A blurred or cut-off photo brings the camera again, showing the missing part",
+    "checks": [
+      "With \"Blurred\" chosen in the test control, the round button keeps the camera open, a band of the receipt is blurred inside a dashed outline, and the words say it is blurry",
+      "With \"Cut off\" chosen, the end of the receipt with its total is gone, a dashed outline shows where it belongs, and the words say the end is cut off",
+      "The round button then takes a clear photo and goes on to the loading screen",
+      "A bad photo adds no coins and no receipt to the washing line, and the cross still goes back to the opening screen",
+      "It works with the shortest and the longest receipt, and the outline stays inside the white corners",
+      "The next photo after a bad one is clear again, and \"Start over\" also goes back to clear"
     ],
     "status": "passing"
   }

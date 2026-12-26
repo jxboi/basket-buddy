@@ -1,12 +1,11 @@
 import { ProudReceipt, TwoReceipts } from '../art/Receipts';
 import { go } from '../router';
-import { compare, dollars } from '../savings';
-import { tripReceipt, useApp } from '../store';
+import { dollars } from '../savings';
+import { tripResult, useApp } from '../store';
 import { MainButton, Screen } from './Screen';
 
 export function Savings() {
-  const state = useApp();
-  const { paid, couldPay, saving } = compare(tripReceipt(state), state.awake);
+  const { paid, couldPay, saving } = tripResult(useApp());
   if (!saving) {
     return (
       <Screen name="savings floor" label="Your savings">

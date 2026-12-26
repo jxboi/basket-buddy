@@ -2,6 +2,15 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-25: An old price is listed with its day but adds nothing to the saving. The design rules say doubtful items stay out of the total and also that an old price is shown, and this does both.
+- 2026-12-25: When only old prices are cheaper, the answer is still "Good shop! Nothing cheaper nearby". A headline built on an old price would be a guess.
+- 2026-12-25: The basket asks after the coins, on its own page. The owner wants the coins straight after loading, and the savings must not change after they are shown.
+- 2026-12-25: It asks at most one question for each receipt, and only when the answer changes the result. More would feel like a form. Any other answer than "Yes" leaves the item out.
+- 2026-12-25: An item that is left out keeps its price on both receipts, so "You paid" is always the real bill.
+- 2026-12-25: A bad photo is noticed on the camera itself, before the loading screen. Nobody should wait for the shops only to be sent back.
+- 2026-12-25: Bad photos are chosen in the test control, for one photo at a time. The app has no real camera that could make one.
+- 2026-12-25: The unsure cases get their own sample receipt, from Don Don Donki. The other four and their totals stay as they were.
+- 2026-12-25: Two of the judge's optional points are done: Giant's −$9.70 now sits inside its dashed box, and the toilet rolls' face is on one roll. The third waits for a sample that saves more than 24%.
 - 2026-12-25: Other sample receipts are chosen in the test control, not in the phone. A real shopper has no such choice, so a button on the camera would be a second job for that screen and would have to be removed later.
 - 2026-12-25: With more than six cheaper items, the list scrolls inside the yellow receipt and the total stays put. Shrinking the rows would make them unreadable, and leaving items out would make the total look wrong.
 - 2026-12-25: Three more sample receipts, not one for every shop: a short one with a tiny saving, a long one over $100, and one where everything is cheaper. Each strains a different screen. Together they need ten more products.

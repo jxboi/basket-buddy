@@ -350,8 +350,9 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
 });
 
 test('choose-receipt: only the next photo changes', async ({ page }) => {
-  const chosen = page.locator('.test-control [aria-pressed=true]');
-  await expect(page.locator('.test-control [aria-pressed]')).toHaveText(['FairPrice, 8 items', 'Sheng Siong, 3 items', 'Giant, 17 items', 'Cold Storage, 6 items']);
+  const receipts = page.getByRole('group', { name: 'Receipt to snap' });
+  const chosen = receipts.locator('[aria-pressed=true]');
+  await expect(receipts.getByRole('button')).toHaveText(['FairPrice, 8 items', 'Sheng Siong, 3 items', 'Giant, 17 items', 'Cold Storage, 6 items', 'Don Don Donki, 6 items']);
   await expect(chosen).toHaveText('FairPrice, 8 items');
   await toSavings(page);
   await heading(page, 'Same groceries,$6.40 less');
@@ -438,6 +439,95 @@ test('any-items: a long list scrolls by finger and by keyboard', async ({ page }
   await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
 });
 
+// As in docs/when-unsure.md
+async function toQuestion(page: Page) {
+  await choose(page, 'Don Don Donki');
+  await takePhoto(page);
+  await heading(page, '+15 coins');
+  await page.waitForTimeout(300);
+  await main(page, 'See my savings').tap();
+}
+const toItems = async (page: Page) => {
+  await page.waitForTimeout(300);
+  await main(page, "See what's cheaper").tap();
+};
+
+test('unclear-item, old-price, no-other-price: yes, back, then no', async ({ page }) => {
+  await toQuestion(page);
+  await heading(page, 'Is this the 2 litre milk?');
+  await expect(page.locator('.bubble p')).toHaveText('Fresh milk 7.20');
+  await page.reload();
+  await heading(page, 'Is this the 2 litre milk?');
+  await page.goto('/#/savings');
+  await heading(page, 'Is this the 2 litre milk?');
+  await expect(page).toHaveURL(/question/);
+  await main(page, 'Yes').tap();
+  await heading(page, 'Same groceries,$4.35 less');
+  await expect(page.getByText('$32.55', { exact: true })).toBeVisible();
+  await toItems(page);
+  const tea = 'Green teaGiant5.904.90seen 3 Nov';
+  const [rolls, milk, noodles, towel] = [
+    'Toilet rollsFairPrice−$0.657.606.95', 'MilkSheng Siong−$1.257.205.95', 'NoodlesSheng Siong−$0.653.502.85', 'Kitchen towelGiant−$1.807.906.10',
+  ];
+  await expect(page.getByRole('listitem')).toHaveText([rolls, milk, noodles, towel, tea]);
+  await expect(page.locator('.total')).toHaveText('All together−$4.3536.9032.55');
+  await page.goBack();
+  await heading(page, 'Same groceries,$4.35 less');
+  await page.goBack();
+  await heading(page, 'Is this the 2 litre milk?');
+  await page.waitForTimeout(300);
+  await main(page, 'No').tap();
+  await heading(page, 'Same groceries,$3.10 less');
+  for (const text of ['$36.90', '$33.80']) await expect(page.getByText(text, { exact: true })).toBeVisible();
+  await toItems(page);
+  await expect(page.getByRole('listitem')).toHaveText([rolls, noodles, towel, tea]);
+  await page.goto('/#/jar');
+  await heading(page, '135 coins');
+});
+
+test('unclear-item: no question when the answer changes nothing', async ({ page }) => {
+  await putToSleep(page, 'Sheng Siong', 'Giant', 'FairPrice');
+  await toQuestion(page);
+  await heading(page, 'Good shop! Nothing cheaper nearby');
+});
+
+for (const [name, says] of [['Blurred', 'Oops, this bit is blurry'], ['Cut off', 'Oops, the end is cut off']] as const) {
+  test(`bad-photo: ${name}`, async ({ page }) => {
+    const shutter = page.getByRole('button', { name: 'Take photo' });
+    for (const receipt of ['Sheng Siong', 'Giant']) {
+      await choose(page, receipt);
+      await choose(page, name);
+      await heading(page, 'Fit the whole receipt');
+      await page.waitForTimeout(300);
+      await shutter.tap();
+      await shutter.tap(); // The second half of a double tap does not take the next photo
+      await heading(page, says);
+      await expect(page.locator('.blurry').first()).toBeVisible({ visible: name === 'Blurred' });
+      await expect(page.locator('.paper-photo').getByText('Total')).toHaveCount(name === 'Blurred' ? 1 : 0);
+      await page.waitForTimeout(600);
+      const inside = await page.locator('.view').evaluate(view => {
+        const corners = view.querySelector('path')!.getBoundingClientRect();
+        const box = view.querySelector('.missing > *')!.getBoundingClientRect();
+        return box.top > corners.top && box.bottom < corners.bottom && box.left > corners.left && box.right < corners.right;
+      });
+      expect(inside).toBe(true);
+    }
+    await page.getByRole('button', { name: 'Close camera' }).tap();
+    await expect(page.locator('.coin-tag')).toHaveText('120');
+    await choose(page, 'FairPrice');
+    await choose(page, name);
+    await page.waitForTimeout(300);
+    await shutter.tap();
+    await heading(page, says);
+    await page.waitForTimeout(600);
+    await takePhoto(page);
+    await heading(page, '+23 coins');
+    await choose(page, name);
+    await main(page, 'Start over').tap();
+    await expect(page.getByRole('group', { name: 'Next photo' }).locator('[aria-pressed=true]')).toHaveText('Clear');
+  });
+}
+
 test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toSavings(page);
@@ -450,6 +540,11 @@ test('accessible: labels, sizes, reduced motion', async ({ page }) => {
     expect(bad, route).toEqual([]);
     expect(await page.evaluate(() => document.getAnimations().length), route).toBe(0);
   }
+  await toQuestion(page);
+  await heading(page, 'Is this the 2 litre milk?');
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  const small = await page.locator('button').evaluateAll(all => (all as HTMLElement[]).filter(b => b.offsetWidth < 44 || b.offsetHeight < 44).length);
+  expect(small).toBe(0);
 });
 
 test('accessible: the whole flow by keyboard', async ({ page }) => {
