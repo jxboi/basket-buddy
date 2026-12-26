@@ -361,5 +361,52 @@
       "A repeated Don Don Donki receipt does not ask about the milk again: after \"Yes\" the first time it goes straight to $4.35 less, and after \"No\" to $3.10 less"
     ],
     "status": "passing"
+  },
+  {
+    "id": "new-start",
+    "screen": "opening",
+    "description": "A new shopper gets a tip before anything else",
+    "checks": [
+      "\"Start as a new shopper\" in the test control goes to the opening screen with the egg tip, an empty little jar and 0",
+      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
+      "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and \"Hi, Mei!\""
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "empty-jar",
+    "screen": "coin-jar",
+    "description": "The coin jar page works with no receipts",
+    "checks": [
+      "It shows \"0 coins\", a smiling jar with no coins in it, and a line with bare pegs and one dashed outline of a receipt with \"+?\"",
+      "Tapping the outline opens the camera, and the cross there goes back to the coin jar",
+      "The outline has a spoken label, is at least 44 px and works with the keyboard",
+      "With the usual eight receipts there is no outline and no bare peg"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "new-profile",
+    "screen": "profile",
+    "description": "The profile greets a shopper whose name it does not know",
+    "checks": [
+      "It says \"Hi there!\" and \"0 coins\" beside an empty little jar",
+      "All five shops are awake, the path joins them all, and the dog stands at the start of the path without covering a shop or the words",
+      "Tapping a shop brings the dog, and tapping it again puts it to sleep"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "first-receipt",
+    "screen": "all",
+    "description": "The first receipt starts the jar and the line",
+    "checks": [
+      "A new shopper who snaps the FairPrice receipt gets \"+23 coins\" and $6.40 less, and then the opening screen shows 23",
+      "The coin jar shows 23 coins with coins in the jar, and one receipt, FairPrice +23 with today's date, where the outline was",
+      "Tapping that receipt makes its coins leap, and the top says \"+23 coins\" with the shop and the day",
+      "The other sample receipts save the same as in docs/more-receipts.md and docs/when-unsure.md",
+      "The same receipt again is a repeat and leaves 23 coins"
+    ],
+    "status": "passing"
   }
 ]

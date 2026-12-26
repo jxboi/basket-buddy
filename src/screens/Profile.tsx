@@ -14,14 +14,15 @@ const TROT = 720;
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
 
 export function Profile() {
-  const coins = totalCoins(useApp());
+  const state = useApp();
+  const coins = totalCoins(state);
   return (
     <Screen name="profile" label="Your profile">
       <header>
         <BackArrow home="" />
-        <h1>Hi, Mei!</h1>
+        <h1>{state.name ? `Hi, ${state.name}!` : 'Hi there!'}</h1>
         <button type="button" className="coin-line" aria-label={`${coins} coins. Open the coin jar`} onClick={() => go('jar')}>
-          <JarIcon />
+          <JarIcon empty={!coins} />
           {coins} coins
         </button>
       </header>

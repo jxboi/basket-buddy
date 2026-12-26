@@ -3,7 +3,7 @@ import { CoinPile, COIN, JAR } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, TIPS, type ReceiptId, type ShopId } from './data';
 import { beside, nudge, road, settle, SHOP, shopUnder, spotsFor, toShare } from './map';
 import { coinsFor, compare, dollars, less, question } from './savings';
-import { answer, earn, firstState, parse, putInView, repeated, shortDate, snap, totalCoins, tripReceipt, visit } from './store';
+import { answer, earn, firstState, newShopper, parse, putInView, repeated, shortDate, snap, totalCoins, tripReceipt, visit } from './store';
 
 const awake = (...ids: ShopId[]) => Object.fromEntries(SHOPS.map(s => [s.id, ids.includes(s.id)])) as Record<ShopId, boolean>;
 
@@ -17,6 +17,10 @@ describe('savings', () => {
   ])('with %j awake', (ids, saving, couldPay, names) => {
     const result = compare(RECEIPTS.fairprice, awake(...(ids as ShopId[])));
     expect([less(result.saving), dollars(result.couldPay), result.cheaper.map(c => c.item.name).join(' ')]).toEqual([saving, couldPay, names]);
+  });
+
+  it.each(RECEIPT_IDS)('are the same on the %s receipt for a new shopper as for Mei', id => {
+    for (const sure of [true, false]) expect(compare(RECEIPTS[id], newShopper().awake, sure)).toEqual(compare(RECEIPTS[id], firstState().awake, sure));
   });
 
   // As in docs/more-receipts.md
@@ -120,17 +124,18 @@ describe('state', () => {
   });
 
   it('keeps the coins of someone who used the first version', () => {
-    const { inView, nextPhoto, trip, ...old } = earn(snap(firstState(), now));
+    const { name, inView, nextPhoto, trip, ...old } = earn(snap(firstState(), now));
     const { receipt, sure, ...oldTrip } = trip!;
     const oldReceipts = old.receipts.map(({ receipt, ...r }) => r);
     const read = parse(JSON.stringify({ ...old, receipts: oldReceipts, trip: oldTrip }));
-    expect(read).toEqual({ ...old, inView, nextPhoto, trip: { ...oldTrip, receipt, sure } });
+    expect(read).toEqual({ ...old, name, inView, nextPhoto, trip: { ...oldTrip, receipt, sure } });
     expect(repeated(snap(read, now))).toMatchObject({ coins: 23 });
   });
 
   it('reads back what it kept, and starts fresh from anything damaged', () => {
     const kept = visit(earn(snap(firstState(), now)), 'donki');
     expect(parse(JSON.stringify(kept))).toEqual(kept);
+    expect(parse(JSON.stringify(newShopper()))).toEqual(newShopper());
     for (const bad of [null, '', '{', '{}', '[]', JSON.stringify({ ...kept, awake: {} }), JSON.stringify({ ...kept, receipts: [{}] }), JSON.stringify({ ...kept, receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] }), JSON.stringify({ ...kept, inView: 'corner shop' }), JSON.stringify({ ...kept, nextPhoto: 'upside down' })]) {
       expect(parse(bad)).toEqual(firstState());
     }

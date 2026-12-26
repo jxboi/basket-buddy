@@ -3,6 +3,7 @@ import { COIN, CoinPile, discsFor, leapsFor } from '../coinPhysics';
 import { shop } from '../data';
 import { useDrag } from '../drag';
 import { calm } from '../motion';
+import { go } from '../router';
 import { shortDate, totalCoins, useApp } from '../store';
 import { BackArrow, Screen } from './Screen';
 
@@ -70,6 +71,12 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
 
   const gap = spacing(width);
   const long = Math.max(width, EDGE + receipts.length * gap);
+  // A peg for every place in view. The ones with no receipt yet stay bare.
+  const pegs = Array.from({ length: Math.ceil((width - EDGE) / gap) }, (_, i) => i).slice(receipts.length);
+  const place = (i: number) => {
+    const x = EDGE + i * gap;
+    return { '--x': x, '--y': (sag(x + SLIP / 2) - 9).toFixed(1) };
+  };
   const rope = Array.from({ length: Math.ceil(long / 10) + 3 }, (_, i) => `${i * 10 - 10} ${sag(i * 10 - 10).toFixed(1)}`);
 
   // Fingers swipe the line by themselves. This lets a mouse pull it too.
@@ -124,12 +131,11 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
           <path d={`M${rope.join('L')}`} stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />
         </svg>
         {receipts.map((r, i) => {
-          const x = EDGE + i * gap;
           const on = picked?.index === i;
           return (
             <button
               key={r.id} type="button" className="slip" onClick={tap(i)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
-              style={{ '--x': x, '--y': (sag(x + SLIP / 2) - 9).toFixed(1), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
+              style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
             >
               <span key={on ? picked.time : 'still'} className={on ? 'paper on' : 'paper'}>
                 <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
@@ -142,6 +148,20 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
             </button>
           );
         })}
+        {pegs.map(i => (
+          <svg key={`peg ${i}`} className="slip bare" aria-hidden="true" viewBox="0 0 78 116" style={place(i) as CSSProperties}>
+            <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
+          </svg>
+        ))}
+        {!receipts.length && (
+          <button type="button" className="slip first" aria-label="Your first receipt will hang here. Snap it" style={place(0) as CSSProperties} onClick={() => go('camera')}>
+            <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
+              {/* The dashes are as long as half a tooth, so there is one round every corner */}
+              <path d="M3 112V10H28M75 112V10H50M3 112L12 104L21 112L30 104L39 112L48 104L57 112L66 104L75 112" stroke="#4A1030" strokeWidth="3" strokeDasharray="6.02" strokeDashoffset="3.01" strokeLinejoin="round" />
+            </svg>
+            <b>+?</b>
+          </button>
+        )}
       </div>
     </div>
   );
@@ -188,7 +208,7 @@ function Jar({ total, surprised, throwRef }: JarProps) {
   }, [pile, throwRef]);
 
   return (
-    <svg className="big-jar" role="img" aria-label={`A jar with ${total} coins`} viewBox="0 0 264 308" fill="none">
+    <svg className="big-jar" role="img" aria-label={total ? `A jar with ${total} coins` : 'An empty jar'} viewBox="0 0 264 308" fill="none">
       <ellipse cx="132" cy="294" rx="105" ry="10" fill="#4A1030" opacity=".15" />
       <g transform="scale(1.1)">
         <rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2" />

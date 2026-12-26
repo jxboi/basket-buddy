@@ -15,7 +15,7 @@ export function Opening() {
     <Screen name="opening floor" label="Today's tip">
       <header>
         <button type="button" className="coin-tag" aria-label={`${coins} coins. Open the coin jar`} onClick={() => go('jar')}>
-          <JarIcon />
+          <JarIcon empty={!coins} />
           {coins}
         </button>
         <button type="button" className="dog-button" aria-label="Your dog. Open your profile" onClick={() => go('profile')}>
