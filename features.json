@@ -174,18 +174,6 @@
     "status": "passing"
   },
   {
-    "id": "tap-receipt",
-    "screen": "coin-jar",
-    "description": "Tapping a receipt shows its coins",
-    "checks": [
-      "Tap Giant: coins leap out and drop back in, and the top says \"+19 coins\" and \"Giant, 17 Dec\"",
-      "The top goes back to the total by itself",
-      "Tapping a receipt that is cut off slides it fully into view",
-      "After ten quick taps no coin is left outside the jar"
-    ],
-    "status": "passing"
-  },
-  {
     "id": "done",
     "screen": "opening",
     "description": "Finishing a receipt updates the app",
@@ -408,5 +396,78 @@
       "The same receipt again is a repeat and leaves 23 coins"
     ],
     "status": "passing"
+  },
+  {
+    "id": "open-receipt",
+    "screen": "coin-jar",
+    "description": "Tapping a receipt opens its result",
+    "checks": [
+      "Tap Giant: its coins leap first, and about a second later its receipt opens with \"Giant, 17 Dec\" at the top",
+      "It lists Rice −$2.30, Kopi −$1.20 and Milk −$1.15, each at Sheng Siong with the old and new price, and \"All together\" −$4.65, 48.20 → 43.55",
+      "It hangs from one red peg and unrolls from there, like the mock-up",
+      "There is no button at the bottom, and the back arrow has no background",
+      "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
+      "Swiping the line never opens a receipt, and leaving the coin jar during the leap opens nothing"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "tap-receipt",
+    "screen": "coin-jar",
+    "description": "Tapping a receipt shows its coins",
+    "checks": [
+      "Tap Giant: coins leap out and drop back in, and the top says \"+19 coins\" and \"Giant, 17 Dec\"",
+      "After the receipt has opened and been closed again, the top shows the total",
+      "Tapping a receipt that is cut off slides it fully into view",
+      "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "every-receipt",
+    "screen": "coin-jar",
+    "description": "Every receipt on the line has a result",
+    "checks": [
+      "All eight receipts at the start open with the items, order, saving and totals in docs/open-a-receipt.md",
+      "Finish the FairPrice receipt: the first one on the line opens with today's date, five items and −$6.40",
+      "The long Giant receipt opens too: its items scroll and \"All together\" stays in view, also at 320×568",
+      "A new shopper's first receipt opens, and the dashed outline before it still opens the camera"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "result-kept",
+    "screen": "coin-jar",
+    "description": "An opened receipt keeps the result of its day",
+    "checks": [
+      "Finish the FairPrice receipt, then put Giant to sleep: it still opens with five items and −$6.40",
+      "Send it again with Giant asleep: the one on the line still opens with −$6.40, and there is no second one",
+      "The Don Don Donki receipt keeps the answer about the milk, and its old price still says \"seen 3 Nov\"",
+      "After a reload every receipt opens with the same result",
+      "Coins and receipts saved by the version before this one are still there, and those receipts open"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "opened-nothing-cheaper",
+    "screen": "coin-jar",
+    "description": "A receipt with nothing cheaper opens too",
+    "checks": [
+      "With Sheng Siong and Giant asleep, finish the FairPrice receipt and tap it in the coin jar: it says \"Good shop! Nothing cheaper nearby\" with \"FairPrice\" and today's date, and no empty list",
+      "The back arrow returns to the coin jar, and there is no button"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "opened-accessible",
+    "screen": "coin-jar",
+    "description": "An opened receipt works for everyone",
+    "checks": [
+      "With reduced motion on, it opens at once and nothing unrolls",
+      "Its spoken label names the shop and day, and every item is read with its shop, saving and both prices",
+      "It opens and closes with the keyboard alone, and focus returns to the receipt that was opened",
+      "At 320×568 nothing is clipped or overlaps"
+    ],
+    "status": "failing"
   }
 ]

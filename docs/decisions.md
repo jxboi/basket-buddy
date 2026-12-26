@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-26: Claude chose, for opened receipts: they keep the result of the day they were sent, whatever shops are awake later, and one with nothing cheaper opens too. A record that changes by itself is hard to trust. The owner has not reviewed these.
+- 2026-12-26: Tapping a receipt in the coin jar opens its result. Before, the list of cheaper items was gone for good after "Done". The owner picked this over also showing the latest receipt on the opening screen.
 - 2026-12-26: The app is published on GitHub Pages, from `main`. The owner asked for it. It still shows only sample data.
 - 2026-12-25: A new shopper is chosen in the test control, and the app still opens as Mei with 120 coins. Every approved picture and check starts from there.
 - 2026-12-25: Nobody is asked for a name. The first minute gives a tip, and "Hi there!" is friendly without one.

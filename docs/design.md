@@ -12,7 +12,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 6. **Nothing competes with the main thing.** Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
-9. **Information pages stay plain.** The list of items has no face, legs or headline. Characters belong where there is little to read.
+9. **Information pages stay plain.** The list of items has no face, legs or headline. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
 ## Screens
@@ -29,6 +29,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Items | `6-items.png` | Show which items cost less, and where |
 | Profile | `7-profile.png` | Choose the shops to compare |
 | Coin jar | `8-coin-jar.png` | Show where the coins came from |
+| Opened receipt | `9-opened-receipt.png` | Show an earlier result again |
 
 ## Colour
 
@@ -76,6 +77,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
 - **Profile:** "Hi, Mei!", "120 coins", "Shops I go to". Without a name: "Hi there!".
+- **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "Good shop! Nothing cheaper nearby".
 
@@ -116,4 +118,5 @@ The owner rejected these. Bring one back only if the owner asks.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
+- The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.
 - Other coin jar ideas: a still jar, a jar to shake, a shelf of jars to fill.

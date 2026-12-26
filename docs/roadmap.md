@@ -6,5 +6,6 @@ What to build after the first slice, in order, all on sample data. The order was
 2. **When the app is unsure.** The cases in `docs/design.md`: an unclear item, an old price, a blurred photo. Details in [when-unsure.md](when-unsure.md).
 3. **The same receipt twice.** Notice a repeat and give no coins for it, in a friendly way. Details in [same-receipt-twice.md](same-receipt-twice.md).
 4. **A new shopper.** The app with no receipts yet: an empty jar, an empty line and no dog's name to greet. Details in [new-shopper.md](new-shopper.md).
+5. **Open an earlier receipt.** Tap a receipt in the coin jar to see its result again. Chosen by the owner. Details in [open-a-receipt.md](open-a-receipt.md).
 
 Not without the owner: the real camera, reading real receipts, real prices, vouchers, accounts, location, notifications, publishing anywhere but GitHub Pages.
