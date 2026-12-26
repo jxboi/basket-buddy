@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RECEIPT_IDS, RECEIPTS, shop } from './data';
-import { go, isStrayTap, useRoute, type Route } from './router';
+import { go, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
 import { savingOf } from './savings';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
@@ -64,7 +64,8 @@ export function App() {
   const state = useApp();
   const route = allowed(wanted, state);
   useEffect(() => {
-    if (route !== wanted) go(route, { replace: true });
+    // Not when the app is already on its way somewhere else, as after "Start over"
+    if (route !== wanted && isAt(wanted)) go(route, { replace: true });
   }, [route, wanted]);
 
   // The test control starts a screen afresh, also when it is already open
@@ -79,8 +80,11 @@ export function App() {
     <>
       <div
         className="phone"
+        onPointerDownCapture={e => {
+          if (isStrayPress(e.nativeEvent)) e.stopPropagation();
+        }}
         onClickCapture={e => {
-          if (isStrayTap(e.nativeEvent)) e.stopPropagation();
+          if (isStrayClick(e.nativeEvent)) e.stopPropagation();
         }}
       >
         <Current key={fresh} route={route} />

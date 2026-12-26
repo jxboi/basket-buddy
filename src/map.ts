@@ -70,23 +70,30 @@ export function settle(p: Place, others: Place[], size: Size): Place | null {
 }
 
 /**
- * One press of an arrow key: a small step, a shorter one when a shop is close,
- * a jump past a shop that is right in the way, or a step round it.
+ * One press of an arrow key: a small step, or a shorter one when a shop is close.
+ * With hardly any room it jumps past the shop in the way, or goes round it.
  */
 export function nudge(from: Place, dx: number, dy: number, others: Place[], size: Size): Place {
   const full = Math.hypot(dx, dy);
-  for (let far = full; far >= 1; far--) {
-    const next = inside({ x: from.x + (dx * far) / full, y: from.y + (dy * far) / full }, size);
-    if (Math.hypot(next.x - from.x, next.y - from.y) >= 1 && isFree(next, others, size)) return next;
-  }
-  let step = from;
+  const step = (shortest: number): Place | null => {
+    for (let far = full; far >= shortest; far--) {
+      const next = inside({ x: from.x + (dx * far) / full, y: from.y + (dy * far) / full }, size);
+      if (Math.hypot(next.x - from.x, next.y - from.y) >= 1 && isFree(next, others, size)) return next;
+    }
+    return null;
+  };
+  const near = step(full / 2);
+  if (near) return near;
+  let far = from;
   for (;;) {
-    const next = inside({ x: step.x + dx, y: step.y + dy }, size);
-    if (next.x === step.x && next.y === step.y) break;
+    const next = inside({ x: far.x + dx, y: far.y + dy }, size);
+    if (next.x === far.x && next.y === far.y) break;
     if (isFree(next, others, size)) return next;
-    step = next;
+    far = next;
   }
-  const round = settle(step, others, size);
+  const little = step(1);
+  if (little) return little;
+  const round = settle(far, others, size);
   return round && (round.x - from.x) * dx + (round.y - from.y) * dy > 0 ? round : from;
 }
 

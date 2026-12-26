@@ -250,6 +250,67 @@ test('plus-menu: opens, closes four ways, and leads on', async ({ page }) => {
   await expect(menu).toHaveCount(0);
 });
 
+for (const gap of [60, 130]) test(`plus-menu, take-off: a double tap of ${gap} ms never reaches the shop underneath`, async ({ page }) => {
+  test.setTimeout(40_000);
+  const four = ['FairPrice', 'Sheng Siong', 'Giant', 'Cold Storage'];
+  const twice = async (at: { x: number; y: number }) => {
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(gap);
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(600);
+  };
+  await page.goto('/?test#/profile');
+  const fairprice = await middle(shopButton(page, 'FairPrice'));
+  await page.waitForTimeout(300);
+  await main(page, 'Options').tap();
+  await page.waitForTimeout(300);
+  await twice(fairprice);
+  await expect(page.locator('.menu')).toHaveCount(0);
+  await expect(onMap(page)).toHaveText(four);
+  // The same with a mouse
+  await main(page, 'Options').tap();
+  await page.waitForTimeout(600);
+  await page.mouse.dblclick(fairprice.x, fairprice.y, { delay: 20 });
+  await page.waitForTimeout(600);
+  await expect(onMap(page)).toHaveText(four);
+  // Every way out of the sheet, over whatever shop is under it
+  for (const [off, stays] of [['Giant', 'Cold Storage'], ['FairPrice', 'Cold Storage']] as const) {
+    await main(page, 'Start over').tap();
+    await takeOff(page, off, stays);
+    await page.goto('/?test#/profile');
+    await openMore(page);
+    await twice(await middle(page.locator('.close')));
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(onMap(page)).toHaveText(four.filter(name => name !== off && name !== stays));
+    await openMore(page);
+    await twice(await middle(page.getByRole('button', { name: `${off}. Put it back on the map` })));
+    await expect(onMap(page)).toHaveText(four.filter(name => name !== stays));
+  }
+});
+
+for (const start of ['Start as a new shopper', 'Start over']) {
+  test(`new-start: "${start}" leads to the opening screen from everywhere`, async ({ page }) => {
+    test.setTimeout(40_000);
+    for (const from of ['receipt', 'shops', 'items']) {
+      await main(page, 'Start over').tap();
+      await takeOff(page, 'Cold Storage');
+      await toSavings(page);
+      if (from === 'receipt') {
+        await page.goto('/?test#/jar');
+        await page.waitForTimeout(300);
+        await page.locator('.slip').first().tap();
+        await expect(page.locator('.opened')).toBeVisible();
+      } else await page.goto(`/?test#/${from === 'shops' ? 'profile/shops' : from}`);
+      await page.waitForTimeout(300);
+      await main(page, start).tap();
+      await page.waitForTimeout(400);
+      await expect(page, from).toHaveURL(/#\/$/);
+      await heading(page, 'Psst! Eggs are $7.50 today');
+      await expect(page.locator('.coin-tag')).toHaveText(start === 'Start over' ? '120' : '0');
+    }
+  });
+}
+
 test('plus-menu: the sheet by keyboard, and a long list scrolls', async ({ page }) => {
   await takeOff(page, 'Giant', 'Cold Storage');
   await page.goto('/?test#/profile');

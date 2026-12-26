@@ -26,7 +26,7 @@ export function go(route: Route, { replace = false } = {}) {
 }
 
 /** Still on this screen, and not already on the way back. */
-export const isAt = (route: Route) => !leaving && here() === route;
+export const isAt = (route: string) => !leaving && here() === route;
 
 /** The back arrow: the screen before this one, or `home` when the app was opened right here. */
 export function back(home: Route) {
@@ -37,13 +37,30 @@ export function back(home: Route) {
 }
 
 /**
- * Main buttons sit in the same place on every screen, so the second half of a
- * double tap would press the next screen's button. True for such a tap.
+ * Main buttons sit in the same place on every screen, and the map lies under its
+ * menu, so the second half of a double tap would press what has just appeared.
+ * `isStrayPress` looks at the finger going down, because the map does not wait for
+ * the click. `isStrayClick` then also refuses the click that such a press ends in.
  */
-export const isStrayTap = (e: MouseEvent) => {
+const QUICK = 250;
+let pressedAt = -Infinity;
+let strayPress = false;
+
+export function isStrayPress(e: PointerEvent): boolean {
+  const now = performance.now();
+  const second = now - pressedAt < 500; // A mouse is precise, so only its real double clicks count
+  pressedAt = now;
+  strayPress = now - changedAt < QUICK && (e.pointerType === 'touch' || second);
+  return strayPress;
+}
+
+export function isStrayClick(e: MouseEvent): boolean {
+  if (!e.detail) return false; // From the keyboard
   const touch = (e as PointerEvent).pointerType === 'touch';
-  return performance.now() - changedAt < 250 && (touch || e.detail > 1);
-};
+  const stray = strayPress || (performance.now() - changedAt < QUICK && (touch || e.detail > 1));
+  strayPress = false;
+  return stray;
+}
 
 export function useRoute(): string {
   const [route, setRoute] = useState(here);
