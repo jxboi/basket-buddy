@@ -142,7 +142,7 @@
       "A reload keeps what is off the map",
       "A tapped shop never comes back by itself, also not after a new receipt from that shop"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "plus-menu",
@@ -156,7 +156,7 @@
       "A long list of shops scrolls inside the sheet, and the last one can be reached",
       "The menu and the sheet work with the keyboard alone, and focus returns to the plus button"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "new-shop",
@@ -425,7 +425,7 @@
       "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
       "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and \"Hi, Mei!\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "empty-jar",
