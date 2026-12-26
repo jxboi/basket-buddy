@@ -127,7 +127,7 @@ test('test-control-hidden: only with ?test', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.test-control')).toHaveCount(0);
   const line = page.getByText('Every price, coin and date here is made up');
-  expect((await line.boundingBox())!.y).toBeGreaterThanOrEqual(page.viewportSize()!.height);
+  expect((await line.boundingBox())!.y).toBeGreaterThanOrEqual(page.viewportSize()!.height + 100); // Clear of Safari's own buttons
 });
 
 test('loading: passes the compared shops and moves on by itself', async ({ page }) => {

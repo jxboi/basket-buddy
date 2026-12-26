@@ -7,7 +7,7 @@ Opening tip → snap → loading → savings → items → back to the opening s
 - A web app sized for phones, 320 to 430 px wide. It runs locally, with no backend and no accounts.
 - One sample receipt and sample prices for six shops.
 - State that carries across screens: coins, receipts, which shops are off the map and where the others stand.
-- A test control outside the phone frame with "Start over", which puts everything back to the start. It is there only when the address has `?test`, so a shopper never meets it. A single line, "Every price, coin and date here is made up", stays outside the frame for everyone. On a phone both are below the app.
+- A test control outside the phone frame with "Start over", which puts everything back to the start. It is there only when the address has `?test`, so a shopper never meets it. A single line, "Every price, coin and date here is made up", stays outside the frame for everyone. On a phone both are below the app. The floor of the screen goes on there in the same colour, and the words start more than 100 px down, because Safari shows the first part behind its own buttons.
 
 ## Not in this slice
 

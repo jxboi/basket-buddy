@@ -85,12 +85,23 @@ h2 {
   background: var(--pink);
   container-type: size;
 }
+/* Safari shows what is below the app behind its own buttons. So each screen's floor goes on there, and the words start lower. */
 .outside {
-  padding: 24px 22px;
-  background: #fff;
+  padding: calc(24px + max(96px, 100lvh - 100svh)) 22px 24px;
+  background: var(--deep-pink);
   text-align: center;
   font-size: 16px;
   line-height: 1.35;
+}
+.phone:has(.camera) + .outside {
+  background: var(--plum);
+  color: #fff;
+}
+.phone:has(.loading) + .outside {
+  background: #8ccbe3;
+}
+.phone:has(.profile) + .outside {
+  background: #bfe8cf;
 }
 .test-control {
   padding: 24px 0 12px;
@@ -145,10 +156,11 @@ h2 {
     border: 12px solid var(--plum);
     border-radius: 56px;
   }
-  .outside {
+  .phone + .outside.outside {
     width: 200px;
     padding: 0;
     background: none;
+    color: inherit;
     text-align: left;
   }
   .test-control {

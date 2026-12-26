@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-26: Below the app each screen's bottom colour goes on, and the line about made-up prices starts lower. On the owner's iPhone it was a white strip behind Safari's buttons.
 - 2026-12-26: A list with a "New to you" tag has taller rows, and scrolls from six items on. On a small phone the tag ran into the next name. All rows of a list stay the same height, also the ones without a tag.
 - 2026-12-26: Claude chose, while building the map of visited shops: only a shop's first receipt puts it on the map by itself. One that made room for another waits in "More shops" and does not push others off with every later receipt.
 - 2026-12-26: When the shopper brings a shop back to a full map and another shop stands on its old place, it takes the place of the shop that made room. That place always fits.
