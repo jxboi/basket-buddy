@@ -32,3 +32,11 @@ const icon = {
 
 export const BackIcon = () => <svg {...icon}><path d="M15 5l-7 7 7 7" /></svg>;
 export const CrossIcon = () => <svg {...icon}><path d="M6 6L18 18M18 6L6 18" /></svg>;
+export const PlusIcon = () => <svg {...icon}><path d="M12 5v14M5 12h14" /></svg>;
+export const DownIcon = () => <svg {...icon}><path d="M5 9l7 7 7-7" /></svg>;
+export const ReceiptIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM10 8h4M10 12h4" /></svg>;
+export const ShopIcon = () => (
+  <svg {...icon} strokeWidth={2.4}>
+    <path d="M4 9l1.5-5h13l1.5 5a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.67 2.67 0 0 1 4 9zM6 12.5V20h12v-7.5" />
+  </svg>
+);

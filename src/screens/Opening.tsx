@@ -1,23 +1,21 @@
 import { useState } from 'react';
 import { Dog } from '../art/Dog';
 import { Basket } from '../art/Grocery';
-import { JarIcon } from '../art/Icons';
-import { TIPS } from '../data';
+import { tipsFor } from '../data';
 import { go } from '../router';
 import { totalCoins, useApp } from '../store';
+import { CoinTag } from './CoinTag';
 import { MainButton, Screen } from './Screen';
 
 export function Opening() {
-  const coins = totalCoins(useApp());
+  const state = useApp();
   const [pokes, setPokes] = useState(0);
-  const tip = TIPS[pokes % TIPS.length]!;
+  const tips = tipsFor(state.off);
+  const tip = tips[pokes % tips.length]!;
   return (
     <Screen name="opening floor" label="Today's tip">
       <header>
-        <button type="button" className="coin-tag" aria-label={`${coins} coins. Open the coin jar`} onClick={() => go('jar')}>
-          <JarIcon empty={!coins} />
-          {coins}
-        </button>
+        <CoinTag coins={totalCoins(state)} />
         <button type="button" className="dog-button" aria-label="Your dog. Open your profile" onClick={() => go('profile')}>
           <Dog />
         </button>

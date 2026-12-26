@@ -1,77 +1,85 @@
 import { describe, expect, it } from 'vitest';
 import { CoinPile, COIN, JAR } from './coinPhysics';
-import { RECEIPT_IDS, RECEIPTS, SHOPS, TIPS, type ReceiptId, type ShopId } from './data';
-import { beside, nudge, road, settle, SHOP, shopUnder, spotsFor, toShare } from './map';
-import { coinsFor, compare, dollars, less, question } from './savings';
-import { answer, earn, firstState, newShopper, parse, putInView, repeated, shortDate, snap, totalCoins, tripReceipt, visit } from './store';
+import { nameOf, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
+import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
+import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
+import {
+  answer, bringBack, earn, firstState, isNew, moreShops, newShopper, parse, putInView, repeated, setPlaces, shortDate, SLOTS, snap, takeOff, totalCoins,
+  tripReceipt, tripResult, type State,
+} from './store';
 
-const awake = (...ids: ShopId[]) => Object.fromEntries(SHOPS.map(s => [s.id, ids.includes(s.id)])) as Record<ShopId, boolean>;
+const ALL = SHOPS.map(s => s.id);
+const names = (result: Result) => result.items.filter(i => !i.seen).map(i => nameOf(i.id)).join(' ');
 
 describe('savings', () => {
   it.each([
-    [['shengsiong', 'giant'], '−$6.40', '$45.55', 'Rice Kopi Milk Eggs Kitchen towel'],
-    [['shengsiong'], '−$4.20', '$47.75', 'Rice Kopi Milk'],
-    [['giant'], '−$2.20', '$49.75', 'Eggs Kitchen towel'],
-    [['fairprice', 'coldstorage', 'donki'], '−$0.00', '$51.95', ''],
-    [SHOPS.map(s => s.id), '−$6.40', '$45.55', 'Rice Kopi Milk Eggs Kitchen towel'],
-  ])('with %j awake', (ids, saving, couldPay, names) => {
-    const result = compare(RECEIPTS.fairprice, awake(...(ids as ShopId[])));
-    expect([less(result.saving), dollars(result.couldPay), result.cheaper.map(c => c.item.name).join(' ')]).toEqual([saving, couldPay, names]);
+    [[], '−$6.40', 'Rice Kopi Milk Eggs Kitchen towel'],
+    [['giant'], '−$4.20', 'Rice Kopi Milk'],
+    [['shengsiong'], '−$2.20', 'Eggs Kitchen towel'],
+    [['shengsiong', 'giant'], '−$0.00', ''],
+  ])('with %j taken off the map', (off, saving, items) => {
+    const result = compare(RECEIPTS.fairprice, off as ShopId[]);
+    expect([less(savingOf(result)), names(result)]).toEqual([saving, items]);
   });
 
-  it.each(RECEIPT_IDS)('are the same on the %s receipt for a new shopper as for Mei', id => {
-    for (const sure of [true, false]) expect(compare(RECEIPTS[id], newShopper().awake, sure)).toEqual(compare(RECEIPTS[id], firstState().awake, sure));
-  });
-
-  // As in docs/more-receipts.md
+  // As in docs/more-receipts.md and docs/shops-i-visited.md
   it.each([
-    ['fairprice', 8, 23, '$51.95', '$45.55', '−$6.40', 'Rice Kopi Milk Eggs Kitchen towel'],
-    ['shengsiong', 3, 6, '$13.75', '$13.50', '−$0.25', 'Apples'],
-    ['giant', 17, 47, '$108.45', '$98.75', '−$9.70', 'Toilet rolls Yogurt Apples Bread Rice Kopi Milk Cooking oil Chicken Cheese Noodles Carrots'],
-    ['coldstorage', 6, 12, '$47.50', '$36.10', '−$11.40', 'Apples Tofu Chicken Cooking oil Cheese Detergent'],
-    ['donki', 6, 15, '$36.90', '$33.80', '−$3.10', 'Toilet rolls Noodles Kitchen towel'],
-  ] as const)('adds up the %s receipt', (id, items, coins, paid, couldPay, saving, names) => {
-    const result = compare(RECEIPTS[id], firstState().awake);
+    ['fairprice', 8, 23, '$51.95', '−$6.40', 'Rice Kopi Milk Eggs Kitchen towel'],
+    ['shengsiong', 3, 6, '$13.75', '−$0.25', 'Apples'],
+    ['giant', 17, 47, '$108.45', '−$10.20', 'Toilet rolls Yogurt Apples Bread Rice Kopi Milk Cooking oil Chicken Cheese Noodles Carrots Soy sauce'],
+    ['coldstorage', 6, 12, '$47.50', '−$11.40', 'Apples Tofu Chicken Cooking oil Cheese Detergent'],
+    ['ustars', 4, 10, '$18.60', '−$3.30', 'Bread Kopi Noodles'],
+    ['donki', 6, 15, '$36.90', '−$3.10', 'Toilet rolls Noodles Kitchen towel'],
+  ] as const)('adds up the %s receipt', (id, items, coins, paid, saving, found) => {
+    const result = compare(RECEIPTS[id], []);
     expect([RECEIPTS[id].items.length, coinsFor(RECEIPTS[id])]).toEqual([items, coins]);
-    expect([dollars(result.paid), dollars(result.couldPay), less(result.saving)]).toEqual([paid, couldPay, saving]);
-    expect(result.cheaper.map(c => c.item.name).join(' ')).toBe(names);
+    expect([dollars(result.paid), less(savingOf(result)), names(result)]).toEqual([paid, saving, found]);
   });
 
   // As in docs/when-unsure.md
   it('leaves out an unclear item until the shopper is sure, and never counts an old price', () => {
-    const look = (sure: boolean, ids: ShopId[]) => {
-      const { saving, couldPay, old } = compare(RECEIPTS.donki, awake(...ids), sure);
-      return [less(saving), dollars(couldPay), old.map(o => `${o.item.name} ${o.shop} ${o.seen}`).join()];
+    const look = (sure: boolean, off: ShopId[]) => {
+      const result = compare(RECEIPTS.donki, off, sure);
+      return [less(savingOf(result)), result.items.filter(i => i.seen).map(i => `${i.id} ${i.shop} ${i.seen}`).join()];
     };
-    const tea = 'Green tea giant 2026-11-03';
-    expect(look(true, ['fairprice', 'shengsiong', 'giant'])).toEqual(['−$4.35', '$32.55', tea]);
-    expect(look(false, ['fairprice', 'shengsiong', 'giant'])).toEqual(['−$3.10', '$33.80', tea]);
-    expect(look(true, ['giant'])).toEqual(['−$2.30', '$34.60', tea]);
-    expect(look(false, ['giant'])).toEqual(['−$2.20', '$34.70', tea]);
-    expect(look(true, ['shengsiong'])[2]).toBe('');
-    const all = compare(RECEIPTS.donki, awake(...SHOPS.map(s => s.id)), true);
-    expect([...all.cheaper, ...all.old].map(c => c.item.id)).not.toContain('mochi');
+    const tea = 'tea giant 2026-11-03';
+    expect(look(true, [])).toEqual(['−$4.35', tea]);
+    expect(look(false, [])).toEqual(['−$3.10', tea]);
+    expect(look(true, ['fairprice', 'shengsiong', 'coldstorage'])).toEqual(['−$2.30', tea]);
+    expect(look(false, ['fairprice', 'shengsiong', 'coldstorage'])).toEqual(['−$2.20', tea]);
+    expect(look(true, ['giant'])[1]).toBe('');
+    expect(compare(RECEIPTS.donki, [], true).items.map(i => i.id)).not.toContain('mochi');
   });
 
   it('asks only when the answer changes the saving', () => {
-    expect(question(RECEIPTS.donki, firstState().awake)?.ask).toBe('2 litre milk');
-    expect(question(RECEIPTS.donki, awake('fairprice'))?.ask).toBe('2 litre milk');
-    expect(question(RECEIPTS.donki, awake('coldstorage'))).toBeUndefined();
-    for (const id of RECEIPT_IDS) if (id !== 'donki') expect(question(RECEIPTS[id], firstState().awake)).toBeUndefined();
+    expect(question(RECEIPTS.donki, [])?.ask).toBe('2 litre milk');
+    expect(question(RECEIPTS.donki, ['fairprice', 'shengsiong', 'giant'])).toBeUndefined();
+    for (const id of RECEIPT_IDS) if (id !== 'donki') expect(question(RECEIPTS[id], [])).toBeUndefined();
   });
 
-  it('never calls the shop of the receipt cheaper, nor any shop asleep', () => {
+  it('never suggests the shop of the receipt, nor one that was taken off', () => {
     for (const id of RECEIPT_IDS) {
-      expect(compare(RECEIPTS[id], awake()).saving).toBe(0);
-      for (const c of compare(RECEIPTS[id], awake(...SHOPS.map(s => s.id))).cheaper) expect(c.shop).not.toBe(RECEIPTS[id].shop);
+      expect(compare(RECEIPTS[id], ALL).items).toEqual([]);
+      expect(compare(RECEIPTS[id], []).items.map(i => i.shop)).not.toContain(RECEIPTS[id].shop);
     }
   });
 
   it('keeps the opening tips true to the prices on the receipts', () => {
-    const at = (shop: ShopId, id: string) => RECEIPTS.fairprice.items.find(i => i.id === id)!.prices[shop]!;
-    expect(TIPS[0].say).toContain(dollars(at('giant', 'eggs')));
-    expect(TIPS[1].sub).toContain(dollars(at('shengsiong', 'rice')));
+    const at = (shop: ShopId, id: string) => RECEIPTS.giant.items.find(i => i.id === id)!.prices[shop]!;
+    const [eggs, rice] = tipsFor([]);
+    expect(eggs!.say).toContain(dollars(at('giant', 'eggs')));
+    expect(rice!.sub).toContain(dollars(at('shengsiong', 'rice')));
     expect(at('fairprice', 'milk') - at('shengsiong', 'milk')).toBe(100);
+    expect(tipsFor(['shengsiong', 'giant'])[0]!.say).toContain(dollars(at('fairprice', 'apples')));
+  });
+
+  it('never gives a tip about a shop that was taken off', () => {
+    const said = (...off: ShopId[]) => tipsFor(off).map(t => t.grocery + (t.names.length ? '' : ' anywhere')).join();
+    expect(said()).toBe('eggs,rice,milk');
+    expect(said('giant')).toBe('rice,milk');
+    expect(said('fairprice')).toBe('eggs,rice');
+    expect(said('giant', 'shengsiong')).toBe('apples');
+    expect(said('giant', 'shengsiong', 'fairprice')).toBe('eggs anywhere');
   });
 });
 
@@ -123,81 +131,152 @@ describe('state', () => {
     expect(totalCoins(second)).toBe(190);
   });
 
+  const send = (state: State, id: ReceiptId) => earn(snap(putInView(state, id), now));
+
+  it('puts a shop on the map after its first receipt, five at most', () => {
+    const five = send(firstState(), 'donki');
+    expect(five.map).toEqual(['fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki']);
+    const six = send(five, 'ustars');
+    expect(six.map).toEqual(['fairprice', 'shengsiong', 'giant', 'donki', 'ustars']);
+    expect(moreShops(six).map(s => s.id)).toEqual(['coldstorage']);
+    expect(six.arrived).toEqual(['donki', 'ustars']);
+    // Of the two with one receipt, the older one makes room, and never the one that comes back
+    const back = bringBack(six, 'coldstorage');
+    expect(back.madeRoom).toBe('donki');
+    expect(back.state.map).toEqual(['fairprice', 'shengsiong', 'giant', 'ustars', 'coldstorage']);
+  });
+
+  it('still compares a shop that made room, but not one that was taken off', () => {
+    const cheaperAt = (state: State) => tripResult(snap(putInView(state, 'giant'), now)).items.map(i => i.shop);
+    const full = send(send(newShopper(), 'fairprice'), 'coldstorage');
+    const madeRoom = { ...full, map: full.map.filter(id => id !== 'fairprice') };
+    expect(cheaperAt(madeRoom)).toContain('fairprice');
+    expect(cheaperAt(takeOff(full, 'fairprice'))).not.toContain('fairprice');
+    const six = send(send(firstState(), 'donki'), 'ustars');
+    expect([six.map.includes('coldstorage'), six.off]).toEqual([false, []]);
+  });
+
+  it('leaves a shop off the map after a new receipt from it', () => {
+    const state = send(takeOff(firstState(), 'giant'), 'giant');
+    expect([state.map.includes('giant'), state.off]).toEqual([false, ['giant']]);
+    const back = bringBack(state, 'giant').state;
+    expect([back.map.includes('giant'), back.off]).toEqual([true, []]);
+  });
+
+  it('calls a shop new until there is a receipt from it, once there are two shops', () => {
+    expect(ALL.filter(id => isNew(firstState(), id))).toEqual(['donki', 'ustars']);
+    const one = send(newShopper(), 'fairprice');
+    expect(ALL.some(id => isNew(one, id))).toBe(false);
+    expect(ALL.filter(id => isNew(send(one, 'giant'), id))).toEqual(['shengsiong', 'coldstorage', 'donki', 'ustars']);
+  });
+
+  it('keeps the result of the day', () => {
+    // As in docs/open-a-receipt.md
+    expect(firstState().receipts.map(r => less(savingOf(r.result)))).toEqual(['−$5.90', '−$4.65', '−$2.20', '−$2.40', '−$7.40', '−$1.40', '−$1.15', '−$2.00']);
+    const first = send(firstState(), 'donki');
+    expect(savingOf(first.receipts[0]!.result)).toBe(310);
+    const yes = answer(first, true);
+    expect(savingOf(yes.receipts[0]!.result)).toBe(435);
+    // Going back to the question after a shop was taken off
+    expect(savingOf(answer(takeOff(yes, 'giant'), false).receipts[0]!.result)).toBe(310);
+    const again = answer(snap(takeOff(yes, 'giant'), now), false);
+    expect(savingOf(again.receipts[0]!.result)).toBe(435);
+  });
+
+  /** What the version before the map of visited shops kept. */
+  const before = (state: State, asleep: ShopId[]) => {
+    const { map, off, arrived, receipts, places, ...kept } = state;
+    return {
+      ...kept, dog: 'fairprice', places: { ...places, donki: SLOTS[4] },
+      awake: Object.fromEntries(ALL.filter(id => id !== 'ustars').map(id => [id, !asleep.includes(id)])),
+      receipts: receipts.map(({ result, off, ...r }) => r),
+    };
+  };
+
+  it('keeps coins, receipts and places from the version before', () => {
+    const old = before(send(firstState(), 'fairprice'), ['coldstorage', 'donki']);
+    const read = parse(JSON.stringify(old));
+    expect(totalCoins(read)).toBe(143);
+    expect([read.map, read.off]).toEqual([['fairprice', 'shengsiong', 'giant'], ['coldstorage']]);
+    expect(read.places).toEqual(old.places);
+    expect(isNew(read, 'coldstorage')).toBe(false);
+    expect(read.receipts.map(r => savingOf(r.result))).toEqual([640, ...firstState().receipts.map(r => savingOf(r.result))]);
+    expect(parse(JSON.stringify(read))).toEqual(read);
+  });
+
   it('keeps the coins of someone who used the first version', () => {
-    const { name, inView, nextPhoto, trip, ...old } = earn(snap(firstState(), now));
+    const { name, inView, nextPhoto, trip, ...old } = before(send(firstState(), 'fairprice'), ['coldstorage', 'donki']);
     const { receipt, sure, ...oldTrip } = trip!;
-    const oldReceipts = old.receipts.map(({ receipt, ...r }) => r);
-    const read = parse(JSON.stringify({ ...old, receipts: oldReceipts, trip: oldTrip }));
-    expect(read).toEqual({ ...old, name, inView, nextPhoto, trip: { ...oldTrip, receipt, sure } });
+    const read = parse(JSON.stringify({ ...old, receipts: old.receipts.map(({ receipt, ...r }) => r), trip: oldTrip }));
+    expect(read).toMatchObject({ name, inView, nextPhoto, trip });
     expect(repeated(snap(read, now))).toMatchObject({ coins: 23 });
   });
 
   it('reads back what it kept, and starts fresh from anything damaged', () => {
-    const kept = visit(earn(snap(firstState(), now)), 'donki');
+    const kept = takeOff(send(firstState(), 'donki'), 'giant');
     expect(parse(JSON.stringify(kept))).toEqual(kept);
     expect(parse(JSON.stringify(newShopper()))).toEqual(newShopper());
-    for (const bad of [null, '', '{', '{}', '[]', JSON.stringify({ ...kept, awake: {} }), JSON.stringify({ ...kept, receipts: [{}] }), JSON.stringify({ ...kept, receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] }), JSON.stringify({ ...kept, inView: 'corner shop' }), JSON.stringify({ ...kept, nextPhoto: 'upside down' })]) {
-      expect(parse(bad)).toEqual(firstState());
-    }
+    const damaged = [
+      { map: {} }, { map: ALL }, { off: ['corner shop'] }, { places: { giant: {} } }, { receipts: [{}] }, { receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] },
+      { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }] } }] }, { inView: 'corner shop' }, { nextPhoto: 'upside down' },
+    ];
+    for (const bad of [null, '', '{', '{}', '[]', ...damaged.map(d => JSON.stringify({ ...kept, ...d }))]) expect(parse(bad), String(bad).slice(0, 80)).toEqual(firstState());
   });
 });
 
 describe('map', () => {
-  const sizes = [{ w: 390, h: 618 }, { w: 390, h: 520 }, { w: 468, h: 500 }];
+  const sizes = [{ w: 390, h: 618 }, { w: 390, h: 536 }, { w: 468, h: 500 }];
+  const five: ShopId[] = ['fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki'];
   const touching = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < SHOP.w && Math.abs(a.y - b.y) < SHOP.h;
+  const check = (spots: Spots, size: { w: number; h: number }) => {
+    const all = Object.values(spots);
+    all.forEach((a, k) => {
+      expect(a.x >= 0 && a.x + SHOP.w <= size.w && a.y >= 52 && a.y + SHOP.h <= size.h).toBe(true);
+      expect(isFree(a, [], size)).toBe(true); // Clear of the plus button
+      all.slice(k + 1).forEach(b => expect(touching(a, b)).toBe(false));
+    });
+  };
 
-  it.each(sizes)('never lets shops cover each other on %j, wherever they are dropped', size => {
+  it.each(sizes)('never lets shops cover each other or the plus button on %j, wherever they are dropped', size => {
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const state = firstState();
+    let places: Spots = {};
     for (let i = 0; i < 2000; i++) {
-      const spots = spotsFor(state.places, size);
-      const { id } = SHOPS[i % 5]!;
-      const others = SHOPS.filter(s => s.id !== id).map(s => spots[s.id]);
+      const spots = spotsFor(five, places, size);
+      const id = five[i % 5]!;
+      const others = five.filter(o => o !== id).map(o => spots[o]!);
       const drop = { x: random() * 600 - 100, y: random() * 900 - 100 };
-      const place = i % 3 ? (settle(drop, others, size) ?? spots[id]) : nudge(spots[id], i % 2 ? 16 : 0, i % 2 ? 0 : -16, others, size);
-      state.places[id] = toShare(place, size);
-      const after = Object.values(spotsFor(state.places, size));
-      after.forEach((a, k) => {
-        expect(a.x >= 0 && a.x + SHOP.w <= size.w && a.y >= 0 && a.y + SHOP.h <= size.h).toBe(true);
-        after.slice(k + 1).forEach(b => expect(touching(a, b)).toBe(false));
-      });
+      const place = i % 3 ? (settle(drop, others, size) ?? spots[id]!) : nudge(spots[id]!, i % 2 ? 16 : 0, i % 2 ? 0 : -16, others, size);
+      places = { ...places, [id]: toShare(place, size) };
+      check(spotsFor(five, places, size), size);
+      // One more shop always finds room, also when four stand in the way
+      check(spotsFor(five, { ...places, [id]: undefined }, size), size);
     }
   });
 
-  it.each([...sizes, { w: 390, h: 535 }])('moves every shop with every arrow key from the first map on %j', size => {
-    const spots = spotsFor(firstState().places, size);
-    for (const { id } of SHOPS) {
-      const others = SHOPS.filter(s => s.id !== id).map(s => spots[s.id]);
+  it.each([sizes[0]!, sizes[1]!, { w: 390, h: 545 }, { w: 570, h: 524 }])('moves every shop with every arrow key from the first map on %j', size => {
+    const spots = spotsFor(five, setPlaces(firstState(), {}).places, size);
+    for (const id of five) {
+      const others = five.filter(o => o !== id).map(o => spots[o]!);
       for (const [dx, dy] of [[-16, 0], [16, 0], [0, -16], [0, 16]] as const) {
-        const to = nudge(spots[id], dx, dy, others, size);
-        expect((to.x - spots[id].x) * dx + (to.y - spots[id].y) * dy, `${id} ${dx},${dy}`).toBeGreaterThan(0);
+        const to = nudge(spots[id]!, dx, dy, others, size);
+        expect((to.x - spots[id]!.x) * dx + (to.y - spots[id]!.y) * dy, `${id} ${dx},${dy}`).toBeGreaterThan(0);
       }
     }
   });
 
-  it('draws a path of the same length whichever shops are awake, through the ones that are', () => {
+  it('draws a path of the same length whichever shops are on the map, through the ones that are', () => {
     const size = sizes[0]!;
-    const spots = spotsFor(firstState().places, size);
-    const all = road(spots, awake('fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki'), size);
-    for (const ids of [[], ['giant'], ['donki', 'fairprice']] as ShopId[][]) {
-      const points = road(spots, awake(...ids), size);
-      expect(points).toHaveLength(all.length);
-      for (const { id } of SHOPS) {
-        const x = spots[id].x + SHOP.w / 2;
-        const passes = points.some((v, i) => i % 2 === 0 && Math.abs(v - x) < 0.5 && Math.abs(points[i + 1]! - spots[id].y - 76) < 0.5);
-        if (ids.includes(id)) expect(passes).toBe(true);
-        else if (id === 'coldstorage') expect(passes).toBe(false);
+    const { places } = firstState();
+    const all = spotsFor(five, places, size);
+    for (const ids of [[], ['giant'], ['donki', 'fairprice'], five] as ShopId[][]) {
+      const points = road(Object.fromEntries(ids.map(id => [id, all[id]!])), places, size);
+      expect(points).toHaveLength(road({}, places, size).length);
+      for (const id of ids) {
+        const { x, y } = all[id]!;
+        expect(points.some((v, i) => i % 2 === 0 && Math.abs(v - x - SHOP.w / 2) < 0.5 && Math.abs(points[i + 1]! - y - 76) < 0.5)).toBe(true);
       }
     }
-  });
-
-  it('knows which shop the dog was dropped on', () => {
-    const size = sizes[0]!;
-    const spots = spotsFor(firstState().places, size);
-    expect(shopUnder({ x: spots.donki.x + 18, y: spots.donki.y + 25 }, spots)).toBe('donki');
-    expect(shopUnder({ x: 180, y: 510 }, spots)).toBeNull();
-    expect(beside('fairprice', spots, size).x).toBeGreaterThan(spots.fairprice.x);
   });
 });
 

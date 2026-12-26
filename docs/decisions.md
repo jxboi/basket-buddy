@@ -2,6 +2,14 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-26: A list with a "New to you" tag has taller rows, and scrolls from six items on. On a small phone the tag ran into the next name. All rows of a list stay the same height, also the ones without a tag.
+- 2026-12-26: Claude chose, while building the map of visited shops: only a shop's first receipt puts it on the map by itself. One that made room for another waits in "More shops" and does not push others off with every later receipt.
+- 2026-12-26: When the shopper brings a shop back to a full map and another shop stands on its old place, it takes the place of the shop that made room. That place always fits.
+- 2026-12-26: When an arrow key finds the way blocked, the shop goes round. When shops were dragged so that a new one finds no room, all of them line up again. Nothing may ever cover something else.
+- 2026-12-26: The loading screen passes two shops, not three. In 2 seconds a third would only be a blur. The shop on the receipt is not among them, because it is not compared.
+- 2026-12-26: Coins are earned when the savings appear. For a receipt with a question that is after the answer, so a photo dropped at the question is not a repeat.
+- 2026-12-26: On the first map the shops stand up to 11 px from where the mock-up has them, for the same reason as before: five must fit on a small phone, with room for the arrow keys. The dog in the profile picture keeps the tilt of its head from the mock-up, but never moves from its place.
+- 2026-12-26: An opened receipt with nothing cheaper uses the best pick screen with the shop and day where the coin tag was, and no line or peg. It is the approved picture with the fewest changes.
 - 2026-12-26: Claude chose, and the owner has not reviewed: a shop taken off stays off when a new receipt comes from it, "New to you" waits until there are receipts from two shops, and the line that says prices are made up stays outside the phone frame when the test control is hidden. The app is public, and invented prices at real shops must never look real.
 - 2026-12-26: A sixth sample shop, U Stars, with a receipt. Without it no result has a shop that is new to Mei, and the map can never be full. Its prices leave every other sample receipt as it was, except Giant's.
 - 2026-12-26: The test control shows only with `?test` in the address. The owner calls it temporary, and a shopper found it one swipe below the app.

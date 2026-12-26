@@ -1,6 +1,5 @@
 import { SHOPS, type ShopId } from './data';
-import type { Awake } from './savings';
-import type { Place } from './store';
+import { SLOTS, type Place } from './store';
 
 // The profile map, in design pixels with 0,0 at the top left of the grass
 
@@ -8,18 +7,19 @@ export interface Size {
   w: number;
   h: number;
 }
-export type Spots = Record<ShopId, Place>;
+export type Spots = Partial<Record<ShopId, Place>>;
 type Point = [number, number];
 type Curve = [Point, Point, Point, Point];
 
 export const SHOP = { w: 112, h: 126 };
-export const DOG = 76;
+/** The corner at the bottom right that belongs to the plus button, with a little air. */
+const PLUS = 88;
 /** Closer than this in both directions and two shops would touch. */
 const APART = { x: 114, y: 128 };
 
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
-const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 58, bottom: h - SHOP.h - 6 });
+const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 56, bottom: h - SHOP.h - 4 });
 
 export function inside(p: Place, size: Size): Place {
   const r = room(size);
@@ -31,28 +31,36 @@ export function toShare(p: Place, size: Size): Place {
   return { x: (p.x - r.left) / (r.right - r.left), y: (p.y - r.top) / (r.bottom - r.top) };
 }
 
-function fromShare(p: Place, size: Size): Place {
+export function fromShare(p: Place, size: Size): Place {
   const r = room(size);
   return inside({ x: r.left + p.x * (r.right - r.left), y: r.top + p.y * (r.bottom - r.top) }, size);
 }
 
-const isFree = (p: Place, others: Place[]) =>
+/** A shop further right and further down than this would cover the plus button. */
+const corner = ({ w, h }: Size): Place => ({ x: w - PLUS - SHOP.w, y: h - PLUS - SHOP.h });
+
+/** Where a shop is when it has shrunk into the plus button: their middles meet. */
+export const plusSpot = ({ w, h }: Size): Place => ({ x: w - 52 - SHOP.w / 2, y: h - 56 - SHOP.h / 2 });
+
+/** Covers no other shop and not the plus button. */
+export const isFree = (p: Place, others: Place[], size: Size) =>
+  (p.x <= corner(size).x || p.y <= corner(size).y) &&
   others.every(o => Math.abs(o.x - p.x) >= APART.x - 0.01 || Math.abs(o.y - p.y) >= APART.y - 0.01);
 
-/** The nearest place that covers no other shop, or null when the map is full. */
+/** The nearest place that covers nothing, or null when the map is full. */
 export function settle(p: Place, others: Place[], size: Size): Place | null {
   const r = room(size);
   const want = inside(p, size);
-  // The nearest free place is always level with an edge of the map or of another shop
-  const xs = [want.x, r.left, r.right, ...others.flatMap(o => [o.x - APART.x, o.x + APART.x])];
-  const ys = [want.y, r.top, r.bottom, ...others.flatMap(o => [o.y - APART.y, o.y + APART.y])];
+  // The nearest free place is always level with an edge of the map, of another shop or of the plus button
+  const xs = [want.x, r.left, r.right, corner(size).x, ...others.flatMap(o => [o.x - APART.x, o.x + APART.x])];
+  const ys = [want.y, r.top, r.bottom, corner(size).y, ...others.flatMap(o => [o.y - APART.y, o.y + APART.y])];
   let best: Place | null = null;
   let near = Infinity;
   for (const x of xs) {
     for (const y of ys) {
       const far = Math.hypot(x - want.x, y - want.y);
       const fits = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-      if (far < near && fits && isFree({ x, y }, others)) {
+      if (far < near && fits && isFree({ x, y }, others, size)) {
         best = { x, y };
         near = far;
       }
@@ -62,73 +70,66 @@ export function settle(p: Place, others: Place[], size: Size): Place | null {
 }
 
 /**
- * One press of an arrow key: a small step, a shorter one when a shop is close,
- * or a jump past a shop that is right in the way.
+ * One press of an arrow key: a small step, or a shorter one when a shop is close.
+ * With hardly any room it jumps past the shop in the way, or goes round it.
  */
 export function nudge(from: Place, dx: number, dy: number, others: Place[], size: Size): Place {
   const full = Math.hypot(dx, dy);
-  for (let far = full; far >= 1; far--) {
-    const next = inside({ x: from.x + (dx * far) / full, y: from.y + (dy * far) / full }, size);
-    if (Math.hypot(next.x - from.x, next.y - from.y) >= 1 && isFree(next, others)) return next;
-  }
-  let step = from;
+  const step = (shortest: number): Place | null => {
+    for (let far = full; far >= shortest; far--) {
+      const next = inside({ x: from.x + (dx * far) / full, y: from.y + (dy * far) / full }, size);
+      if (Math.hypot(next.x - from.x, next.y - from.y) >= 1 && isFree(next, others, size)) return next;
+    }
+    return null;
+  };
+  const near = step(full / 2);
+  if (near) return near;
+  let far = from;
   for (;;) {
-    const next = inside({ x: step.x + dx, y: step.y + dy }, size);
-    if (next.x === step.x && next.y === step.y) return from;
-    if (isFree(next, others)) return next;
-    step = next;
+    const next = inside({ x: far.x + dx, y: far.y + dy }, size);
+    if (next.x === far.x && next.y === far.y) break;
+    if (isFree(next, others, size)) return next;
+    far = next;
   }
+  const little = step(1);
+  if (little) return little;
+  const round = settle(far, others, size);
+  return round && (round.x - from.x) * dx + (round.y - from.y) * dy > 0 ? round : from;
 }
 
-/** Kept places drawn on this phone. A place from a bigger screen is moved if it would cover a shop. */
-export function spotsFor(places: Spots, size: Size): Spots {
-  const spots = {} as Spots;
+/**
+ * Kept places drawn on this phone. The first in `map` have the first say: a later one
+ * moves if it would cover something. A shop with no place yet takes the first free slot.
+ */
+export function spotsFor(map: readonly ShopId[], places: Spots, size: Size): Spots {
+  const known = map.filter(id => places[id]);
+  const order = [...known, ...map.filter(id => !places[id])];
+  const slots = SLOTS.map(slot => fromShare(slot, size));
+  const spots: Spots = {};
   const done: Place[] = [];
-  for (const { id } of SHOPS) {
-    const want = fromShare(places[id], size);
-    spots[id] = settle(want, done, size) ?? want;
-    done.push(spots[id]);
+  for (const id of order) {
+    const place = places[id];
+    const want = place ? fromShare(place, size) : (slots.find(slot => isFree(slot, done, size)) ?? slots[4]!);
+    const spot = settle(want, done, size);
+    if (!spot) return tidy(order, places, size);
+    spots[id] = spot;
+    done.push(spot);
   }
   return spots;
 }
 
-/** Where the dog stands next to a shop: on the side where he covers the least. */
-export function beside(id: ShopId, spots: Spots, size: Size): Place {
-  const p = spots[id];
-  const right = { x: p.x + 100, y: p.y + 34 };
-  const left = { x: p.x - 62, y: p.y + 34 };
-  const covers = (d: Place) => {
-    const off = Math.max(0, -d.x, d.x + DOG - size.w) * DOG;
-    return SHOPS.filter(s => s.id !== id).reduce((sum, s) => {
-      const o = spots[s.id];
-      const w = Math.min(d.x + DOG, o.x + SHOP.w) - Math.max(d.x, o.x);
-      const h = Math.min(d.y + DOG, o.y + SHOP.h) - Math.max(d.y, o.y);
-      return sum + Math.max(0, w) * Math.max(0, h);
-    }, off);
-  };
-  const [first, second] = p.x + SHOP.w / 2 < size.w / 2 ? [right, left] : [left, right];
-  return dogInside(covers(second) < covers(first) ? second : first, size);
-}
-
-export const dogInside = (p: Place, { w, h }: Size): Place => ({ x: clamp(p.x, 4, w - DOG - 4), y: clamp(p.y, 4, h - DOG - 8) });
-export const dogToShare = (p: Place, { w, h }: Size): Place => ({ x: p.x / w, y: p.y / h });
-export const dogFromShare = (p: Place, size: Size): Place => dogInside({ x: p.x * size.w, y: p.y * size.h }, size);
-
-/** The shop the dog was dropped on, or null for empty grass. */
-export function shopUnder(dog: Place, spots: Spots): ShopId | null {
-  const x = dog.x + DOG / 2;
-  const y = dog.y + DOG / 2;
-  let found: ShopId | null = null;
-  let near = Infinity;
-  for (const { id } of SHOPS) {
-    const dx = Math.abs(spots[id].x + SHOP.w / 2 - x);
-    const dy = Math.abs(spots[id].y + SHOP.h / 2 - y);
-    if (dx < SHOP.w / 2 + 12 && dy < SHOP.h / 2 + 12 && Math.hypot(dx, dy) < near) {
-      near = Math.hypot(dx, dy);
-      found = id;
-    }
-  }
-  return found;
+/** Shops can be dragged so that the grass between them is too small for one more. Then all of them line up again. */
+function tidy(ids: ShopId[], places: Spots, size: Size): Spots {
+  const byHeight = [...ids].sort((a, b) => (places[a]?.y ?? 1) - (places[b]?.y ?? 1));
+  const done: Place[] = [];
+  return Object.fromEntries(
+    byHeight.map((id, i) => {
+      const slot = fromShare(SLOTS[i]!, size);
+      const spot = settle(slot, done, size) ?? slot;
+      done.push(spot);
+      return [id, spot];
+    }),
+  );
 }
 
 const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -147,22 +148,22 @@ function cut([a, b, c, d]: Curve, t: number): [Curve, Curve] {
 }
 
 /**
- * The path through every shop that is awake, from top to bottom. A sleeping
- * shop only cuts the curve at its height without bending it, so the path always
- * has the same number of points and can glide to a shop as it wakes.
+ * The path through the shops in `spots`, from top to bottom. Every other shop only
+ * cuts the curve somewhere without bending it, so the path always has the same
+ * number of points and can glide to a shop that comes in.
  */
-export function road(spots: Spots, awake: Awake, { w, h }: Size): number[] {
-  const stop = (id: ShopId): Point => [spots[id].x + SHOP.w / 2, spots[id].y + 76];
+export function road(spots: Spots, places: Spots, { w, h }: Size): number[] {
+  const stop = (p: Place): Point => [p.x + SHOP.w / 2, p.y + 76];
   const byHeight = (a: Point, b: Point) => a[1] - b[1];
   const ids = SHOPS.map(s => s.id);
   const curves: Curve[] = [];
   let from: Point = [w - 90, 0];
-  for (const to of [...ids.filter(id => awake[id]).map(stop).sort(byHeight), [w / 2, h + 36] as Point]) {
+  for (const to of [...ids.flatMap(id => (spots[id] ? [stop(spots[id])] : [])).sort(byHeight), [w / 2, h + 36] as Point]) {
     const bend = Math.max(34, (to[1] - from[1]) / 2);
     curves.push([from, [from[0], from[1] + bend], [to[0], to[1] - bend], to]);
     from = to;
   }
-  for (const [, y] of ids.filter(id => !awake[id]).map(stop)) {
+  for (const [, y] of ids.filter(id => !spots[id]).map(id => stop(fromShare(places[id] ?? SLOTS[4], { w, h })))) {
     const i = curves.findIndex(c => c[3][1] >= y);
     let low = 0;
     let high = 1;

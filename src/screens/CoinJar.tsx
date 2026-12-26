@@ -3,13 +3,15 @@ import { COIN, CoinPile, discsFor, leapsFor } from '../coinPhysics';
 import { shop } from '../data';
 import { useDrag } from '../drag';
 import { calm } from '../motion';
-import { go } from '../router';
+import { go, isAt } from '../router';
 import { shortDate, totalCoins, useApp } from '../store';
+import { OpenedReceipt } from './OpenedReceipt';
 import { BackArrow, Screen } from './Screen';
 
 const EDGE = 22;
 const SLIP = 78;
-const SHOWN = 2600;
+/** The coins leap first, and then the receipt opens. */
+const LEAP = 1000;
 
 /** The height of the washing line, in design pixels. */
 const sag = (x: number) => 25 - 7 * Math.cos(((x - 10) / 200) * Math.PI);
@@ -20,7 +22,8 @@ const spacing = (width: number) => {
   return room / Math.round(room / 100);
 };
 
-export function CoinJar() {
+/** `opened` is the id of the receipt that lies open on top. The jar stays as it is underneath. */
+export function CoinJar({ opened }: { opened?: string }) {
   const state = useApp();
   const total = totalCoins(state);
   const [picked, setPicked] = useState<{ index: number; time: number } | null>(null);
@@ -29,25 +32,43 @@ export function CoinJar() {
 
   useEffect(() => {
     if (!picked) return;
-    const timer = setTimeout(() => setPicked(null), SHOWN);
+    const { id } = state.receipts[picked.index]!;
+    const timer = setTimeout(() => {
+      setPicked(null);
+      if (isAt('jar')) go(`receipt/${id}`);
+    }, LEAP);
     return () => clearTimeout(timer);
   }, [picked]);
 
+  // Back from a receipt, the keyboard goes on from where it was
+  const page = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(opened);
+  useEffect(() => {
+    if (wasOpen.current && !opened) page.current!.querySelector<HTMLElement>(`[data-receipt="${CSS.escape(wasOpen.current)}"]`)?.focus();
+    wasOpen.current = opened;
+  }, [opened]);
+  const open = state.receipts.find(r => r.id === opened);
+
   const pick = (index: number) => {
+    const { id, coins } = state.receipts[index]!;
+    if (calm()) return go(`receipt/${id}`);
     setPicked({ index, time: performance.now() });
-    if (!calm()) throwCoins.current(leapsFor(state.receipts[index]!.coins));
+    throwCoins.current(leapsFor(coins));
   };
 
   return (
-    <Screen name="jar floor" label="Coin jar">
-      <BackArrow home="" />
-      <div className="count" aria-live="polite">
-        <h1>{receipt ? `+${receipt.coins}` : total} coins</h1>
-        <p>{receipt && `${shop(receipt.shop).name}, ${shortDate(receipt.date)}`}</p>
-      </div>
-      <WashingLine picked={picked} onPick={pick} />
-      <Jar key={total} total={total} surprised={receipt !== null} throwRef={throwCoins} />
-    </Screen>
+    <div ref={page}>
+      <Screen name="jar floor" label="Coin jar" covered={open !== undefined}>
+        <BackArrow home="" />
+        <div className="count" aria-live="polite">
+          <h1>{receipt ? `+${receipt.coins}` : total} coins</h1>
+          <p>{receipt && `${shop(receipt.shop).name}, ${shortDate(receipt.date)}`}</p>
+        </div>
+        <WashingLine picked={picked} onPick={pick} />
+        <Jar key={total} total={total} surprised={receipt !== null} throwRef={throwCoins} />
+      </Screen>
+      {open && <OpenedReceipt key={open.id} receipt={open} />}
+    </div>
   );
 }
 
@@ -134,7 +155,7 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
           const on = picked?.index === i;
           return (
             <button
-              key={r.id} type="button" className="slip" onClick={tap(i)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
+              key={r.id} type="button" className="slip" data-receipt={r.id} onClick={tap(i)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
             >
               <span key={on ? picked.time : 'still'} className={on ? 'paper on' : 'paper'}>
