@@ -1,12 +1,12 @@
 import { useId } from 'react';
 
 /** The shopper's dog with a receipt in his mouth. */
-export function Dog({ ring = false }: { ring?: boolean }) {
+export function Dog() {
   const clip = useId();
   return (
     <svg aria-hidden="true" viewBox="0 0 100 100" fill="none">
       <clipPath id={clip}><path d="M4 54A46 46 0 0 0 96 54V-20H4Z" /></clipPath>
-      <circle cx="50" cy="54" r="46" fill="#8ED8F0" {...(ring && { stroke: '#FFFFFF', strokeWidth: 7 })} />
+      <circle cx="50" cy="54" r="46" fill="#8ED8F0" />
       <g clipPath={`url(#${clip})`}>
         <ellipse cx="50" cy="102" rx="31" ry="24" fill="#C97B45" />
         <g className="tilt">

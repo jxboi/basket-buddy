@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { calm } from './motion';
 
-export const ROUTES = ['', 'camera', 'loading', 'coins', 'repeat', 'question', 'savings', 'items', 'profile', 'jar'] as const;
-export type Route = (typeof ROUTES)[number];
+/** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
+export type Route =
+  | '' | 'camera' | 'loading' | 'repeat' | 'question' | 'savings' | 'items'
+  | 'profile' | 'profile/menu' | 'profile/shops'
+  | 'jar' | `receipt/${string}`;
 
-const here = (): Route => {
-  const path = location.hash.replace(/^#\/?/, '');
-  return ROUTES.find(r => r === path) ?? '';
-};
+/** The address as it is, which can be anything. */
+const here = () => location.hash.replace(/^#\/?/, '');
+const screenOf = (path: string) => path.split('/')[0];
 
 let leaving = false;
 let changedAt = -Infinity;
@@ -22,6 +24,9 @@ export function go(route: Route, { replace = false } = {}) {
   else history.pushState({ depth: depth() + 1 }, '', url);
   listeners.forEach(tell => tell());
 }
+
+/** Still on this screen, and not already on the way back. */
+export const isAt = (route: Route) => !leaving && here() === route;
 
 /** The back arrow: the screen before this one, or `home` when the app was opened right here. */
 export function back(home: Route) {
@@ -40,7 +45,7 @@ export const isStrayTap = (e: MouseEvent) => {
   return performance.now() - changedAt < 250 && (touch || e.detail > 1);
 };
 
-export function useRoute(): Route {
+export function useRoute(): string {
   const [route, setRoute] = useState(here);
   const shown = useRef(route);
   useEffect(() => {
@@ -48,10 +53,11 @@ export function useRoute(): Route {
       leaving = false;
       const next = here();
       if (next === shown.current) return;
+      const sameScreen = screenOf(next) === screenOf(shown.current);
       shown.current = next;
       changedAt = performance.now();
       const swap = () => flushSync(() => setRoute(shown.current));
-      if (!document.startViewTransition || calm() || document.hidden) return swap();
+      if (sameScreen || !document.startViewTransition || calm() || document.hidden) return swap();
       // Skipping a fade because another one starts is fine
       document.startViewTransition(swap).ready.catch(() => {});
     };

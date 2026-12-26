@@ -6,6 +6,7 @@ const DOORS: Record<ShopId, string> = {
   giant: '#4DB583',
   coldstorage: '#E8703F',
   donki: '#8E6BD8',
+  ustars: '#3A9C98',
 };
 
 /** A full-size shop front, 276 wide, for the street. */
@@ -26,30 +27,30 @@ export function ShopFront({ id, x }: { id: ShopId; x: number }) {
   );
 }
 
-/** A little shop for the map: awake and smiling, asleep, or surprised to be picked up. */
-export function MapShop({ colour, awake, held }: { colour: string; awake: boolean; held: boolean }) {
-  const roof = awake ? colour : '#F08DAB';
+/** A little smiling shop, or a surprised one while it is picked up. */
+export function MapShop({ colour, held = false, wall = '#FFF6E6' }: { colour: string; held?: boolean; wall?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 96 104" fill="none">
       <ellipse cx="48" cy="102" rx="30" ry="6" fill="#4A1030" opacity={held ? 0.18 : 0} />
       <g className="lift">
-        <rect x="9" y="22" width="78" height="80" rx="8" fill={awake ? '#FFF6E6' : '#FFDDE7'} />
-        <path d="M14 8H82Q88 8 89 14L92 35H4L7 14Q8 8 14 8Z" fill={roof} />
+        <rect x="9" y="22" width="78" height="80" rx="8" fill={wall} />
+        <path d="M14 8H82Q88 8 89 14L92 35H4L7 14Q8 8 14 8Z" fill={colour} />
         {Array.from({ length: 5 }, (_, i) => (
-          <path key={i} d={`M${4 + i * 17.6} 34h17.6v10a8.8 8.8 0 0 1-17.6 0Z`} fill={i % 2 ? '#FFFFFF' : roof} />
+          <path key={i} d={`M${4 + i * 17.6} 34h17.6v10a8.8 8.8 0 0 1-17.6 0Z`} fill={i % 2 ? '#FFFFFF' : colour} />
         ))}
-        {awake || held ? (
-          <>
-            <ellipse cx="35" cy="70" rx="4.6" ry="6.2" fill="#4A1030" />
-            <ellipse cx="61" cy="70" rx="4.6" ry="6.2" fill="#4A1030" />
-            <circle cx="36.5" cy="67.5" r="1.8" fill="#FFFFFF" />
-            <circle cx="62.5" cy="67.5" r="1.8" fill="#FFFFFF" />
-            {held ? <ellipse cx="48" cy="85" rx="6" ry="7" fill="#4A1030" /> : <path d="M40 80Q48 93 56 80Z" fill="#4A1030" />}
-          </>
-        ) : (
-          <path d="M29 71Q35 76 41 71M55 71Q61 76 67 71M44 84H52" stroke="#4A1030" strokeWidth="3.2" strokeLinecap="round" />
-        )}
+        <ellipse cx="35" cy="70" rx="4.6" ry="6.2" fill="#4A1030" />
+        <ellipse cx="61" cy="70" rx="4.6" ry="6.2" fill="#4A1030" />
+        <circle cx="36.5" cy="67.5" r="1.8" fill="#FFFFFF" />
+        <circle cx="62.5" cy="67.5" r="1.8" fill="#FFFFFF" />
+        {held ? <ellipse cx="48" cy="85" rx="6" ry="7" fill="#4A1030" /> : <path d="M40 80Q48 93 56 80Z" fill="#4A1030" />}
       </g>
     </svg>
   );
 }
+
+/** Where the first shop will stand. The dashes meet at the corners of the roof. */
+export const ShopOutline = () => (
+  <svg aria-hidden="true" viewBox="0 0 96 104" fill="none" stroke="#4A1030" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="6 7">
+    <path d="M14 8H82Q88 8 89 14L92 36Q92 44 86 46V94Q86 102 78 102H18Q10 102 10 94V46Q4 44 4 36L7 14Q8 8 14 8Z" />
+  </svg>
+);

@@ -203,6 +203,10 @@ const SEATED = {
     face: 76, top: 60.4, body: 'M22 52H98V136H22Z', fill: '#FFFFFF', shade: '#E6ECF8',
     cap: 'M22 52L38 22V10H82V22L98 52Z', capFill: '#4C7DE0',
   },
+  apples: {
+    face: 82, top: 55.2, body: 'M60 44C76 32 110 38 108 78C106 112 84 136 60 130C36 136 14 112 12 78C10 38 44 32 60 44Z', fill: '#F2455B', shade: '#D6364C',
+    cap: 'M68 28Q78 10 98 16Q92 36 68 28Z', capFill: '#2F9E6A',
+  },
 };
 export type SeatedId = keyof typeof SEATED;
 
@@ -220,6 +224,7 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId; poke
           <clipPath id={`seated-${holds}`}><path d={g.body} /></clipPath>
           <path d={g.body} fill={g.shade} />
           <g clipPath={`url(#seated-${holds})`}><path d={g.body} fill={g.fill} transform="translate(-7 -3)" /></g>
+          {holds === 'apples' && <path d="M60 44Q58 26 66 17" stroke="#6B3420" strokeWidth="7" strokeLinecap="round" />}
           <path d={g.cap} fill={g.capFill} />
           <g transform={`translate(0 ${g.face})`}>
             <ellipse cx="47" cy="0" rx="3.6" ry="4.8" fill="#4A1030" />

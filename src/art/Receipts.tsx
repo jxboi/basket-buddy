@@ -45,10 +45,10 @@ function Eyes({ x, y }: { x: number; y: number }) {
 }
 
 /** Hops when poked. */
-function Poke({ onPoke, className = '', children }: { onPoke?: () => void; className?: string; children: ReactNode }) {
+function Poke({ children }: { children: ReactNode }) {
   const [pokes, setPokes] = useState(0);
   return (
-    <g key={pokes} className={pokes ? 'hop' : className} onClick={() => { setPokes(n => n + 1); onPoke?.(); }}>
+    <g key={pokes} className={pokes ? 'hop' : undefined} onClick={() => setPokes(n => n + 1)}>
       {children}
     </g>
   );
@@ -75,7 +75,7 @@ export function TwoReceipts({ paid, couldPay, onOpen }: { paid: number; couldPay
           <path d="M99 338Q109 330 119 338" stroke="#4A1030" strokeWidth="5" strokeLinecap="round" />
         </Standing>
       </Poke>
-      <g className="arrive" onClick={onOpen} style={{ cursor: 'pointer' }}>
+      <g onClick={onOpen} style={{ cursor: 'pointer' }}>
         <Standing x={210} top={top} fill="#FFD34E" ink="#F2B63B">
           <Says x={210} top={top} label="Could pay" value={couldPay} />
           <Eyes x={210} y={top + 142} />
@@ -92,7 +92,7 @@ export function ProudReceipt({ paid }: { paid: number }) {
   return (
     <svg role="img" aria-label={`A happy receipt. You paid ${dollars(paid)}.`} viewBox="0 170 390 478" preserveAspectRatio="xMidYMax meet" fill="none">
       <Shadow x={x} />
-      <Poke className="arrive">
+      <Poke>
         <path d="M124 372C96 370 78 350 74 318M266 372C294 370 312 350 316 318" stroke="#4A1030" strokeWidth="10" strokeLinecap="round" />
         <Standing x={x} top={TOP} fill="#FFFFFF" ink="#F3B7C9">
           <Says x={x} top={TOP} label="You paid" value={paid} />

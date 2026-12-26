@@ -15,7 +15,7 @@ export function Repeat() {
   }, []);
   // The swing and the wave each start again only when they are over, so a quick second poke never makes them jump
   const poke = () => moves.current.forEach(move => move.playState === 'finished' && move.play());
-  if (!first) return null; // The app is already on its way to the coins
+  if (!first) return null; // The app is already on its way to the savings
   const from = shop(first.shop).name;
   const day = shortDate(first.date);
   return (

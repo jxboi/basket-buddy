@@ -1,12 +1,25 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ShopFront } from '../art/Shops';
 import { go } from '../router';
-import { getState, repeated } from '../store';
+import type { ShopId } from '../data';
+import { getState, mustAsk, repeated, tripReceipt } from '../store';
 import { Screen } from './Screen';
 
-// The third shop comes to a stop at 4.4 seconds
-const WAIT = 4600;
-const next = () => go(repeated(getState()) ? 'repeat' : 'coins', { replace: true });
+// The last shop comes to a stop after 1.7 seconds
+const WAIT = 2000;
+const next = () => {
+  const state = getState();
+  go(repeated(state) ? 'repeat' : mustAsk(state) ? 'question' : 'savings', { replace: true });
+};
+
+/** The first ones that fit the time. The approved picture starts with Sheng Siong. */
+const STREET: readonly ShopId[] = ['shengsiong', 'giant', 'coldstorage', 'fairprice', 'donki', 'ustars'];
+
+/** Two shops from the ones that are being compared, or fewer when there are no more. */
+function passing(): ShopId[] {
+  const state = getState();
+  return STREET.filter(id => id !== tripReceipt(state).shop && !state.off.includes(id)).slice(0, 2);
+}
 
 const Leg = ({ x, swing }: { x: number; swing: string }) => (
   <g transform={`translate(${x} 176)`}>
@@ -23,6 +36,7 @@ const Arm = ({ x, swing }: { x: number; swing: string }) => (
 );
 
 export function Loading() {
+  const [shops] = useState(passing);
   useEffect(() => {
     const timer = setTimeout(next, WAIT);
     return () => clearTimeout(timer);
@@ -30,10 +44,9 @@ export function Loading() {
   return (
     <Screen name="loading" label="Checking the shops">
       <div className="sky"><h1>Checking<br />the shops...</h1></div>
-      <svg className="street" aria-hidden="true" viewBox="0 0 1170 320" fill="none">
-        <ShopFront id="shengsiong" x={57} />
-        <ShopFront id="giant" x={447} />
-        <ShopFront id="coldstorage" x={837} />
+      <svg className="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">
+        {/* The last one always stands in the second place, where the street stops */}
+        {shops.map((id, i) => <ShopFront key={id} id={id} x={57 + 390 * (2 - shops.length + i)} />)}
       </svg>
       <svg className="runner" role="img" aria-label="Your receipt running past the shops" viewBox="0 0 200 250" fill="none">
         <ellipse cx="100" cy="238" rx="56" ry="7" fill="#4A1030" opacity=".16" />

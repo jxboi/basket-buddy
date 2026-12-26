@@ -4,16 +4,17 @@ import { BackIcon } from '../art/Icons';
 
 let first = true;
 
-/** The page of one screen. Moves focus here, so the keyboard and screen readers follow along. */
-export function Screen({ name, label, children }: { name: string; label: string; children: ReactNode }) {
+/** The page of one screen. Moves focus here, so the keyboard and screen readers follow along. One that is `covered` by another keeps its place out of sight. */
+export function Screen({ name, label, covered = false, children }: { name: string; label: string; covered?: boolean; children: ReactNode }) {
   const page = useRef<HTMLElement>(null);
   useEffect(() => {
+    if (covered) return;
     document.title = `${label} · Basket Buddy`;
     if (!first) page.current?.focus({ preventScroll: true });
     first = false;
-  }, [label]);
+  }, [label, covered]);
   return (
-    <main ref={page} tabIndex={-1} className={`screen ${name}`} aria-label={label}>
+    <main ref={page} tabIndex={-1} className={`screen ${name}${covered ? ' covered' : ''}`} aria-label={label} inert={covered}>
       {children}
     </main>
   );
