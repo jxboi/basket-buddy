@@ -19,12 +19,12 @@ The app gives before it asks. It opens on something useful for today's shop, and
 The heart of the product is the few seconds after the photo, when a pile of prices turns into one number: "Same groceries, $6.40 less."
 
 1. They snap the receipt, at the till or at home.
-2. They get coins straight away, more for longer receipts and most for prices the app has not seen yet.
-3. The app shows what they paid next to what they could pay for the same groceries.
+2. The app shows what they paid next to what they could pay for the same groceries.
+3. The number by the coin jar goes up in the corner, more for longer receipts and most for prices the app has not seen yet.
 4. It lists which items cost less, how much less, and at which shop.
 5. Next week they shop a little differently, and pay less.
 
-The saving is the reward. Coins sit on top of it and never replace it. Every receipt also adds real in-store prices, so each shopper makes the answer better for the next one.
+The saving is the reward. Coins are a small extra: they never come before it, cover it or slow it down. Every receipt also adds real in-store prices, so each shopper makes the answer better for the next one.
 
 ## How it should feel
 

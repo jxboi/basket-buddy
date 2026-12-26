@@ -9,7 +9,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 3. **Simple, not complicated.** When a screen feels busy, take something away. Decoration that does nothing goes first.
 4. **One job per screen.** A new task gets its own page and is never squeezed into an existing one.
 5. **Let the design say it, not text.** Assume the user is smart. Leave out labels and lines that repeat what the picture shows. Add words only when the picture fails.
-6. **Nothing competes with the main thing.** Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
+6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
 9. **Information pages stay plain.** The list of items has no face, legs or headline. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
@@ -22,12 +22,14 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Opening | `1-open.png` | Give a price tip straight away |
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
-| Coins | `4-coins.png` | Celebrate the receipt |
 | Repeat | none approved yet, see [repeat.png](pictures/repeat.png) | Greet a receipt that was already sent |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Savings | `5-savings.png` | Show paid next to could pay |
+| Best pick | `10-best-pick.png` | Say that nothing was cheaper |
 | Items | `6-items.png` | Show which items cost less, and where |
-| Profile | `7-profile.png` | Choose the shops to compare |
+| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited, and take one off |
+| Menu on the profile | `12-menu.png` | Lead to what else there is to do |
+| More shops | `13-more-shops.png` | Bring a shop back to the map |
 | Coin jar | `8-coin-jar.png` | Show where the coins came from |
 | Opened receipt | `9-opened-receipt.png` | Show an earlier result again |
 
@@ -36,9 +38,10 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Colour | Hex | Use |
 |---|---|---|
 | Pink | #FFC2D4 | Background |
-| Deep pink | #FF9DB9 | Floor, coin tag on the opening screen |
+| Deep pink | #FF9DB9 | Floor, coin tag on the opening and savings screens |
 | Plum | #4A1030 | Words, eyes, main buttons |
 | Basket red | #F2455B | The basket, shoes, pegs, shutter |
+| Cream | #FFF6E6 | Shop walls, the sheet with more shops, the "New to you" tag |
 | Yellow | #FFD34E | Coins, the cheaper receipt |
 | Coin edge | #F2B63B | Ring on a coin |
 | Brown | #6B3420 | Small words on yellow |
@@ -47,7 +50,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Table | #D9A47C | Camera screen only |
 | Grass and path | #BFE8CF, #F6E2B0 | Profile map only |
 
-Each shop keeps one colour everywhere: FairPrice #6FA8F5, Sheng Siong #FFD34E, Giant #8FDDB4, Cold Storage #FF9D6B, Don Don Donki #B79CF0. A shop that is asleep turns pink, #F08DAB and #FFDDE7.
+Each shop keeps one colour everywhere: FairPrice #6FA8F5, Sheng Siong #FFD34E, Giant #8FDDB4, Cold Storage #FF9D6B, Don Don Donki #B79CF0, U Stars #5FC4C0.
 
 Font: Fredoka, large and rounded, with a sans-serif fallback.
 
@@ -60,6 +63,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Things hop, bob and pop. Motion always answers a tap or shows what changed.
 - Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
+- After a receipt, the savings stand still from the first moment. About a second later the number by the coin jar rolls up, digit by digit, in just over a second. Nothing else moves: no falling coins, no confetti, no "+23".
 - If the phone is set to reduce motion, show the finished screen at once.
 
 ## Wording
@@ -70,16 +74,16 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
-- **Coins:** "+23 coins". Button: "See my savings".
 - **Repeat:** "Hey, we've met!" with "My 23 coins are in your jar". Button: "See my savings".
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
-- **Profile:** "Hi, Mei!", "120 coins", "Shops I go to". Without a name: "Hi there!".
+- **Profile:** "Hi, Mei!", "120 coins", "Shops I visited". Without a name: "Hi there!". Menu: "Snap a receipt", "More shops".
+- **A shop never visited:** "New to you", on a small tag by its name.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
-- **Nothing was cheaper:** "Good shop! Nothing cheaper nearby".
+- **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
 
 ## When the app is unsure
 
@@ -91,7 +95,7 @@ Doubtful items stay out of the total. How each case works is in [when-unsure.md]
 | No other price known | The item stays out of the result |
 | The other price is old | The price with the day it was last seen |
 | Photo blurred or cut off | The camera again, showing which part is missing |
-| Nothing was cheaper | "Good shop! Nothing cheaper nearby" |
+| Nothing was cheaper | "FairPrice was your best pick" |
 
 ## Access
 
@@ -119,4 +123,9 @@ The owner rejected these. Bring one back only if the owner asks.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
 - The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.
+- "Good shop! Nothing cheaper nearby": not true when a shop was left out. "Nothing cheaper at your shops", also with "2 shops are off your map" under it: the owner preferred to name the shop.
+- A coins screen of its own between the loading and the savings, and coins that fall over the savings: coins are not the main reason to use the app.
+- The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.
+- Shops with shutters or asleep on the map: with twenty shops it would be cluttered.
+- A drawer with "12 hidden" and a line with "+12 more" under the map: the drawer drew too much attention, and the plus button leaves room for more options.
 - Other coin jar ideas: a still jar, a jar to shake, a shelf of jars to fill.

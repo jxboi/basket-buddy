@@ -2,6 +2,16 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-26: Claude chose, and the owner has not reviewed: a shop taken off stays off when a new receipt comes from it, "New to you" waits until there are receipts from two shops, and the line that says prices are made up stays outside the phone frame when the test control is hidden. The app is public, and invented prices at real shops must never look real.
+- 2026-12-26: A sixth sample shop, U Stars, with a receipt. Without it no result has a shop that is new to Mei, and the map can never be full. Its prices leave every other sample receipt as it was, except Giant's.
+- 2026-12-26: The test control shows only with `?test` in the address. The owner calls it temporary, and a shopper found it one swipe below the app.
+- 2026-12-26: The loading screen lasts about 2 seconds, or until the answer is ready if that is later. This replaces 4.6 seconds. The way to the answer was too long.
+- 2026-12-26: Coins lose their own screen. The savings come straight after loading and the number by the jar rolls up beside them. The owner: a cheaper price is the value, and coins are an added benefit. This replaces "Coins come straight after loading, before the savings".
+- 2026-12-26: With nothing cheaper the app says "FairPrice was your best pick". The owner picked it from three. "Nothing cheaper nearby" was not true when a shop had been left out.
+- 2026-12-26: The total counts every item in the list, also at shops the shopper has never been to. The owner chose this over counting only visited shops.
+- 2026-12-26: Shops never visited are suggested too, with the tag "New to you". The owner may want to see how much cheaper one is, and decide.
+- 2026-12-26: Shops the shopper took off the map are never suggested. The owner: some are cheaper but too far away to visit.
+- 2026-12-26: The profile map shows the shops visited, five at most, with a plus button and a menu. Shops can be taken off and brought back, never deleted. No dog on the map, because walking had no purpose. The owner chose it from several versions.
 - 2026-12-26: Claude chose, for opened receipts: they keep the result of the day they were sent, whatever shops are awake later, and one with nothing cheaper opens too. A record that changes by itself is hard to trust. The owner has not reviewed these.
 - 2026-12-26: Tapping a receipt in the coin jar opens its result. Before, the list of cheaper items was gone for good after "Done". The owner picked this over also showing the latest receipt on the opening screen.
 - 2026-12-26: The app is published on GitHub Pages, from `main`. The owner asked for it. It still shows only sample data.
