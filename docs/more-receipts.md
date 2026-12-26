@@ -8,7 +8,7 @@ The first item on the roadmap. The first slice worked for one receipt. This trie
 - **A photo keeps its receipt:** choosing another receipt changes only the next photo, never one already taken.
 - **Camera:** every receipt fits whole inside the white corners. A short one is shorter paper, and a long one is further away.
 - **Savings:** always true to scale, however small or large the saving.
-- **Items:** up to six items show at once. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
+- **Items:** up to six items show at once, or five when one has the "New to you" tag, because its rows are taller. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
 - **Coins and the washing line:** use the receipt that was snapped, with its own shop.
 
 ## Sample data

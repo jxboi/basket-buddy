@@ -600,6 +600,44 @@ test('new-to-you: a tag until there is a receipt from the shop', async ({ page }
   await expect(page.locator('.tag')).toHaveCount(0);
 });
 
+for (const width of [320, 360, 390]) {
+  test(`new-to-you: a tag on nearly every item keeps them apart at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: { 320: 568, 360: 640, 390: 844 }[width]! });
+    // From one item to the next, from the top of a name to the end of the tag or shop above it
+    const smallestGap = () => page.locator('.what').evaluateAll(all => {
+      const boxes = all.map(w => [w.firstElementChild!, w.lastElementChild!].map(e => e.getBoundingClientRect()));
+      return Math.min(...boxes.slice(1).map(([name], i) => name!.top - boxes[i]![1]!.bottom));
+    });
+    await main(page, 'Start as a new shopper').tap();
+    await send(page, 'Cold Storage');
+    await send(page, 'U Stars');
+    // Five items, which is as many as fit without scrolling
+    await send(page, 'FairPrice');
+    await toItems(page);
+    await page.waitForTimeout(600);
+    await expect(page.locator('.tag')).toHaveCount(5);
+    expect(await smallestGap()).toBeGreaterThan(5);
+    await expect(page.locator('.list li').last()).toBeInViewport({ ratio: 1 });
+    await main(page, 'Start as a new shopper').tap();
+    for (const name of ['Cold Storage', 'U Stars', 'Giant']) await send(page, name);
+    await toItems(page);
+    await page.waitForTimeout(600);
+    await expect(page.locator('.tag')).toHaveCount(12);
+    expect(await smallestGap()).toBeGreaterThan(12);
+    expect(await cutOff(page)).toBe(true);
+    await page.goto('/?test#/jar');
+    await page.waitForTimeout(300);
+    await page.locator('.slip').first().tap();
+    await expect(page.locator('.pegged')).toBeVisible();
+    await page.waitForTimeout(700);
+    expect(await smallestGap()).toBeGreaterThan(12);
+    expect(await cutOff(page)).toBe(true);
+    // Also while scrolling, the peg stays above the part where items show
+    const [peg, list] = await page.locator('.pegged').evaluate(l => [l.querySelector('.peg')!.getBoundingClientRect().bottom, l.querySelector('ul')!.getBoundingClientRect().top + l.querySelector('ul')!.clientTop]);
+    expect(peg).toBeLessThan(list!);
+  });
+}
+
 test('done and kept: the app is up to date, and remembers', async ({ page }) => {
   await toSavings(page);
   await toItems(page);
@@ -685,6 +723,12 @@ for (const r of [
   });
 }
 
+/** One item crosses the bottom edge of the list, so it is clear there is more. */
+const cutOff = (page: Page) => page.locator('.list ul').evaluate(ul => {
+  const edge = ul.getBoundingClientRect().bottom;
+  return [...ul.children].some(li => li.getBoundingClientRect().top < edge - 15 && li.getBoundingClientRect().bottom > edge + 15);
+});
+
 test('any-items: a long list scrolls by finger and by keyboard', async ({ page }) => {
   await choose(page, 'Giant');
   await takePhoto(page);
@@ -694,9 +738,7 @@ test('any-items: a long list scrolls by finger and by keyboard', async ({ page }
   const list = page.getByRole('list');
   const rows = page.getByRole('listitem');
   const box = (await list.boundingBox())!;
-  const cut = (await rows.nth(6).boundingBox())!;
-  expect(cut.y).toBeLessThan(box.y + box.height - 15);
-  expect(cut.y + cut.height).toBeGreaterThan(box.y + box.height + 15);
+  expect(await cutOff(page)).toBe(true);
   const x = box.x + box.width / 2;
   for (let i = 0; i < 4; i++) {
     await swipe(page, { x, y: box.y + box.height - 20 }, { x, y: box.y + 20 });

@@ -15,17 +15,19 @@ const Change = ({ from, to }: { from: number; to: number }) => (
 
 const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ? 16 : 4}`).join('');
 
-/** As many items as the smallest phone has room for. With more, they scroll. */
+/** As many items as the smallest phone has room for, and with a tag among them. With more, they scroll. */
 const FIT = 6;
+const FIT_TAGGED = 5;
 
 /** The yellow receipt with what costs less, and where. With `pegged` it hangs from a red peg. */
 export function ResultList({ result, pegged = false }: { result: Result; pegged?: boolean }) {
   const state = useApp();
   const { paid, items } = result;
   const saving = savingOf(result);
-  const long = items.length > FIT;
+  const tagged = items.some(i => isNew(state, i.shop));
+  const long = items.length > (tagged ? FIT_TAGGED : FIT);
   return (
-    <div className={`list${long ? ' long' : ''}${pegged ? ' pegged' : ''}`}>
+    <div className={`list${long ? ' long' : ''}${tagged ? ' tagged' : ''}${pegged ? ' pegged' : ''}`}>
       <ul aria-label="Items that cost less elsewhere" tabIndex={long ? 0 : undefined}>
         {items.map(({ id, shop: at, paid, price, seen }) => (
           <li key={id}>

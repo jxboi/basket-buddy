@@ -629,9 +629,6 @@ h2 {
   transform-origin: 50% 0;
   animation-name: unroll;
 }
-.pegged ul {
-  padding-top: calc(20 * var(--u));
-}
 .peg {
   position: absolute;
   left: calc(50% - 8 * var(--u));
@@ -650,6 +647,11 @@ h2 {
   border-radius: calc(16 * var(--u)) calc(16 * var(--u)) 0 0;
   background: var(--yellow);
   list-style: none;
+}
+/* A border and not padding, so that items scroll away before they reach the peg */
+.list.pegged ul {
+  padding-top: 0;
+  border-top: calc(20 * var(--u)) solid var(--yellow);
 }
 .list li {
   flex: 0 1 calc(92 * var(--u));
@@ -670,7 +672,11 @@ h2 {
   line-height: 1.3;
   color: var(--brown);
 }
-/* Six and a half items show, so the cut one says there is more */
+/* Room for a tag under the shop, and air before the next item */
+.list.tagged li {
+  min-height: calc(80 * var(--u));
+}
+/* Six and a half items show, so the cut one says there is more. With tags they are taller, and fewer show. */
 .list.long,
 .long ul {
   flex: 1 1 0;
@@ -685,9 +691,19 @@ h2 {
 .long ul::-webkit-scrollbar {
   display: none;
 }
-.long li {
-  height: calc(100cqh / 6.5);
+.long li,
+.list.long.tagged li {
+  height: calc(100cqh / var(--rows, 6.5));
   min-height: 0;
+}
+.long.tagged li {
+  --rows: 4.5;
+}
+/* Tall enough for one more: the list is 310 design pixels wide inside, and an item takes 91 */
+@container (max-aspect-ratio: 310 / 500) {
+  .long.tagged li {
+    --rows: 5.5;
+  }
 }
 .long ul:focus-visible {
   outline-offset: -3px;
