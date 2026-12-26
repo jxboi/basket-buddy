@@ -9,7 +9,7 @@
       "At 390 px and 320 px wide there is no sideways scroll of the page",
       "On a computer the app sits in a phone frame, and one line outside it says that every price, coin and date is made up"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "test-control-hidden",
@@ -21,7 +21,7 @@
       "With `?test` before the `#`, the whole test control is there, and it stays while going through the screens and after a reload",
       "README and the end-to-end tests use `?test` wherever they need the test control"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tip-now",
@@ -79,7 +79,7 @@
       "A tap skips it",
       "With Giant taken off the map, Giant is not on the street"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "coins",
@@ -93,7 +93,7 @@
       "There is no coins screen any more, and an old address of it leads to the savings",
       "The tag opens the coin jar, and its spoken label says 143 coins, not every number on the way"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "savings",
@@ -105,7 +105,7 @@
       "\"See what's cheaper\" opens the items",
       "From \"Snap my receipt\" to the savings takes two taps, and to the list of items three"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "items",
@@ -129,7 +129,7 @@
       "The path joins the shops on the map from top to bottom",
       "The coins open the coin jar, and the back arrow goes to the opening screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "take-off",
@@ -169,7 +169,7 @@
       "Five shops fit at 320×568 without covering each other, the words or the plus button",
       "A photo dropped before its coins were earned adds no shop"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "move-shops",
@@ -182,7 +182,7 @@
       "A drag never takes a shop off the map",
       "The arrow keys move a shop that has focus"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "awake-compared",
@@ -196,7 +196,7 @@
       "With Sheng Siong and Giant taken off, the tip is \"Apples are $3.95 today\" with \"At FairPrice\" and apples in the basket. With FairPrice off as well it is \"Got a receipt?\" with \"I'll look for a better price\"",
       "A shop that made room for a new one is still compared, and one the shopper took off is not. A unit test shows both"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "new-to-you",
@@ -210,7 +210,7 @@
       "A new shopper sees no tag until there are receipts from two shops",
       "The spoken label of the item says that the shop is new to the shopper"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nothing-cheaper",
@@ -223,7 +223,7 @@
       "\"Done\" goes to the opening screen",
       "The word \"nearby\" is nowhere in the app"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "washing-line",
@@ -257,7 +257,7 @@
       "\"Start over\" puts back 120 coins, eight receipts and the first map",
       "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map, and has no \"New to you\" tag if there is a receipt from it"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
@@ -269,7 +269,7 @@
       "Every tap target is at least 44 px",
       "The whole flow works with the keyboard alone"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "choose-receipt",
@@ -281,7 +281,7 @@
       "The choice is kept after a reload, and \"Start over\" goes back to FairPrice",
       "On the savings screen of a FairPrice photo, choosing Giant and then going back still shows $6.40"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-length",
@@ -292,7 +292,7 @@
       "Each paper lies wholly inside the white corners, with no line of text over another",
       "The FairPrice receipt looks the same as before"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "own-coins",
@@ -303,7 +303,7 @@
       "After each one, the first receipt on the washing line has that shop's name, those coins and today's date",
       "After FairPrice and then Giant, the jar shows 190"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-saving",
@@ -315,7 +315,7 @@
       "Every amount fits on its receipt, and nothing overlaps",
       "With FairPrice taken off the map, the Sheng Siong receipt says \"Sheng Siong was your best pick\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-items",
@@ -327,7 +327,7 @@
       "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
       "The shop that gave the receipt is never listed as cheaper"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "unclear-item",
@@ -341,7 +341,7 @@
       "With FairPrice, Sheng Siong and Giant taken off the map, and with every other receipt, it does not ask",
       "Reloading the question keeps it. The 15 coins are earned once, and the number rolls on the savings after the answer"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "old-price",
@@ -353,7 +353,7 @@
       "With Giant taken off the map, Green tea is not listed",
       "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea is listed but adds nothing: $2.30 less after \"Yes\" and $2.20 after \"No\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "no-other-price",
@@ -363,7 +363,7 @@
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $36.90 paid",
       "With no shop taken off, Mochi is not in the list and nothing is said about it"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "bad-photo",
@@ -390,7 +390,7 @@
       "It works for all six sample receipts, each with its own shop and coins, also when other receipts were sent in between",
       "A receipt snapped for the first time never gets this screen, also right after \"Start over\" and when the shop already has a receipt on the washing line"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "repeat-no-coins",
@@ -403,7 +403,7 @@
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
       "On the savings of a repeat the coin tag shows 143 and does not roll"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "repeat-still-helps",
@@ -414,7 +414,7 @@
       "With Giant taken off the map in between, the repeat shows $4.20 less",
       "A repeated Don Don Donki receipt does not ask about the milk again: after \"Yes\" the first time it goes straight to $4.35 less, and after \"No\" to $3.10 less"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "new-start",
@@ -425,7 +425,7 @@
       "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
       "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and \"Hi, Mei!\""
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "empty-jar",
@@ -449,7 +449,7 @@
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
       "\"More shops\" is not in the menu"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "first-receipt",
@@ -463,7 +463,7 @@
       "The same receipt again is a repeat and leaves 23 coins",
       "FairPrice is then the one shop on the map, in place of the outline"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "open-receipt",
@@ -477,7 +477,7 @@
       "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
       "Swiping the line never opens a receipt, and leaving the coin jar during the leap opens nothing"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tap-receipt",
@@ -489,7 +489,7 @@
       "Tapping a receipt that is cut off slides it fully into view",
       "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "every-receipt",
@@ -502,7 +502,7 @@
       "The long Giant receipt opens too: its items scroll and \"All together\" stays in view, also at 320×568",
       "A new shopper's first receipt opens, and the dashed outline before it still opens the camera"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "result-kept",
@@ -515,7 +515,7 @@
       "After a reload every receipt opens with the same result",
       "Coins and receipts saved by the version before this one are still there, and those receipts open"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "opened-nothing-cheaper",
@@ -525,7 +525,7 @@
       "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it says \"FairPrice was your best pick\" with \"FairPrice\" and today's date at the top, no coin tag and no empty list",
       "The back arrow returns to the coin jar, and there is no button"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "opened-accessible",
@@ -537,6 +537,6 @@
       "It opens and closes with the keyboard alone, and focus returns to the receipt that was opened",
       "At 320×568 nothing is clipped or overlaps"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
