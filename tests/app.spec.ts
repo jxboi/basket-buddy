@@ -327,7 +327,9 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
   await page.waitForTimeout(260);
   await main(page, 'Done').tap();
   await expect(page.locator('.coin-tag')).toHaveText('143');
-  await toCoins(page);
+  await choose(page, 'Sheng Siong');
+  await takePhoto(page);
+  await heading(page, '+6 coins');
   await page.goto('/#/profile');
   await shopButton(page, 'Cold Storage').tap();
   await expect(shopButton(page, 'Cold Storage')).toHaveAttribute('aria-pressed', 'true');
@@ -340,9 +342,10 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
   await expect(shopButton(page, 'Cold Storage')).toHaveAttribute('aria-pressed', 'true');
   expect((await donki.boundingBox())!.x).toBeCloseTo(moved.x, 0);
   await page.goto('/#/jar');
-  await heading(page, '166 coins');
+  await heading(page, '149 coins');
   const today = await page.evaluate(() => `${new Date().getDate()} ${new Date().toLocaleString('en-GB', { month: 'short' }).slice(0, 3)}`);
-  await expect(page.locator('.slip').first()).toHaveAccessibleName(`FairPrice, ${today}, 23 coins`);
+  await expect(page.locator('.slip').first()).toHaveAccessibleName(`Sheng Siong, ${today}, 6 coins`);
+  await expect(page.locator('.slip').nth(1)).toHaveAccessibleName(`FairPrice, ${today}, 23 coins`);
   await page.getByRole('button', { name: 'Start over' }).tap();
   await expect(page.locator('.coin-tag')).toHaveText('120');
   await page.goto('/#/profile');
@@ -528,6 +531,92 @@ for (const [name, says] of [['Blurred', 'Oops, this bit is blurry'], ['Cut off',
   });
 }
 
+// As in docs/same-receipt-twice.md
+async function sendAgain(page: Page, name: string) {
+  await choose(page, name);
+  await takePhoto(page);
+  await heading(page, "Hey, we've met!");
+}
+
+test('repeat-noticed, repeat-no-coins: every receipt, once each', async ({ page }) => {
+  test.setTimeout(40_000);
+  const all = [['FairPrice', 23], ['Sheng Siong', 6], ['Giant', 47], ['Cold Storage', 12], ['Don Don Donki', 15]] as const;
+  for (const [name, coins] of all) {
+    await choose(page, name);
+    await takePhoto(page);
+    await heading(page, `+${coins} coins`);
+  }
+  const today = await page.evaluate(() => `${new Date().getDate()} ${new Date().toLocaleString('en-GB', { month: 'short' }).slice(0, 3)}`);
+  for (const [name, coins] of all) {
+    await sendAgain(page, name);
+    await expect(page.locator('.bubble p')).toHaveText(`My ${coins} coins are in your jar`);
+    await expect(page.locator('.hang text')).toHaveText([name, today]);
+  }
+  await page.goto('/#/jar');
+  await heading(page, '223 coins');
+  await expect(page.locator('.slip')).toHaveCount(13);
+  await main(page, 'Start over').tap();
+  await toCoins(page);
+});
+
+test('repeat-no-coins: reload, back and forward', async ({ page }) => {
+  await toCoins(page);
+  await page.reload();
+  await heading(page, '+23 coins');
+  await sendAgain(page, 'FairPrice');
+  await expect(page).toHaveURL(/repeat/);
+  await page.reload();
+  await heading(page, "Hey, we've met!");
+  await page.waitForTimeout(300);
+  const waves = () => page.locator('.wave').evaluate(w => w.getAnimations().length);
+  await expect.poll(waves).toBe(0);
+  await page.locator('.hang').tap();
+  expect(await waves()).toBe(1);
+  await main(page, 'See my savings').tap();
+  await heading(page, 'Same groceries,$6.40 less');
+  await page.goBack();
+  await heading(page, "Hey, we've met!");
+  await page.goto('/#/coins');
+  await heading(page, "Hey, we've met!");
+  await page.goto('/#/jar');
+  await heading(page, '143 coins');
+  await expect(page.locator('.slip')).toHaveCount(9);
+});
+
+test('repeat-no-coins: a photo dropped before its coins is not a repeat', async ({ page }) => {
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Take photo' }).tap();
+  await expect(page).toHaveURL(/loading/);
+  await page.goto('/#/');
+  await toCoins(page);
+});
+
+test('repeat-still-helps: with the shops that are awake now', async ({ page }) => {
+  await toCoins(page);
+  await putToSleep(page, 'Giant');
+  await sendAgain(page, 'FairPrice');
+  await page.waitForTimeout(300);
+  await main(page, 'See my savings').tap();
+  await heading(page, 'Same groceries,$4.20 less');
+  await toItems(page);
+  await expect(page.getByRole('listitem')).toHaveCount(3);
+});
+
+test('repeat-still-helps: the basket does not ask twice', async ({ page }) => {
+  for (const [word, saving] of [['Yes', '4.35'], ['No', '3.10']] as const) {
+    await main(page, 'Start over').tap();
+    await toQuestion(page);
+    await page.waitForTimeout(300);
+    await main(page, word).tap();
+    await heading(page, `Same groceries,$${saving} less`);
+    await sendAgain(page, 'Don Don Donki');
+    await page.waitForTimeout(300);
+    await main(page, 'See my savings').tap();
+    await heading(page, `Same groceries,$${saving} less`);
+  }
+});
+
 test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await toSavings(page);
@@ -542,6 +631,8 @@ test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   }
   await toQuestion(page);
   await heading(page, 'Is this the 2 litre milk?');
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await sendAgain(page, 'FairPrice');
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   const small = await page.locator('button').evaluateAll(all => (all as HTMLElement[]).filter(b => b.offsetWidth < 44 || b.offsetHeight < 44).length);
   expect(small).toBe(0);

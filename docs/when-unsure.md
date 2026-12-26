@@ -4,7 +4,7 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 
 ## Behaviour
 
-- **An unclear item:** after the coins and before the savings, the basket holds the grocery and asks "Is this the 2 litre milk?", with the line from the receipt under it. "Yes" counts the item. "No" leaves it out. It asks only when the answer would change the result with the shops that are awake, and at most once for each receipt. Going back lets the shopper change the answer.
+- **An unclear item:** after the coins and before the savings, the basket holds the grocery and asks "Is this the 2 litre milk?", with the line from the receipt under it. "Yes" counts the item. "No" leaves it out. It asks only when the answer would change the result with the shops that are awake, and at most once for each receipt. Going back lets the shopper change the answer. The answer is kept, so the same receipt sent again is not asked about.
 - **An item left out:** it is not listed and adds nothing to the saving. The bill stays the real one, so the item costs the same on both receipts.
 - **No other price known:** the item is left out in the same way, and nothing is said about it.
 - **An old price:** the item is listed last, with both prices and "seen 3 Nov" where the saving would be. It adds nothing to the saving. When a shop that is awake has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "Good shop! Nothing cheaper nearby".

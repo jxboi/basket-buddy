@@ -9,14 +9,16 @@ import { Loading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
+import { Repeat } from './screens/Repeat';
 import { Savings } from './screens/Savings';
-import { firstState, mustAsk, PHOTOS, putInView, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
+import { firstState, mustAsk, PHOTOS, putInView, repeated, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
 
 const SCREENS: Record<Route, ComponentType> = {
   '': Opening,
   camera: Camera,
   loading: Loading,
   coins: Coins,
+  repeat: Repeat,
   question: Question,
   savings: Savings,
   items: Items,
@@ -27,8 +29,10 @@ const SCREENS: Record<Route, ComponentType> = {
 /** Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(route: Route, state: State): Route {
   const result = route === 'savings' || route === 'items';
-  const needsTrip = result || route === 'loading' || route === 'coins' || route === 'question';
+  const needsTrip = result || route === 'loading' || route === 'coins' || route === 'repeat' || route === 'question';
   if (needsTrip && !state.trip) return '';
+  if (route === 'coins' && repeated(state)) return 'repeat';
+  if (route === 'repeat' && !repeated(state)) return 'coins';
   if (result && mustAsk(state)) return 'question';
   if (route === 'question' && !tripQuestion(state)) return 'savings';
   if (route === 'items' && !tripResult(state).saving) return 'savings';

@@ -329,6 +329,39 @@ h2 {
   }
 }
 
+/* ---- Repeat ---- */
+
+.repeat .bubble {
+  height: calc(144 * var(--u));
+  margin-top: calc(56 * var(--u) + var(--spare) * 0.35);
+}
+/* Keeps the tail of the bubble off the line */
+.repeat .bubble + .gap {
+  flex-basis: calc(26 * var(--u));
+}
+.hang {
+  flex: 0 1 calc(392 * var(--u));
+  min-height: 0;
+  align-self: center;
+  aspect-ratio: 270 / 392;
+}
+.hang svg {
+  width: 100%;
+  height: 100%;
+}
+.swing {
+  transform-origin: 135px 34px;
+  animation: flap 0.9s ease-out;
+}
+.wave {
+  animation: wave 0.5s ease-in-out 0.2s 4;
+}
+@keyframes wave {
+  50% {
+    transform: rotate(-28deg);
+  }
+}
+
 /* ---- Question ---- */
 
 .question .bubble {
