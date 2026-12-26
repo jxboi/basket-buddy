@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-26: The app is published on GitHub Pages, from `main`. The owner asked for it. It still shows only sample data.
 - 2026-12-25: A new shopper is chosen in the test control, and the app still opens as Mei with 120 coins. Every approved picture and check starts from there.
 - 2026-12-25: Nobody is asked for a name. The first minute gives a tip, and "Hi there!" is friendly without one.
 - 2026-12-25: For a new shopper every shop is awake. The app cannot know where they go, and "Nothing cheaper nearby" after comparing with no shop would be a guess.

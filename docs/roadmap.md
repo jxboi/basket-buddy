@@ -7,4 +7,4 @@ What to build after the first slice, in order, all on sample data. The order was
 3. **The same receipt twice.** Notice a repeat and give no coins for it, in a friendly way. Details in [same-receipt-twice.md](same-receipt-twice.md).
 4. **A new shopper.** The app with no receipts yet: an empty jar, an empty line and no dog's name to greet. Details in [new-shopper.md](new-shopper.md).
 
-Not without the owner: the real camera, reading real receipts, real prices, vouchers, accounts, location, notifications, publishing.
+Not without the owner: the real camera, reading real receipts, real prices, vouchers, accounts, location, notifications, publishing anywhere but GitHub Pages.

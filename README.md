@@ -15,6 +15,10 @@ Open the address it prints. On a computer the app sits in a phone frame, with a 
 
 To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. The test control is below the app, one scroll down.
 
+## Publish it
+
+Every push to `main` publishes the app to GitHub Pages at https://jxboi.github.io/basket-buddy/, through `.github/workflows/pages.yml`. In the repository's settings, under Pages, the source must be "GitHub Actions".
+
 ## Test it
 
 ```sh

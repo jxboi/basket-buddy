@@ -38,7 +38,7 @@ Once the build status is GO, the owner does not want to be asked for approval. D
 - **All features pass or are blocked:** take the next item in `docs/roadmap.md`, write its features and checks into `features.json` as `failing`, and continue.
 - **The roadmap is finished:** stop and report. Do not invent work to fill the time.
 
-Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data, scraping supermarket sites, promising what coins can buy, publishing the app, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
+Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data, scraping supermarket sites, promising what coins can buy, publishing the app anywhere but GitHub Pages, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
 
 A decision belongs to the owner only when a wrong guess would change what the product is or could not be undone. Put it in `docs/for-owner.md`, message the owner once with your recommendation, and carry on with other work while you wait.
 
