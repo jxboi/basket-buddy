@@ -717,7 +717,7 @@
       "The workflow for GitHub Pages passes `API_URL` to the app. Without it the app builds and shows only samples",
       "The tests of the server run in the same workflow as those of the app"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "invite",
@@ -730,7 +730,7 @@
       "A tester never sees the sign-in page, and the menu from the animal has only \"Pick your animal\"",
       "A code the server does not know says so kindly, and leads to the samples"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "real-camera",
@@ -759,7 +759,7 @@
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-trouble",
