@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: A sign-in page, shown once after the first receipt, with a cross to skip it. The owner first wanted no cross, and put it back when that would have forced people to sign in. One page for signing in and signing up, with no password.
+- 2026-12-27: Signing in is only a try-out in this build. Real accounts would collect people's data, which stays outside it. The app says so on the screens, because it is public.
+- 2026-12-27: The account is in a small menu from the shopper's animal: "Pick your animal", "Sign out", "Delete account". The owner did not want a gear, nor everything on one sheet. This brings the animal back to the profile, now with a purpose, and replaces "No dog on the profile" from earlier today.
+- 2026-12-27: Coins unlock animals. The owner likes animals and wants shoppers to choose who they are. It gives coins a use without promising anything of value.
+- 2026-12-27: The coin jar can be tapped and shaken, with real physics. The owner did not want a picture that does nothing, and found the first try unlike coins in a jar.
+- 2026-12-27: Claude chose, and the owner has not reviewed: the prices of the animals, that all is unlocked and chosen on one sheet, that signing out clears this phone, and that Mei starts signed in.
 - 2026-12-27: No dog and no bush on the profile. The owner wants nothing on a screen that has no purpose. The dog stays on the opening screen, because it opens the profile.
 - 2026-12-27: The jar is back beside "+23" on the list, in place of a coin. The owner did not like the coin, nor three others, and wanted the same jar as on the other screens. The number is still what this receipt earned.
 - 2026-12-27: Shoppers can like an item, with a small outline heart on its picture and a tap anywhere on it. The owner went to a shop, saw that an item really was cheaper and wanted to remember it. The first choice was no heart until the tap, but then nobody sees that it is possible.

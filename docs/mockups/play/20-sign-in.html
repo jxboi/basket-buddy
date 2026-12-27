@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sign in</title>
+<meta name="viewport" content="width=390">
+</head>
+<body>
+<template data-mockup>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#4A1030}a:hover{color:#2A0519}
+@keyframes tilt{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-7deg)}95%{transform:rotate(6deg)}}
+.tilt{animation:tilt 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+@media (prefers-reduced-motion:reduce){.tilt{animation:none}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; background: #FFC2D4; color: #4A1030; font-family: 'Fredoka', sans-serif; overflow: hidden">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #FF9DB9"></div>
+
+<a href="1-open.html" aria-label="Close" style="position: absolute; left: 14px; top: 39px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A1030" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+<div style="position: absolute; left: 95px; top: 132px"><svg aria-hidden="true" width="200" height="200" viewBox="0 0 100 100" fill="none" style="display: block; flex: none; overflow: visible"><clipPath id="sdog"><path d="M4 54A46 46 0 0 0 96 54V-30H4Z"></path></clipPath><circle cx="50" cy="54" r="46" fill="#8ED8F0"></circle><g clip-path="url(#sdog)"><ellipse cx="50" cy="102" rx="31" ry="24" fill="#C97B45"></ellipse><g class="tilt"><path d="M66 32Q70 0 86 3Q98 14 80 46Z" fill="#7A4322"></path><ellipse cx="50" cy="50" rx="29" ry="27" fill="#D98A52"></ellipse><path d="M33 27Q8 16 8 42Q9 62 24 58Q30 44 33 27Z" fill="#7A4322"></path><ellipse cx="62" cy="45" rx="11" ry="13" fill="#FFF4DA"></ellipse><ellipse cx="50" cy="62" rx="18" ry="13" fill="#FFF4DA"></ellipse><circle cx="38" cy="45" r="4.400" fill="#4A1030"></circle><circle cx="39.6" cy="43.4" r="1.500" fill="#fff"></circle><circle cx="62" cy="45" r="4.400" fill="#4A1030"></circle><circle cx="63.6" cy="43.4" r="1.500" fill="#fff"></circle><ellipse cx="50" cy="55" rx="6" ry="4.4" fill="#4A1030"></ellipse><path d="M34 68L66 66L69 94L63 91L58 95L52 91L46 96L41 92L35 95Z" fill="#fff"></path><path d="M41 76L56 75M41 83L52 82" stroke="#FF9DB9" stroke-width="3" stroke-linecap="round"></path><path d="M32 66Q41 74 50 65Q59 74 68 64" stroke="#4A1030" stroke-width="3" stroke-linecap="round"></path></g></g></svg></div>
+<h1 style="position: absolute; left: 22px; right: 22px; top: 376px; margin: 0; text-align: center; font-size: 34px; line-height: 1.15; font-weight: 700">Keep your receipts</h1>
+<p style="position: absolute; left: 22px; right: 22px; top: 426px; margin: 0; text-align: center; font-size: 22px; line-height: 1.3; font-weight: 500">Don't bin it, scan it</p>
+<div style="position: absolute; left: 22px; right: 22px; top: 520px; display: flex; flex-direction: column; gap: 12px"><a href="7-profile.html" style="height: 60px; border-radius: 30px; background: #FFFFFF; color: #4A1030; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Continue with Apple</a><a href="7-profile.html" style="height: 60px; border-radius: 30px; background: #FFFFFF; color: #4A1030; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Continue with Google</a><a href="21-email.html" style="height: 60px; border-radius: 30px; background: #FFFFFF; color: #4A1030; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center">Continue with email</a></div>
+<div style="position: absolute; left: 0; right: 0; top: 766px; text-align: center"><a href="#" style="font-size: 16px; font-weight: 500; color: #4A1030; text-decoration: underline; text-underline-offset: 3px">Terms and privacy</a></div>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+<script src="mockup.js"></script>
+</body>
+</html>

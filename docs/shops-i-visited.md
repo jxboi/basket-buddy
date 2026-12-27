@@ -22,8 +22,8 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## The map
 
-- **One row at the top:** the back arrow at the left, and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
-- **Words:** "Shops I visited". No sleeping shops, no shutters, no bushes and no dog, neither on the map nor in the row above it. The dog is on the opening screen, where it opens the profile.
+- **One row at the top:** the back arrow and the shopper's animal at the left, see [account-and-animals.md](account-and-animals.md), and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
+- **Words:** "Shops I visited". No sleeping shops, no shutters, no bushes and no dog on the map. The animal in the row above it opens a small menu.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
 - **Tap a shop:** it only hops. Nothing opens, and it stays on the map.
 - **Remove a shop:** the option in the plus menu. Each shop gets a red circle with a white minus on its top left corner, as on an iPhone. All shops shake twice, each minus together with its shop, and then stand still. Tap a minus: that shop shrinks into the plus button, and the path closes up. The plus button says "Done" meanwhile, so several shops can go at once. "Done", Escape and the phone's own back end it, and it ends by itself when the last shop is gone. Tapping the shop itself removes nothing, and shops can still be dragged.
@@ -38,7 +38,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 - **"Snap a receipt"** opens the camera. The cross there comes back to the profile.
 - **"More shops"** opens a sheet with every visited shop that is not on the map. Tap one to put it back where it was, or in the nearest free place, and the sheet closes. It is then suggested again. The option is not there when no shop is off the map.
 - **"Remove a shop"** is described above. The option is not there when no shop is on the map.
-- The menu is for things to do or add, six at most. Settings and help belong somewhere else.
+- The menu is for things to do or add, six at most. The account is in the menu from the animal. Settings and help belong somewhere else.
 
 ## Tips and the loading screen
 

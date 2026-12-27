@@ -157,13 +157,14 @@
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "It looks like `7-profile.png`: the back arrow and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
+      "It looks like `7-profile.png`: the back arrow, the animal and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
       "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
-      "No dog and no bush anywhere on the profile, and no shop that is asleep or shut",
+      "No dog and no bush on the map, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
       "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
       "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Items I like\" and \"Shops I visited\" are headings for a screen reader",
-      "Tapping a shop makes it hop and does nothing else"
+      "Tapping a shop makes it hop and does nothing else",
+      "The whole height of the back arrow, the animal and the coin tag reacts to a tap, also the lower half next to the map"
     ],
     "status": "failing"
   },
@@ -224,6 +225,37 @@
       "With Sheng Siong removed from the map, the milk liked there is still on the list",
       "Before the first like there is one large outline of a heart, no words, and a spoken label",
       "With reduced motion nothing slides"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "my-menu",
+    "screen": "profile",
+    "description": "The animal opens a small menu",
+    "checks": [
+      "Tap the animal on the profile: `23-my-menu.png`, with \"Pick your animal\", \"Sign out\" and \"Delete account\" in red. A tap outside, Escape and the phone's own back close it",
+      "Not signed in, it has \"Pick your animal\" and \"Sign in\", and \"Sign in\" opens the sign-in page. After signing in there, the profile is back",
+      "\"Sign out\" leads to the opening screen as for a new shopper: 0 coins, no receipts, the dog. Signing in brings back all coins, receipts, likes, shops and animals",
+      "\"Delete account\" asks first, as in `24-delete-account.png`. \"Keep it\" changes nothing. After \"Delete\" the app starts as for a new shopper, and signing in brings nothing back",
+      "There is no gear anywhere",
+      "It works with the keyboard, and focus returns to the animal"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "animals",
+    "screen": "profile",
+    "description": "Animals are unlocked with coins and chosen on the profile",
+    "checks": [
+      "\"Pick your animal\" opens `25-animals.png`: the dog in colour with a ring, and five grey ones with 60, 90, 120, 200 and 300",
+      "Tap the cat: \"Unlock for 60 coins\", as in `26-unlock.png`. Nothing is taken yet, and a second tap on the cat takes the question away",
+      "Unlock it: the coin tag goes from 120 to 60, the cat is in colour with the ring, and it is in the top row, as in `27-unlocked.png`",
+      "The opening screen then shows the cat and 60, and the coin jar shows \"60 coins\" with fewer coins in the jar. The receipts on the line keep their numbers",
+      "With 60 coins the rabbit says \"30 more coins to go\", and there is no button",
+      "Tap the dog: it is used at once and costs nothing, and the cat stays unlocked",
+      "A new receipt adds its coins to what is left: FairPrice after the cat makes 83",
+      "Each animal has a spoken label with its name, whether it is unlocked or its price, and whether it is in use",
+      "At 320×568 all six and the button can be reached"
     ],
     "status": "failing"
   },
@@ -297,7 +329,7 @@
     "screen": "all",
     "description": "The app remembers",
     "checks": [
-      "After a finished receipt, a moved shop, a shop taken off the map and a liked item, a reload keeps all four",
+      "After a finished receipt, a moved shop, a shop taken off the map and a liked item, a reload keeps all four, and also the unlocked animals, the one in use, the coins that are left and whether someone is signed in",
       "\"Start over\" puts back 120 coins, eight receipts and the first map, with nothing liked",
       "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map",
       "A shop moved in the version before this one is still inside the map and covers nothing",
@@ -466,10 +498,10 @@
     "description": "A new shopper sees what the app does before anything else",
     "checks": [
       "\"Start as a new shopper\" in the test control goes to the opening screen with \"I'll find where it's cheaper\", an empty little jar and 0",
-      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket brings a tip",
+      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket brings a tip. Nobody is signed in",
       "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and four shops on the map"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "empty-jar",
@@ -488,7 +520,7 @@
     "screen": "profile",
     "description": "The profile of a new shopper has an empty map",
     "checks": [
-      "The coin tag shows an empty little jar and 0, and there is no greeting",
+      "The coin tag shows an empty little jar and 0, the animal is the dog, and there is no greeting",
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
       "\"More shops\" and \"Remove a shop\" are not in the menu",
@@ -501,14 +533,42 @@
     "screen": "all",
     "description": "The first receipt starts the jar and the line",
     "checks": [
-      "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and \"+23\", and then the opening screen shows 23",
+      "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and \"+23\", and then the sign-in page. Its cross leads to the opening screen, which shows 23",
       "The coin jar shows 23 coins with coins in the jar, and one receipt, FairPrice +23 with today's date, where the outline was",
       "Tapping that receipt makes its coins leap, and the top says \"+23 coins\" with the shop and the day",
       "The other sample receipts save the same as in docs/more-receipts.md, docs/shops-i-visited.md and docs/when-unsure.md",
       "The same receipt again is a repeat and leaves 23 coins",
       "FairPrice is then the one shop on the map, in place of the outline"
     ],
-    "status": "passing"
+    "status": "failing"
+  },
+  {
+    "id": "sign-in-page",
+    "screen": "sign-in",
+    "description": "The sign-in page shows once, after the first receipt",
+    "checks": [
+      "A new shopper who finishes a first receipt sees `20-sign-in.png` after \"Done\". Nothing asks for an account before that",
+      "The cross leads to the opening screen with the coins and the receipt. It does not come by itself again, not after more receipts and not after a reload",
+      "\"Continue with Apple\" and \"Continue with Google\" sign in at once, open no other window and carry no logos",
+      "Mei, who is signed in, never sees it",
+      "\"Terms and privacy\" opens the plain page from docs/account-and-animals.md, with a back arrow",
+      "The line outside the phone says that this is a try-out and that nothing is sent"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "sign-in-email",
+    "screen": "sign-in",
+    "description": "Signing in with email takes an address and six numbers",
+    "checks": [
+      "\"Continue with email\" opens `21-email.png` with the right keyboard on a phone. \"Send me a code\" does nothing until the address looks like one",
+      "Then `22-code.png` shows the address, also a long one, and the sixth number signs in. Letters are not accepted, and six numbers can be pasted",
+      "\"Send it again\" says \"Sent\". Under it stands that this is a try-out and any six numbers work",
+      "The back arrow and the phone's own back go one step back",
+      "The address is nowhere in the storage of the browser, and no request leaves the app",
+      "It works with the keyboard and at 320×568, and each field has a spoken label"
+    ],
+    "status": "failing"
   },
   {
     "id": "open-receipt",
@@ -535,6 +595,21 @@
       "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
     ],
     "status": "passing"
+  },
+  {
+    "id": "shake-jar",
+    "screen": "coin-jar",
+    "description": "The coin jar can be tapped and shaken",
+    "checks": [
+      "Tap the jar: it rocks and looks surprised, the coins lag behind, hit the glass and each other, and lie still again within 3 seconds, like the mock-up. See `28-jar-shaken.png`",
+      "Hold the jar and move the finger: the jar follows a little way, and the coins are thrown about by it",
+      "After 60 quick taps and hard shakes every coin is inside the jar, none lies in another by more than 1 px, and their number is the same. A unit test shows it",
+      "Left alone the coins do not tremble, and nothing runs in the background once they lie still",
+      "Tapping a receipt still makes its coins leap out and drop back in, also right after a shake",
+      "Swiping the line never shakes the jar. With the keyboard the jar can be shaken, and it has a spoken label",
+      "With reduced motion the jar and the coins stand still"
+    ],
+    "status": "failing"
   },
   {
     "id": "every-receipt",

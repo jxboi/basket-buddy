@@ -9,7 +9,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 3. **Simple, not complicated.** When a screen feels busy, take something away. Decoration that does nothing goes first: every picture shows something, or does something when tapped.
 4. **One job per screen.** A new task gets its own page and is never squeezed into an existing one.
 5. **Let the design say it, not text.** Assume the user is smart. Leave out labels and lines that repeat what the picture shows. Add words only when the picture fails.
-6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
+6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back and close are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
 9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
@@ -32,7 +32,11 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
-| Coin jar | `8-coin-jar.png` | Show where the coins came from |
+| Coin jar | `8-coin-jar.png`, `28-jar-shaken.png` | Show where the coins came from |
+| Sign in | `20-sign-in.png` | Offer to keep the receipts |
+| Email and code | `21-email.png`, `22-code.png` | Ask for one thing at a time |
+| Menu from the animal | `23-my-menu.png`, `24-delete-account.png` | Lead to the animals and the account |
+| Animals | `25-animals.png`, `26-unlock.png`, `27-unlocked.png` | Choose an animal, and unlock more |
 | Opened receipt | `9-opened-receipt.png` | Show an earlier result again |
 
 ## Colour
@@ -43,7 +47,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Deep pink | #FF9DB9 | Floor, coin tag |
 | Plum | #4A1030 | Words, eyes, main buttons |
 | Basket red | #F2455B | The basket, shoes, pegs, a liked heart, the minus on a shop |
-| Cream | #FFF6E6 | Shop walls, the sheet with more shops |
+| Cream | #FFF6E6 | Shop walls, the sheets with more shops and with animals |
+| Dark red | #C2263D | "Delete account" and "Delete" only |
 | Yellow | #FFD34E | Coins, the cheaper receipt, "Items I like" |
 | Light brown | #A87430 | The outline of a heart, on yellow only |
 | Coin edge | #F2B63B | Ring on a coin |
@@ -59,7 +64,7 @@ Font: Fredoka, large and rounded, with a sans-serif fallback.
 
 ## Characters
 
-Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every grocery has its own shape, so it is recognised without a label. The basket holds one grocery at a time. The profile picture is the shopper's dog with a receipt in its mouth, never a grocery. It is on the opening screen only, as the way to the profile.
+Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every grocery has its own shape, so it is recognised without a label. The basket holds one grocery at a time. The shopper is an animal with a receipt in its mouth, never a grocery: the dog at first, and others can be unlocked. On the opening screen it leads to the profile, and on the profile it opens a small menu.
 
 ## Motion
 
@@ -68,6 +73,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
 - After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: the little jar with "+23" is there and stands still, with no falling coins and no confetti.
 - "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. A liked heart pops once.
+- The coin jar follows real physics: the jar moves, and the coins react to it. Nothing pushes a coin by itself.
 - If the phone is set to reduce motion, show the finished screen at once.
 
 ## Wording
@@ -85,6 +91,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
+- **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
+- **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
@@ -149,7 +157,11 @@ The owner rejected these. Bring one back only if the owner asks.
 - Two receipts side by side, "You paid" and "Could pay", with "−$6.40" in a dashed box and lines that stand for items: too crowded, and the saving was there twice.
 - "Hey, we've met!" on a screen of its own for a receipt that was already sent, and "Already counted" by the coin tag: an extra step, and more to read.
 - A coins screen of its own between the loading and the savings, and coins that fall over the savings: coins are not the main reason to use the app.
-- The dog beside the back arrow on the profile, and a green bush on the map: they had no purpose.
+- A picture of the dog on the profile that does nothing, and a green bush on the map: they had no purpose.
+- A gear for the account, and "Sign out" and "Delete account" under the animals: the owner wanted a small menu from the animal instead.
+- Unlocking animals in the coin jar and choosing them on the profile: a strange place to change who you are.
+- A sign-in sheet over the profile, and "Your coins and likes too, on any phone" on the sign-in page.
+- Coins that are pushed about while the jar does something else: it looked wrong.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.
 - Shops with shutters or asleep on the map: with twenty shops it would be cluttered.
 - A drawer with "12 hidden" and a line with "+12 more" under the map: the drawer drew too much attention, and the plus button leaves room for more options.

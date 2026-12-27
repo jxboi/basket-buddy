@@ -43,7 +43,8 @@ class DCLogic {
       }
       if (!want.name) { if (node.data !== want.text) node.data = want.text; return; }
       for (const [key, value] of Object.entries(want.attrs)) {
-        if (typeof value === 'function') node[key] = value;
+        if (typeof value === 'function') node[key === 'onchange' && want.name === 'input' ? 'oninput' : key] = value;
+        else if (key === 'value' && want.name === 'input') { if (node.value !== value) node.value = value; }
         else if (node.getAttribute(key) !== String(value)) node.setAttribute(key, value);
       }
       patch(node, want.children);
