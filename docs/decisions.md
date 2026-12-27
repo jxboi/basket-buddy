@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: The savings screen has one receipt and one big number, "$6.40 less". The owner found two receipts too crowded and picked this from three versions. It gives up showing paid and could pay side by side.
+- 2026-12-27: A receipt that was already sent goes straight from loading to the savings. This replaces the "Hey, we've met!" screen, which the owner had not approved: it added a step, and it was about coins.
 - 2026-12-26: Below the app each screen's bottom colour goes on, and the line about made-up prices starts lower. On the owner's iPhone it was a white strip behind Safari's buttons.
 - 2026-12-26: A list with a "New to you" tag has taller rows, and scrolls from six items on. On a small phone the tag ran into the next name. All rows of a list stay the same height, also the ones without a tag.
 - 2026-12-26: Claude chose, while building the map of visited shops: only a shop's first receipt puts it on the map by itself. One that made room for another waits in "More shops" and does not push others off with every later receipt.

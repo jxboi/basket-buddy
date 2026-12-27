@@ -22,9 +22,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Opening | `1-open.png` | Give a price tip straight away |
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
-| Repeat | none approved yet, see [repeat.png](pictures/repeat.png) | Greet a receipt that was already sent |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
-| Savings | `5-savings.png` | Show paid next to could pay |
+| Savings | `5-savings.png` | Show how much less it could have been |
 | Best pick | `10-best-pick.png` | Say that nothing was cheaper |
 | Items | `6-items.png` | Show which items cost less, and where |
 | Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited, and take one off |
@@ -74,10 +73,9 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
-- **Repeat:** "Hey, we've met!" with "My 23 coins are in your jar". Button: "See my savings".
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
-- **Savings:** "Same groceries, $6.40 less", "You paid", "Could pay". Button: "See what's cheaper".
+- **Savings:** "$6.40 less" very large, with "for the same groceries" under it. On the one receipt, what was paid is crossed out above what it could have been: $51.95, then $45.55, with no labels. The saving is on the screen once. Button: "See what's cheaper".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
 - **Profile:** "Hi, Mei!", "120 coins", "Shops I visited". Without a name: "Hi there!". Menu: "Snap a receipt", "More shops".
 - **A shop never visited:** "New to you", on a small tag by its name.
@@ -124,6 +122,8 @@ The owner rejected these. Bring one back only if the owner asks.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
 - The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.
 - "Good shop! Nothing cheaper nearby": not true when a shop was left out. "Nothing cheaper at your shops", also with "2 shops are off your map" under it: the owner preferred to name the shop.
+- Two receipts side by side, "You paid" and "Could pay", with "−$6.40" in a dashed box and lines that stand for items: too crowded, and the saving was there twice.
+- "Hey, we've met!" on a screen of its own for a receipt that was already sent, and "Already counted" by the coin tag: an extra step, and more to read.
 - A coins screen of its own between the loading and the savings, and coins that fall over the savings: coins are not the main reason to use the app.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.
 - Shops with shutters or asleep on the map: with twenty shops it would be cluttered.
