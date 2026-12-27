@@ -452,6 +452,34 @@ h2 {
   line-height: 1.1;
   font-weight: 600;
 }
+/* The round button stays in the middle, with or without the album beside it */
+.take {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.take .shutter {
+  grid-column: 2;
+}
+.album {
+  grid-row: 1;
+  justify-self: center;
+  border-radius: calc(16 * var(--u));
+  width: max(48px, 56 * var(--u));
+  height: max(48px, 56 * var(--u));
+  display: grid;
+  place-items: center;
+}
+.album svg {
+  width: calc(36 * var(--u));
+}
+.album path {
+  stroke: #fff;
+}
+.album:active svg {
+  transform: scale(0.9);
+}
 .shutter {
   width: calc(92 * var(--u));
   height: calc(92 * var(--u));

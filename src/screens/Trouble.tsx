@@ -8,6 +8,7 @@ import { MainButton, Screen } from './Screen';
 
 const WORDS: Record<Kind, string> = {
   failed: "I can't read it right now",
+  unopened: "I can't open this photo",
   'not-a-receipt': "I can't find a receipt",
   'too-many': "That's all for today",
 };
@@ -17,7 +18,7 @@ const leave = () => returnTo('', forgetPhoto);
 /** The basket says that there is no answer. The photo is still there for another try. */
 export function Trouble() {
   const [kind] = useState(() => photo.trouble ?? 'failed');
-  // The same photo would only fail again when there is no receipt on it
+  // The same photo would only fail again when it cannot be opened, or has no receipt on it
   const again = () => (kind === 'failed' ? go('loading', { replace: true }) : returnTo('camera', forgetPhoto));
   return (
     <Screen name="question trouble floor" label={WORDS[kind]}>
