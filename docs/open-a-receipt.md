@@ -14,6 +14,7 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 - **It keeps its result:** an opened receipt shows what the shopper saw the day it was first sent. Taking a shop off the map, bringing one back or sending the same receipt again does not change it. An item answered "No" stays out, and an old price still shows its day.
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
 - **The whole receipt:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
+- **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
 - **Nothing was cheaper:** it opens too, with the happy receipt and "FairPrice was your best pick" as in `10-best-pick.png`, the shop and day at the top, no coin tag and no button. There is no approved picture of the two together. Add it to `docs/for-owner.md`.
 - **The dashed "+?" outline** for a new shopper still opens the camera.
 - **Receipts kept by the version before this one** have no saved result. Work it out once, with the shops that are compared then, and keep it. Nobody loses coins or receipts.

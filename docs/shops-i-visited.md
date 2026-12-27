@@ -2,7 +2,7 @@
 
 The profile map is a record of the shops a shopper has been to, and it decides which shops the app suggests. It replaces the map with sleeping shops and the walking dog. The owner chose it on 2026-12-26.
 
-The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.png`, `13-more-shops.png` and `9-opened-receipt.png`. Play with them in `mockups/play/7-profile.html`, `11-new-shop.html` and `8-coin-jar.html`. The mock-up of "More shops" shows more shops than the app has, to try a long list.
+The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.png`, `13-more-shops.png`, `19-remove-shop.png` and `9-opened-receipt.png`. Play with them in `mockups/play/7-profile.html`, `11-new-shop.html` and `8-coin-jar.html`. The mock-up of "More shops" shows more shops than the app has, to try a long list.
 
 ## Which shops are suggested
 
@@ -22,10 +22,11 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## The map
 
-- **One row at the top:** the back arrow and the dog at the left, with no words, and at the right the coin tag from the opening screen. The map starts right under it and gets the rest of the screen, and the shops are spread over its whole height. The coin tag keeps its place and size.
+- **One row at the top:** the back arrow and the dog at the left, with no words, and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
 - **Words:** "Shops I visited". No sleeping shops, no shutters and no dog on the map. The dog is the profile picture and stands still.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
-- **Tap a shop** to take it off the map. It shrinks into the plus button, and the path closes up.
+- **Tap a shop:** it only hops. Nothing opens, and it stays on the map.
+- **Remove a shop:** the option in the plus menu. Each shop gets a red circle with a white minus on its top left corner, as on an iPhone. All shops shake twice, each minus together with its shop, and then stand still. Tap a minus: that shop shrinks into the plus button, and the path closes up. The plus button says "Done" meanwhile, so several shops can go at once. "Done", Escape and the phone's own back end it, and it ends by itself when the last shop is gone. Tapping the shop itself removes nothing, and shops can still be dragged.
 - **Drag a shop** to move it, as before. A drag never takes it off, and it never covers another shop.
 - **Five shops at most.** When a sixth comes in, the shop with the fewest receipts makes room. If two have as few, the one with the older last receipt goes. The shop that just came in stays.
 - **A shop the shopper took off stays off**, also when a new receipt comes from it. Only the shopper brings it back.
@@ -36,6 +37,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 - A round glass button at the bottom right. Tap it: the plus turns into a cross and a small glass menu opens above it. The cross, a tap outside the menu, Escape and the phone's own back close it.
 - **"Snap a receipt"** opens the camera. The cross there comes back to the profile.
 - **"More shops"** opens a sheet with every visited shop that is not on the map. Tap one to put it back where it was, or in the nearest free place, and the sheet closes. It is then suggested again. The option is not there when no shop is off the map.
+- **"Remove a shop"** is described above. The option is not there when no shop is on the map.
 - The menu is for things to do or add, six at most. Settings and help belong somewhere else.
 
 ## Tips and the loading screen

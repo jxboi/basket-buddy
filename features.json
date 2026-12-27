@@ -112,14 +112,14 @@
     "screen": "items",
     "description": "The items that cost less are listed with their shop",
     "checks": [
-      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with how much less at the right and \"at\" with the shop under it, as in docs/first-slice.md. No other price, icon or box in a row",
+      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with how much less at the right and \"at\" with the shop under it, as in docs/first-slice.md. No other price or box in a row, and no icon but the outline of a heart on each picture",
       "The savings add up to the total shown, −$1.95",
       "Bread, Bananas and Tofu are not listed until the arrow is tapped",
       "No face, legs, headline or back arrow, and it looks like `6-items.png`. \"Done\" goes to the opening screen",
       "With any sample receipt, no item saves less than 10 cents or more than $1",
       "Every item has its full name from docs/more-receipts.md, such as \"SongHe Thai Rice 5kg\", on two lines at most at 390 px, and no name is cut off or touches a price at 320 px"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "whole-receipt",
@@ -132,36 +132,56 @@
       "The same tap folds them away and brings Rice back to the top",
       "With every sample receipt, all items printed on it are listed once when it is open: 8, 3, 17, 6, 4 and 6",
       "The Cold Storage receipt has nothing more to show, so it has the dotted line and no arrow",
-      "It works with the keyboard, its spoken label says what it will do and whether it is open, and with reduced motion it opens at once"
+      "It works with the keyboard, its spoken label says what it will do and whether it is open, and with reduced motion it opens at once",
+      "Bread, Bananas and Tofu have no heart, and tapping them does nothing"
     ],
-    "status": "passing"
+    "status": "failing"
+  },
+  {
+    "id": "like-item",
+    "screen": "items",
+    "description": "A tap on an item likes it",
+    "checks": [
+      "On the list, each item with a saving has a small outline of a heart on the corner of its picture. Names and savings are where they were before",
+      "Tap anywhere on the milk: its heart turns red with a white edge and pops once, as in `17-liked.png`. The same tap takes it back",
+      "It works the same on the list of a repeat and on a receipt opened from the coin jar",
+      "Like the milk at Sheng Siong on the list after a photo, then open \"FairPrice, 22 Dec\" in the coin jar: its milk has a red heart too. The eggs there are at U Stars, so liking the eggs at Giant leaves them as they were",
+      "Scrolling a long list never likes an item, and opening the rest with the arrow keeps the likes",
+      "With the keyboard alone an item can be liked, and a screen reader says the item, its saving, its shop and whether it is liked",
+      "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
+    ],
+    "status": "failing"
   },
   {
     "id": "profile-map",
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "It looks like `7-profile.png`: the back arrow, the dog and the coin tag with 120 are in one row, and the map starts right under it. There is no greeting and no name",
+      "It looks like `7-profile.png`: the back arrow, the dog and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
       "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
       "No dog on the map, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
       "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
-      "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Shops I visited\" is the heading of the page for a screen reader"
+      "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Items I like\" and \"Shops I visited\" are headings for a screen reader",
+      "Tapping a shop makes it hop and does nothing else"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "take-off",
     "screen": "profile",
-    "description": "A shop can be taken off the map and brought back",
+    "description": "A shop can be removed from the map and brought back",
     "checks": [
-      "Tap Giant: it shrinks into the plus button, and the path closes up",
-      "\"More shops\" in the menu then lists Giant, with its name and colour",
-      "Tap it there: the sheet closes and Giant is back where it was, or in the nearest free place if a shop stands there",
-      "A reload keeps what is off the map",
-      "A tapped shop never comes back by itself, also not after a new receipt from that shop"
+      "\"Remove a shop\" in the menu puts a red circle with a white minus on the top left corner of every shop, as in `19-remove-shop.png`, and the plus button says \"Done\"",
+      "The shops shake twice in under a second and then stand still. Each minus shakes together with its shop",
+      "Tap the minus on Giant: it shrinks into the button and the path closes up. The others keep their minus, so Cold Storage can go next. \"Done\" takes the minuses away",
+      "Tapping a shop itself never removes it, with or without the minuses",
+      "Escape and the phone's own back end it too, and it ends by itself when the last shop is gone. With no shop on the map, \"Remove a shop\" is not in the menu",
+      "\"More shops\" in the menu then lists Giant, with its name and colour. Tap it there: the sheet closes and Giant is back where it was, or in the nearest free place if a shop stands there",
+      "A reload keeps what is off the map, and a removed shop never comes back by itself, also not after a new receipt from that shop",
+      "Every minus is at least 44 px to tap, works with the keyboard and says which shop it removes. With reduced motion nothing shakes"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "plus-menu",
@@ -171,11 +191,11 @@
       "The round glass button is at the bottom right. Tapped, its plus turns into a cross and the menu opens above it",
       "The cross, a tap outside the menu, Escape and the phone's own back each close it",
       "\"Snap a receipt\" opens the camera, and the cross there comes back to the profile",
-      "With no shop off the map, \"More shops\" is not in the menu",
+      "The menu has \"Snap a receipt\", \"More shops\" and \"Remove a shop\", in this order, as in `12-menu.png`. With no shop off the map, \"More shops\" is not in it",
       "A long list of shops scrolls inside the sheet, and the last one can be reached",
       "The menu and the sheet work with the keyboard alone, and focus returns to the plus button"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "new-shop",
@@ -185,10 +205,27 @@
       "Finish the Don Don Donki receipt and open the profile: Don Don Donki pops up on the map as the fifth shop, and the path reaches it",
       "Then finish the U Stars receipt: U Stars is on the map, Cold Storage has made room and is in \"More shops\", and no more than five shops are on the map",
       "Bring Cold Storage back: it takes the place on the map of the shop with the fewest receipts, never its own",
-      "Five shops fit at 320×568 without covering each other, the words or the plus button",
+      "Five shops fit at 320×568 without covering each other, the words or the plus button, also with the title \"Items I like\" above the map",
       "A photo dropped before its coins were earned adds no shop"
     ],
-    "status": "passing"
+    "status": "failing"
+  },
+  {
+    "id": "items-i-like",
+    "screen": "profile",
+    "description": "Liked items are behind the map on the profile",
+    "checks": [
+      "The profile opens on the map, with \"Items I like\" on yellow above it. Tap that title: the map slides down in about 0.4 seconds until only \"Shops I visited\" shows at the bottom",
+      "On the FairPrice list like Kitchen towel, Eggs, Kopi, Rice and Milk, in this order. The sheet then looks like `18-items-i-like.png`: Milk 6.70, Rice 14.10 and Kopi 7.50 at Sheng Siong, Eggs 8.50 and Kitchen towel 6.70 at Giant",
+      "Tap \"Shops I visited\": the map comes back up, with every shop where it was. The phone's own back does the same, and the back arrow leaves the profile",
+      "The plus button is not there while the items show, and nothing of the hidden sheet can be reached with the keyboard or a screen reader",
+      "Tap the milk: it fades and stays. A second tap brings it back. Faded and then opened again, the list is without it, and its heart on the receipts is an outline",
+      "With more items than fit, the list scrolls and \"Shops I visited\" stays in view, also at 320×568",
+      "With Sheng Siong removed from the map, the milk liked there is still on the list",
+      "Before the first like there is one large outline of a heart, no words, and a spoken label",
+      "With reduced motion nothing slides"
+    ],
+    "status": "failing"
   },
   {
     "id": "move-shops",
@@ -260,13 +297,13 @@
     "screen": "all",
     "description": "The app remembers",
     "checks": [
-      "After a finished receipt, a moved shop and a shop taken off the map, a reload keeps all three",
-      "\"Start over\" puts back 120 coins, eight receipts and the first map",
+      "After a finished receipt, a moved shop, a shop taken off the map and a liked item, a reload keeps all four",
+      "\"Start over\" puts back 120 coins, eight receipts and the first map, with nothing liked",
       "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map",
       "A shop moved in the version before this one is still inside the map and covers nothing",
       "Receipts sent in the version before this one also show everything on them behind the arrow"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "accessible",
@@ -408,9 +445,9 @@
       "Reloading the list of a repeat, or going back and forward, still shows 143 and nine receipts",
       "Reloading the list of a first photo still shows it with \"+23\"",
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
-      "On the list of a repeat there is no \"+23\" and no coin, and the list starts higher up, as in `14-sent-again.png`"
+      "On the list of a repeat there is no \"+23\" and no coin, and the list starts higher up, as in `14-sent-again.png`, with the hearts"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "repeat-still-helps",
@@ -454,9 +491,10 @@
       "The coin tag shows an empty little jar and 0, and there is no greeting",
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
-      "\"More shops\" is not in the menu"
+      "\"More shops\" and \"Remove a shop\" are not in the menu",
+      "\"Items I like\" is there and opens, with nothing on it yet"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "first-receipt",
@@ -510,9 +548,10 @@
       "A new shopper's first receipt opens, and the dashed outline before it still opens the camera",
       "The eight receipts from the start show the new prices also for a shopper who used the app before this version",
       "Items on opened receipts have their full names",
-      "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total"
+      "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total",
+      "Each item with a saving has the outline of a heart, as in `9-opened-receipt.png`"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "result-kept",

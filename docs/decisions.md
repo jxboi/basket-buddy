@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Shoppers can like an item, with a small outline heart on its picture and a tap anywhere on it. The owner went to a shop, saw that an item really was cheaper and wanted to remember it. The first choice was no heart until the tap, but then nobody sees that it is possible.
+- 2026-12-27: "Items I like" is a sheet behind the map on the profile. The owner wanted one more layer above "Shops I visited", and picked two layers over two titles side by side.
+- 2026-12-27: Shops cannot be liked and carry no mark. The owner tried seven marks and found none right.
+- 2026-12-27: A shop is removed from the plus menu, with a red minus on each shop as on an iPhone. This replaces a tap on the shop. The shops shake only twice, and the minus moves with its shop.
+- 2026-12-27: Claude chose, and the owner has not reviewed: a like keeps the price it was liked at, stays when its shop is taken off the map, and covers one product at one shop. Only items with a saving can be liked.
 - 2026-12-27: A down arrow in the dotted line shows the whole receipt. The owner wants the app to be a record of what was bought too, without words or a big button, and picked this from six ways. It works on opened receipts as well.
 - 2026-12-27: The list says "+23" with a coin, not the jar with the total. The owner wants to see what this receipt earned. A repeat earns nothing, so nothing is there and the list moves up. This replaces the number that rolls from 120 to 143.
 - 2026-12-27: A row says how much less and where, "−$0.80, at Sheng Siong". The owner took the shop under the item for the place where it was bought. No prices, shop icons or boxes in the row.

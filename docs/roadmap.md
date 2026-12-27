@@ -8,5 +8,6 @@ What to build after the first slice, in order, all on sample data. The order was
 4. **A new shopper.** The app with no receipts yet: an empty jar, an empty line and no dog's name to greet. Details in [new-shopper.md](new-shopper.md).
 5. **Open an earlier receipt.** Tap a receipt in the coin jar to see its result again. Chosen by the owner. Details in [open-a-receipt.md](open-a-receipt.md).
 6. **Shops I visited, and a shorter way to the answer.** Chosen by the owner after trying the app: a map of the shops visited, shops that can be taken off, a tag for new ones, the list of cheaper items straight after loading, and the test control out of sight. Details in [shops-i-visited.md](shops-i-visited.md) and [first-slice.md](first-slice.md).
+7. **Items I like, and a clearer way to remove a shop.** Chosen by the owner: a heart on an item, a list of liked items on the profile, and "Remove a shop" in the plus menu. Details in [items-i-like.md](items-i-like.md) and [shops-i-visited.md](shops-i-visited.md).
 
 Not without the owner: the real camera, reading real receipts, real prices, vouchers, accounts, location, notifications, publishing anywhere but GitHub Pages.

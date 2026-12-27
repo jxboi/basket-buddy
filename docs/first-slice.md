@@ -21,13 +21,14 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 - **Coins:** they have no screen of their own. At the top right of the list, "+23" and a coin say what this receipt earned. They stand still. The new total is on the opening screen and in the coin jar. Tapping them opens the coin jar. 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward. On a receipt that was already sent there is nothing at the top right, and the list moves up to fill the space.
 - **Items:** compare with every shop except the ones the shopper took off. An item counts when one of them sells it for less. "All together" shows the sum, with what was paid and what it could have been.
 - **The whole receipt:** at first the list has only what costs less elsewhere. The down arrow in the dotted line shows the rest of the receipt between those items and "All together", each with the price that was paid. The arrow turns up, and the same tap folds the rest away. A tap anywhere on the line or on "All together" does the same. It opens in about half a second, slides to the items that were added, and scrolls when it is too long, with "All together" and "Done" always in view. With nothing more to show there is no arrow, only the dotted line. The app is also a record of what was bought, so nothing on a receipt may be missing here.
+- **Liking an item:** a tap on an item that costs less elsewhere keeps it for later. See [items-i-like.md](items-i-like.md).
 - **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". It comes in place of the list. There is no coin tag on it, but the coins are earned as always, and show on the opening screen. See `10-best-pick.png`.
 - **After "Done":** the opening screen shows the new number of coins, and the receipt hangs first on the washing line with today's date.
 - **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
-- **Profile:** a map of the shops visited, with a plus button. The path joins them from top to bottom. See [shops-i-visited.md](shops-i-visited.md).
+- **Profile:** a map of the shops visited, with a plus button, and the items the shopper likes behind it. The path joins them from top to bottom. See [shops-i-visited.md](shops-i-visited.md).
 - **Coin jar:** receipts hang newest first and the line swipes sideways. Tap one and its coins leap out and drop back, while the top shows how many, which shop and which day. Then the receipt opens, see [open-a-receipt.md](open-a-receipt.md). The jar never looks fuller than it can hold.
 - **Settings icon:** leave it off the profile until there is something behind it.
-- **Closing the app:** coins, receipts, shops and their places are kept on the device.
+- **Closing the app:** coins, receipts, likes, shops and their places are kept on the device.
 
 ## Sample data
 

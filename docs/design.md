@@ -12,7 +12,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
-9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right. Words, not icons, say which shop. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
+9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
 ## Screens
@@ -26,8 +26,10 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Best pick | `10-best-pick.png` | Say that nothing was cheaper |
 | Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
-| Items | `6-items.png` | Show what costs less, and where. The first thing after loading |
-| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited, and take one off |
+| Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
+| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Remove a shop | `19-remove-shop.png` | Take shops off the map |
+| Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
 | Coin jar | `8-coin-jar.png` | Show where the coins came from |
@@ -40,9 +42,10 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Pink | #FFC2D4 | Background |
 | Deep pink | #FF9DB9 | Floor, coin tag |
 | Plum | #4A1030 | Words, eyes, main buttons |
-| Basket red | #F2455B | The basket, shoes, pegs, shutter |
+| Basket red | #F2455B | The basket, shoes, pegs, a liked heart, the minus on a shop |
 | Cream | #FFF6E6 | Shop walls, the sheet with more shops |
-| Yellow | #FFD34E | Coins, the cheaper receipt |
+| Yellow | #FFD34E | Coins, the cheaper receipt, "Items I like" |
+| Light brown | #A87430 | The outline of a heart, on yellow only |
 | Coin edge | #F2B63B | Ring on a coin |
 | Brown | #6B3420 | Small words on yellow |
 | White | #FFFFFF | Speech bubble, receipts, jar |
@@ -64,6 +67,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
 - After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: "+23" and its coin are there and stand still, with no falling coins and no confetti.
+- "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. A liked heart pops once.
 - If the phone is set to reduce motion, show the finished screen at once.
 
 ## Wording
@@ -79,7 +83,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
-- **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops".
+- **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
+- **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
@@ -124,6 +129,11 @@ The owner rejected these. Bring one back only if the owner asks.
 - "New to you" on a tag: it took space, and could be about the item or the shop. A dashed shop in its place: too many icons.
 - Items grouped under "Cheaper at Sheng Siong", or an arrow to a box with the shop and its price: confusing. Icons for shops: not needed.
 - Other ways to show the whole receipt: a fold in the paper, a rolled-up end, groceries that peek out, more paper under the torn edge, a plus in the line, or a line of words.
+- A heart in a column of its own on every item: too much room. No heart until the first tap: nobody would find it.
+- Marking the shops on the map where something was liked: a heart (not original), the item on the roof (some always blend into the road), the item in the arms of the shop, a laughing face, pink cheeks, sunglasses, a flag. The owner took out liking a shop altogether.
+- A card with liked items that opens from a shop, and a page "My good buys" with a stall for each shop.
+- Two titles side by side to switch between shops and items: the owner preferred two layers.
+- Removing a shop with a tap on it, a line of words, a "Remove" button on a card, or by dragging it to the corner. Shops that keep shaking: weird.
 - "Rice" or "Milk" as the name of an item: that is a kind of product, and a shopper cannot tell that it is the same thing.
 - The coin tag on the best pick screen: distracting.
 - A price tip as the first message: it did not say what the app is about. The tips come after a poke.

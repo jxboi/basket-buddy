@@ -5,6 +5,8 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) and a [cut-off](pictures/cut-off.png) photo. The app uses them until you say otherwise.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.
 - **Is this picture right for an earlier receipt with nothing cheaper?** There was no approved one: [opened-best-pick.png](pictures/opened-best-pick.png). The app uses it until you say otherwise.
+- **Is it right that a liked item keeps the price you liked?** It can be out of date after some weeks. Recommended once there are real prices: show the newest one with its day. The app keeps the old one until you say otherwise.
+- **What should "Items I like" show before the first like?** There is no approved picture. The rule for now is one large outline of a heart and no words.
 - **Is it right that an opened receipt keeps that day's prices?** Recommended: yes, with its day at the top. The app works this way until you say otherwise.
 - Which shops should be compared for someone new? Recommended: all of them, so the first receipt gets a full answer. The app works this way until you say otherwise.
 - **How should a receipt with nothing cheaper show what is on it?** The best pick screen has no list, so it is the one receipt whose items cannot be seen. Recommended: the same down arrow there too.
