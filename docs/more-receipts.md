@@ -7,7 +7,8 @@ The first item on the roadmap. The first slice worked for one receipt. This trie
 - **Choosing a receipt:** the test control outside the phone lists the sample receipts. Tapping one puts it in front of the camera and opens the camera screen. Nothing inside the phone mentions samples or choosing, because a real shopper would not have it. FairPrice is chosen at the start and after "Start over".
 - **A photo keeps its receipt:** choosing another receipt changes only the next photo, never one already taken.
 - **Camera:** every receipt fits whole inside the white corners. A short one is shorter paper, and a long one is further away.
-- **Items:** up to six items show at once, or five when one has the "New to you" tag, because its rows are taller. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
+- **Order of the rest:** the items behind the arrow are in the order of the receipt.
+- **Items:** about five items show at once. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
 - **Coins and the washing line:** use the receipt that was snapped, with its own shop.
 
 ## Sample data
@@ -24,7 +25,7 @@ Each product has one price at each shop, in `src/data.ts`. Every receipt takes i
 Items that cost less, in the order they are listed:
 
 - **Sheng Siong:** at FairPrice, Apples 0.25.
-- **Giant:** at FairPrice, Toilet rolls 0.50, Apples 0.35, Yogurt 0.30, Bread 0.15. At Sheng Siong, Rice 0.90, Chicken 0.45, Cooking oil 0.40, Milk 0.35, Kopi 0.30, Noodles 0.25, Cheese 0.25, Carrots 0.20. At U Stars, "New to you", Soy sauce 0.30.
+- **Giant:** at FairPrice, Toilet rolls 0.50, Apples 0.35, Yogurt 0.30, Bread 0.15. At Sheng Siong, Rice 0.90, Chicken 0.45, Cooking oil 0.40, Milk 0.35, Kopi 0.30, Noodles 0.25, Cheese 0.25, Carrots 0.20. At U Stars, Soy sauce 0.30.
 - **Cold Storage:** at FairPrice, Apples 0.55, Tofu 0.25. At Sheng Siong, Chicken 1.00, Cooking oil 0.70, Cheese 0.55. At Giant, Detergent 0.90.
 
 ## Every price

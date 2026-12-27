@@ -5,9 +5,9 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 ## Behaviour
 
 - **An unclear item:** after the loading screen and before the savings, the basket holds the grocery and asks "Is this the 2 litre milk?", with the line from the receipt under it. "Yes" counts the item. "No" leaves it out. It asks only when the answer would change the result with the shops that are compared, and at most once for each receipt. Going back lets the shopper change the answer. The answer is kept, so the same receipt sent again is not asked about.
-- **An item left out:** it is not listed and adds nothing to the saving. The bill stays the real one.
+- **An item left out:** it is with the rest of the receipt, behind the arrow, and adds nothing to the saving. The bill stays the real one.
 - **No other price known:** the item is left out in the same way, and nothing is said about it.
-- **An old price:** the item is listed last, with both prices and "seen 3 Nov" where the saving would be. It adds nothing to the saving. When a compared shop has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "Don Don Donki was your best pick".
+- **An old price:** the item is with the rest of the receipt, behind the arrow, with the price that was paid. Under its name is "5.60 at Giant on 3 Nov". It adds nothing to the saving. When a compared shop has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "Don Don Donki was your best pick".
 - **A blurred or cut-off photo:** the camera notices straight away and stays. The photo shows with a dashed outline round the part that is missing, and the words say what went wrong. The round button takes it again. A bad photo earns no coins and hangs no receipt.
 - **Trying a bad photo:** the test control has "Next photo": clear, blurred or cut off. It works with every receipt, for one photo, and then goes back to clear.
 

@@ -12,7 +12,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
-9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only the coin tag at the top right. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
+9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right. Words, not icons, say which shop. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
 ## Screens
@@ -24,6 +24,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Best pick | `10-best-pick.png` | Say that nothing was cheaper |
+| Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
+| Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png` | Show what costs less, and where. The first thing after loading |
 | Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited, and take one off |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
@@ -39,7 +41,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Deep pink | #FF9DB9 | Floor, coin tag |
 | Plum | #4A1030 | Words, eyes, main buttons |
 | Basket red | #F2455B | The basket, shoes, pegs, shutter |
-| Cream | #FFF6E6 | Shop walls, the sheet with more shops, the "New to you" tag |
+| Cream | #FFF6E6 | Shop walls, the sheet with more shops |
 | Yellow | #FFD34E | Coins, the cheaper receipt |
 | Coin edge | #F2B63B | Ring on a coin |
 | Brown | #6B3420 | Small words on yellow |
@@ -61,7 +63,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Things hop, bob and pop. Motion always answers a tap or shows what changed.
 - Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
-- After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. When it stands still, the number by the coin jar rolls up, digit by digit, in just over a second. Nothing else moves: no falling coins, no confetti, no "+23".
+- After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: "+23" and its coin are there and stand still, with no falling coins and no confetti.
 - If the phone is set to reduce motion, show the finished screen at once.
 
 ## Wording
@@ -69,15 +71,15 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
 - **Opening:** "I'll find where it's cheaper" with "Show me your last receipt", and a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
-- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name takes up to two lines, evenly broken, with the shop under it.
+- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. No old and new price in the row. What the receipt earned: "+23" and a coin, no jar and no total.
+- **The whole receipt:** a down arrow in the middle of the dotted line above "All together", with no words. The other items show their name and the price that was paid.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
-- **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
+- **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops".
-- **A shop never visited:** "New to you", on a small tag by its name.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
@@ -118,6 +120,10 @@ The owner rejected these. Bring one back only if the owner asks.
 - "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- The shop under the name of an item: it looked like the shop where it was bought.
+- "New to you" on a tag: it took space, and could be about the item or the shop. A dashed shop in its place: too many icons.
+- Items grouped under "Cheaper at Sheng Siong", or an arrow to a box with the shop and its price: confusing. Icons for shops: not needed.
+- Other ways to show the whole receipt: a fold in the paper, a rolled-up end, groceries that peek out, more paper under the torn edge, a plus in the line, or a line of words.
 - "Rice" or "Milk" as the name of an item: that is a kind of product, and a shopper cannot tell that it is the same thing.
 - The coin tag on the best pick screen: distracting.
 - A price tip as the first message: it did not say what the app is about. The tips come after a poke.

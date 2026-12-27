@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: A down arrow in the dotted line shows the whole receipt. The owner wants the app to be a record of what was bought too, without words or a big button, and picked this from six ways. It works on opened receipts as well.
+- 2026-12-27: The list says "+23" with a coin, not the jar with the total. The owner wants to see what this receipt earned. A repeat earns nothing, so nothing is there and the list moves up. This replaces the number that rolls from 120 to 143.
+- 2026-12-27: A row says how much less and where, "−$0.80, at Sheng Siong". The owner took the shop under the item for the place where it was bought. No prices, shop icons or boxes in the row.
+- 2026-12-27: No "New to you" tag. It was not clear what was new, and it took space. This replaces the tag from 2026-12-26.
+- 2026-12-27: Claude chose, and the owner has not reviewed: an old price moves behind the arrow, because a row has no place for it now, and the eight sample receipts got full contents, with new totals so that they add up.
 - 2026-12-27: Items are exact products with brand and size, such as "SongHe Thai Rice 5kg". The owner: "Rice" is more a category than a product. It also shows that the app compares the same thing.
 - 2026-12-27: No coin tag on the best pick screen. The owner found it distracting. This replaces having it on both screens after a receipt. The coins are still earned.
 - 2026-12-27: All sample prices are closer together, so one item saves between 10 cents and $1. The owner found the old ones unrealistic, such as $1.20 on kopi. The FairPrice receipt stays $51.95 and now saves $1.95. Numbers in older lines here are from before.

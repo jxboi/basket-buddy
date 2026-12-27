@@ -7,7 +7,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is this picture right for an earlier receipt with nothing cheaper?** There was no approved one: [opened-best-pick.png](pictures/opened-best-pick.png). The app uses it until you say otherwise.
 - **Is it right that an opened receipt keeps that day's prices?** Recommended: yes, with its day at the top. The app works this way until you say otherwise.
 - Which shops should be compared for someone new? Recommended: all of them, so the first receipt gets a full answer. The app works this way until you say otherwise.
-- **Is it right that "New to you" waits until there are receipts from two shops?** Recommended: yes. After one receipt every other shop would have the tag, also ones the shopper knows well.
+- **How should a receipt with nothing cheaper show what is on it?** The best pick screen has no list, so it is the one receipt whose items cannot be seen. Recommended: the same down arrow there too.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.
 - **The saving can need several trips.** The total adds up the cheapest shop for every item. The owner has parked this one.
 - After how many days is a price too old to count? The sample one is simply marked as old. Recommended: four weeks.

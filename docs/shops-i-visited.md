@@ -10,14 +10,13 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 |---|---|---|---|
 | Visited, on the map | yes | yes | its name |
 | Visited, but there was no room on the map | in "More shops" | yes | its name |
-| Never visited | no | yes | its name, with the tag "New to you" |
+| Never visited | no | yes | its name, like any other |
 | Taken off by the shopper | in "More shops" | never | not there |
 
 - **Visited** means that a receipt from that shop has earned its coins.
 - **Never suggested** covers everything new: the savings, the items, the opening tips and the shops on the loading screen. A shopper takes a shop off because it is too far to go to, so a cheaper price there is no use.
-- **The total counts every item in the list**, also at a shop with the tag. "All together" is always the sum of what is listed.
-- **The tag says one thing:** there is no receipt from that shop yet. It says nothing about how far away the shop is, because the app does not know. It goes as soon as the shopper has a receipt from there, also on earlier receipts.
-- **No tags until there are receipts from two shops.** Before that the app hardly knows where somebody goes, and every line would have one.
+- **The total counts every saving in the list,** also at a shop the shopper has never been to. "All together" is always their sum.
+- **Nothing marks a shop the shopper has never been to.** Somebody who has not been there knows it.
 - **The shop on the receipt** is never listed as cheaper, as before.
 - **An earlier receipt keeps its result.** Taking a shop off later does not change it.
 
@@ -50,7 +49,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 - **A sixth sample receipt, from U Stars:** Soy sauce and Noodles with new prices, Kopi and Bread. 10 coins, paid 17.55, could pay 16.40, saving 1.15: Bread −0.20 at FairPrice, Kopi −0.50 and Noodles −0.45 at Sheng Siong.
 - **Mei at the start:** FairPrice, Sheng Siong, Giant and Cold Storage are on the map, because she has receipts from them. Don Don Donki and U Stars are new to her. Nothing is taken off.
 - **A new shopper:** no shop on the map, and every shop is compared.
-- **Giant's sample receipt** now saves 4.70 and could cost 103.25, with Soy sauce −0.30 at U Stars as the 13th item, with the tag.
+- **Giant's sample receipt** now saves 4.70 and could cost 103.25, with Soy sauce −0.30 at U Stars as the 13th item.
 
 | Taken off | FairPrice receipt says |
 |---|---|

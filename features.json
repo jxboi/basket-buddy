@@ -85,14 +85,13 @@
   {
     "id": "coins",
     "screen": "items",
-    "description": "The coins count up quietly beside the list",
+    "description": "The list says what the receipt earned",
     "checks": [
-      "The coin tag is at the top right of the list, as in `6-items.png`, and shows 120 while the list slides out",
-      "Once the list stands still, the number rolls up to 143 in just over a second and stops. Nothing else moves, and there is no \"+23\", no falling coin and no confetti",
-      "\"Done\" and scrolling work before and during the roll",
-      "Reloading this screen, or going back and forward, adds the 23 coins only once and shows 143 without rolling",
+      "\"+23\" with a coin after it is at the top right of the list, as in `6-items.png`. No jar and no total there",
+      "It stands still: nothing rolls, falls or pops",
+      "Reloading this screen, or going back and forward, adds the 23 coins only once and still shows \"+23\"",
       "An old address of the coins screen leads to the list",
-      "The tag opens the coin jar, and its spoken label says 143 coins, not every number on the way"
+      "It opens the coin jar when tapped, and its spoken label says 23 coins for this receipt"
     ],
     "status": "failing"
   },
@@ -113,12 +112,27 @@
     "screen": "items",
     "description": "The items that cost less are listed with their shop",
     "checks": [
-      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with its shop, saving, old price and new price as in docs/first-slice.md",
+      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with how much less at the right and \"at\" with the shop under it, as in docs/first-slice.md. No other price, icon or box in a row",
       "The savings add up to the total shown, −$1.95",
-      "Bread, Bananas and Tofu are not listed",
+      "Bread, Bananas and Tofu are not listed until the arrow is tapped",
       "No face, legs, headline or back arrow, and it looks like `6-items.png`. \"Done\" goes to the opening screen",
       "With any sample receipt, no item saves less than 10 cents or more than $1",
       "Every item has its full name from docs/more-receipts.md, such as \"SongHe Thai Rice 5kg\", on two lines at most at 390 px, and no name is cut off or touches a price at 320 px"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "whole-receipt",
+    "screen": "items",
+    "description": "The arrow in the dotted line shows the whole receipt",
+    "checks": [
+      "With the FairPrice receipt, a down arrow is in the middle of the dotted line above \"All together\", with no words",
+      "Tapping the line, the arrow or \"All together\" shows Bread 2.95, Bananas 2.30 and Tofu 1.25 between the other items and \"All together\", as in `15-whole-receipt.png`, and the arrow points up",
+      "The list slides to the added items in about half a second, scrolls back up to Rice, and \"All together\" and \"Done\" stay in view, also at 320×568",
+      "The same tap folds them away and brings Rice back to the top",
+      "With every sample receipt, all items printed on it are listed once when it is open: 8, 3, 17, 6, 4 and 6",
+      "The Cold Storage receipt has nothing more to show, so it has the dotted line and no arrow",
+      "It works with the keyboard, its spoken label says what it will do and whether it is open, and with reduced motion it opens at once"
     ],
     "status": "failing"
   },
@@ -204,20 +218,6 @@
     "status": "failing"
   },
   {
-    "id": "new-to-you",
-    "screen": "items",
-    "description": "A shop never visited is suggested with a tag",
-    "checks": [
-      "With the Giant receipt, Soy sauce is last in the list, at U Stars with the tag \"New to you\", 3.40, 3.10 and −$0.30. No other item has a tag",
-      "The savings listed, with the tagged one, add up to −$4.70 at \"All together\"",
-      "After the U Stars receipt is finished, the tag is gone, also on the receipts opened from the coin jar",
-      "The tag fits beside or under the shop's name at 320 px, and covers no price",
-      "A new shopper sees no tag until there are receipts from two shops",
-      "The spoken label of the item says that the shop is new to the shopper"
-    ],
-    "status": "failing"
-  },
-  {
     "id": "nothing-cheaper",
     "screen": "savings",
     "description": "A receipt with nothing cheaper gets a kind answer",
@@ -262,8 +262,9 @@
     "checks": [
       "After a finished receipt, a moved shop and a shop taken off the map, a reload keeps all three",
       "\"Start over\" puts back 120 coins, eight receipts and the first map",
-      "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map, and has no \"New to you\" tag if there is a receipt from it",
-      "A shop moved in the version before this one is still inside the map and covers nothing"
+      "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map",
+      "A shop moved in the version before this one is still inside the map and covers nothing",
+      "Receipts sent in the version before this one also show everything on them behind the arrow"
     ],
     "status": "failing"
   },
@@ -331,7 +332,7 @@
     "description": "The list of items works for one item and for many",
     "checks": [
       "Sheng Siong lists 1 item, Giant 13, Cold Storage 6 and U Stars 3, in the order in docs/more-receipts.md and docs/shops-i-visited.md, each with its own drawing",
-      "Giant's items scroll by finger and by keyboard, from Toilet rolls to Soy sauce, while \"All together\", −$4.70 and \"Done\" stay in view",
+      "Giant's items scroll by finger and by keyboard, from Toilet rolls to Soy sauce, at U Stars, while \"All together\", −$4.70 and \"Done\" stay in view",
       "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
       "The shop that gave the receipt is never listed as cheaper"
     ],
@@ -344,10 +345,10 @@
     "checks": [
       "With the Don Don Donki receipt, the loading screen leads to the basket holding milk and asking \"Is this the 2 litre milk?\", with \"Meiji Milk\" and \"7.20\" from the receipt",
       "\"Yes\" leads to the list with Milk in it, and −$1.80, 35.70 → 33.90",
-      "\"No\" leads to the list without Milk, and −$1.30, 35.70 → 34.40",
+      "\"No\" leads to the list with Milk only behind the arrow, at 7.20, and −$1.30, 35.70 → 34.40",
       "Going back from the list shows the question again, and the other answer changes the result",
       "With FairPrice, Sheng Siong and Giant taken off the map, and with every other receipt, it does not ask",
-      "Reloading the question keeps it. The 15 coins are earned once, and the number rolls on the list after the answer"
+      "Reloading the question keeps it. The 15 coins are earned once, and the list shows \"+15\" after either answer"
     ],
     "status": "failing"
   },
@@ -356,10 +357,10 @@
     "screen": "items",
     "description": "An old price shows the day it was last seen and is not counted",
     "checks": [
-      "With the Don Don Donki receipt, Green tea is last in the list, at Giant, with 5.90, 5.60 and \"seen 3 Nov\", and no saving",
+      "With the Don Don Donki receipt, Green tea is behind the arrow with 5.90, and \"5.60 at Giant on 3 Nov\" under its name",
       "The savings listed add up to the total shown, without Green tea",
-      "With Giant taken off the map, Green tea is not listed",
-      "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea is listed but adds nothing: −$0.80 after \"Yes\" and −$0.65 after \"No\""
+      "With Giant taken off the map, Green tea has only its 5.90",
+      "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea adds nothing: −$0.80 after \"Yes\" and −$0.65 after \"No\""
     ],
     "status": "failing"
   },
@@ -369,7 +370,7 @@
     "description": "An item with no other price stays out of the result",
     "checks": [
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $35.70 paid",
-      "With no shop taken off, Mochi is not in the list and nothing is said about it"
+      "With no shop taken off, Mochi is only behind the arrow, with 4.80"
     ],
     "status": "failing"
   },
@@ -405,9 +406,9 @@
     "checks": [
       "After FairPrice twice, the opening screen and the coin jar show 143, and the washing line has nine receipts",
       "Reloading the list of a repeat, or going back and forward, still shows 143 and nine receipts",
-      "Reloading the list of a first photo still shows it, with 143",
+      "Reloading the list of a first photo still shows it with \"+23\"",
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
-      "On the list of a repeat the coin tag shows 143 and does not roll"
+      "On the list of a repeat there is no \"+23\" and no coin, and the list starts higher up, as in `14-sent-again.png`"
     ],
     "status": "failing"
   },
@@ -462,7 +463,7 @@
     "screen": "all",
     "description": "The first receipt starts the jar and the line",
     "checks": [
-      "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and the number rolls from 0 to 23, and then the opening screen shows 23",
+      "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and \"+23\", and then the opening screen shows 23",
       "The coin jar shows 23 coins with coins in the jar, and one receipt, FairPrice +23 with today's date, where the outline was",
       "Tapping that receipt makes its coins leap, and the top says \"+23 coins\" with the shop and the day",
       "The other sample receipts save the same as in docs/more-receipts.md, docs/shops-i-visited.md and docs/when-unsure.md",
@@ -477,7 +478,7 @@
     "description": "Tapping a receipt opens its result",
     "checks": [
       "Tap Giant: its coins leap first, and about a second later its receipt opens with \"Giant, 17 Dec\" at the top",
-      "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong with the old and new price, and \"All together\" −$1.55, 48.20 → 46.65",
+      "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong, and \"All together\" −$1.55, 57.25 → 55.70",
       "It hangs from one red peg and unrolls from there, like the mock-up",
       "There is no button at the bottom, and the back arrow has no background",
       "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
@@ -503,12 +504,13 @@
     "description": "Every receipt on the line has a result",
     "checks": [
       "All eight receipts at the start open with the items, order, saving and totals in docs/open-a-receipt.md",
-      "FairPrice, 22 Dec ends with Eggs at U Stars, \"New to you\", and \"All together\" −$1.90, 62.40 → 60.50, like `9-opened-receipt.png`",
+      "FairPrice, 22 Dec ends with Eggs at U Stars, and \"All together\" −$1.90, 60.75 → 58.85, like `9-opened-receipt.png`",
       "Finish the FairPrice receipt: the first one on the line opens with today's date, five items and −$1.95",
       "The long Giant receipt opens too: its items scroll and \"All together\" stays in view, also at 320×568",
       "A new shopper's first receipt opens, and the dashed outline before it still opens the camera",
       "The eight receipts from the start show the new prices also for a shopper who used the app before this version",
-      "Items on opened receipts have their full names, and a \"New to you\" tag has room above the dashed line"
+      "Items on opened receipts have their full names",
+      "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total"
     ],
     "status": "failing"
   },
@@ -541,10 +543,11 @@
     "description": "An opened receipt works for everyone",
     "checks": [
       "With reduced motion on, it opens at once and nothing unrolls",
-      "Its spoken label names the shop and day, and every item is read with its shop, saving and both prices",
+      "Its spoken label names the shop and day, and every item is read with its saving and the shop where it is cheaper",
       "It opens and closes with the keyboard alone, and focus returns to the receipt that was opened",
-      "At 320×568 nothing is clipped or overlaps"
+      "At 320×568 nothing is clipped or overlaps",
+      "The arrow works with the keyboard, and the end of the longest receipt can be reached"
     ],
-    "status": "passing"
+    "status": "failing"
   }
 ]
