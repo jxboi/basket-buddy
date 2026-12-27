@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Grocery } from '../art/Grocery';
 import { nameOf, shop } from '../data';
 import { amount, less, savingOf, type Result } from '../savings';
@@ -15,9 +16,28 @@ const Change = ({ from, to }: { from: number; to: number }) => (
 
 const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ? 16 : 4}`).join('');
 
-/** As many items as the smallest phone has room for, and with a tag among them. With more, they scroll. */
-const FIT = 6;
-const FIT_TAGGED = 5;
+/** Whether the items need to scroll, because this phone has no room for all of them. */
+function useLong(result: Result, tagged: boolean) {
+  const list = useRef<HTMLDivElement>(null);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    const el = list.current!;
+    const items = el.querySelector('ul')!;
+    const measure = () => {
+      // Scrolling items take all the room there is, so look at how they would stand without it
+      const was = el.classList.contains('long');
+      el.classList.remove('long');
+      const over = items.scrollHeight > items.clientHeight + 1;
+      el.classList.toggle('long', was);
+      setLong(over);
+    };
+    measure();
+    document.fonts.ready.then(measure);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [result.items.length, tagged]);
+  return [list, long] as const;
+}
 
 /** The yellow receipt with what costs less, and where. With `pegged` it hangs from a red peg. */
 export function ResultList({ result, pegged = false }: { result: Result; pegged?: boolean }) {
@@ -25,9 +45,9 @@ export function ResultList({ result, pegged = false }: { result: Result; pegged?
   const { paid, items } = result;
   const saving = savingOf(result);
   const tagged = items.some(i => isNew(state, i.shop));
-  const long = items.length > (tagged ? FIT_TAGGED : FIT);
+  const [list, long] = useLong(result, tagged);
   return (
-    <div className={`list${long ? ' long' : ''}${tagged ? ' tagged' : ''}${pegged ? ' pegged' : ''}`}>
+    <div ref={list} className={`list${long ? ' long' : ''}${tagged ? ' tagged' : ''}${pegged ? ' pegged' : ''}`}>
       <ul aria-label="Items that cost less elsewhere" tabIndex={long ? 0 : undefined}>
         {items.map(({ id, shop: at, paid, price, seen }) => (
           <li key={id}>

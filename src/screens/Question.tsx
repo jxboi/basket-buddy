@@ -10,11 +10,11 @@ export function Question() {
   const state = useApp();
   const [pokes, setPokes] = useState(0);
   const unclear = tripQuestion(state);
-  if (!unclear) return null; // The app is already on its way to the savings
+  if (!unclear) return null; // The app is already on its way to the list
   const { paid } = tripReceipt(state).items.find(i => i.id === unclear.id)!;
   const say = (sure: boolean) => {
     update(s => answer(s, sure));
-    go('savings');
+    go('items');
   };
   return (
     <Screen name="question floor" label="One question">
