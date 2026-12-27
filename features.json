@@ -232,12 +232,14 @@
     "screen": "coin-jar",
     "description": "Receipts hang on a line that swipes",
     "checks": [
+      "The page looks like `8-coin-jar.png`: \"120 coins\" is in the middle of the row with the back arrow, the line hangs right under it, and the big jar fills the rest",
       "On first load eight receipts hang newest first, and their coins add up to 120",
       "A finger swipe moves the line, a mouse can drag it, and the last receipt can be reached",
       "A receipt is cut off at the right edge, so it is clear there is more",
-      "Swiping never picks a receipt"
+      "Swiping never picks a receipt",
+      "At 320×568 \"120 coins\" and \"+19 coins\" with \"Giant, 17 Dec\" touch neither the arrow nor the receipts, and leaping coins do not cover them"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "done",
@@ -437,7 +439,7 @@
       "The outline has a spoken label, is at least 44 px and works with the keyboard",
       "With the usual eight receipts there is no outline and no bare peg"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "new-profile",
@@ -489,7 +491,7 @@
       "Tapping a receipt that is cut off slides it fully into view",
       "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "every-receipt",

@@ -78,7 +78,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops".
 - **A shop never visited:** "New to you", on a small tag by its name.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
-- **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
+- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
 
 ## When the app is unsure
@@ -117,6 +117,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- "120 coins" on a row of its own under the back arrow in the coin jar: empty space for nothing.
 - "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.
 - The back arrow on a row of its own on the profile, with "120 coins" under the name: too much empty space, and less room for the map.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
