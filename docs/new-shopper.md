@@ -4,7 +4,7 @@ The fourth item on the roadmap. The app before the first receipt: nothing in the
 
 ## Behaviour
 
-- **Opening:** the same tip as for everyone, at once. The little jar is empty and says 0. Nothing asks for a name, a photo or a choice of shops.
+- **Opening:** the same as for everyone: what the app does, and tips after a poke. The little jar is empty and says 0. Nothing asks for a name, a photo or a choice of shops.
 - **Coin jar:** "0 coins", an empty jar that smiles, and a line with bare pegs. A dashed outline of a receipt with "+?" hangs where the first one will go. Tap it to open the camera.
 - **Bare pegs:** the line always has a peg for every place in view, so pegs stay bare until enough receipts hang there.
 - **Profile:** a map with no shops yet: the path, the plus button, and one dashed outline of a shop with "+?" where the first will stand. Tap it to open the camera, as on the empty line. There is no approved picture of this. Add it to `docs/for-owner.md`.

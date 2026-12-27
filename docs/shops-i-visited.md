@@ -41,7 +41,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## Tips and the loading screen
 
-- A tip that names a shop the shopper took off is skipped. When none of the three is left, it is "Apples are $3.95 today" with "At FairPrice". With FairPrice off as well, the basket says "Got a receipt?" with "I'll look for a better price".
+- A tip that names a shop the shopper took off is skipped. When none of the three is left, it is "Apples are $3.95 today" with "At FairPrice". With FairPrice off as well there is no tip, and a poke only makes the receipt jump.
 - The loading screen shows only shops that are being compared.
 
 ## Sample data

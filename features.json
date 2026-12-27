@@ -26,25 +26,26 @@
   {
     "id": "tip-now",
     "screen": "opening",
-    "description": "The opening screen gives a price tip straight away",
+    "description": "The opening screen says what the app does",
     "checks": [
-      "On first load, with no input, it shows \"Psst! Eggs are $7.50 today\" and \"At Giant. Poke me for more\" with an egg in the basket",
+      "On first load, with no input, it looks like `1-open.png`: \"I'll find where it's cheaper\" and \"Show me your last receipt\", with a receipt in the basket",
       "Nothing asks for a permission, a sign-up or a photo",
       "\"Snap my receipt\" is in view at 390×844 and at 320×568",
       "The gaps above and below the speech bubble are equal"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "poke",
     "screen": "opening",
-    "description": "Poking the basket brings the next tip",
+    "description": "Poking the basket brings a price tip",
     "checks": [
-      "A tap swaps the egg for rice and the words for the rice tip",
-      "A second tap brings milk, and a third brings the egg back",
+      "The first poke swaps the receipt for an egg and the words for \"Psst! Eggs are $7.50 today\" and \"At Giant. Poke me for more\"",
+      "The next pokes bring rice, milk and then the egg again",
+      "Opening the screen again starts with the receipt",
       "Tapping quickly never shows a tip with the wrong grocery"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "opening-corners",
@@ -194,8 +195,8 @@
       "With Giant taken off the map: \"All together\" −$4.20, 51.95 → 47.75, with three items",
       "With Sheng Siong taken off: −$2.20, 51.95 → 49.75, with two items",
       "Bringing them both back brings back −$6.40",
-      "With Giant taken off, the opening screen never says that eggs are $7.50 at Giant, and pokes go round the other two tips",
-      "With Sheng Siong and Giant taken off, the tip is \"Apples are $3.95 today\" with \"At FairPrice\" and apples in the basket. With FairPrice off as well it is \"Got a receipt?\" with \"I'll look for a better price\"",
+      "With Giant taken off, no poke ever says that eggs are $7.50 at Giant, and pokes go round the other two tips",
+      "With Sheng Siong and Giant taken off, the tip after a poke is \"Apples are $3.95 today\" with \"At FairPrice\" and apples in the basket. With FairPrice off as well there is no tip, and the first words stay",
       "A shop that made room for a new one is still compared, and one the shopper took off is not. A unit test shows both"
     ],
     "status": "failing"
@@ -421,10 +422,10 @@
   {
     "id": "new-start",
     "screen": "opening",
-    "description": "A new shopper gets a tip before anything else",
+    "description": "A new shopper sees what the app does before anything else",
     "checks": [
-      "\"Start as a new shopper\" in the test control goes to the opening screen with the egg tip, an empty little jar and 0",
-      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
+      "\"Start as a new shopper\" in the test control goes to the opening screen with \"I'll find where it's cheaper\", an empty little jar and 0",
+      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket brings a tip",
       "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and four shops on the map"
     ],
     "status": "failing"
