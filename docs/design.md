@@ -75,7 +75,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
-- **Profile:** "Hi, Mei!", the coin tag with 120, "Shops I visited". Without a name: "Hi there!". Menu: "Snap a receipt", "More shops".
+- **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops".
 - **A shop never visited:** "New to you", on a small tag by its name.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
@@ -117,6 +117,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.
 - The back arrow on a row of its own on the profile, with "120 coins" under the name: too much empty space, and less room for the map.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
 - The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.
