@@ -1,0 +1,63 @@
+import { join } from 'node:path';
+
+export interface Settings {
+  reader: 'openrouter' | 'fake';
+  key: string;
+  model: string;
+  /** Only providers that keep nothing at all. */
+  zdr: boolean;
+  codes: string[];
+  perCode: number;
+  perDay: number;
+  /** The address of the app, as a browser sends it. */
+  app: string;
+  port: number;
+  /** The folder with the prices. */
+  data: string;
+}
+
+/** The folder of the server, wherever it is started from. */
+export const HOME = join(import.meta.dir, '..');
+
+function whole(name: string, text: string | undefined, usual: number): number {
+  if (!text?.trim()) return usual;
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`${name} in .env is not a whole number above 0`);
+  return n;
+}
+
+/** Where the app is, as a browser names it. */
+function site(text: string): string {
+  const url = URL.canParse(text) ? new URL(text) : null;
+  if (url?.protocol !== 'https:' && url?.protocol !== 'http:') throw new Error('APP in .env is not an address such as https://jxboi.github.io');
+  return url.origin;
+}
+
+/** Reads the settings, and says in plain words what is wrong with them. */
+export function settingsFrom(env: Record<string, string | undefined>): Settings {
+  const text = (name: string, usual: string) => env[name]?.trim() || usual;
+  const reader = text('READER', 'openrouter');
+  if (reader !== 'openrouter' && reader !== 'fake') throw new Error('READER in .env is "openrouter" or "fake"');
+  const fake = reader === 'fake';
+  const zdr = text('ZDR', 'on');
+  if (zdr !== 'on' && zdr !== 'off') throw new Error('ZDR in .env is "on" or "off"');
+  const key = text('OPENROUTER_API_KEY', '');
+  if (!fake && !key) throw new Error('OPENROUTER_API_KEY is missing in .env. To try without a key: READER=fake bun start');
+  const port = whole('PORT', env.PORT, 3000);
+  if (port > 65_535) throw new Error('PORT in .env is above 65535');
+  // The fake reader keeps invented prices, so they always have a folder of their own
+  const data = text('DATA', join(HOME, 'data'));
+  return {
+    reader,
+    key,
+    model: text('MODEL', 'google/gemini-3.5-flash-lite'),
+    zdr: zdr === 'on',
+    // The fake reader costs nothing, so it has a code that everybody may know
+    codes: text('CODES', fake ? 'test' : '').split(',').map(code => code.trim()).filter(Boolean),
+    perCode: whole('PER_CODE', env.PER_CODE, 20),
+    perDay: whole('PER_DAY', env.PER_DAY, 100),
+    app: site(text('APP', 'https://jxboi.github.io')),
+    port,
+    data: fake ? join(data, 'fake') : data,
+  };
+}

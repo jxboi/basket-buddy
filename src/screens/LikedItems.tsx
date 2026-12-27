@@ -1,12 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameOf, shop } from '../data';
+import { nameFor, pictureFor, shop } from '../data';
 import { amount } from '../savings';
 import { getState, isLiked, toggleListed, update, useApp } from '../store';
-import { TwoLines } from './ResultList';
+import { NameAndMoney } from './ResultList';
 
 const ITEM = 92; // Design pixels
+/** Beside the drawing. */
+const BESIDE = 274;
 /** A name this short stays on one line. */
 const SHORT = 14;
 
@@ -39,14 +41,15 @@ export function LikedItems() {
   return (
     <ul ref={ul} className="liked">
       {list.map(like => (
-        <li key={`${like.id} ${like.shop}`}>
+        <li key={`${nameFor(like)} ${like.shop}`}>
           <button
             type="button" style={{ height }} aria-pressed={isLiked(state, like)} onClick={() => update(s => toggleListed(s, list, like))}
-            aria-label={`Like ${nameOf(like.id)}, ${amount(like.price)} at ${shop(like.shop).name}`}
+            aria-label={`Like ${nameFor(like)}, ${amount(like.price)} at ${shop(like.shop).name}`}
           >
-            <Grocery id={like.id} />
-            {nameOf(like.id).length > SHORT ? <TwoLines id={like.id} /> : <b className="what">{nameOf(like.id)}</b>}{' '}
-            <span className="money"><b>{amount(like.price)}</b> <span className="where">at {shop(like.shop).name}</span></span>
+            <Grocery id={pictureFor(like)} />
+            {like.name === undefined && nameFor(like).length <= SHORT ? (
+              <><b className="what">{nameFor(like)}</b> <span className="money"><b>{amount(like.price)}</b> <span className="where">at {shop(like.shop).name}</span></span></>
+            ) : <NameAndMoney item={like} money={amount(like.price)} room={BESIDE} letters={19} />}
           </button>
         </li>
       ))}

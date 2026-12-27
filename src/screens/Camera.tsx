@@ -9,7 +9,7 @@ import { Screen } from './Screen';
 /** How tall the paper can be between the corners, once it is tilted. */
 const TALLEST = 416;
 
-const SAY: Record<Photo, string> = {
+export const SAY: Record<Photo, string> = {
   clear: 'Fit the whole receipt',
   blurred: 'Oops, this bit is blurry',
   'cut off': 'Oops, the end is cut off',

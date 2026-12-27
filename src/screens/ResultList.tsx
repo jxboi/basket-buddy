@@ -2,10 +2,11 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameOf, shop, type GroceryId } from '../data';
+import { nameFor, pictureFor, shop, SHOPS, titleFor, type Bought, type ShopId } from '../data';
 import { calm } from '../motion';
-import { amount, dollars, less, savingOf, type Result } from '../savings';
-import { isLiked, shortDate, toggleLike, update, useApp, type Like } from '../store';
+import { oneLine, twoLines, useLetters, widthOf } from '../names';
+import { amount, dollars, less, savingOf, type Found, type Other, type Result } from '../savings';
+import { isLiked, shortDate, toggleLike, update, useApp } from '../store';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
   <span className="change">
@@ -23,13 +24,72 @@ const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ?
  * The name on two lines, as even as they can be. The browser would keep both lines clear of the
  * longest words at the right, but the first one stands beside the short saving and has more room.
  */
-export function TwoLines({ id }: { id: GroceryId }) {
-  const words = nameOf(id).split(' ');
+export function TwoLines({ name }: { name: string }) {
+  const words = name.split(' ');
   const cut = (n: number) => [words.slice(0, n).join(' '), words.slice(n).join(' ')] as const;
   const longer = (n: number) => Math.max(...cut(n).map(line => line.length));
   const best = words.map((_, n) => n).slice(1).reduce((a, b) => (longer(b) < longer(a) ? b : a), 1);
   const [first, second] = cut(best);
   return <b className="what"><span>{first}</span> <span>{second}</span></b>;
+}
+
+interface RowProps {
+  item: Bought & { shop: ShopId };
+  /** What stands above the shop. */
+  money: string;
+  /** For the name and what is at the right, in design pixels. */
+  room: number;
+  /** The size of the letters of the name. */
+  letters: number;
+}
+const GAP = 12;
+/** What a shop with a long name always keeps. */
+const SHOP = 92;
+
+/** The name on two lines, and beside them how much and where. Real names have any length, so they are measured. */
+export function NameAndMoney({ item, money, room, letters }: RowProps) {
+  useLetters();
+  const { name: at } = shop(item.shop);
+  const real = item.name !== undefined;
+  const width = widthOf(letters, 600);
+  const [amount, where] = [widthOf(25, 600)(money), widthOf(16, 400)(`at ${at}`)];
+  const kept = SHOPS.some(s => s.id === item.shop) ? where : Math.min(where, SHOP);
+  const [first, second] = [room - GAP - amount, room - GAP - Math.max(kept, amount)];
+  const title = titleFor(item);
+  // A single word stands beside both lines at the right
+  const lines = real ? twoLines(title, title.includes(' ') ? first : second, second, width) : [];
+  return (
+    <>
+      {real ? <b className="what">{lines.filter(Boolean).map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}</b> : <TwoLines name={titleFor(item)} />}{' '}
+      {/* The shop gives way to the second line of the name */}
+      <span className="money"><b>{money}</b> <span className="where" style={real ? { maxWidth: `calc(${(room - GAP - width(lines[1] || lines[0]!)).toFixed(1)} * var(--u))` } : undefined}>at {at}</span></span>
+    </>
+  );
+}
+
+/** Beside the drawing of an item in the list. */
+const BESIDE = 244;
+
+/** All of a name that may be shortened. */
+const spoken = ({ old, paid, ...item }: Other) =>
+  [titleFor(item), amount(paid), old && `${amount(old.price)} at ${shop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
+
+function Rest({ item }: { item: Other }) {
+  useLetters();
+  const title = titleFor(item);
+  const room = BESIDE - GAP - widthOf(18, 500)(amount(item.paid));
+  const width = widthOf(18, 500);
+  const lines = item.name === undefined ? [title] : item.old || width(title) <= room ? [oneLine(title, room, width)] : twoLines(title, room, room, width);
+  return (
+    <>
+      <Grocery id={pictureFor(item)} />
+      <span className={item.name === undefined ? 'what' : 'what real'}>
+        {item.name === undefined ? title : lines.map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}
+        {item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{shop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
+      </span>{' '}
+      <span className="paid">{amount(item.paid)}</span>
+    </>
+  );
 }
 
 // In design pixels: how tall an item is, the least it can do with, and one of the rest
@@ -69,10 +129,11 @@ export function ResultList({ result, printing = false, pegged = false }: { resul
   const saving = savingOf(result);
   const state = useApp();
   // The heart that pops. One that was red already when the list opened stays still.
-  const [popped, setPopped] = useState<GroceryId | null>(null);
-  const like = ({ id, shop, price }: Like) => {
-    setPopped(id);
-    update(s => toggleLike(s, { id, shop, price }));
+  const [popped, setPopped] = useState<string | null>(null);
+  const like = (item: Found) => {
+    setPopped(item.id);
+    // The price of one, also when more were bought
+    update(s => toggleLike(s, { ...item, price: item.price / (item.quantity ?? 1) }));
   };
   const [list, room] = useRoom(items.length);
   const scroller = useRef<HTMLUListElement>(null);
@@ -118,32 +179,22 @@ export function ResultList({ result, printing = false, pegged = false }: { resul
     <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
       <div ref={list} className={`list${open ? ' open' : ''}${long ? ' long' : ''}`}>
         <ul ref={scroller} aria-label={open ? 'The whole receipt' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
-          {items.map(item => {
+          {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
             const liked = isLiked(state, item);
             return (
-              <li key={id} style={{ height: room.item }}>
+              <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
                   type="button" className="item" aria-pressed={liked} onClick={() => like(item)}
-                  aria-label={`Like ${nameOf(id)}, ${dollars(paid - price)} less at ${shop(at).name}`}
+                  aria-label={`Like ${nameFor(item)}, ${dollars(paid - price)} less at ${shop(at).name}`}
                 >
-                  <span className="pic"><Grocery id={id} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
-                  <TwoLines id={id} />{' '}
-                  <span className="money"><b>{less(paid - price)}</b> <span className="where">at {shop(at).name}</span></span>
+                  <span className="pic"><Grocery id={pictureFor(item)} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
+                  <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} />
                 </button>
               </li>
             );
           })}
-          {whole && rest.map(({ id, paid, old }) => (
-            <li key={id} className="other" style={{ height: room.rest }}>
-              <Grocery id={id} />
-              <span className="what">
-                {nameOf(id)}
-                {old && <> <span className="where">{amount(old.price)} at {shop(old.shop).name} on {shortDate(old.seen)}</span></>}
-              </span>{' '}
-              <span className="paid">{amount(paid)}</span>
-            </li>
-          ))}
+          {whole && rest.map((item, i) => <li key={`${item.id} ${i}`} className="other" aria-label={item.name && spoken(item)} style={{ height: room.rest }}><Rest item={item} /></li>)}
         </ul>
         {rest.length > 0 ? (
           <button type="button" className="total" aria-expanded={open} onClick={turn}>

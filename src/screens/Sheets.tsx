@@ -40,7 +40,7 @@ export function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
         {shops.map(({ id, name, colour }) => (
           <button key={id} type="button" aria-label={`${name}. Put it back on the map`} onClick={() => onPick(id)}>
             <MapShop colour={colour} wall="#FFFFFF" />
-            <span>{name}</span>
+            <span className={name.length > 13 ? 'long-name' : undefined}>{name}</span>
           </button>
         ))}
       </div>

@@ -1,6 +1,8 @@
 // Everything here is invented sample data. Never present it as real prices.
 
-export type ShopId = 'fairprice' | 'shengsiong' | 'giant' | 'coldstorage' | 'donki' | 'ustars';
+export type KnownShopId = 'fairprice' | 'shengsiong' | 'giant' | 'coldstorage' | 'donki' | 'ustars';
+/** One of the shops that have a drawing, or the name of any other shop on a real receipt. */
+export type ShopId = KnownShopId | (string & {});
 
 export interface Shop {
   id: ShopId;
@@ -9,7 +11,7 @@ export interface Shop {
 }
 
 /** The order here is also the order shops are listed in. */
-export const SHOPS: readonly Shop[] = [
+export const SHOPS: readonly (Shop & { id: KnownShopId })[] = [
   { id: 'fairprice', name: 'FairPrice', colour: '#6FA8F5' },
   { id: 'shengsiong', name: 'Sheng Siong', colour: '#FFD34E' },
   { id: 'giant', name: 'Giant', colour: '#8FDDB4' },
@@ -18,7 +20,8 @@ export const SHOPS: readonly Shop[] = [
   { id: 'ustars', name: 'U Stars', colour: '#5FC4C0' },
 ];
 
-export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id)!;
+/** A shop the app has no drawing for is plain, with its own name. */
+export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id) ?? { id, name: id, colour: '#DCC3A1' };
 
 /** The animals a shopper can be, with what they cost in coins. Everybody has the dog. */
 export const ANIMALS = { dog: 0, cat: 60, rabbit: 90, otter: 120, panda: 200, penguin: 300 };
@@ -42,7 +45,7 @@ interface Product {
  * Every receipt is made from this list, so two of them can never disagree.
  * `printed` is what the receipt says, and `name` is the exact product with its brand and size.
  */
-const PRODUCTS = {
+export const PRODUCTS = {
   rice: { printed: 'SongHe Rice 5kg', name: 'SongHe Thai Rice 5kg', prices: { fairprice: 1490, shengsiong: 1410, giant: 1500, coldstorage: 1510 } },
   eggs: { printed: 'S.Choon Eggs 30s', name: 'Seng Choon Eggs 30s', prices: { fairprice: 890, shengsiong: 890, giant: 850, coldstorage: 930 } },
   kopi: { printed: 'Owl Kopi-O 30s', name: 'Owl Kopi-O 30s', prices: { fairprice: 780, shengsiong: 750, giant: 780, donki: 820, ustars: 800 } },
@@ -66,14 +69,41 @@ const PRODUCTS = {
 } satisfies Record<string, Product>;
 
 export type GroceryId = keyof typeof PRODUCTS;
+
+/** What the drawings are called in the price file of the server. */
+export const PICTURES: Record<string, GroceryId> = {
+  Rice: 'rice', Eggs: 'eggs', Kopi: 'kopi', Milk: 'milk', 'Kitchen towel': 'towel', Bread: 'bread', Bananas: 'bananas', Tofu: 'tofu',
+  'Cooking oil': 'oil', Noodles: 'noodles', Chicken: 'chicken', Apples: 'apples', Carrots: 'carrots', 'Soy sauce': 'soy',
+  'Toilet rolls': 'rolls', Detergent: 'detergent', Yogurt: 'yogurt', Cheese: 'cheese', 'Green tea': 'tea', Mochi: 'mochi',
+};
+
 export const isGrocery = (v: unknown): v is GroceryId => typeof v === 'string' && Object.hasOwn(PRODUCTS, v);
 /** The exact product, such as "Meiji Fresh Milk 2L". */
 export const nameOf = (id: GroceryId): string => PRODUCTS[id].name;
 
-export interface ReceiptItem {
-  id: GroceryId;
+/** What is known about a product, wherever it is shown. The sample products need only their `id`. */
+export interface About {
+  /** A sample product, or the full name of a real one. */
+  id: string;
+  /** Only real ones have it. */
+  name?: string;
+  /** The drawing of a real one. Without it, it is a plain packet. */
+  picture?: GroceryId;
+}
+
+/** The same with how many were bought, when that is more than one. */
+export interface Bought extends About {
+  quantity?: number;
+}
+
+export const nameFor = ({ id, name }: About): string => name ?? nameOf(id as GroceryId);
+export const titleFor = (item: Bought): string => (item.quantity ? `${item.quantity} × ` : '') + nameFor(item);
+export const pictureFor = ({ id, name, picture }: About): GroceryId | undefined => (name === undefined ? (id as GroceryId) : picture);
+
+export interface ReceiptItem extends Bought {
   /** As printed on the receipt. */
   printed: string;
+  /** What the whole line costs, also when there are more of them. The other prices are for as many. */
   paid: number;
   /** The app had not seen this price before, which earns more coins. */
   newPrice: boolean;
@@ -85,7 +115,7 @@ export interface ReceiptItem {
 
 /** An item the app could not read for certain, and what it would ask: "Is this the 2 litre milk?" */
 export interface Unclear {
-  id: 'rice' | 'eggs' | 'milk';
+  id: string;
   printed: string;
   ask: string;
 }
@@ -95,11 +125,13 @@ export interface Receipt {
   items: readonly ReceiptItem[];
   /** One at most, so a shopper never has to fill in a form. */
   unclear?: Unclear;
+  /** Only on a real one: the total that is printed on it, and how many prices nobody had seen lately. */
+  real?: { total: number; newPrices: number };
 }
 
 /** A receipt from one shop. The products in `fresh` have prices the app had not seen before. */
-function receipt(from: ShopId, fresh: GroceryId[], known: GroceryId[], unclear?: Unclear): Receipt {
-  const item = (id: GroceryId, newPrice: boolean): ReceiptItem => {
+function receipt(from: KnownShopId, fresh: GroceryId[], known: GroceryId[], unclear?: Unclear): Receipt {
+  const item = (id: GroceryId, newPrice: boolean) => {
     const { printed, name, prices, old = {} }: Product = PRODUCTS[id];
     const paid = prices[from];
     if (paid === undefined) throw new Error(`${name} has no price at ${from}`);

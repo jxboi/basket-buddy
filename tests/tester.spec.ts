@@ -1,0 +1,419 @@
+import { expect, test, type Page } from '@playwright/test';
+import type { Answer } from '../src/answer';
+import { FAKES, type Fake } from '../src/fakes';
+
+// The app for invited testers, with the server's fake reader on port 4174
+
+const SERVER = 'http://localhost:4174';
+const main = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
+const pretend = (page: Page, fake: Fake) => page.locator('.test-control').getByRole('button', { name: FAKES[fake], exact: true }).tap();
+const coins = (page: Page) => page.locator('.opening .coin-tag');
+
+/** From the opening screen to a photo on its way. */
+async function snap(page: Page) {
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  const ok = main(page, 'OK');
+  if (await ok.isVisible()) await ok.tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await page.waitForTimeout(200);
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.loading')).toBeVisible();
+}
+async function send(page: Page, fake: Fake) {
+  await pretend(page, fake);
+  await snap(page);
+}
+/** Instead of the server. */
+const say = (page: Page, answer: object, status = 200) => page.route(`${SERVER}/receipts*`, route => route.fulfill({ status, json: answer, headers: { 'Access-Control-Allow-Origin': '*' } }));
+
+let problems: string[] = [];
+// The small headless browser has no camera, not even a pretend one
+test.use({ channel: 'chromium', launchOptions: { args: ['--use-fake-device-for-media-stream'] }, permissions: ['camera'] });
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', e => problems.push(e.message));
+  // Playwright does not see the photo in a request, so the page keeps what it sends
+  await page.addInitScript(() => {
+    const real = window.fetch;
+    const sent: Blob[] = ((window as any).sent = []);
+    window.fetch = (to, how) => {
+      if (how?.body instanceof Blob) sent.push(how.body);
+      return real(to, how);
+    };
+  });
+  await page.goto('/?try=test&test');
+});
+/** The photos this page has sent. */
+const photosOf = async (page: Page) =>
+  (await page.evaluate(() => Promise.all((window as any).sent.map(async (b: Blob) => [...new Uint8Array(await b.arrayBuffer())])))).map((bytes: any) => Buffer.from(bytes));
+
+test.afterEach(() => expect(problems).toEqual([]));
+
+test('invite: the code leaves the address, and the tester starts with nothing', async ({ page }) => {
+  await expect(page).toHaveURL('/?test');
+  await expect(coins(page)).toHaveText('0');
+  await expect(main(page, 'Your dog. Open your profile')).toBeVisible();
+  await expect(page.locator('.outside')).toContainText('Prices were checked by hand or seen on receipts, and can be out of date');
+  await page.reload();
+  await expect(coins(page)).toHaveText('0');
+  // The tips have invented prices
+  await main(page, 'The basket').tap();
+  await heading(page, "I'll find where it's cheaper");
+  await page.goto('/?test#/sign-in');
+  await expect(page.locator('.opening')).toBeVisible();
+  await page.goto('/?test#/profile/me');
+  await expect(page.locator('.menu button')).toHaveText(['Pick your animal']);
+  // The samples are as they were
+  await page.evaluate(() => localStorage.removeItem('basket-buddy/try'));
+  await page.goto('/');
+  await expect(coins(page)).toHaveText('120');
+});
+
+test('invite: without a code nothing leaves the app', async ({ browser }) => {
+  const page = await (await browser.newContext()).newPage();
+  const asked: string[] = [];
+  page.on('request', r => r.url().startsWith('http://localhost:4173') || r.url().startsWith('blob:') || asked.push(r.url()));
+  await page.goto('/');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').click();
+  await page.waitForTimeout(300);
+  await main(page, 'Take photo').click();
+  await expect(page.locator('.items')).toBeVisible();
+  expect(asked).toEqual([]);
+});
+
+test('invite: an unknown code leads to the samples', async ({ page }) => {
+  await page.goto('/?try=nobody');
+  await heading(page, "I don't know this invite");
+  const lines = page.locator('.bubble p > span');
+  await expect(lines).toHaveText(['Ask for a new link,', 'or look around first']);
+  // Two whole lines, one under the other
+  const [first, second] = await lines.evaluateAll(all => all.map(el => {
+    const { left, top, bottom } = el.getBoundingClientRect();
+    return { left, top, bottom, cut: el.scrollWidth > el.clientWidth, tall: el.clientHeight };
+  }));
+  expect([first!.cut, second!.cut]).toEqual([false, false]);
+  expect(second!.top).toBeGreaterThanOrEqual(first!.bottom - 1);
+  expect(second!.left).toBe(first!.left);
+  expect(second!.tall).toBe(first!.tall);
+  await page.waitForTimeout(300);
+  await main(page, 'Look around').tap();
+  await expect(coins(page)).toHaveText('120');
+  await expect(page).toHaveURL('/');
+});
+
+test('camera: told once, on only while it shows, and a small photo', async ({ page }) => {
+  await page.evaluate(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    const all: MediaStream[] = ((window as any).streams = []);
+    navigator.mediaDevices.getUserMedia = async want => {
+      const stream = await ask(want);
+      all.push(stream);
+      return stream;
+    };
+  });
+  const live = () => page.evaluate(() => (window as any).streams.map((s: MediaStream) => s.getTracks()[0]!.readyState));
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await expect(page.getByRole('dialog')).toHaveText("Your photo is read by AI, and we don't keep it. We only keep the prices.OK");
+  expect(await live()).toEqual([]);
+  await page.waitForTimeout(400);
+  await main(page, 'OK').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  expect(await live()).toEqual(['live']);
+  await main(page, 'Close camera').tap();
+  await expect(page.locator('.opening')).toBeVisible();
+  expect(await live()).toEqual(['ended']);
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('camera: the message slides away, and a double tap on "OK" takes no photo', async ({ page }) => {
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  const [there, half] = await page.evaluate(async () => {
+    const top = () => document.querySelector('.promise')?.getBoundingClientRect().top ?? NaN;
+    const first = top();
+    document.querySelector<HTMLElement>('.promise .main-button')!.click();
+    await new Promise(done => setTimeout(done, 180));
+    return [first, top()];
+  });
+  expect(half).toBeGreaterThan(there! + 5);
+  await expect(page.locator('.promise')).toHaveCount(0);
+  await expect(main(page, 'Take photo')).toBeFocused();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/?try=test&test');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  const { x, y, width, height } = (await main(page, 'OK').boundingBox())!;
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await page.waitForTimeout(80);
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  // The way out works before the message is answered too
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/?try=test&test');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'Close camera').tap();
+  await expect(page.locator('.opening')).toBeVisible();
+});
+
+test('camera: refused, so the photo picker opens, and the photo is upright, small and without a place', async ({ page, context }) => {
+  await context.clearPermissions();
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  // 3000 by 1500 pixels, lying on its side: EXIF says turn it, and where it was taken
+  const plain = await page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 1500 });
+    canvas.getContext('2d')!.fillRect(0, 0, 3000, 1500);
+    const blob = await new Promise<Blob>(done => canvas.toBlob(b => done(b!), 'image/jpeg'));
+    return [...new Uint8Array(await blob.arrayBuffer())];
+  });
+  const exif = Buffer.from('45786966000049492a00080000000100120103000100000006000000000000005345435245542d504c414345', 'hex');
+  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
+  const photo = Buffer.concat([Buffer.from(plain.slice(0, 2)), app1, Buffer.from(plain.slice(2))]);
+  const picker = page.waitForEvent('filechooser');
+  await main(page, 'Pick a photo').tap();
+  await (await picker).setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
+  await expect(page.locator('.loading')).toBeVisible();
+  const [body] = await photosOf(page);
+  expect(photo.includes('SECRET-PLACE')).toBe(true);
+  expect(body!.includes('SECRET-PLACE')).toBe(false);
+  const size = await page.evaluate(async bytes => {
+    const { width, height } = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
+    return [width, height];
+  }, [...body!]);
+  expect(size).toEqual([1000, 2000]);
+  await expect(page.locator('.items')).toBeVisible();
+});
+
+test('camera: a blurred and a cut-off photo come back, and can be taken again', async ({ page }) => {
+  await send(page, 'blurred');
+  await heading(page, 'Oops, this bit is blurry');
+  await expect(page.getByAltText('Your photo')).toBeVisible();
+  await pretend(page, 'cut-off');
+  await page.waitForTimeout(300);
+  await main(page, 'Take it again').tap();
+  await heading(page, 'Fit the whole receipt');
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await main(page, 'Take photo').tap();
+  await heading(page, 'Oops, the end is cut off');
+  await page.waitForTimeout(300);
+  await main(page, 'Close camera').tap();
+  await expect(coins(page)).toHaveText('0');
+  // Coming back starts afresh
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await heading(page, 'Fit the whole receipt');
+});
+
+test('answer: the whole way, and the same receipt again earns nothing', async ({ page }) => {
+  await send(page, 'fairprice');
+  await expect(page.locator('.items .item')).toHaveCount(5);
+  await expect(page.locator('.items .coin-tag')).toHaveText('+8');
+  await expect(page.locator('.total')).toContainText('51.95');
+  await expect(page.locator('.item').first()).toContainText('SongHe Thai Rice 5kg');
+  await page.locator('.item').first().tap();
+  await page.reload();
+  await expect(page.locator('.item[aria-pressed="true"]')).toHaveCount(1);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('8');
+  await snap(page);
+  await expect(page.locator('.items .item')).toHaveCount(5);
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('8');
+  await page.goto('/?test#/jar');
+  await expect(page.locator('.slip[data-receipt]')).toHaveCount(1);
+  await page.goto('/?test#/profile');
+  await expect(page.locator('.map .shop:not(.away)')).toHaveText(['FairPrice']);
+  await page.goto('/?test#/profile/likes');
+  await expect(page.locator('.liked button')).toHaveAttribute('aria-label', 'Like SongHe Thai Rice 5kg, 14.10 at Sheng Siong');
+});
+
+test('answer: a shop and items without a drawing', async ({ page }) => {
+  await send(page, 'mixed');
+  await expect(page.locator('.item')).toHaveCount(3);
+  await expect(page.locator('.item').filter({ hasText: '2 × Koka' })).toContainText('−$0.50');
+  await page.waitForTimeout(300);
+  await page.locator('.total').tap();
+  await expect(page.locator('.other')).toHaveText([/HL ROSELLE JAM 340G ?4\.80/, /BANANAS 0\.62KG ?2\.15/, /PLASTIC BAG ?0\.10/]);
+  await main(page, 'Done').tap();
+  await page.goto('/?test#/profile');
+  await expect(page.locator('.map').getByRole('button', { name: 'Corner Minimart' })).toBeVisible();
+});
+
+test('answer: names of any length fit, and keep the size and the day', async ({ page }) => {
+  const at = 'Mustafa Centre Shopping Mall';
+  const cheaper = [['Fresh Milk 2L', 'Prime Supermarket'], ['Kang Kang Premium Fragrant Thai Jasmine Rice 5kg', 'Prime Supermarket'], ['Dettol Antibacterial Handwash Original 250ml', 'FairPrice'], ['Supercalifragilistic', 'Sheng Siong']] as const;
+  const item = (line: string) => ({ line, product: line, picture: null, quantity: 1, price: 900, paid: 900, sure: true });
+  await say(page, {
+    shop: at, day: '2026-12-27', total: 4500, newPrices: 0,
+    items: [...cheaper.map(([name]) => item(name)), item('Old Town White Coffee Classic Hazelnut 15 x 38g')],
+    prices: Object.fromEntries(cheaper.map(([name, shop], i) => [name, { [shop]: { price: 300 + 50 * i, day: '2026-12-20' } }])),
+  } satisfies Answer);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await snap(page);
+  const names = page.locator('.item .what');
+  await expect(names).toHaveCount(4);
+  await page.waitForTimeout(600);
+  await expect(names.filter({ hasText: 'Milk' })).toHaveText(/^Fresh ?Milk 2L$/);
+  await expect(names.filter({ hasText: 'Kang' })).toHaveText(/\.\.\. ?(Jasmine )?Rice 5kg$/);
+  await expect(names.filter({ hasText: 'Dettol' })).toHaveText(/^Dettol.*\.\.\. ?(Original )?250ml$/);
+  // No line of a name touches how much or where
+  const touching = await page.locator('.item').evaluateAll(rows => rows.flatMap(row => {
+    const boxes = (all: Iterable<Element>) => [...all].map(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    });
+    const right = [...boxes(row.querySelectorAll('.money b')), ...[...row.querySelectorAll('.where')].map(el => el.getBoundingClientRect())];
+    return boxes(row.querySelectorAll('.what > span')).filter(a => right.some(b => a.right + 4 > b.left && a.bottom > b.top + 3 && a.top < b.bottom - 3)).map(() => row.textContent);
+  }));
+  expect(touching).toEqual([]);
+  // The same face ten times would be too much
+  await expect(page.locator('.item ellipse')).toHaveCount(0);
+  await page.locator('.total').tap();
+  await expect(page.locator('.other')).toHaveText(/15 x 38g ?9\.00$/);
+  await main(page, 'Done').tap();
+
+  await page.goto('/?test#/jar');
+  const slip = page.locator('.slip[data-receipt]');
+  const paper = await slip.boundingBox();
+  for (const line of await slip.locator('.from > span > span').all()) {
+    const box = (await line.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(paper!.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(paper!.x + paper!.width);
+  }
+  await page.waitForTimeout(500);
+  await slip.tap();
+  await expect(page.locator('.count p')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
+  await expect(page.locator('.opened .title')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
+});
+
+test('answer: ordinary shop names fit on their receipts in the jar, above the coins', async ({ page }) => {
+  const names = ['Hao Mart Food Hall Toa Payoh', 'Prime Supermarket (1996) Pte Ltd', 'Ang Mo Supermarket'];
+  for (const [i, shop] of names.entries()) {
+    await page.unrouteAll();
+    await say(page, { shop, day: '2026-12-27', total: 900 + i, newPrices: 0, prices: {}, items: [{ line: 'X', product: 'X', picture: null, quantity: 1, price: 900 + i, paid: 900 + i, sure: true }] } satisfies Answer);
+    await snap(page);
+    await main(page, 'Done').tap();
+  }
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(500);
+  const slips = page.locator('.slip[data-receipt]');
+  await expect(slips).toHaveCount(3);
+  const outside = await slips.evaluateAll(all => all.flatMap(slip => {
+    // As if it hung straight
+    slip.style.transform = 'none';
+    const paper = slip.getBoundingClientRect();
+    const coins = slip.querySelector('b')!.getBoundingClientRect();
+    return [...slip.querySelectorAll('.from > span > span')].filter(line => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const box = range.getBoundingClientRect();
+      return box.left < paper.left || box.right > paper.right || box.bottom > coins.top + 2;
+    }).map(line => `${line.textContent} on ${slip.textContent}`);
+  }));
+  expect(outside).toEqual([]);
+  for (const slip of await slips.all()) expect(await slip.locator('.from > span > span').count()).toBeLessThanOrEqual(2);
+});
+
+test('answer: one question, and "No" leaves the item out', async ({ page }) => {
+  await send(page, 'donki');
+  await heading(page, 'Is this the Meiji Fresh Milk 2L?');
+  await page.waitForTimeout(300);
+  await main(page, 'No').tap();
+  await expect(page.locator('.item')).toHaveCount(3);
+  await page.waitForTimeout(300);
+  await page.locator('.total').tap();
+  await expect(page.locator('.other').filter({ hasText: 'Meiji Milk' })).toHaveCount(1);
+  await expect(page.locator('.other').filter({ hasText: 'Lipton' })).toContainText('5.60 at Giant on');
+  await page.goBack();
+  await page.waitForTimeout(300);
+  await main(page, 'Yes').tap();
+  await expect(page.locator('.item')).toHaveCount(4);
+});
+
+const unknown: Answer = {
+  shop: 'Corner Minimart', day: '2026-12-26', total: 500, newPrices: 2,
+  items: ['A', 'B'].map(line => ({ line, product: `Product ${line} 1kg`, picture: null, quantity: 1, price: 250, paid: 250, sure: true })),
+  prices: { 'Product A 1kg': { 'Corner Minimart': { price: 250, day: '2026-12-26' } } },
+};
+
+test('answer: no other prices yet', async ({ page }) => {
+  await say(page, unknown);
+  await snap(page);
+  await heading(page, 'No otherprices yet');
+  await expect(page.getByText('Your receipt adds 2 new ones')).toBeVisible();
+  await expect(page.getByText('best pick')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('8');
+});
+
+test('trouble: without the server, nothing is lost', async ({ page }) => {
+  await page.route(`${SERVER}/receipts*`, route => route.abort());
+  await snap(page);
+  await heading(page, "I can't read it right now");
+  await page.waitForTimeout(300);
+  await page.unroute(`${SERVER}/receipts*`);
+  await main(page, 'Try again').tap();
+  await expect(page.locator('.items')).toBeVisible();
+  const photos = await photosOf(page);
+  expect(photos).toHaveLength(2);
+  expect(photos[0]!.equals(photos[1]!)).toBe(true);
+});
+
+test('trouble: the cross, no receipt, and enough for today', async ({ page }) => {
+  await send(page, 'broken');
+  await heading(page, "I can't read it right now");
+  await page.waitForTimeout(300);
+  await main(page, 'Close').tap();
+  await expect(coins(page)).toHaveText('0');
+  await send(page, 'not-a-receipt');
+  await heading(page, "I can't find a receipt");
+  await page.waitForTimeout(300);
+  await main(page, 'Try again').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await main(page, 'Close camera').tap();
+  await send(page, 'too-many');
+  await heading(page, "That's all for today");
+  await page.waitForTimeout(300);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('0');
+});
+
+test('trouble: the walk goes on while the answer is slow, and leaving adds nothing', async ({ page }) => {
+  await send(page, 'slow');
+  await page.waitForTimeout(3000);
+  await expect(page.locator('.loading')).toBeVisible();
+  await expect(main(page, 'Skip to the result')).toHaveCount(0);
+  await page.goBack();
+  await expect(page.locator('.camera')).toBeVisible();
+  await page.waitForTimeout(6000);
+  await expect(page.locator('.camera')).toBeVisible();
+  await main(page, 'Close camera').tap();
+  await expect(coins(page)).toHaveText('0');
+});
+
+test('trouble: no answer ends within 30 seconds', async ({ page }) => {
+  test.setTimeout(45_000);
+  await send(page, 'stuck');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("I can't read it right now", { timeout: 30_000 });
+});

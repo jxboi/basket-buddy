@@ -1,6 +1,6 @@
-import { shop, type ShopId } from '../data';
+import { shop, type KnownShopId, type ShopId } from '../data';
 
-const DOORS: Record<ShopId, string> = {
+const DOORS: Record<KnownShopId, string> = {
   fairprice: '#3F7FD6',
   shengsiong: '#F2A93B',
   giant: '#4DB583',
@@ -21,7 +21,7 @@ export function ShopFront({ id, x }: { id: ShopId; x: number }) {
         <path key={i} d={`M${i * 46} 118h46v24a23 23 0 0 1-46 0Z`} fill={i % 2 ? '#FFFFFF' : colour} />
       ))}
       <rect x="34" y="190" width="104" height="80" rx="12" fill="#BFE6F5" />
-      <path d="M164 320V206Q164 190 180 190H226Q242 190 242 206V320Z" fill={DOORS[id]} />
+      <path d="M164 320V206Q164 190 180 190H226Q242 190 242 206V320Z" fill={DOORS[id as KnownShopId] ?? '#A87430'} />
       <circle cx="178" cy="262" r="5" fill="#FFFFFF" />
     </g>
   );

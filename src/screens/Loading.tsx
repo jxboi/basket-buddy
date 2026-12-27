@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ShopFront } from '../art/Shops';
-import { go } from '../router';
+import { forgetPhoto, photo, readPhoto, type Outcome } from '../reading';
+import { go, returnTo } from '../router';
 import type { ShopId } from '../data';
-import { getState, mustAsk, tripReceipt } from '../store';
+import { getState, mustAsk, snapReal, tripReceipt, update } from '../store';
 import { Screen } from './Screen';
 
 // The last shop comes to a stop after 1.7 seconds
@@ -16,6 +17,21 @@ const STREET: readonly ShopId[] = ['shengsiong', 'giant', 'coldstorage', 'fairpr
 function passing(): ShopId[] {
   const state = getState();
   return STREET.filter(id => id !== tripReceipt(state).shop && !state.off.includes(id)).slice(0, 2);
+}
+
+/** The next screen for what came back, and what changes with it. */
+function arrive(outcome: Outcome) {
+  if ('answer' in outcome) {
+    const state = snapReal(getState(), new Date(), outcome.answer);
+    return go(mustAsk(state) ? 'question' : 'items', { replace: true, change: () => {
+      update(() => state);
+      forgetPhoto();
+    } });
+  }
+  if ('bad' in outcome) return returnTo('camera', () => void (photo.bad = outcome.bad));
+  if ('invite' in outcome) return go('invite', { replace: true });
+  photo.trouble = outcome.trouble;
+  go('trouble', { replace: true });
 }
 
 const Leg = ({ x, swing }: { x: number; swing: string }) => (
@@ -32,6 +48,7 @@ const Arm = ({ x, swing }: { x: number; swing: string }) => (
   </g>
 );
 
+/** The samples: the answer is always ready, and a tap skips the walk. */
 export function Loading() {
   const [shops] = useState(passing);
   useEffect(() => {
@@ -39,12 +56,52 @@ export function Loading() {
     return () => clearTimeout(timer);
   }, []);
   return (
+    <Walk
+      street={
+        <svg className="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">
+          {/* The last one always stands in the second place, where the street stops */}
+          {shops.map((id, i) => <ShopFront key={id} id={id} x={57 + 390 * (2 - shops.length + i)} />)}
+        </svg>
+      }
+      onSkip={next}
+    />
+  );
+}
+
+/** A tester's photo: the walk goes on until the answer is there, but never less than for the samples. */
+export function Reading() {
+  const [shops] = useState(() => STREET.filter(id => !getState().off.includes(id)));
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const started = useRef(performance.now());
+  useEffect(() => {
+    const left = new AbortController();
+    readPhoto(photo.taken!, left.signal).then(outcome => left.signal.aborted || setOutcome(outcome));
+    return () => left.abort();
+  }, []);
+  useEffect(() => {
+    if (!outcome) return;
+    const timer = setTimeout(() => arrive(outcome), WAIT - (performance.now() - started.current));
+    return () => clearTimeout(timer);
+  }, [outcome]);
+  const wide = 390 * shops.length;
+  return (
+    <Walk
+      street={shops.length > 0 && (
+        // Three times the same shops, so that the street has no end on either side
+        <svg className="street endless" aria-hidden="true" viewBox={`0 0 ${wide * 3} 320`} fill="none" style={{ '--shops': shops.length } as CSSProperties}>
+          {[0, 1, 2].map(round => shops.map((id, i) => <ShopFront key={`${id} ${round}`} id={id} x={57 + 390 * i + wide * round} />))}
+        </svg>
+      )}
+      onSkip={outcome && (() => arrive(outcome))}
+    />
+  );
+}
+
+function Walk({ street, onSkip }: { street: ReactNode; onSkip: (() => void) | null }) {
+  return (
     <Screen name="loading" label="Checking the shops">
       <div className="sky"><h1>Checking<br />the shops...</h1></div>
-      <svg className="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">
-        {/* The last one always stands in the second place, where the street stops */}
-        {shops.map((id, i) => <ShopFront key={id} id={id} x={57 + 390 * (2 - shops.length + i)} />)}
-      </svg>
+      {street}
       <svg className="runner" role="img" aria-label="Your receipt running past the shops" viewBox="0 0 200 250" fill="none">
         <ellipse cx="100" cy="238" rx="56" ry="7" fill="#4A1030" opacity=".16" />
         <g className="bob">
@@ -63,7 +120,7 @@ export function Loading() {
           <Arm x={58} swing="swing-a" />
         </g>
       </svg>
-      <button type="button" className="cover" aria-label="Skip to the result" onClick={next} />
+      {onSkip && <button type="button" className="cover" aria-label="Skip to the result" onClick={onSkip} />}
     </Screen>
   );
 }

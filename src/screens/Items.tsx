@@ -9,7 +9,15 @@ import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
 /** The shop has a line of its own, so that long names fit. */
-export const BestPick = ({ id }: { id: ShopId }) => <h1 className="praise">{shop(id).name}<br />was your best pick</h1>;
+export const BestPick = ({ id }: { id: ShopId }) => <h1 className={shop(id).name.length > 15 ? 'praise long-name' : 'praise'}>{shop(id).name}<br />was your best pick</h1>;
+
+/** Nothing is known about other shops, so nothing is said about this one either. */
+export const NoPrices = ({ adds = 0 }: { adds?: number }) => (
+  <>
+    <h1 className="praise">No other<br />prices yet</h1>
+    <p className="adds">{adds > 0 && `Your receipt adds ${adds} new ${adds === 1 ? 'one' : 'ones'}`}</p>
+  </>
+);
 
 /** Back to the opening screen. Someone new is offered to keep the receipts first, once. */
 function leave() {
@@ -29,8 +37,8 @@ export function Items() {
   const done = <MainButton onClick={leave}>Done</MainButton>;
   if (!savingOf(result)) {
     return (
-      <Screen name="best-pick floor" label="Your best pick">
-        <BestPick id={tripReceipt(state).shop} />
+      <Screen name="best-pick floor" label={result.unknown ? 'No other prices yet' : 'Your best pick'}>
+        {result.unknown ? <NoPrices adds={coins === undefined ? 0 : tripReceipt(state).real?.newPrices} /> : <BestPick id={tripReceipt(state).shop} />}
         <ProudReceipt paid={result.paid} />
         {done}
       </Screen>

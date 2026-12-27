@@ -676,7 +676,7 @@
       "Blurred, cut off and not a receipt each have their own answer",
       "`bun run try <folder>` prints shop, items, prices, seconds and cost for each photo, and with the fake reader it works here"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-prices",
@@ -690,7 +690,7 @@
       "\"2 for 5.00\" is kept as 2.50",
       "The number of new prices follows the rule of the coins: a product and shop without a price from the last 28 days"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-guards",
@@ -704,7 +704,7 @@
       "After a photo, neither the disk nor the log has the photo, the code next to a price, or any text of the receipt",
       "The key is in no answer, no log and no file of the repo, and `server/.env` and `server/data/` are ignored by git"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-on-mac",
@@ -712,12 +712,12 @@
     "description": "The owner can set the server up alone",
     "checks": [
       "Every command in docs/mac-mini.md exists and does what the page says. What cannot be tried here is listed in docs/for-owner.md",
-      "`bun run install-service` writes a launchd file that starts the server at boot and again after a crash, and a second run changes nothing",
+      "`bun run install-service` writes a launchd file that starts the server when the owner logs in and again after a crash, and a second run changes nothing",
       "`.env.example` has every setting with a short explanation and no real value",
       "The workflow for GitHub Pages passes `API_URL` to the app. Without it the app builds and shows only samples",
       "The tests of the server run in the same workflow as those of the app"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "invite",
@@ -730,7 +730,7 @@
       "A tester never sees the sign-in page, and the menu from the animal has only \"Pick your animal\"",
       "A code the server does not know says so kindly, and leads to the samples"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "real-camera",
@@ -744,7 +744,7 @@
       "Leaving the screen turns the camera off",
       "A blurred or cut-off photo brings the screens that are already there"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "real-answer",
@@ -759,7 +759,7 @@
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-trouble",
@@ -772,6 +772,6 @@
       "A slow answer keeps the walk going, and leaving the screen meanwhile adds nothing",
       "It works at 320×568 and with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

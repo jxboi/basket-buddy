@@ -1,0 +1,17 @@
+import type { ReceiptId } from './data';
+
+/**
+ * What the server's fake reader can be asked for, to try everything without a key.
+ * The samples come first. The test control lists them, and a real server ignores them.
+ */
+export const FAKES = {
+  fairprice: 'FairPrice', shengsiong: 'Sheng Siong', giant: 'Giant', coldstorage: 'Cold Storage', ustars: 'U Stars', donki: 'Don Don Donki',
+  mixed: 'Shop and items it does not know',
+  'no-prices': 'No other prices',
+  blurred: 'Blurred', 'cut-off': 'Cut off', 'not-a-receipt': 'Not a receipt',
+  'too-many': 'Too many photos', broken: 'Broken', slow: 'Slow', stuck: 'No answer',
+} satisfies Record<ReceiptId, string> & Record<string, string>;
+
+export type Fake = keyof typeof FAKES;
+export const FAKE_IDS = Object.keys(FAKES) as Fake[];
+export const isFake = (v: unknown): v is Fake => typeof v === 'string' && Object.hasOwn(FAKES, v);

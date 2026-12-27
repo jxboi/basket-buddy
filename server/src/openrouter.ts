@@ -1,0 +1,71 @@
+import type { PriceList } from './priceFile';
+import { BadAnswer, SHAPE, shopNames, type Reader } from './receipt';
+
+const URL = 'https://openrouter.ai/api/v1/chat/completions';
+
+const productLine = (list: PriceList) =>
+  list.products.map(({ name, others }, i) => `${i + 1}. ${name}${others ? ` (receipts may say: ${others})` : ''}`).join('\n') || '(the list is empty)';
+
+const words = (list: PriceList) => `This should be a photo of a supermarket receipt from Singapore. Read it.
+
+What the photo is:
+- "blurred" when prices or names cannot be read.
+- "cut-off" when a part of the receipt is missing, such as the total.
+- "not-a-receipt" for anything else.
+- "receipt" when it can be read whole. Only then fill in the shop, the day, the total and the items. Otherwise leave them empty.
+
+The shop: use one of these names when it is that shop, and else the name as printed: ${shopNames(list).join(', ')}.
+The day: receipts here print the day before the month.
+The items: every item that was bought, in the order of the receipt. Leave out the lines for subtotal, tax, rounding, payment, change and points. A discount belongs to its item, so take it off the amount of that item and give it no line of its own.
+The same item on a line such as "2 x 3.10" has the quantity 2 and the amount 6.20.
+
+The product: pick one from the list below only when brand, kind and size all fit. If brand and kind fit but the size is not printed, or you hesitate between two of them, pick the likeliest and say that you are not sure. When nothing fits, the product is 0.
+
+Never repeat names of people, card or member numbers, phone numbers or addresses.
+
+The products:
+${productLine(list)}`;
+
+/** What an error of OpenRouter means for the owner. Its own words are not passed on, because they could hold a part of the request. */
+const MEANS: Record<number, string> = {
+  401: 'the key is not right',
+  402: 'the credit is used up',
+  404: 'no provider takes this MODEL with these privacy settings. See ZDR in .env.example',
+  429: 'too many requests at once',
+};
+
+export class ReaderError extends Error {}
+
+interface Way {
+  key: string;
+  model: string;
+  zdr: boolean;
+  /** For tests, which have a stand-in. */
+  url?: string;
+}
+
+export const openRouter = ({ key, model, zdr, url = URL }: Way): Reader => async ({ photo, list, signal }) => {
+  const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    signal,
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model,
+      messages: [{ role: 'user', content: [{ type: 'text', text: words(list) }, { type: 'image_url', image_url: { url: image } }] }],
+      response_format: { type: 'json_schema', json_schema: { name: 'receipt', strict: true, schema: SHAPE } },
+      provider: { data_collection: 'deny', ...(zdr && { zdr: true }), require_parameters: true },
+    }),
+  });
+  if (!response.ok) throw new ReaderError(`OpenRouter answered ${response.status}${MEANS[response.status] ? `: ${MEANS[response.status]}` : ''}`);
+  const body = (await response.json().catch(() => null)) as any;
+  const choice = body?.choices?.[0];
+  if (body?.error || choice?.error) throw new ReaderError('OpenRouter answered with an error of the model');
+  if (choice?.message?.refusal || choice?.finish_reason === 'content_filter') throw new BadAnswer('the model refused');
+  if (choice?.finish_reason === 'length') throw new BadAnswer('the answer was cut off');
+  try {
+    return { answer: JSON.parse(choice.message.content), dollars: Number(body.usage?.cost) || 0 };
+  } catch {
+    throw new BadAnswer('no JSON');
+  }
+};
