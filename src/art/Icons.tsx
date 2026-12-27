@@ -20,11 +20,13 @@ export function JarIcon({ empty }: { empty: boolean }) {
   );
 }
 
-/** One coin, as in the big jar. */
-export const CoinIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 34 34" fill="none">
-    <circle cx="17" cy="17" r="16" fill="#FFD34E" stroke="#F2B63B" strokeWidth="2" />
-    <circle cx="17" cy="17" r="8.5" stroke="#F2B63B" strokeWidth="3.5" />
+/** An outline, or red with a white edge once it is liked. */
+export const Heart = ({ liked = false, className }: { liked?: boolean; className?: string }) => (
+  <svg className={className} aria-hidden="true" viewBox="0 0 24 24">
+    <path
+      d="M12 20.5C5 15.8 2.5 12.2 2.5 8.6A5 5 0 0 1 12 6.4A5 5 0 0 1 21.5 8.6C21.5 12.2 19 15.8 12 20.5Z"
+      fill={liked ? '#F2455B' : '#FFD34E'} stroke={liked ? '#FFFFFF' : '#A87430'} strokeWidth="2.6" strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -43,8 +45,17 @@ export const CrossIcon = () => <svg {...icon}><path d="M6 6L18 18M18 6L6 18" /><
 export const PlusIcon = () => <svg {...icon}><path d="M12 5v14M5 12h14" /></svg>;
 export const DownIcon = () => <svg {...icon}><path d="M5 9l7 7 7-7" /></svg>;
 export const ReceiptIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM10 8h4M10 12h4" /></svg>;
-export const ShopIcon = () => (
+export const ShopIcon = ({ minus = false }: { minus?: boolean }) => (
   <svg {...icon} strokeWidth={2.4}>
     <path d="M4 9l1.5-5h13l1.5 5a2.67 2.67 0 0 1-5.33 0 2.67 2.67 0 0 1-5.34 0A2.67 2.67 0 0 1 4 9zM6 12.5V20h12v-7.5" />
+    {minus && <path d="M10 16h4" />}
   </svg>
 );
+export const PawIcon = () => (
+  <svg {...icon} strokeWidth={2.4}>
+    <path d="M12 13c-3 0-5.5 2.5-5.5 5 0 1.7 1.3 2.5 2.8 2.2 1.8-.4 3.6-.4 5.4 0 1.5.3 2.8-.5 2.8-2.2 0-2.5-2.5-5-5.5-5zM5 9.5v1.5M9.5 5v2M14.5 5v2M19 9.5v1.5" />
+  </svg>
+);
+export const SignInIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H5" /></svg>;
+export const SignOutIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H10" /></svg>;
+export const BinIcon = () => <svg {...icon} strokeWidth={2.4} stroke="#C2263D"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" /></svg>;

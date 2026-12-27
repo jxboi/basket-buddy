@@ -5,7 +5,8 @@ import { calm } from './motion';
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
   | '' | 'camera' | 'loading' | 'question' | 'items'
-  | 'profile' | 'profile/menu' | 'profile/shops'
+  | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/me' | 'profile/animals' | 'profile/delete'
+  | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `receipt/${string}`;
 
 /** The address as it is, which can be anything. */
@@ -15,15 +16,56 @@ const screenOf = (path: string) => path.split('/')[0];
 let leaving = false;
 let changedAt = -Infinity;
 const listeners = new Set<() => void>();
-const depth = (): number => history.state?.depth ?? 0;
 
-export function go(route: Route, { replace = false } = {}) {
-  if (route === here()) return;
-  const url = `#/${route}`;
-  if (replace) history.replaceState({ depth: depth() }, '', url);
-  else history.pushState({ depth: depth() + 1 }, '', url);
+/** Kept with each step in the browser's history: the ones that led here, this one last, and where the sign-in pages lead to. */
+interface Step {
+  trail: string[];
+  home: Route;
+}
+const step = (): Step => ({ trail: history.state?.trail ?? [here()], home: history.state?.home ?? '' });
+/** Where the sign-in pages lead to when they are done. */
+export const homeOfSignIn = (): Route => step().home;
+
+/** What changes at the moment the next screen comes, so that the old one does not show it. */
+let onArrival: (() => void) | undefined;
+
+interface Way {
+  replace?: boolean;
+  /** For the sign-in page. The pages after it take it over. */
+  home?: Route;
+  change?(): void;
+}
+
+export function go(route: Route, { replace = false, home, change }: Way = {}) {
+  onArrival = change;
+  if (route !== here()) {
+    const now = step();
+    const next: Step = {
+      trail: [...(replace ? now.trail.slice(0, -1) : now.trail), route].slice(-50),
+      home: home ?? (screenOf(route) === screenOf(here()) ? now.home : ''),
+    };
+    if (replace) history.replaceState(next, '', `#/${route}`);
+    else history.pushState(next, '', `#/${route}`);
+  }
   listeners.forEach(tell => tell());
 }
+
+/** Goes back to the last step that `fits`, or to `home` when there was none. */
+function backTo(fits: (route: string) => boolean, home: Route, change?: () => void) {
+  if (leaving) return;
+  const { trail } = step();
+  const at = trail.slice(0, -1).findLastIndex(fits);
+  if (at < 0) return go(home, { replace: true, change });
+  onArrival = change;
+  leaving = true;
+  history.go(at - trail.length + 1);
+}
+
+/** Back to a screen that was open before, past everything since. */
+export const returnTo = (route: Route, change?: () => void) => backTo(step => step === route, route, change);
+
+/** The back arrow of a screen with steps of its own: out of all of them. */
+export const leaveScreen = (home: Route) => backTo(step => screenOf(step) !== screenOf(here()), home);
 
 /** Still on this screen, and not already on the way back. */
 export const isAt = (route: string) => !leaving && here() === route;
@@ -31,7 +73,7 @@ export const isAt = (route: string) => !leaving && here() === route;
 /** The back arrow: the screen before this one, or `home` when the app was opened right here. */
 export function back(home: Route) {
   if (leaving) return;
-  if (depth() === 0) return go(home, { replace: true });
+  if (step().trail.length === 1) return go(home, { replace: true });
   leaving = true;
   history.back();
 }
@@ -69,11 +111,16 @@ export function useRoute(): string {
     const change = () => {
       leaving = false;
       const next = here();
-      if (next === shown.current) return;
+      const arrived = onArrival;
+      onArrival = undefined;
+      if (next === shown.current) return arrived?.();
       const sameScreen = screenOf(next) === screenOf(shown.current);
       shown.current = next;
       changedAt = performance.now();
-      const swap = () => flushSync(() => setRoute(shown.current));
+      const swap = () => flushSync(() => {
+        arrived?.();
+        setRoute(shown.current);
+      });
       if (sameScreen || !document.startViewTransition || calm() || document.hidden) return swap();
       // Skipping a fade because another one starts is fine
       document.startViewTransition(swap).ready.catch(() => {});

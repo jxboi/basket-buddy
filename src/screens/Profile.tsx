@@ -1,32 +1,57 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press, type RefObject } from 'react';
-import { Dog } from '../art/Dog';
-import { DownIcon, PlusIcon, ReceiptIcon, ShopIcon } from '../art/Icons';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { Animal } from '../art/Animal';
+import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
 import { SHOPS, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, useGlide } from '../motion';
-import { back, go } from '../router';
-import { bringBack, getState, moreShops, seenArrivals, setPlaces, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { back, go, leaveScreen, returnTo } from '../router';
+import { bringBack, moreShops, seenArrivals, setPlaces, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
-import { BackArrow, Screen } from './Screen';
+import { LikedItems } from './LikedItems';
+import { Screen } from './Screen';
+import { Animals, DeleteAccount, MoreShops } from './Sheets';
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
 /** A new shop pops up once the shopper has seen the map without it. */
 const ARRIVE = 700;
+/** Two shakes. */
+const SHAKE = 650;
 
-/** `open` is what lies on top of the map. */
-export function Profile({ open }: { open?: 'menu' | 'shops' }) {
+/** What the profile has open. The map can be down, with the liked items in view, and shops can be removed. The others lie on top. */
+type Open = 'likes' | 'remove' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
+const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
+const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
+
+export function Profile({ open }: { open?: Open }) {
   const state = useApp();
   const [map, size] = useMapSize();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
+  const covered = ON_TOP.includes(open);
+  const likes = open === 'likes';
+
+  // The list of likes is made afresh each time it opens, and keeps its look while the map slides over it
+  const [openings, setOpenings] = useState(0);
+  const [wasLikes, setWasLikes] = useState(likes);
+  if (wasLikes !== likes) {
+    setWasLikes(likes);
+    if (likes) setOpenings(n => n + 1);
+  }
 
   const plus = useRef<HTMLButtonElement>(null);
+  const animal = useRef<HTMLButtonElement>(null);
+  const toLikes = useRef<HTMLButtonElement>(null);
+  const toShops = useRef<HTMLButtonElement>(null);
+  // The keyboard goes on from the button that opened it
   const wasOpen = useRef(open);
   useEffect(() => {
-    if (wasOpen.current && !open) plus.current!.focus({ preventScroll: true });
+    const was = wasOpen.current;
     wasOpen.current = open;
+    if (was === open) return;
+    const to = open === 'likes' ? toShops : open === 'remove' ? plus : open ? null : was === 'likes' ? toLikes : FROM_ANIMAL.includes(was) ? animal : plus;
+    to?.current?.focus({ preventScroll: true });
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -34,6 +59,15 @@ export function Profile({ open }: { open?: 'menu' | 'shops' }) {
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
   }, [open]);
+
+  const remove = (id: ShopId) => {
+    // Without a shop there is nothing left to remove
+    if (state.map.length === 1) back('profile');
+    setLanded(null);
+    update(s => takeOff(size ? keepPlaces(s, size) : s, id));
+    setNews(`${shop(id).name} is off the map. It is under More shops`);
+    plus.current?.focus({ preventScroll: true });
+  };
 
   const bring = (id: ShopId) => {
     if (!size) return;
@@ -53,57 +87,67 @@ export function Profile({ open }: { open?: 'menu' | 'shops' }) {
   };
 
   return (
-    <Screen name="profile" label="Your profile">
-      <header inert={open !== undefined}>
-        <BackArrow home="" />
-        <span className="portrait" role="img" aria-label="Your dog"><Dog /></span>
+    <Screen name={`profile${open ? ` with-${open}` : ''}`} label="Your profile">
+      <header inert={covered}>
+        <button type="button" className="icon-button" aria-label="Back" onClick={() => leaveScreen('')}><BackIcon /></button>
+        <button ref={animal} type="button" className="portrait" aria-label={`Your ${state.animal}. Animals and account`} aria-expanded={open === 'me'} onClick={() => go('profile/me')}>
+          <Animal id={state.animal} />
+        </button>
         <CoinTag coins={totalCoins(state)} />
       </header>
-      <ShopMap map={map} size={size} covered={open !== undefined} landed={landed} setLanded={setLanded} setNews={setNews} plus={plus} />
-      {open === 'menu' && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
-      <button
-        ref={plus} type="button" className={open === 'menu' ? 'glass plus open' : 'glass plus'} inert={open === 'shops'}
-        aria-label={open === 'menu' ? 'Close the menu' : 'Options'} aria-expanded={open === 'menu'}
-        onClick={() => (open ? back('profile') : go('profile/menu'))}
-      >
-        <PlusIcon />
-      </button>
+      <div className="layers" inert={covered}>
+        <section className="likes" aria-labelledby="likes-title">
+          <h2 id="likes-title">{likes ? 'Items I like' : <button ref={toLikes} type="button" aria-expanded={false} onClick={() => go('profile/likes')}>Items I like</button>}</h2>
+          <div className="behind" inert={!likes}><LikedItems key={openings} /></div>
+        </section>
+        <section ref={map} className="map" aria-labelledby="shops-title">
+          <div inert={likes}>
+            {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
+          </div>
+          <h1 id="shops-title">{likes ? <button ref={toShops} type="button" aria-expanded={false} onClick={() => back('profile')}>Shops I visited</button> : 'Shops I visited'}</h1>
+        </section>
+      </div>
+      {(open === 'menu' || open === 'me') && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
+      {!likes && (
+        <button
+          ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${open === 'remove' ? ' done' : ''}`} inert={covered && open !== 'menu'}
+          aria-label={open === 'menu' ? 'Close the menu' : open === 'remove' ? 'Done' : 'Options'} aria-expanded={open === 'remove' ? undefined : open === 'menu'}
+          onClick={() => (open ? back('profile') : go('profile/menu'))}
+        >
+          <PlusIcon />
+          <span aria-hidden="true">Done</span>
+        </button>
+      )}
+      {/* What a menu leads to takes its place, so that the way back leads to the map */}
       {open === 'menu' && (
-        // Both take the place of the menu, so that the way back leads to the map
         <div className="glass menu" role="group" aria-label="Options">
           <button type="button" onClick={() => go('camera', { replace: true })}><ReceiptIcon />Snap a receipt</button>
           {moreShops(state).length > 0 && (
             <button type="button" onClick={() => go('profile/shops', { replace: true })}><ShopIcon />More shops</button>
           )}
+          {state.map.length > 0 && (
+            <button type="button" onClick={() => go('profile/remove', { replace: true })}><ShopIcon minus />Remove a shop</button>
+          )}
+        </div>
+      )}
+      {open === 'me' && (
+        <div className="glass menu mine" role="group" aria-label="You">
+          <button type="button" onClick={() => go('profile/animals', { replace: true })}><PawIcon />Pick your animal</button>
+          {state.signedIn ? (
+            <>
+              <button type="button" onClick={() => returnTo('', () => update(signOut))}><SignOutIcon />Sign out</button>
+              <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
+            </>
+          ) : (
+            <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
+          )}
         </div>
       )}
       {open === 'shops' && <MoreShops onPick={bring} />}
+      {open === 'animals' && <Animals />}
+      {open === 'delete' && <DeleteAccount />}
       <p className="spoken" role="status">{news}</p>
     </Screen>
-  );
-}
-
-/** Every visited shop that is not on the map. */
-function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
-  // As it was when it opened, so that a picked shop does not leave a hole while the sheet closes
-  const [shops] = useState(() => moreShops(getState()));
-  const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => sheet.current!.focus({ preventScroll: true }), []);
-  return (
-    <>
-      <button type="button" className="cover dim" tabIndex={-1} aria-label="Close" onClick={() => back('profile')} />
-      <div ref={sheet} className="more-shops" role="dialog" aria-modal="true" aria-label="More shops" tabIndex={-1}>
-        <button type="button" className="close" aria-label="More shops. Close" onClick={() => back('profile')}>More shops<DownIcon /></button>
-        <div className="grid">
-          {shops.map(({ id, name, colour }) => (
-            <button key={id} type="button" aria-label={`${name}. Put it back on the map`} onClick={() => onPick(id)}>
-              <MapShop colour={colour} wall="#FFFFFF" />
-              <span>{name}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    </>
   );
 }
 
@@ -134,29 +178,35 @@ const keepPlaces = (s: State, size: Size) => setPlaces(s, sharesOf(spotsFor(s.ma
 const at = ({ x, y }: Place) => ({ '--x': x.toFixed(2), '--y': y.toFixed(2) }) as CSSProperties;
 
 interface MapProps {
-  map: RefObject<HTMLElement | null>;
-  size: (Size & { unit: number }) | null;
-  covered: boolean;
+  size: Size & { unit: number };
+  /** Each shop has a minus. */
+  removing: boolean;
+  onRemove(id: ShopId): void;
   landed: ShopId | null;
   setLanded(id: ShopId | null): void;
   setNews(text: string): void;
-  plus: RefObject<HTMLButtonElement | null>;
 }
 
-function ShopMap({ map, size, ...props }: MapProps) {
-  return (
-    <section ref={map} className="map" aria-labelledby="shops-title" inert={props.covered}>
-      {size && <Shops size={size} {...props} />}
-      <h1 id="shops-title">Shops I visited</h1>
-    </section>
-  );
-}
+/** Up and down again, also when it is tapped in the middle of a hop. */
+const hop = (el: Element) =>
+  calm() || el.querySelector('.lift')!.animate({ transform: ['none', 'translateY(-14px)', 'none', 'translateY(-5px)', 'none'], offset: [0, 0.35, 0.65, 0.82, 1] }, { duration: 600, easing: 'ease-out' });
 
-function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' | 'size' | 'covered'> & { size: Size & { unit: number } }) {
+function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProps) {
   const state = useApp();
   const drag = useDrag();
   const [held, setHeld] = useState<{ id: ShopId; place: Place } | null>(null);
   const [greeted, setGreeted] = useState(false);
+  const [shaking, setShaking] = useState(false);
+  useEffect(() => {
+    if (!removing) return;
+    setGreeted(true);
+    setShaking(true);
+    const timer = setTimeout(() => setShaking(false), SHAKE);
+    return () => {
+      clearTimeout(timer);
+      setShaking(false);
+    };
+  }, [removing]);
 
   // With reduced motion a new shop is simply there
   const { arrived } = state;
@@ -178,12 +228,10 @@ function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' 
 
   const others = (id: ShopId) => state.map.filter(other => other !== id).map(other => placed[other]!);
 
-  const tapShop = (id: ShopId) => {
+  const tapShop = (el: Element) => {
     setGreeted(true);
     setLanded(null);
-    update(s => takeOff(keepPlaces(s, size), id));
-    setNews(`${shop(id).name} is off the map. It is under More shops`);
-    plus.current?.focus({ preventScroll: true });
+    hop(el);
   };
 
   const dropShop = (id: ShopId, place: Place) => {
@@ -193,6 +241,7 @@ function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' 
 
   const grab = (id: ShopId) => (e: Press<HTMLElement>) => {
     const from = placed[id]!;
+    const el = e.currentTarget;
     let place = from;
     drag.start(e, {
       onMove(dx, dy) {
@@ -201,7 +250,7 @@ function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' 
         setLanded(null);
         setHeld({ id, place });
       },
-      onTap: () => tapShop(id),
+      onTap: () => tapShop(el),
       onEnd(tap) {
         setHeld(null);
         if (!tap) dropShop(id, settle(place, others(id), size) ?? from);
@@ -221,29 +270,27 @@ function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' 
     <>
       <svg className="ground" aria-hidden="true" viewBox={`0 0 ${size.w} ${size.h}`} fill="none">
         <path className="road" d={roadPath(path)} stroke="#F6E2B0" strokeWidth="38" strokeLinejoin="round" />
-        <g fill="#7CCB9B" transform={`translate(${size.w - 52} ${size.h * 0.9 - 71})`}>
-          <circle r="20" />
-          <circle cx="-22" cy="12" r="14" />
-          <circle cx="18" cy="16" r="12" />
-        </g>
       </svg>
-      <p id="shop-help" hidden>Press to take the shop off the map. Arrow keys move it.</p>
+      <p id="shop-help" hidden>Arrow keys move it.</p>
       {SHOPS.map(({ id, name, colour }, i) => {
         // A shop that is not on the map waits out of sight in the plus button. It shrinks into it, and comes out of it again.
         const spot = spots[id];
         const isHeld = held?.id === id;
-        const mood = !spot ? 'away' : isHeld ? 'held' : landed === id ? 'landed' : greeted || landed ? '' : 'hello';
+        const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed ? '' : 'hello';
         return (
           <button
             key={id} type="button" className={`shop ${mood}`} aria-describedby="shop-help"
             style={{ ...at(spot ?? plusSpot(size)), '--wait': `${0.3 + i * 0.12}s` } as CSSProperties}
-            onPointerDown={spot && grab(id)} onClick={() => spot && !drag.isEcho() && tapShop(id)} onKeyDown={spot && pressKey(id)}
+            onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(e.currentTarget)} onKeyDown={spot && pressKey(id)}
           >
-            <MapShop colour={colour} held={isHeld} />
+            <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} />
             <span>{name}</span>
           </button>
         );
       })}
+      {removing && SHOPS.map(({ id, name }) => spots[id] && held?.id !== id && (
+        <button key={id} type="button" className="minus" style={at(spots[id])} aria-label={`Remove ${name}`} onClick={() => onRemove(id)} />
+      ))}
       {!state.receipts.length && (
         <button type="button" className="shop first" style={at(fromShare(SLOTS[0], size))} aria-label="Your first shop will stand here. Snap a receipt" onClick={() => go('camera')}>
           <ShopOutline />

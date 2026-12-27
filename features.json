@@ -635,7 +635,7 @@
     "checks": [
       "Finish the FairPrice receipt, then take Giant off the map: it still opens with five items and −$1.95",
       "Send it again with Giant off the map: the one on the line still opens with −$1.95, and there is no second one",
-      "The Don Don Donki receipt keeps the answer about the milk, and its old price still says \"seen 3 Nov\"",
+      "The Don Don Donki receipt keeps the answer about the milk, and its old price still says \"on 3 Nov\"",
       "After a reload every receipt opens with the same result",
       "Coins and receipts saved by the version before this one are still there, and those receipts open"
     ],

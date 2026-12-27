@@ -20,6 +20,11 @@ export const SHOPS: readonly Shop[] = [
 
 export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id)!;
 
+/** The animals a shopper can be, with what they cost in coins. Everybody has the dog. */
+export const ANIMALS = { dog: 0, cat: 60, rabbit: 90, otter: 120, panda: 200, penguin: 300 };
+export type AnimalId = keyof typeof ANIMALS;
+export const ANIMAL_IDS = Object.keys(ANIMALS) as AnimalId[];
+
 type Prices = Partial<Record<ShopId, number>>;
 
 /** A price nobody has seen for a while, with the day it was last seen, YYYY-MM-DD. */
