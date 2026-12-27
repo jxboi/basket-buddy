@@ -4,7 +4,9 @@ Newest first. One line each: date, choice, reason.
 
 - 2026-12-27: Claude chose: a first map that nobody rearranged spreads over the taller map, also for someone who used the version before. If even one shop was moved, every shop stays where it was, because that map is the shopper's own.
 - 2026-12-27: Claude chose: the list also slides out for a repeat, because it is the answer to a new photo, and after a changed answer about an unclear item, because it is a new list. It never does after a reload or on the way back.
-- 2026-12-27: Claude chose: a long name on the profile shrinks to two thirds at most, and then ends in "…". Smaller would be hard to read.
+- 2026-12-27: The first screen says "I'll find where it's cheaper" with "Show me your last receipt", and the basket holds a receipt. The owner found that "Eggs are $7.50 today" did not tell what the app is about. The tips stay, one poke away. It does not say "snap", because the button right below does.
+- 2026-12-27: In the coin jar "120 coins" is in line with the back arrow, as on an opened receipt. The owner found the space above it not necessary. The line moves up with it and the jar is a quarter bigger, so the space is not just moved further down.
+- 2026-12-27: No greeting on the profile. The owner found "Hi, Mei!" not needed and cluttered. The app shows no name anywhere now, so it never has to ask for one. "Hi there!" goes too.
 - 2026-12-27: The top of the profile is one row, with the coin tag at the right, and the map gets the space. The owner found the row with only the back arrow too empty, and picked this from two versions. The tag is at the top right here, on the list and on the best pick screen.
 - 2026-12-27: The coin tag is at the top right on the list and on the best pick screen. The owner moved it on the list; the best pick screen follows, so it has one place after a receipt.
 - 2026-12-27: No savings screen. Loading leads straight to the list of items, with no headline and no back arrow. The owner found the screen redundant: "All together" says the same. This replaces the one-number screen chosen earlier the same day, which was never built.

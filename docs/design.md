@@ -19,7 +19,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 
 | Screen | Picture | Its one job |
 |---|---|---|
-| Opening | `1-open.png` | Give a price tip straight away |
+| Opening | `1-open.png` | Say what the app does for you |
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
@@ -68,17 +68,17 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 
 Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
-- **Opening tips:** "Psst! Eggs are $7.50 today" with "At Giant. Poke me for more", "Rice is $2 off its usual" with "$12.90 at Sheng Siong", "Skip milk at FairPrice" with "It is $1 less at Sheng Siong".
+- **Opening:** "I'll find where it's cheaper" with "Show me your last receipt", and a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $7.50 today" with "At Giant. Poke me for more", "Rice is $2 off its usual" with "$12.90 at Sheng Siong", "Skip milk at FairPrice" with "It is $1 less at Sheng Siong".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "seen 3 Nov". Button: "Done".
-- **Profile:** "Hi, Mei!", the coin tag with 120, "Shops I visited". Without a name: "Hi there!". Menu: "Snap a receipt", "More shops".
+- **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops".
 - **A shop never visited:** "New to you", on a small tag by its name.
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
-- **Coin jar:** "120 coins". While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
+- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. While a receipt is picked: "+19 coins" with "Giant, 17 Dec". Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
 
 ## When the app is unsure
@@ -117,6 +117,9 @@ The owner rejected these. Bring one back only if the owner asks.
 - "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- A price tip as the first message: it did not say what the app is about. The tips come after a poke.
+- "120 coins" on a row of its own under the back arrow in the coin jar: empty space for nothing.
+- "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.
 - The back arrow on a row of its own on the profile, with "120 coins" under the name: too much empty space, and less room for the map.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
 - The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.

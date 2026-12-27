@@ -6,7 +6,6 @@ Things only the owner can settle. None of them stops the first slice.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.
 - **Is this picture right for an earlier receipt with nothing cheaper?** There was no approved one: [opened-best-pick.png](pictures/opened-best-pick.png). The app uses it until you say otherwise.
 - **Is it right that an opened receipt keeps that day's prices?** Recommended: yes, with its day at the top. The app works this way until you say otherwise.
-- Should the app ever ask a shopper's name, and when? Recommended: only later, on the profile, and never before the first result. Until then it says "Hi there!".
 - Which shops should be compared for someone new? Recommended: all of them, so the first receipt gets a full answer. The app works this way until you say otherwise.
 - **Is it right that "New to you" waits until there are receipts from two shops?** Recommended: yes. After one receipt every other shop would have the tag, also ones the shopper knows well.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.

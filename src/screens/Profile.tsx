@@ -18,8 +18,6 @@ const ARRIVE = 700;
 /** `open` is what lies on top of the map. */
 export function Profile({ open }: { open?: 'menu' | 'shops' }) {
   const state = useApp();
-  const hello = state.name ? `Hi, ${state.name}!` : 'Hi there!';
-  const title = useFit(hello);
   const [map, size] = useMapSize();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
@@ -59,7 +57,6 @@ export function Profile({ open }: { open?: 'menu' | 'shops' }) {
       <header inert={open !== undefined}>
         <BackArrow home="" />
         <span className="portrait" role="img" aria-label="Your dog"><Dog /></span>
-        <h1 ref={title}>{hello}</h1>
         <CoinTag coins={totalCoins(state)} />
       </header>
       <ShopMap map={map} size={size} covered={open !== undefined} landed={landed} setLanded={setLanded} setNews={setNews} plus={plus} />
@@ -110,26 +107,6 @@ function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
   );
 }
 
-/** Makes a line that is too long smaller, down to two thirds. If that is not enough, it ends in "…". */
-function useFit(text: string) {
-  const line = useRef<HTMLHeadingElement>(null);
-  useLayoutEffect(() => {
-    const el = line.current!;
-    const fit = () => {
-      el.style.setProperty('--fit', '1');
-      // A little less than what fits, because these are whole pixels
-      const share = (el.clientWidth - 1) / el.scrollWidth;
-      if (el.scrollWidth > el.clientWidth) el.style.setProperty('--fit', String(Math.max(0.66, share)));
-    };
-    fit();
-    const watch = new ResizeObserver(fit);
-    watch.observe(el);
-    document.fonts.ready.then(fit);
-    return () => watch.disconnect();
-  }, [text]);
-  return line;
-}
-
 /** Size of the map in design pixels, and how big one of those is on this phone. Null until it is measured, before anything is painted. */
 function useMapSize() {
   const map = useRef<HTMLElement>(null);
@@ -170,7 +147,7 @@ function ShopMap({ map, size, ...props }: MapProps) {
   return (
     <section ref={map} className="map" aria-labelledby="shops-title" inert={props.covered}>
       {size && <Shops size={size} {...props} />}
-      <h2 id="shops-title">Shops I visited</h2>
+      <h1 id="shops-title">Shops I visited</h1>
     </section>
   );
 }

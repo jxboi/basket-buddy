@@ -41,8 +41,6 @@ export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
 
 export interface State {
-  /** Who to greet, or null for a new shopper. */
-  name: string | null;
   /** Newest first. The coins in the jar are always the sum of these. */
   receipts: Earned[];
   /** The shops on the map, five at most. The one that came last is at the end. */
@@ -87,7 +85,6 @@ const SAMPLES: readonly Earned[] = [
 ];
 
 export const firstState = (): State => ({
-  name: 'Mei',
   receipts: [...SAMPLES],
   map: ['fairprice', 'shengsiong', 'giant', 'coldstorage'],
   off: [],
@@ -99,7 +96,7 @@ export const firstState = (): State => ({
 });
 
 /** Before the first receipt. */
-export const newShopper = (): State => ({ ...firstState(), name: null, receipts: [], map: [], places: {} });
+export const newShopper = (): State => ({ ...firstState(), receipts: [], map: [], places: {} });
 
 export const totalCoins = (state: State) => state.receipts.reduce((sum, r) => sum + r.coins, 0);
 
@@ -248,8 +245,9 @@ const near = (a: any, b: Place) => isPlace(a) && Math.hypot(a.x - b.x, a.y - b.y
 
 /** Brings what earlier versions kept up to date, in place. */
 function upgrade(s: any) {
-  // The first ones had only Mei, the FairPrice receipt, no questions and no bad photos
-  if (s.name === undefined) s.name = 'Mei';
+  // Earlier ones had a name to greet
+  delete s.name;
+  // The first ones had only the FairPrice receipt, no questions and no bad photos
   s.inView ??= 'fairprice';
   s.nextPhoto ??= 'clear';
   if (s.trip) {
@@ -290,7 +288,6 @@ export function parse(text: string | null): State {
     if (s) upgrade(s);
     const ok =
       s &&
-      (s.name === null || typeof s.name === 'string') &&
       Array.isArray(s.receipts) && s.receipts.every(isEarned) &&
       isShopList(s.map) && s.map.length <= MOST && isShopList(s.off) && !s.off.some((id: ShopId) => s.map.includes(id)) && isShopList(s.arrived) &&
       s.places && Object.entries(s.places).every(([id, place]) => isShop(id) && isPlace(place)) &&

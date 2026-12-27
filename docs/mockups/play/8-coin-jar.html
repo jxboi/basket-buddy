@@ -29,12 +29,14 @@ a{color:#4A1030}a:hover{color:#2A0519}
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; background: #FFC2D4; color: #4A1030; font-family: 'Fredoka', sans-serif; overflow: hidden">
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #FF9DB9"></div>
-<div aria-live="polite" style="position: absolute; left: 22px; right: 22px; top: 88px; text-align: center"><h1 style="margin: 0; font-size: 50px; line-height: 1; font-weight: 700">{{ big }}</h1><div style="margin-top: 10px; font-size: 21px; line-height: 1.2; font-weight: 500">{{ small }}</div></div>
+<div aria-live="polite" style="position: absolute; left: 76px; right: 76px; top: 42px; text-align: center"><h1 style="margin: 0; font-size: 34px; line-height: 48px; font-weight: 700; white-space: nowrap">{{ big }}</h1><div style="margin-top: -4px; font-size: 18px; line-height: 1.2; font-weight: 500">{{ small }}</div></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform: translateY(26px) scale(1.25); transform-origin: 195px 697px; pointer-events: none">
 <div aria-hidden="true" style="position: absolute; left: 90px; top: 686px; width: 210px; height: 20px; border-radius: 50%; background: #4A1030; opacity: .15"></div>
 <svg aria-hidden="true" width="264" height="308" viewBox="0 0 240 280" fill="none" style="position: absolute; left: 63px; top: 402px; overflow: visible"><rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2"></rect><rect x="20" y="54" width="200" height="214" rx="54" fill="#FFFFFF"></rect></svg>
 <div aria-hidden="true" style="position: absolute; left: 63px; top: 402px"><sc-for list="{{ coins }}" as="c" hint-placeholder-count="0"><div class="coin" style="width: {{ c.d }}; height: {{ c.d }}; transform: {{ c.t }}"></div></sc-for></div>
 <svg aria-hidden="true" width="264" height="308" viewBox="0 0 240 280" fill="none" style="position: absolute; left: 63px; top: 402px; overflow: visible"><ellipse cx="90" cy="98" rx="8.500" ry="11.500" fill="#4A1030"></ellipse><ellipse cx="150" cy="98" rx="8.500" ry="11.500" fill="#4A1030"></ellipse><circle cx="92.500" cy="93.500" r="3.300" fill="#FFFFFF"></circle><circle cx="152.500" cy="93.500" r="3.300" fill="#FFFFFF"></circle><path d="M107 111Q120 134 133 111Z" fill="#4A1030" opacity="{{ smile }}"></path><ellipse cx="120" cy="117" rx="9" ry="10" fill="#4A1030" opacity="{{ wow }}"></ellipse></svg>
-<div class="line" onPointerDown="{{ pull }}" style="position: absolute; left: 0; top: 186px; width: 390px; height: 160px; overflow-x: auto; overflow-y: hidden; cursor: grab">
+</div>
+<div class="line" onPointerDown="{{ pull }}" style="position: absolute; left: 0; top: 112px; width: 390px; height: 160px; overflow-x: auto; overflow-y: hidden; cursor: grab">
 <div style="position: relative; width: {{ wide }}; height: 160px; overflow: hidden">
 <svg aria-hidden="true" width="{{ wideN }}" height="60" fill="none" style="position: absolute; left: 0; top: 0"><path d="{{ rope }}" stroke="#4A1030" stroke-width="3" stroke-linecap="round"></path></svg>
 <sc-for list="{{ slips }}" as="s" hint-placeholder-count="4">

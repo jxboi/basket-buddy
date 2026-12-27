@@ -74,12 +74,12 @@ describe('savings', () => {
   });
 
   it('never gives a tip about a shop that was taken off', () => {
-    const said = (...off: ShopId[]) => tipsFor(off).map(t => t.grocery + (t.names.length ? '' : ' anywhere')).join();
+    const said = (...off: ShopId[]) => tipsFor(off).map(t => t.grocery).join();
     expect(said()).toBe('eggs,rice,milk');
     expect(said('giant')).toBe('rice,milk');
     expect(said('fairprice')).toBe('eggs,rice');
     expect(said('giant', 'shengsiong')).toBe('apples');
-    expect(said('giant', 'shengsiong', 'fairprice')).toBe('eggs anywhere');
+    expect(said('giant', 'shengsiong', 'fairprice')).toBe('');
   });
 });
 
@@ -205,10 +205,10 @@ describe('state', () => {
   });
 
   it('keeps the coins of someone who used the first version', () => {
-    const { name, inView, nextPhoto, trip, ...old } = before(send(firstState(), 'fairprice'), ['coldstorage', 'donki']);
+    const { inView, nextPhoto, trip, ...old } = before(send(firstState(), 'fairprice'), ['coldstorage', 'donki']);
     const { receipt, sure, seen, ...oldTrip } = trip!;
     const read = parse(JSON.stringify({ ...old, receipts: old.receipts.map(({ receipt, ...r }) => r), trip: oldTrip }));
-    expect(read).toMatchObject({ name, inView, nextPhoto, trip: { ...trip, seen: true } });
+    expect(read).toMatchObject({ inView, nextPhoto, trip: { ...trip, seen: true } });
     expect(repeated(snap(read, now))).toMatchObject({ coins: 23 });
   });
 

@@ -1,6 +1,6 @@
 # First slice
 
-Opening tip → snap → loading → items → back to the opening screen, plus the profile and the coin jar. The goal is one receipt that works from start to finish on a phone, on sample data.
+Opening → snap → loading → items → back to the opening screen, plus the profile and the coin jar. The goal is one receipt that works from start to finish on a phone, on sample data.
 
 ## In scope
 
@@ -15,7 +15,7 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 
 ## Behaviour
 
-- **Opening:** the first tip shows at once. Poking the basket swaps the grocery and the tip, in order, and goes round again after the third. A tip that names a shop the shopper took off is skipped, see [shops-i-visited.md](shops-i-visited.md).
+- **Opening:** the basket says what the app does, and holds a receipt. It says this every time the screen opens. Poking the basket brings the first tip with its grocery, then the next, and goes round again after the third. A tip that names a shop the shopper took off is skipped, see [shops-i-visited.md](shops-i-visited.md).
 - **Camera:** a picture of the sample receipt stands in for the camera view, so no permission is asked for. The round button takes the photo. The cross goes back.
 - **Loading:** ends as soon as the answer is ready, but always stays for about 2 seconds so that the receipt gets its walk. On sample data that is 2 seconds every time. A tap skips it. It leads straight to the list of items. There is no savings screen, and wherever these docs say "the savings" after a receipt, that is the list with its total.
 - **Coins:** they have no screen of their own. The list has the coin tag from the opening screen, but at the top right. Once the list stands still, its number rolls from 120 to 143. "Done" works from the first moment. It rolls only when coins were really added: after a reload, or on the way back, it stands at the new number. 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward.

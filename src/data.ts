@@ -134,15 +134,14 @@ const TIPS: readonly Tip[] = [
   { grocery: 'milk', say: 'Skip milk at FairPrice', sub: 'It is $1 less at Sheng Siong', names: ['fairprice', 'shengsiong'] },
 ];
 
-/** For when none of those is left. The last one names no shop. */
+/** For when none of those is left. */
 const SPARE_TIPS: readonly Tip[] = [
   { grocery: 'apples', say: 'Apples are $3.95 today', sub: 'At FairPrice', names: ['fairprice'] },
-  { grocery: 'eggs', say: 'Got a receipt?', sub: "I'll look for a better price", names: [] },
 ];
 
-/** The tips to go round, without the shops the shopper took off the map. There is always one. */
+/** The tips to go round, without the shops the shopper took off the map. There may be none. */
 export function tipsFor(off: readonly ShopId[]): readonly Tip[] {
   const useful = (tip: Tip) => !tip.names.some(id => off.includes(id));
   const tips = TIPS.filter(useful);
-  return tips.length ? tips : [SPARE_TIPS.find(useful)!];
+  return tips.length ? tips : SPARE_TIPS.filter(useful);
 }

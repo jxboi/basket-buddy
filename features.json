@@ -26,25 +26,26 @@
   {
     "id": "tip-now",
     "screen": "opening",
-    "description": "The opening screen gives a price tip straight away",
+    "description": "The opening screen says what the app does",
     "checks": [
-      "On first load, with no input, it shows \"Psst! Eggs are $7.50 today\" and \"At Giant. Poke me for more\" with an egg in the basket",
+      "On first load, with no input, it looks like `1-open.png`: \"I'll find where it's cheaper\" and \"Show me your last receipt\", with a receipt in the basket",
       "Nothing asks for a permission, a sign-up or a photo",
       "\"Snap my receipt\" is in view at 390×844 and at 320×568",
       "The gaps above and below the speech bubble are equal"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "poke",
     "screen": "opening",
-    "description": "Poking the basket brings the next tip",
+    "description": "Poking the basket brings a price tip",
     "checks": [
-      "A tap swaps the egg for rice and the words for the rice tip",
-      "A second tap brings milk, and a third brings the egg back",
+      "The first poke swaps the receipt for an egg and the words for \"Psst! Eggs are $7.50 today\" and \"At Giant. Poke me for more\"",
+      "The next pokes bring rice, milk and then the egg again",
+      "Opening the screen again starts with the receipt",
       "Tapping quickly never shows a tip with the wrong grocery"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "opening-corners",
@@ -124,12 +125,12 @@
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "It looks like `7-profile.png`: the back arrow, the dog, \"Hi, Mei!\" and the coin tag with 120 are in one row, and the map starts right under it",
+      "It looks like `7-profile.png`: the back arrow, the dog and the coin tag with 120 are in one row, and the map starts right under it. There is no greeting and no name",
       "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
       "No dog on the map, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
       "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
-      "At 320 px the row still fits with \"Hi, Mei!\" and with \"Hi there!\", nothing touches, and the arrow and the tag are at least 44 px high. A long name such as \"Bartholomew\" never runs into the tag"
+      "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Shops I visited\" is the heading of the page for a screen reader"
     ],
     "status": "failing"
   },
@@ -194,8 +195,8 @@
       "With Giant taken off the map: \"All together\" −$4.20, 51.95 → 47.75, with three items",
       "With Sheng Siong taken off: −$2.20, 51.95 → 49.75, with two items",
       "Bringing them both back brings back −$6.40",
-      "With Giant taken off, the opening screen never says that eggs are $7.50 at Giant, and pokes go round the other two tips",
-      "With Sheng Siong and Giant taken off, the tip is \"Apples are $3.95 today\" with \"At FairPrice\" and apples in the basket. With FairPrice off as well it is \"Got a receipt?\" with \"I'll look for a better price\"",
+      "With Giant taken off, no poke ever says that eggs are $7.50 at Giant, and pokes go round the other two tips",
+      "With Sheng Siong and Giant taken off, the tip after a poke is \"Apples are $3.95 today\" with \"At FairPrice\" and apples in the basket. With FairPrice off as well there is no tip, and the first words stay",
       "A shop that made room for a new one is still compared, and one the shopper took off is not. A unit test shows both"
     ],
     "status": "failing"
@@ -232,12 +233,14 @@
     "screen": "coin-jar",
     "description": "Receipts hang on a line that swipes",
     "checks": [
+      "The page looks like `8-coin-jar.png`: \"120 coins\" is in the middle of the row with the back arrow, the line hangs right under it, and the big jar fills the rest",
       "On first load eight receipts hang newest first, and their coins add up to 120",
       "A finger swipe moves the line, a mouse can drag it, and the last receipt can be reached",
       "A receipt is cut off at the right edge, so it is clear there is more",
-      "Swiping never picks a receipt"
+      "Swiping never picks a receipt",
+      "At 320×568 \"120 coins\" and \"+19 coins\" with \"Giant, 17 Dec\" touch neither the arrow nor the receipts, and leaping coins do not cover them"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "done",
@@ -419,13 +422,13 @@
   {
     "id": "new-start",
     "screen": "opening",
-    "description": "A new shopper gets a tip before anything else",
+    "description": "A new shopper sees what the app does before anything else",
     "checks": [
-      "\"Start as a new shopper\" in the test control goes to the opening screen with the egg tip, an empty little jar and 0",
-      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket still brings the next tip",
-      "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and \"Hi, Mei!\""
+      "\"Start as a new shopper\" in the test control goes to the opening screen with \"I'll find where it's cheaper\", an empty little jar and 0",
+      "Nothing asks for a name, a sign-up, a permission or a choice of shops, and poking the basket brings a tip",
+      "A reload keeps the new shopper, and \"Start over\" brings back 120 coins, eight receipts and four shops on the map"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "empty-jar",
@@ -437,14 +440,14 @@
       "The outline has a spoken label, is at least 44 px and works with the keyboard",
       "With the usual eight receipts there is no outline and no bare peg"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "new-profile",
     "screen": "profile",
-    "description": "The profile greets a shopper whose name it does not know",
+    "description": "The profile of a new shopper has an empty map",
     "checks": [
-      "It says \"Hi there!\", and the coin tag shows an empty little jar and 0",
+      "The coin tag shows an empty little jar and 0, and there is no greeting",
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
       "\"More shops\" is not in the menu"
@@ -489,7 +492,7 @@
       "Tapping a receipt that is cut off slides it fully into view",
       "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "every-receipt",
