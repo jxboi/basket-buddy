@@ -1,6 +1,7 @@
 import { useEffect, useRef, type PointerEvent as Press } from 'react';
 
-const TAP = 6;
+/** Moving less than this is a tap. */
+export const TAP = 6;
 
 interface Drag {
   onMove(dx: number, dy: number): void;
@@ -14,8 +15,9 @@ interface Drag {
  * Follows one finger or the mouse from the first pixel until it lets go, even
  * outside the element. `isEcho` tells a click handler to ignore a click that
  * browsers send after a drag, or after a tap that `onTap` already answered.
+ * `tap` is how far a finger may move in a tap.
  */
-export function useDrag() {
+export function useDrag(tap = TAP) {
   const stop = useRef<(() => void) | null>(null);
   const dragged = useRef(false);
   const tapped = useRef(-Infinity);
@@ -29,7 +31,7 @@ export function useDrag() {
       if (ev.pointerId !== pointerId) return;
       const dx = ev.clientX - clientX;
       const dy = ev.clientY - clientY;
-      if (!dragged.current && Math.hypot(dx, dy) >= TAP) {
+      if (!dragged.current && Math.hypot(dx, dy) >= tap) {
         dragged.current = true;
         // Only now: capturing on press would send a plain click to this element instead of what is inside it
         currentTarget.setPointerCapture(pointerId);

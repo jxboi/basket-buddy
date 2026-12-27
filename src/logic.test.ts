@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CoinPile, COIN, JAR } from './coinPhysics';
+import { CoinPile, COIN, JAR, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
 import {
-  answer, bringBack, earn, earned, firstState, moreShops, newShopper, parse, putInView, repeated, seen, setPlaces, shortDate, SLOTS, snap, takeOff, totalCoins,
-  tripReceipt, tripResult, type State,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, newShopper, parse, putInView, repeated, seen, setPlaces,
+  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
 const ALL = SHOPS.map(s => s.id);
@@ -223,7 +223,7 @@ describe('state', () => {
 
   /** What the version before the map of visited shops kept. */
   const before = (state: State, asleep: ShopId[]) => {
-    const { map, off, arrived, receipts, places, ...kept } = state;
+    const { map, off, arrived, receipts, places, likes, animals, animal, spent, signedIn, asked, account, ...kept } = state;
     return {
       ...kept, dog: 'fairprice', places: { ...places, donki: SLOTS[4] },
       awake: Object.fromEntries(ALL.filter(id => id !== 'ustars').map(id => [id, !asleep.includes(id)])),
@@ -272,20 +272,92 @@ describe('state', () => {
     expect(read.receipts.map(r => savingOf(r.result))).toEqual([200, ...firstState().receipts.map(r => savingOf(r.result))]);
   });
 
+  const milk: Like = { id: 'milk', shop: 'shengsiong', price: 670 };
+  const eggs: Like = { id: 'eggs', shop: 'giant', price: 850 };
+
+  it('keeps one like for a product at a shop, newest first', () => {
+    const both = toggleLike(toggleLike(firstState(), milk), eggs);
+    expect(both.likes).toEqual([eggs, milk]);
+    expect(isLiked(both, { ...eggs, shop: 'ustars' })).toBe(false);
+    expect(toggleLike(both, { ...milk, price: 1 }).likes).toEqual([eggs]);
+    // On the list it can be taken back, and then has its old place again
+    const without = toggleListed(both, both.likes, eggs);
+    expect(without.likes).toEqual([milk]);
+    expect(toggleListed(without, both.likes, eggs).likes).toEqual([eggs, milk]);
+  });
+
+  it('takes coins for an animal once, and only when there are enough', () => {
+    const cat = unlock(firstState(), 'cat');
+    expect([totalCoins(cat), cat.animal, cat.receipts.length]).toEqual([60, 'cat', 8]);
+    expect(unlock(cat, 'cat')).toBe(cat);
+    expect(unlock(cat, 'rabbit')).toBe(cat);
+    expect(chooseAnimal(cat, 'panda')).toBe(cat);
+    expect(chooseAnimal(cat, 'dog')).toMatchObject({ animal: 'dog', animals: ['cat'] });
+    expect(totalCoins(send(cat, 'fairprice'))).toBe(83);
+  });
+
+  it('offers to sign in once, after the first receipt', () => {
+    expect([shouldAsk(newShopper()), shouldAsk(send(firstState(), 'fairprice'))]).toEqual([false, false]);
+    const first = send(newShopper(), 'fairprice');
+    expect(shouldAsk(first)).toBe(true);
+    expect(shouldAsk(send(askOnce(first), 'giant'))).toBe(false);
+  });
+
+  it('starts again after signing out, and brings everything back', () => {
+    const mine = takeOff(toggleLike(unlock(send(firstState(), 'fairprice'), 'cat'), milk), 'giant');
+    const out = signOut(mine);
+    expect(out).toEqual({ ...newShopper(), account: expect.anything() });
+    expect(signIn(out)).toEqual({ ...mine, trip: null });
+    expect(parse(JSON.stringify(out))).toEqual(out);
+    expect(signIn(deleteAccount())).toEqual({ ...newShopper(), signedIn: true, asked: true });
+  });
+
+  it('keeps both when the phone has new receipts by then, and counts each receipt once', () => {
+    const mine = takeOff(send(firstState(), 'fairprice'), 'giant');
+    let phone = send(send(send(signOut(mine), 'fairprice'), 'giant'), 'donki');
+    phone = takeOff(toggleLike(phone, milk), 'fairprice');
+    const both = signIn(phone);
+    expect(both.receipts.map(r => r.receipt ?? 'sample').slice(0, 4)).toEqual(['donki', 'giant', 'fairprice', 'sample']);
+    expect(totalCoins(both)).toBe(143 + 47 + 15);
+    expect([both.map, both.off, both.arrived]).toEqual([['shengsiong', 'coldstorage', 'donki'], ['fairprice', 'giant'], ['donki']]);
+    expect(both.likes).toEqual([milk]);
+    expect(parse(JSON.stringify(both))).toEqual(both);
+  });
+
+  it('pays once for an animal unlocked twice, and never has less than no coins', () => {
+    const rich = (state: State) => send(send(send(state, 'fairprice'), 'giant'), 'coldstorage'); // 82 coins
+    const first = signOut(unlock(rich(newShopper()), 'cat'));
+    expect(totalCoins(signIn(unlock(rich(first), 'cat')))).toBe(22);
+    const more = signIn(unlock(send(rich(first), 'ustars'), 'rabbit'));
+    expect([totalCoins(more), more.animals, more.animal]).toEqual([0, ['cat', 'rabbit'], 'rabbit']);
+    expect(parse(JSON.stringify(more))).toEqual(more);
+    expect(totalCoins(send(more, 'donki'))).toBe(15);
+  });
+
+  it('knows Mei and a new shopper from the version before', () => {
+    const old = ({ likes, animals, animal, spent, signedIn, asked, account, ...kept }: State) => parse(JSON.stringify(kept));
+    const mei = send(firstState(), 'fairprice');
+    expect(old(mei)).toEqual(mei);
+    expect(old(newShopper())).toEqual(newShopper());
+    // Someone who had a first receipt already is not asked any more
+    expect(old(send(newShopper(), 'fairprice'))).toMatchObject({ signedIn: false, asked: true });
+  });
+
   it('reads back what it kept, and starts fresh from anything damaged', () => {
     const kept = takeOff(send(firstState(), 'donki'), 'giant');
     expect(parse(JSON.stringify(kept))).toEqual(kept);
     expect(parse(JSON.stringify(newShopper()))).toEqual(newShopper());
     const damaged = [
       { map: {} }, { map: ALL }, { off: ['corner shop'] }, { places: { giant: {} } }, { receipts: [{}] }, { receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] },
-      { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }], rest: [] } }] }, { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [], rest: [{ id: 'gold' }] } }] }, { inView: 'corner shop' }, { nextPhoto: 'upside down' },
+      { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }], rest: [] } }] }, { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [], rest: [{ id: 'gold' }] } }] }, { likes: [{ id: 'gold' }] }, { animals: ['unicorn'] }, { animal: 'cat' }, { spent: 500 }, { signedIn: 1 }, { account: {} },
+      { inView: 'corner shop' }, { nextPhoto: 'upside down' },
     ];
     for (const bad of [null, '', '{', '{}', '[]', ...damaged.map(d => JSON.stringify({ ...kept, ...d }))]) expect(parse(bad), String(bad).slice(0, 80)).toEqual(firstState());
   });
 });
 
 describe('map', () => {
-  const sizes = [{ w: 390, h: 728 }, { w: 390, h: 610 }, { w: 390, h: 536 }, { w: 468, h: 500 }];
+  const sizes = [{ w: 390, h: 664 }, { w: 390, h: 546 }, { w: 390, h: 536 }, { w: 468, h: 536 }];
   const five: ShopId[] = ['fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki'];
   const touching = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < SHOP.w && Math.abs(a.y - b.y) < SHOP.h;
   const check = (spots: Spots, size: { w: number; h: number }) => {
@@ -314,7 +386,7 @@ describe('map', () => {
     }
   });
 
-  it.each([...sizes.slice(0, 2), { w: 390, h: 545 }, { w: 570, h: 524 }])('moves every shop with every arrow key from the first map on %j', size => {
+  it.each([...sizes.slice(0, 2), { w: 390, h: 540 }, { w: 570, h: 534 }])('moves every shop with every arrow key from the first map on %j', size => {
     const spots = spotsFor(five, setPlaces(firstState(), {}).places, size);
     for (const id of five) {
       const others = five.filter(o => o !== id).map(o => spots[o]!);
@@ -341,18 +413,68 @@ describe('map', () => {
 });
 
 describe('coins in the jar', () => {
-  it('all drop back in after ten quick taps', () => {
-    const pile = new CoinPile(30);
+  /** Lets time pass until everything lies still, and says how long that took. */
+  const settle = (pile: CoinPile) => {
+    let seconds = 0;
+    for (let still = 0; still < 20 && seconds < 10; seconds += 1 / 60) still = pile.step(1 / 60) < STILL ? still + 1 : 0;
+    return seconds;
+  };
+  const deepest = ({ discs }: CoinPile) => Math.max(0, ...discs.flatMap((a, i) => discs.slice(i + 1).map(b => 2 * COIN - Math.hypot(a.x - b.x, a.y - b.y))));
+  const inGlass = (pile: CoinPile) => Math.max(0, ...pile.discs.map(d => pile.glass(d)?.over ?? 0));
+  const check = (pile: CoinPile, count: number) => {
+    expect(pile.discs).toHaveLength(count);
+    expect(pile.discs.some(d => d.leaping)).toBe(false);
+    expect(inGlass(pile)).toBeLessThan(0.1);
+    expect(deepest(pile)).toBeLessThan(1);
+  };
+
+  it.each([1, 5, 24, 28])('%i of them stay inside through 60 quick taps and hard shakes', count => {
+    const pile = new CoinPile(count);
+    for (let i = 0; i < 60; i++) {
+      pile.push(i % 3 ? 1 : -1);
+      for (let k = 0; k < 5; k++) {
+        pile.step(1 / 60);
+        expect(inGlass(pile)).toBeLessThan(0.1);
+      }
+    }
+    for (let i = 0; i < 60; i++) {
+      pile.hold(i % 2 ? 99 : -99, i % 3 ? -99 : 0);
+      for (let k = 0; k < 5; k++) {
+        pile.step(1 / 60);
+        expect(inGlass(pile)).toBeLessThan(0.1);
+      }
+    }
+    pile.letGo();
+    settle(pile);
+    check(pile, count);
+  });
+
+  it('lie still within 3 seconds of a tap, and then do not move', () => {
+    for (const count of [0, 3, 12, 24, 28]) {
+      const pile = new CoinPile(count);
+      for (let i = 0; i < 6; i++) {
+        pile.push(i % 2 ? 1 : -1);
+        expect(settle(pile), `${count}, tap ${i}`).toBeLessThan(3);
+      }
+      const before = pile.discs.map(d => ({ ...d }));
+      for (let i = 0; i < 120; i++) pile.step(1 / 60);
+      pile.discs.forEach((d, i) => expect(Math.hypot(d.x - before[i]!.x, d.y - before[i]!.y)).toBeLessThan(2));
+    }
+  });
+
+  it('leap out and drop back in, also right after a shake and with quick taps', () => {
+    const pile = new CoinPile(28);
+    pile.push(1);
+    let highest = Infinity;
     for (let tap = 0; tap < 10; tap++) {
       pile.leap(6);
-      for (let i = 0; i < 12; i++) pile.step(0, 0.2);
+      for (let i = 0; i < 12; i++) {
+        pile.step(1 / 60);
+        highest = Math.min(highest, ...pile.discs.map(d => d.y));
+      }
     }
-    for (let i = 0; i < 1200; i++) pile.step(0, 0.2);
-    for (const { x, y } of pile.discs) {
-      expect(x).toBeGreaterThanOrEqual(JAR.x + COIN - 1);
-      expect(x).toBeLessThanOrEqual(JAR.x + JAR.w - COIN + 1);
-      expect(y).toBeGreaterThan(JAR.y);
-      expect(y).toBeLessThanOrEqual(JAR.y + JAR.h - COIN + 1);
-    }
+    expect(highest).toBeLessThan(JAR.y - 100);
+    settle(pile);
+    check(pile, 28);
   });
 });

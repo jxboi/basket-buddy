@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { isGrocery, RECEIPT_IDS, RECEIPTS, SHOPS, type GroceryId, type Receipt, type ReceiptId, type ShopId } from './data';
+import { ANIMAL_IDS, ANIMALS, isGrocery, RECEIPT_IDS, RECEIPTS, SHOPS, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type ShopId } from './data';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
@@ -10,15 +10,15 @@ export interface Place {
 
 /** Where shops stand on the first map, from top to bottom. A new shop takes the first free one. */
 export const SLOTS: readonly [Place, Place, Place, Place, Place] = [
-  { x: 0.13, y: 0.0332 },
-  { x: 0.87, y: 0.2288 },
-  { x: 0.13, y: 0.4244 },
-  { x: 0.87, y: 0.62 },
-  { x: 0.13, y: 0.8155 },
+  { x: 0.13, y: 0.0377 },
+  { x: 0.87, y: 0.2594 },
+  { x: 0.13, y: 0.4812 },
+  { x: 0.87, y: 0.7029 },
+  { x: 0.13, y: 0.9247 },
 ];
 
-/** How far down the same places were in the two versions before the map got taller. */
-const OLD_SLOTS = [[0.02, 0.019], [0.185, 0.2], [0.3903, 0.449], [0.5553, 0.635], [0.7606, 0.879]];
+/** How far down the same places were in earlier versions, when the map had another height. */
+const OLD_SLOTS = [[0.02, 0.019, 0.0332], [0.185, 0.2, 0.2288], [0.3903, 0.449, 0.4244], [0.5553, 0.635, 0.62], [0.7606, 0.879, 0.8155]];
 
 export interface Earned {
   id: string;
@@ -40,8 +40,16 @@ export interface Earned {
 export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
 
-export interface State {
-  /** Newest first. The coins in the jar are always the sum of these. */
+/** A product at a shop, with the price it was liked at. */
+export interface Like {
+  id: GroceryId;
+  shop: ShopId;
+  price: number;
+}
+
+/** What belongs to the shopper, and stays with the account after signing out. */
+export interface Belongings {
+  /** Newest first. */
   receipts: Earned[];
   /** The shops on the map, five at most. The one that came last is at the end. */
   map: ShopId[];
@@ -51,6 +59,23 @@ export interface State {
   places: Partial<Record<ShopId, Place>>;
   /** Shops on the map that the shopper has not seen there yet. */
   arrived: ShopId[];
+  /** Newest first. */
+  likes: Like[];
+  /** The ones that were unlocked. The dog is everybody's, so it is not in here. */
+  animals: AnimalId[];
+  /** The one in use. */
+  animal: AnimalId;
+  /** Coins that went into animals. The jar has what the receipts earned, less these. */
+  spent: number;
+}
+
+export interface State extends Belongings {
+  /** Only a try-out: there is no real account, and all of it stays on this device. */
+  signedIn: boolean;
+  /** The sign-in page has come by itself, which it does only once. */
+  asked: boolean;
+  /** What the account kept when the shopper signed out, until they sign in again. */
+  account: Belongings | null;
   /**
    * The receipt being looked at. Its id is what stops coins being added twice.
    * `sure` is the shopper's answer about the unclear item, or null before there is one.
@@ -117,15 +142,25 @@ export const firstState = (): State => ({
   off: [],
   places: { fairprice: SLOTS[0], shengsiong: SLOTS[1], giant: SLOTS[2], coldstorage: SLOTS[3] },
   arrived: [],
+  likes: [],
+  animals: [],
+  animal: 'dog',
+  spent: 0,
+  signedIn: true,
+  asked: true,
+  account: null,
   trip: null,
   inView: 'fairprice',
   nextPhoto: 'clear',
 });
 
 /** Before the first receipt. */
-export const newShopper = (): State => ({ ...firstState(), receipts: [], map: [], places: {} });
+export const newShopper = (): State => ({ ...firstState(), receipts: [], map: [], places: {}, signedIn: false, asked: false });
 
-export const totalCoins = (state: State) => state.receipts.reduce((sum, r) => sum + r.coins, 0);
+const earnedCoins = (receipts: Earned[]) => receipts.reduce((sum, r) => sum + r.coins, 0);
+
+/** The coins that are left. */
+export const totalCoins = (state: Belongings) => earnedCoins(state.receipts) - state.spent;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -224,8 +259,12 @@ export function earn(state: State): State {
     },
     ...state.receipts,
   ];
-  if (visited(state, shop)) return { ...state, receipts };
-  const { madeRoom, ...next } = putOnMap({ ...state, receipts }, shop);
+  return visited(state, shop) ? { ...state, receipts } : arrive({ ...state, receipts }, shop);
+}
+
+/** A shop comes to the map by itself. */
+function arrive(state: State, shop: ShopId): State {
+  const { madeRoom, ...next } = putOnMap(state, shop);
   return {
     ...next,
     arrived: [...next.arrived, shop],
@@ -234,7 +273,7 @@ export function earn(state: State): State {
   };
 }
 
-/** The shopper tapped a shop: it is off the map and never suggested, until they bring it back. */
+/** The shopper removed a shop: it is off the map and never suggested, until they bring it back. */
 export const takeOff = (state: State, id: ShopId): State => ({
   ...state,
   map: state.map.filter(s => s !== id),
@@ -251,6 +290,71 @@ export function bringBack(state: State, id: ShopId): { state: State; madeRoom?: 
 export const setPlaces = (state: State, places: State['places']): State => ({ ...state, places: { ...state.places, ...places } });
 
 export const seenArrivals = (state: State): State => (state.arrived.length ? { ...state, arrived: [] } : state);
+
+type Liked = Pick<Like, 'id' | 'shop'>;
+const same = (a: Liked) => (b: Liked) => a.id === b.id && a.shop === b.shop;
+export const isLiked = (state: Belongings, item: Liked) => state.likes.some(same(item));
+
+/** Likes an item, or takes the like back. The same product at another shop is another like. */
+export const toggleLike = (state: State, { id, shop, price }: Like): State => ({
+  ...state,
+  likes: isLiked(state, { id, shop }) ? state.likes.filter(like => !same({ id, shop })(like)) : [{ id, shop, price }, ...state.likes],
+});
+
+/** The same on a list of likes, where an item that comes back takes its old place again. */
+export const toggleListed = (state: State, list: Like[], item: Like): State =>
+  isLiked(state, item) ? toggleLike(state, item) : { ...state, likes: list.filter(like => same(item)(like) || isLiked(state, like)) };
+
+export const hasAnimal = (state: Belongings, id: AnimalId) => id === 'dog' || state.animals.includes(id);
+
+export const chooseAnimal = (state: State, animal: AnimalId): State => (hasAnimal(state, animal) ? { ...state, animal } : state);
+
+/** Pays for an animal and uses it. Without enough coins, or a second time, nothing happens. */
+export function unlock(state: State, animal: AnimalId): State {
+  if (hasAnimal(state, animal) || totalCoins(state) < ANIMALS[animal]) return state;
+  return { ...state, animal, animals: [...state.animals, animal], spent: state.spent + ANIMALS[animal] };
+}
+
+const belongings = ({ receipts, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
+  ({ receipts, map, off, places, arrived, likes, animals, animal, spent });
+
+/** Someone without an account, with a first receipt, who was not asked before. */
+export const shouldAsk = (state: State) => !state.signedIn && !state.asked && state.receipts.length > 0;
+export const askOnce = (state: State): State => ({ ...state, asked: true });
+
+/** The account keeps everything, and this phone starts again. */
+export const signOut = (state: State): State => ({ ...newShopper(), account: belongings(state) });
+
+/** Brings back what the account kept, together with what this phone got meanwhile. */
+export function signIn(state: State): State {
+  const { account, ...phone } = { ...state, signedIn: true, asked: true };
+  if (!account) return { ...phone, account };
+  // Each receipt counts once, and the first time is the one that stays
+  const fresh = phone.receipts.filter(r => !account.receipts.some(old => old.id === r.id || (r.receipt && old.receipt === r.receipt)));
+  const receipts = [...fresh, ...account.receipts];
+  const animals = [...new Set([...account.animals, ...phone.animals])];
+  // An animal that was unlocked twice is paid once. Coins never go below nothing.
+  const twice = phone.animals.filter(id => account.animals.includes(id)).reduce((sum, id) => sum + ANIMALS[id], 0);
+  const off = SHOPS.map(s => s.id).filter(id => account.off.includes(id) || phone.off.includes(id));
+  const stays = (id: ShopId) => !off.includes(id);
+  const both: State = {
+    ...phone,
+    account: null,
+    receipts,
+    off,
+    map: account.map.filter(stays),
+    places: { ...phone.places, ...account.places },
+    arrived: account.arrived.filter(stays),
+    likes: [...phone.likes, ...account.likes.filter(like => !phone.likes.some(same(like)))],
+    animals,
+    animal: phone.animal === 'dog' ? account.animal : phone.animal,
+    spent: Math.min(earnedCoins(receipts), account.spent + phone.spent - twice),
+  };
+  return phone.map.filter(id => stays(id) && !visited({ ...both, receipts: account.receipts }, id)).reduce(arrive, both);
+}
+
+/** Nothing is left, neither here nor in the account. */
+export const deleteAccount = (): State => newShopper();
 
 const isPlace = (v: any): v is Place => Number.isFinite(v?.x) && Number.isFinite(v?.y);
 const isShop = (v: unknown): v is ShopId => SHOPS.some(s => s.id === v);
@@ -301,7 +405,15 @@ function upgrade(s: any) {
     const slots = ids.map(id => OLD_SLOTS.findIndex((ys, i) => ys.some(y => near(s.places[id], { x: SLOTS[i]!.x, y }))));
     if (!slots.includes(-1)) ids.forEach((id, i) => (s.places[id] = SLOTS[slots[i]!]));
   }
+  // The ones before 27 December 2026 had no likes, no animals and nobody signed in. Mei is, and she is the one with the samples.
+  s.likes ??= [];
+  s.animals ??= [];
+  s.animal ??= 'dog';
+  s.spent ??= 0;
+  s.account ??= null;
   if (!Array.isArray(s.receipts)) return;
+  s.signedIn ??= s.receipts.some((r: any) => String(r?.id).startsWith('sample-'));
+  s.asked ??= s.receipts.length > 0;
   // They did not keep which receipt it was either, but each shop has only one sample receipt
   for (const r of s.receipts) if (!r.receipt && !String(r.id).startsWith('sample-') && isReceipt(r.shop)) r.receipt = r.shop;
   // Later ones had shops that were awake or asleep, and a dog on the map
@@ -323,16 +435,25 @@ function upgrade(s: any) {
   }
 }
 
+const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
+const isLike = (v: any): v is Like => isGrocery(v?.id) && isShop(v.shop) && Number.isFinite(v.price);
+const isBelongings = (v: any): boolean =>
+  Array.isArray(v?.receipts) && v.receipts.every(isEarned) &&
+  isShopList(v.map) && v.map.length <= MOST && isShopList(v.off) && !v.off.some((id: ShopId) => v.map.includes(id)) && isShopList(v.arrived) &&
+  v.places && Object.entries(v.places).every(([id, place]) => isShop(id) && isPlace(place)) &&
+  Array.isArray(v.likes) && v.likes.every(isLike) &&
+  Array.isArray(v.animals) && v.animals.every(isAnimal) && isAnimal(v.animal) && hasAnimal(v, v.animal) &&
+  Number.isFinite(v.spent) && v.spent >= 0 && totalCoins(v) >= 0;
+
 /** Reads what was kept on the device. Anything damaged means a fresh start. */
 export function parse(text: string | null): State {
   try {
-    const s = JSON.parse(text ?? 'null');
+    const s: any = JSON.parse(text ?? 'null');
     if (s) upgrade(s);
     const ok =
-      s &&
-      Array.isArray(s.receipts) && s.receipts.every(isEarned) &&
-      isShopList(s.map) && s.map.length <= MOST && isShopList(s.off) && !s.off.some((id: ShopId) => s.map.includes(id)) && isShopList(s.arrived) &&
-      s.places && Object.entries(s.places).every(([id, place]) => isShop(id) && isPlace(place)) &&
+      isBelongings(s) &&
+      (s.account === null || isBelongings(s.account)) &&
+      typeof s.signedIn === 'boolean' && typeof s.asked === 'boolean' &&
       (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt) && [null, true, false].includes(s.trip.sure) && typeof s.trip.seen === 'boolean')) &&
       isReceipt(s.inView) &&
       PHOTOS.includes(s.nextPhoto);

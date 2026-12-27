@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dog } from '../art/Dog';
+import { Animal } from '../art/Animal';
 import { Basket } from '../art/Grocery';
 import { tipsFor } from '../data';
 import { go } from '../router';
@@ -20,8 +20,8 @@ export function Opening() {
     <Screen name="opening floor" label="Basket Buddy">
       <header>
         <CoinTag coins={totalCoins(state)} />
-        <button type="button" className="dog-button" aria-label="Your dog. Open your profile" onClick={() => go('profile')}>
-          <Dog />
+        <button type="button" className="animal-button" aria-label={`Your ${state.animal}. Open your profile`} onClick={() => go('profile')}>
+          <Animal id={state.animal} />
         </button>
       </header>
       <i className="gap" />

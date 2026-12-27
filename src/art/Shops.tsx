@@ -27,8 +27,8 @@ export function ShopFront({ id, x }: { id: ShopId; x: number }) {
   );
 }
 
-/** A little smiling shop, or a surprised one while it is picked up. */
-export function MapShop({ colour, held = false, wall = '#FFF6E6' }: { colour: string; held?: boolean; wall?: string }) {
+/** A little smiling shop, or a surprised one while it is picked up. The `minus` is part of it, so that they move together. */
+export function MapShop({ colour, held = false, minus = false, wall = '#FFF6E6' }: { colour: string; held?: boolean; minus?: boolean; wall?: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 96 104" fill="none">
       <ellipse cx="48" cy="102" rx="30" ry="6" fill="#4A1030" opacity={held ? 0.18 : 0} />
@@ -43,6 +43,12 @@ export function MapShop({ colour, held = false, wall = '#FFF6E6' }: { colour: st
         <circle cx="36.5" cy="67.5" r="1.8" fill="#FFFFFF" />
         <circle cx="62.5" cy="67.5" r="1.8" fill="#FFFFFF" />
         {held ? <ellipse cx="48" cy="85" rx="6" ry="7" fill="#4A1030" /> : <path d="M40 80Q48 93 56 80Z" fill="#4A1030" />}
+        {minus && (
+          <>
+            <circle cx="9" cy="11" r="14" fill="#F2455B" stroke="#FFFFFF" strokeWidth="3" />
+            <path d="M3 11H15" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+          </>
+        )}
       </g>
     </svg>
   );

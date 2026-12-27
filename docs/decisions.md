@@ -2,6 +2,15 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Claude chose: "Items I like" breaks long names as the list after a photo does, and when it scrolls its rows get a little taller or lower, so that one is always cut in half at the edge. Five items filled a small phone exactly, and nothing said that a sixth was there.
+- 2026-12-27: Claude chose, while building the account: any way to sign in opens the same one account of this phone, and a new address does not make a second one. It is a try-out without a server.
+- 2026-12-27: Claude chose: when a phone with new receipts signs in, each receipt counts once and the first one stays. Shops removed on either side stay removed, all unlocked animals are kept and paid once, coins never go below 0, and an animal other than the dog that was picked on the phone stays in use.
+- 2026-12-27: Claude chose: signing out is a full start as a new shopper, so the sign-in page can come once more after a first receipt there. Someone who already had receipts before this version is never asked, and is signed in if the sample receipts are there, as Mei is.
+- 2026-12-27: Claude chose: the typed address is only in the memory of the open app, so a reload on the code page goes back to the email page. It may not be stored, not on the phone either.
+- 2026-12-27: Claude chose: "Unlock" does not react for half a second after it appears, so that a double tap on an animal never spends coins.
+- 2026-12-27: Claude chose: a second tap on a faded liked item puts it back in its old place, not at the top. The list should not move under the finger.
+- 2026-12-27: Claude chose: a tap on a receipt in the coin jar counts when the finger lifts. Chrome swallows the tap that comes right after a quick shake.
+- 2026-12-27: The check of `result-kept` says "on 3 Nov", not "seen 3 Nov", as the design rules and the app do.
 - 2026-12-27: A sign-in page, shown once after the first receipt, with a cross to skip it. The owner first wanted no cross, and put it back when that would have forced people to sign in. One page for signing in and signing up, with no password.
 - 2026-12-27: Signing in is only a try-out in this build. Real accounts would collect people's data, which stays outside it. The app says so on the screens, because it is public.
 - 2026-12-27: The account is in a small menu from the shopper's animal: "Pick your animal", "Sign out", "Delete account". The owner did not want a gear, nor everything on one sheet. This brings the animal back to the profile, now with a purpose, and replaces "No dog on the profile" from earlier today.

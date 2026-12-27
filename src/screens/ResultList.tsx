@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Grocery } from '../art/Grocery';
+import { Heart } from '../art/Icons';
 import { nameOf, shop, type GroceryId } from '../data';
 import { calm } from '../motion';
-import { amount, less, savingOf, type Result } from '../savings';
-import { shortDate } from '../store';
+import { amount, dollars, less, savingOf, type Result } from '../savings';
+import { isLiked, shortDate, toggleLike, update, useApp, type Like } from '../store';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
   <span className="change">
@@ -22,7 +23,7 @@ const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ?
  * The name on two lines, as even as they can be. The browser would keep both lines clear of the
  * longest words at the right, but the first one stands beside the short saving and has more room.
  */
-function TwoLines({ id }: { id: GroceryId }) {
+export function TwoLines({ id }: { id: GroceryId }) {
   const words = nameOf(id).split(' ');
   const cut = (n: number) => [words.slice(0, n).join(' '), words.slice(n).join(' ')] as const;
   const longer = (n: number) => Math.max(...cut(n).map(line => line.length));
@@ -66,6 +67,13 @@ function useRoom(count: number) {
 export function ResultList({ result, printing = false, pegged = false }: { result: Result; printing?: boolean; pegged?: boolean }) {
   const { paid, items, rest } = result;
   const saving = savingOf(result);
+  const state = useApp();
+  // The heart that pops. One that was red already when the list opened stays still.
+  const [popped, setPopped] = useState<GroceryId | null>(null);
+  const like = ({ id, shop, price }: Like) => {
+    setPopped(id);
+    update(s => toggleLike(s, { id, shop, price }));
+  };
   const [list, room] = useRoom(items.length);
   const scroller = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(false);
@@ -110,13 +118,22 @@ export function ResultList({ result, printing = false, pegged = false }: { resul
     <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
       <div ref={list} className={`list${open ? ' open' : ''}${long ? ' long' : ''}`}>
         <ul ref={scroller} aria-label={open ? 'The whole receipt' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
-          {items.map(({ id, shop: at, paid, price }) => (
-            <li key={id} style={{ height: room.item }}>
-              <Grocery id={id} />
-              <TwoLines id={id} />{' '}
-              <span className="money"><b>{less(paid - price)}</b> <span className="where">at {shop(at).name}</span></span>
-            </li>
-          ))}
+          {items.map(item => {
+            const { id, shop: at, paid, price } = item;
+            const liked = isLiked(state, item);
+            return (
+              <li key={id} style={{ height: room.item }}>
+                <button
+                  type="button" className="item" aria-pressed={liked} onClick={() => like(item)}
+                  aria-label={`Like ${nameOf(id)}, ${dollars(paid - price)} less at ${shop(at).name}`}
+                >
+                  <span className="pic"><Grocery id={id} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
+                  <TwoLines id={id} />{' '}
+                  <span className="money"><b>{less(paid - price)}</b> <span className="where">at {shop(at).name}</span></span>
+                </button>
+              </li>
+            );
+          })}
           {whole && rest.map(({ id, paid, old }) => (
             <li key={id} className="other" style={{ height: room.rest }}>
               <Grocery id={id} />

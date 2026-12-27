@@ -3,13 +3,20 @@ import { ProudReceipt } from '../art/Receipts';
 import { shop, type ShopId } from '../data';
 import { go } from '../router';
 import { savingOf } from '../savings';
-import { earn, earned, getState, seen, tripReceipt, tripResult, update, useApp } from '../store';
+import { askOnce, earn, earned, getState, seen, shouldAsk, tripReceipt, tripResult, update, useApp } from '../store';
 import { EarnedTag } from './CoinTag';
 import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
 /** The shop has a line of its own, so that long names fit. */
 export const BestPick = ({ id }: { id: ShopId }) => <h1 className="praise">{shop(id).name}<br />was your best pick</h1>;
+
+/** Back to the opening screen. Someone new is offered to keep the receipts first, once. */
+function leave() {
+  if (!shouldAsk(getState())) return go('');
+  update(askOnce);
+  go('sign-in');
+}
 
 /** The answer to a photo: what costs less elsewhere, or that nothing does. */
 export function Items() {
@@ -19,7 +26,7 @@ export function Items() {
   useEffect(() => update(s => seen(earn(s))), []);
   const result = tripResult(state);
   const coins = earned(state);
-  const done = <MainButton onClick={() => go('')}>Done</MainButton>;
+  const done = <MainButton onClick={leave}>Done</MainButton>;
   if (!savingOf(result)) {
     return (
       <Screen name="best-pick floor" label="Your best pick">

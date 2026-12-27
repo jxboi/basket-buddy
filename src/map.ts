@@ -158,7 +158,7 @@ export function road(spots: Spots, places: Spots, { w, h }: Size): number[] {
   const ids = SHOPS.map(s => s.id);
   const curves: Curve[] = [];
   let from: Point = [w - 90, 0];
-  for (const to of [...ids.flatMap(id => (spots[id] ? [stop(spots[id])] : [])).sort(byHeight), [w / 2, h + 36] as Point]) {
+  for (const to of [...ids.flatMap(id => (spots[id] ? [stop(spots[id])] : [])).sort(byHeight), [w / 2, h + 100] as Point]) {
     const bend = Math.max(34, (to[1] - from[1]) / 2);
     curves.push([from, [from[0], from[1] + bend], [to[0], to[1] - bend], to]);
     from = to;

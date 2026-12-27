@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as Press } from 'react';
-import { COIN, CoinPile, discsFor, leapsFor } from '../coinPhysics';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as Press } from 'react';
+import { COIN, CoinPile, discsFor, FOOT, leapsFor, STILL } from '../coinPhysics';
 import { shop } from '../data';
-import { useDrag } from '../drag';
+import { TAP, useDrag } from '../drag';
 import { calm } from '../motion';
 import { go, isAt } from '../router';
 import { shortDate, totalCoins, useApp } from '../store';
@@ -129,11 +129,16 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
     });
   };
 
-  const tap = (index: number) => (e: MouseEvent) => {
-    if (drag.isEcho()) return;
+  // Right after a shake Chrome sends no click for a tap, so a finger does not wait for one. A swipe is cancelled and never a tap.
+  const finger = useDrag(15);
+  const press = (index: number) => (e: Press<HTMLElement>) => {
+    const slip = e.currentTarget;
+    if (e.pointerType !== 'mouse') finger.start(e, { onMove() {}, onEnd() {}, onTap: () => tap(index, slip) });
+  };
+
+  const tap = (index: number, slip: HTMLElement) => {
     // Slide a receipt that is cut off fully into view
     const el = line.current!;
-    const slip = e.currentTarget as HTMLElement;
     const edge = EDGE * unit.current;
     const left = slip.offsetLeft;
     const right = left + slip.offsetWidth;
@@ -155,7 +160,7 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
           const on = picked?.index === i;
           return (
             <button
-              key={r.id} type="button" className="slip" data-receipt={r.id} onClick={tap(i)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
+              key={r.id} type="button" className="slip" data-receipt={r.id} onPointerDown={press(i)} onClick={e => drag.isEcho() || finger.isEcho() || tap(i, e.currentTarget)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
             >
               <span key={on ? picked.time : 'still'} className={on ? 'paper on' : 'paper'}>
@@ -194,62 +199,108 @@ interface JarProps {
   throwRef: React.RefObject<(count: number) => void>;
 }
 
+/** The most time between two pictures, in seconds, so that no coin jumps when the phone was busy. */
+const LONGEST = 0.034;
+
+/** Tap it, or hold it and shake it. The coins only follow. */
 function Jar({ total, surprised, throwRef }: JarProps) {
   const pile = useMemo(() => new CoinPile(discsFor(total)), [total]);
+  const jar = useRef<SVGSVGElement>(null);
   const layer = useRef<SVGGElement>(null);
+  const run = useRef(() => {});
+  const drag = useDrag();
 
   useLayoutEffect(() => {
     let frame = 0;
     let last = 0;
     let still = 0;
-    const draw = () =>
+    const draw = () => {
+      const { x, y, lean, hold } = pile.jar;
+      const pose = `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((lean * 180) / Math.PI).toFixed(2)} ${FOOT.x} ${FOOT.y})`;
+      jar.current!.querySelectorAll('.pose').forEach(part => part.setAttribute('transform', pose));
+      jar.current!.toggleAttribute('data-rocking', hold !== null || Math.abs(x) > 1.2);
       pile.discs.forEach((d, i) =>
         layer.current!.children[i]!.setAttribute('transform', `translate(${d.x.toFixed(1)} ${d.y.toFixed(1)}) rotate(${d.turn.toFixed(0)})`),
       );
-    const run = (time: number) => {
-      // A fixed step, so coins fall at the same speed on every phone
-      const steps = last ? Math.min(3, Math.floor((time - last) / 16.4)) : 1;
-      if (steps) last = last && steps < 3 ? last + steps * 16.67 : time;
-      for (let i = 0; i < steps * 2; i++) still = pile.step(0, 0.2) < 0.25 ? still + 1 : 0;
+    };
+    const next = (time: number) => {
+      still = pile.step(last ? Math.min(LONGEST, (time - last) / 1000) : 1 / 60) < STILL ? still + 1 : 0;
+      last = time;
       draw();
-      frame = still > 60 ? 0 : requestAnimationFrame(run);
+      frame = still > 20 ? 0 : requestAnimationFrame(next);
+    };
+    run.current = () => {
+      still = 0;
+      if (frame) return;
+      last = 0;
+      frame = requestAnimationFrame(next);
     };
     draw();
     throwRef.current = count => {
       pile.leap(count);
-      still = 0;
-      if (frame) return;
-      last = 0;
-      frame = requestAnimationFrame(run);
+      run.current();
     };
     return () => {
       cancelAnimationFrame(frame);
+      run.current = () => {};
       throwRef.current = () => {};
     };
   }, [pile, throwRef]);
 
+  const push = (way: 1 | -1) => {
+    if (calm()) return;
+    pile.push(way);
+    run.current();
+  };
+  const grab = (e: Press<HTMLElement>) => {
+    if (calm()) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const way = e.clientX < box.left + box.width / 2 ? 1 : -1;
+    const unit = jar.current!.getBoundingClientRect().width / 264;
+    drag.start(e, {
+      onMove(dx, dy) {
+        if (!pile.jar.hold && Math.hypot(dx, dy) < TAP) return;
+        pile.hold(dx / unit, dy / unit);
+        run.current();
+      },
+      onEnd() {
+        pile.letGo();
+        run.current();
+      },
+      onTap: () => push(way),
+    });
+  };
+
   return (
-    <svg className="big-jar" role="img" aria-label={total ? `A jar with ${total} coins` : 'An empty jar'} viewBox="0 0 264 308" fill="none">
-      <ellipse cx="132" cy="294" rx="105" ry="10" fill="#4A1030" opacity=".15" />
-      <g transform="scale(1.1)">
-        <rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2" />
-        <rect x="20" y="54" width="200" height="214" rx="54" fill="#FFFFFF" />
-      </g>
-      <g ref={layer}>
-        {pile.discs.map((_, i) => (
-          <g key={i} className="disc">
-            <circle r={COIN - 0.75} fill="#FFD34E" stroke="#F2B63B" strokeWidth="1.5" />
-            <circle r="7.7" stroke="#F2B63B" strokeWidth="3" />
+    <div className="big-jar">
+      <svg ref={jar} className={surprised ? 'surprised' : undefined} role="img" aria-label={total ? `A jar with ${total} coins` : 'An empty jar'} viewBox="0 0 264 308" fill="none">
+        <ellipse cx="132" cy="294" rx="105" ry="10" fill="#4A1030" opacity=".15" />
+        <g className="pose">
+          <g transform="scale(1.1)">
+            <rect x="44" y="40" width="152" height="26" rx="13" fill="#D6E9F2" />
+            <rect x="20" y="54" width="200" height="214" rx="54" fill="#FFFFFF" />
           </g>
-        ))}
-      </g>
-      <g transform="scale(1.1)" fill="#4A1030">
-        <ellipse cx="90" cy="98" rx="8.5" ry="11.5" />
-        <ellipse cx="150" cy="98" rx="8.5" ry="11.5" />
-        <circle cx="92.5" cy="93.5" r="3.3" fill="#FFFFFF" />
-        <circle cx="152.5" cy="93.5" r="3.3" fill="#FFFFFF" />
-        {surprised ? <ellipse cx="120" cy="117" rx="9" ry="10" /> : <path d="M107 111Q120 134 133 111Z" />}
-      </g>
-    </svg>
+        </g>
+        <g ref={layer}>
+          {pile.discs.map((_, i) => (
+            <g key={i} className="disc">
+              <circle r={COIN - 0.75} fill="#FFD34E" stroke="#F2B63B" strokeWidth="1.5" />
+              <circle r="7.7" stroke="#F2B63B" strokeWidth="3" />
+            </g>
+          ))}
+        </g>
+        <g className="pose">
+          <g transform="scale(1.1)" fill="#4A1030">
+            <ellipse cx="90" cy="98" rx="8.5" ry="11.5" />
+            <ellipse cx="150" cy="98" rx="8.5" ry="11.5" />
+            <circle cx="92.5" cy="93.5" r="3.3" fill="#FFFFFF" />
+            <circle cx="152.5" cy="93.5" r="3.3" fill="#FFFFFF" />
+            <path className="smile" d="M107 111Q120 134 133 111Z" />
+            <ellipse className="wow" cx="120" cy="117" rx="9" ry="10" />
+          </g>
+        </g>
+      </svg>
+      <button type="button" className="grab" aria-label="Shake the coin jar" onPointerDown={grab} onClick={() => drag.isEcho() || push(1)} />
+    </div>
   );
 }
