@@ -192,8 +192,12 @@ export const Grocery = ({ id }: { id: GroceryId }) => (
   <svg aria-hidden="true" viewBox="0 0 120 140" fill="none">{SMALL[id]}</svg>
 );
 
-/** How each tip's grocery sits in the basket. Their tops are level, so the gap under the bubble stays the same. */
+/** How the receipt and each tip's grocery sit in the basket. Their tops are level, so the gap under the bubble stays the same. */
 const SEATED = {
+  receipt: {
+    face: 52, top: 58, body: 'M24 22L33 12L42 22L51 12L60 22L69 12L78 22L87 12L96 22V138H24Z', fill: '#FFFFFF', shade: '#F3DDE5',
+    cap: 'M36 32H64V37H36ZM74 32H84V37H74Z', capFill: '#F3B7C9',
+  },
   eggs: { face: 56, top: 52, body: EGG, fill: '#FFDDBB', shade: '#FACDA4', cap: '', capFill: '' },
   rice: {
     face: 62, top: 66, body: 'M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z', fill: '#FFF4DA', shade: '#F3E0B6',

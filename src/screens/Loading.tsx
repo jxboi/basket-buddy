@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import { ShopFront } from '../art/Shops';
 import { go } from '../router';
 import type { ShopId } from '../data';
-import { getState, mustAsk, repeated, tripReceipt } from '../store';
+import { getState, mustAsk, tripReceipt } from '../store';
 import { Screen } from './Screen';
 
 // The last shop comes to a stop after 1.7 seconds
 const WAIT = 2000;
-const next = () => {
-  const state = getState();
-  go(repeated(state) ? 'repeat' : mustAsk(state) ? 'question' : 'savings', { replace: true });
-};
+const next = () => go(mustAsk(getState()) ? 'question' : 'items', { replace: true });
 
 /** The first ones that fit the time. The approved picture starts with Sheng Siong. */
 const STREET: readonly ShopId[] = ['shengsiong', 'giant', 'coldstorage', 'fairprice', 'donki', 'ustars'];

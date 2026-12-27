@@ -3,17 +3,14 @@ import { JarIcon } from '../art/Icons';
 import { calm } from '../motion';
 import { go } from '../router';
 
-/** The savings come first. The coins wait this long before they roll. */
-const WAIT = 900;
-
-/** The number of coins, which opens the coin jar. With `from` it rolls up from there, once. */
-export function CoinTag({ coins, from = coins }: { coins: number; from?: number }) {
+/** The number of coins, which opens the coin jar. With `from` it rolls up from there, once, after `wait` milliseconds. */
+export function CoinTag({ coins, from = coins, wait = 0 }: { coins: number; from?: number; wait?: number }) {
   const [rolled, setRolled] = useState(() => from === coins || calm());
   useEffect(() => {
     if (rolled) return;
-    const timer = setTimeout(() => setRolled(true), WAIT);
+    const timer = setTimeout(() => setRolled(true), wait);
     return () => clearTimeout(timer);
-  }, [rolled]);
+  }, [rolled, wait]);
   return (
     <button type="button" className="coin-tag" aria-label={`${coins} coins. Open the coin jar`} onClick={() => go('jar')}>
       <JarIcon empty={!(rolled ? coins : from)} />
