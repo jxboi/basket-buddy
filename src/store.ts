@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { isGrocery, RECEIPT_IDS, RECEIPTS, SHOPS, type GroceryId, type Receipt, type ReceiptId, type ShopId } from './data';
-import { coinsFor, compare, question, type Found, type Result } from './savings';
+import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
 export interface Place {
@@ -67,22 +67,49 @@ const KEY = 'basket-buddy/v1';
 /** Five fit on the smallest phone without covering anything. */
 export const MOST = 5;
 
-const sample = (shop: ShopId, coins: number, date: string, paid: number, ...items: [GroceryId, ShopId, number, number][]): Earned => ({
-  id: `sample-${date}`, shop, coins, date, off: [],
-  result: { paid, items: items.map(([id, shop, paid, price]) => ({ id, shop, paid, price })) },
-});
+/** What cost less that day, and then the rest of the receipt. Together they are the bill. */
+const sample = (shop: ShopId, coins: number, date: string, cheaper: [GroceryId, ShopId, number, number][], others: [GroceryId, number][]): Earned => {
+  const items = cheaper.map(([id, shop, paid, price]) => ({ id, shop, paid, price }));
+  const rest = others.map(([id, paid]) => ({ id, paid }));
+  return { id: `sample-${date}`, shop, coins, date, off: [], result: { paid: [...items, ...rest].reduce((sum, i) => sum + i.paid, 0), items, rest } };
+};
 
 /** The receipts on the line at the start, as in docs/open-a-receipt.md. */
 const SAMPLES: readonly Earned[] = [
-  sample('fairprice', 28, '2026-12-22', 6240, ['rice', 'shengsiong', 1490, 1410], ['kopi', 'shengsiong', 780, 750], ['milk', 'shengsiong', 695, 670], ['eggs', 'ustars', 890, 835]),
-  sample('giant', 19, '2026-12-17', 4820, ['rice', 'shengsiong', 1500, 1410], ['milk', 'shengsiong', 705, 670], ['kopi', 'shengsiong', 780, 750]),
-  sample('shengsiong', 23, '2026-12-12', 3980, ['eggs', 'giant', 890, 850], ['towel', 'giant', 690, 670]),
-  sample('fairprice', 11, '2026-12-06', 2415, ['milk', 'shengsiong', 695, 670], ['eggs', 'giant', 890, 850]),
-  sample('coldstorage', 8, '2026-11-29', 4190, ['rice', 'shengsiong', 1510, 1410], ['milk', 'shengsiong', 730, 670], ['eggs', 'giant', 930, 850]),
-  sample('shengsiong', 14, '2026-11-22', 3125, ['eggs', 'giant', 890, 850]),
-  sample('giant', 6, '2026-11-15', 1860, ['milk', 'shengsiong', 705, 670]),
-  sample('fairprice', 11, '2026-11-08', 2770, ['kopi', 'shengsiong', 780, 750], ['towel', 'giant', 690, 670]),
+  sample('fairprice', 28, '2026-12-22',
+    [['rice', 'shengsiong', 1490, 1410], ['kopi', 'shengsiong', 780, 750], ['milk', 'shengsiong', 695, 670], ['eggs', 'ustars', 890, 835]],
+    [['bread', 295], ['bananas', 230], ['tofu', 125], ['apples', 395], ['rolls', 695], ['yogurt', 480]]),
+  sample('giant', 19, '2026-12-17',
+    [['rice', 'shengsiong', 1500, 1410], ['milk', 'shengsiong', 705, 670], ['kopi', 'shengsiong', 780, 750]],
+    [['eggs', 850], ['towel', 670], ['detergent', 990], ['bananas', 230]]),
+  sample('shengsiong', 23, '2026-12-12',
+    [['eggs', 'giant', 890, 850], ['towel', 'giant', 690, 670]],
+    [['rice', 1410], ['milk', 670], ['oil', 820], ['chicken', 750], ['noodles', 285], ['carrots', 165]]),
+  sample('fairprice', 11, '2026-12-06',
+    [['milk', 'shengsiong', 695, 670], ['eggs', 'giant', 890, 850]],
+    [['bread', 295], ['apples', 395], ['yogurt', 480]]),
+  sample('coldstorage', 8, '2026-11-29',
+    [['rice', 'shengsiong', 1510, 1410], ['milk', 'shengsiong', 730, 670], ['eggs', 'giant', 930, 850]],
+    [['bread', 330], ['tofu', 150]]),
+  sample('shengsiong', 14, '2026-11-22',
+    [['eggs', 'giant', 890, 850]],
+    [['kopi', 750], ['milk', 670], ['cheese', 560], ['bread', 295]]),
+  sample('giant', 6, '2026-11-15',
+    [['milk', 'shengsiong', 705, 670]],
+    [['towel', 670], ['bananas', 230]]),
+  sample('fairprice', 11, '2026-11-08',
+    [['kopi', 'shengsiong', 780, 750], ['towel', 'giant', 690, 670]],
+    [['bananas', 230], ['tofu', 125], ['rolls', 695]]),
 ];
+
+/** What the shopper's own receipts said before 27 December 2026, where that was different. */
+const EARLIER: Partial<Record<ReceiptId, Partial<Record<GroceryId, number>>>> = {
+  giant: { oil: 890, chicken: 820, apples: 450, rolls: 790, yogurt: 540, cheese: 620, rice: 1520, eggs: 750, milk: 710, towel: 610 },
+  coldstorage: { chicken: 1090, detergent: 1290, oil: 995, cheese: 690, apples: 520, tofu: 165 },
+  ustars: { soy: 290, noodles: 380, kopi: 850, bread: 340 },
+  donki: { noodles: 350, towel: 790, rolls: 760 },
+  shengsiong: { kopi: 660 },
+};
 
 export const firstState = (): State => ({
   receipts: [...SAMPLES],
@@ -117,12 +144,6 @@ export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.
 
 /** Visited shops that are not on the map: taken off, or there was no room. */
 export const moreShops = (state: State) => SHOPS.filter(s => visited(state, s.id) && !state.map.includes(s.id));
-
-/**
- * Worth a "New to you" tag. After receipts from only one shop the app hardly
- * knows where somebody goes, and nearly every shop would have one.
- */
-export const isNew = (state: State, id: ShopId) => !visited(state, id) && new Set(state.receipts.map(r => r.shop)).size > 1;
 
 /** The receipt being looked at. Screens that show it are never open without one. */
 export const tripReceipt = (state: State): Receipt => RECEIPTS[state.trip?.receipt ?? state.inView];
@@ -182,7 +203,10 @@ function putOnMap(state: State, id: ShopId): State & { madeRoom?: ShopId } {
 }
 
 /** The current trip has not earned its coins yet. */
-export const willEarn = (state: State) => state.trip !== null && !state.receipts.some(r => r.id === state.trip!.id) && !repeated(state);
+const willEarn = (state: State) => state.trip !== null && !state.receipts.some(r => r.id === state.trip!.id) && !repeated(state);
+
+/** What the photo being looked at earned, or will in a moment. A repeat earned nothing. */
+export const earned = (state: State): number | undefined => earn(state).receipts.find(r => r.id === state.trip?.id)?.coins;
 
 /**
  * Adds the coins of the current trip, and a shop never visited before to the map.
@@ -234,14 +258,30 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
-const isFound = (v: any): v is Found =>
-  isGrocery(v?.id) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price) && (v.seen === undefined || isDate(v.seen));
+const isFound = (v: any): v is Found => isGrocery(v?.id) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
+const isOther = (v: any): v is Other =>
+  isGrocery(v?.id) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));
+const isResult = (v: any): v is Result =>
+  Number.isFinite(v?.paid) && Array.isArray(v.items) && v.items.every(isFound) && Array.isArray(v.rest) && v.rest.every(isOther);
 const isEarned = (r: any): r is Earned =>
   typeof r?.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && isDate(r.date) &&
   (r.receipt === undefined || isReceipt(r.receipt)) && [undefined, true, false].includes(r.sure) &&
-  isShopList(r.off) && Number.isFinite(r.result?.paid) && Array.isArray(r.result.items) && r.result.items.every(isFound);
+  isShopList(r.off) && isResult(r.result);
 
 const near = (a: any, b: Place) => isPlace(a) && Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
+
+/** Earlier versions kept only what was cheaper, with old prices at the end. The rest is on the receipt itself. */
+function addRest(result: any, id: ReceiptId) {
+  if (!Array.isArray(result?.items) || result.rest) return;
+  const receipt = RECEIPTS[id];
+  const then = result.paid === paidTotal(receipt) ? undefined : EARLIER[id];
+  const listed = (item: GroceryId) => result.items.find((i: any) => i?.id === item);
+  result.rest = receipt.items.filter(i => !listed(i.id) || listed(i.id).seen).map(({ id, paid }): Other => {
+    const old = listed(id);
+    return { id, paid: then?.[id] ?? paid, ...(old && { old: { shop: old.shop, price: old.price, seen: old.seen } }) };
+  });
+  result.items = result.items.filter((i: any) => !i?.seen);
+}
 
 /** Brings what earlier versions kept up to date, in place. */
 function upgrade(s: any) {
@@ -279,6 +319,7 @@ function upgrade(s: any) {
     const sample = SAMPLES.find(sample => sample.id === r.id);
     r.off ??= s.off;
     r.result = sample?.result ?? r.result ?? (isReceipt(r.receipt) && isShopList(s.off) ? compare(RECEIPTS[r.receipt as ReceiptId], s.off, r.sure === true) : undefined);
+    if (isReceipt(r.receipt)) addRest(r.result, r.receipt);
   }
 }
 

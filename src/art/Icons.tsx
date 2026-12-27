@@ -20,6 +20,14 @@ export function JarIcon({ empty }: { empty: boolean }) {
   );
 }
 
+/** One coin, as in the big jar. */
+export const CoinIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 34 34" fill="none">
+    <circle cx="17" cy="17" r="16" fill="#FFD34E" stroke="#F2B63B" strokeWidth="2" />
+    <circle cx="17" cy="17" r="8.5" stroke="#F2B63B" strokeWidth="3.5" />
+  </svg>
+);
+
 const icon = {
   'aria-hidden': true,
   viewBox: '0 0 24 24',

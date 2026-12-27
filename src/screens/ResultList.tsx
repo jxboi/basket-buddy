@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Grocery } from '../art/Grocery';
-import { nameOf, shop } from '../data';
+import { nameOf, shop, type GroceryId } from '../data';
+import { calm } from '../motion';
 import { amount, less, savingOf, type Result } from '../savings';
-import { isNew, shortDate, useApp } from '../store';
+import { shortDate } from '../store';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
   <span className="change">
@@ -16,61 +18,125 @@ const Change = ({ from, to }: { from: number; to: number }) => (
 
 const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ? 16 : 4}`).join('');
 
-/** Whether the items need to scroll, because this phone has no room for all of them. */
-function useLong(result: Result, tagged: boolean) {
-  const list = useRef<HTMLDivElement>(null);
-  const [long, setLong] = useState(false);
-  useLayoutEffect(() => {
-    const el = list.current!;
-    const items = el.querySelector('ul')!;
-    const measure = () => {
-      // Scrolling items take all the room there is, so look at how they would stand without it
-      const was = el.classList.contains('long');
-      el.classList.remove('long');
-      const over = items.scrollHeight > items.clientHeight + 1;
-      el.classList.toggle('long', was);
-      setLong(over);
-    };
-    measure();
-    document.fonts.ready.then(measure);
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [result.items.length, tagged]);
-  return [list, long] as const;
+/**
+ * The name on two lines, as even as they can be. The browser would keep both lines clear of the
+ * longest words at the right, but the first one stands beside the short saving and has more room.
+ */
+function TwoLines({ id }: { id: GroceryId }) {
+  const words = nameOf(id).split(' ');
+  const cut = (n: number) => [words.slice(0, n).join(' '), words.slice(n).join(' ')] as const;
+  const longer = (n: number) => Math.max(...cut(n).map(line => line.length));
+  const best = words.map((_, n) => n).slice(1).reduce((a, b) => (longer(b) < longer(a) ? b : a), 1);
+  const [first, second] = cut(best);
+  return <b className="what"><span>{first}</span> <span>{second}</span></b>;
 }
 
-/** The yellow receipt with what costs less, and where. With `pegged` it hangs from a red peg. */
-export function ResultList({ result, pegged = false }: { result: Result; pegged?: boolean }) {
-  const state = useApp();
-  const { paid, items } = result;
+// In design pixels: how tall an item is, the least it can do with, and one of the rest
+const ITEM = 92;
+const LEAST = 74;
+const REST = 64;
+const SLIDE = 450;
+
+/** How tall an item is on this phone, and how much of the list shows at most. */
+function useRoom(count: number) {
+  const list = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState({ item: ITEM, rest: REST, most: Infinity });
+  useLayoutEffect(() => {
+    const el = list.current!;
+    const measure = () => {
+      const u = parseFloat(getComputedStyle(el).getPropertyValue('--u'));
+      const around = el.offsetHeight - el.querySelector('ul')!.clientHeight;
+      const most = el.parentElement!.clientHeight - around;
+      // With too many for this phone, half an item stands at the edge, so the cut one says there is more
+      const fit = most >= count * LEAST * u ? count : Math.max(1, Math.floor(most / (LEAST * u) - 0.5)) + 0.5;
+      setRoom({ item: Math.min(ITEM * u, most / fit), rest: REST * u, most });
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el.parentElement!);
+    return () => watch.disconnect();
+  }, [count]);
+  return [list, room] as const;
+}
+
+/**
+ * The yellow receipt with what costs less, and where. The arrow shows everything else that was bought.
+ * With `printing` it comes out like a receipt from a till, and with `pegged` it hangs from a red peg.
+ */
+export function ResultList({ result, printing = false, pegged = false }: { result: Result; printing?: boolean; pegged?: boolean }) {
+  const { paid, items, rest } = result;
   const saving = savingOf(result);
-  const tagged = items.some(i => isNew(state, i.shop));
-  const [list, long] = useLong(result, tagged);
+  const [list, room] = useRoom(items.length);
+  const scroller = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
+  // The rest stays until it has folded away
+  const [whole, setWhole] = useState(false);
+  const frame = useRef(0);
+  const closed = items.length * room.item;
+  const full = closed + (open ? rest.length * room.rest : 0);
+  const high = Math.min(full, room.most);
+  const long = full > high + 1;
+
+  /** Slides to what was added, or back to the first item. */
+  const turn = () => {
+    const to = open ? 0 : Math.max(0, closed + rest.length * room.rest - room.most);
+    flushSync(() => {
+      setOpen(!open);
+      setWhole(true);
+    });
+    const ul = scroller.current!;
+    const from = ul.scrollTop;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = calm() ? 1 : Math.min(1, Math.max(0, now - start) / SLIDE);
+      ul.scrollTop = from + (to - from) * (1 - (1 - t) ** 3);
+      if (t < 1) frame.current = requestAnimationFrame(step);
+      else if (open) setWhole(false);
+    };
+    cancelAnimationFrame(frame.current);
+    step(start);
+  };
+
+  const total = (
+    <>
+      <span className="fold" aria-hidden="true">
+        {rest.length > 0 && <svg viewBox="0 0 24 24" fill="none" stroke="#6B3420" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 9l7 7 7-7" /></svg>}
+      </span>
+      <b>All together</b>
+      <span className="money"><b>{less(saving)}</b><Change from={paid} to={paid - saving} /></span>
+    </>
+  );
   return (
-    <div ref={list} className={`list${long ? ' long' : ''}${tagged ? ' tagged' : ''}${pegged ? ' pegged' : ''}`}>
-      <ul aria-label="Items that cost less elsewhere" tabIndex={long ? 0 : undefined}>
-        {items.map(({ id, shop: at, paid, price, seen }) => (
-          <li key={id}>
-            <Grocery id={id} />
-            <span className="what">
-              <b>{nameOf(id)}</b>
-              <span className="where"><span>{shop(at).name}</span> {isNew(state, at) && <span className="tag">New to you</span>}</span>
-            </span>
-            {/* An old price is only shown. It has no saving, so the list still adds up to the total. */}
-            <span className="money">
-              {!seen && <b>{less(paid - price)}</b>}
-              <Change from={paid} to={price} />
-              {seen && <span className="seen">seen {shortDate(seen)}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <div className="total">
-        <b>All together</b>
-        <span className="money"><b>{less(saving)}</b><Change from={paid} to={paid - saving} /></span>
+    <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
+      <div ref={list} className={`list${open ? ' open' : ''}${long ? ' long' : ''}`}>
+        <ul ref={scroller} aria-label={open ? 'The whole receipt' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
+          {items.map(({ id, shop: at, paid, price }) => (
+            <li key={id} style={{ height: room.item }}>
+              <Grocery id={id} />
+              <TwoLines id={id} />{' '}
+              <span className="money"><b>{less(paid - price)}</b> <span className="where">at {shop(at).name}</span></span>
+            </li>
+          ))}
+          {whole && rest.map(({ id, paid, old }) => (
+            <li key={id} className="other" style={{ height: room.rest }}>
+              <Grocery id={id} />
+              <span className="what">
+                {nameOf(id)}
+                {old && <> <span className="where">{amount(old.price)} at {shop(old.shop).name} on {shortDate(old.seen)}</span></>}
+              </span>{' '}
+              <span className="paid">{amount(paid)}</span>
+            </li>
+          ))}
+        </ul>
+        {rest.length > 0 ? (
+          <button type="button" className="total" aria-expanded={open} onClick={turn}>
+            {total}
+            <span className="spoken">{open ? 'Show only what costs less elsewhere' : 'Show the whole receipt'}</span>
+          </button>
+        ) : <div className="total">{total}</div>}
+        <svg className="teeth" aria-hidden="true" viewBox="0 0 346 18" preserveAspectRatio="none"><path d={`M0 0H346${TEETH}Z`} fill="#FFD34E" /></svg>
+        {pegged && <i className="peg" />}
       </div>
-      <svg className="teeth" aria-hidden="true" viewBox="0 0 346 18" preserveAspectRatio="none"><path d={`M0 0H346${TEETH}Z`} fill="#FFD34E" /></svg>
-      {pegged && <i className="peg" />}
     </div>
   );
 }

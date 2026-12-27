@@ -93,7 +93,7 @@
       "An old address of the coins screen leads to the list",
       "It opens the coin jar when tapped, and its spoken label says 23 coins for this receipt"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "savings",
@@ -119,7 +119,7 @@
       "With any sample receipt, no item saves less than 10 cents or more than $1",
       "Every item has its full name from docs/more-receipts.md, such as \"SongHe Thai Rice 5kg\", on two lines at most at 390 px, and no name is cut off or touches a price at 320 px"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "whole-receipt",
@@ -134,7 +134,7 @@
       "The Cold Storage receipt has nothing more to show, so it has the dotted line and no arrow",
       "It works with the keyboard, its spoken label says what it will do and whether it is open, and with reduced motion it opens at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "profile-map",
@@ -266,7 +266,7 @@
       "A shop moved in the version before this one is still inside the map and covers nothing",
       "Receipts sent in the version before this one also show everything on them behind the arrow"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
@@ -336,7 +336,7 @@
       "Before scrolling, an item is cut off at the bottom edge of the list, so it is clear there is more",
       "The shop that gave the receipt is never listed as cheaper"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "unclear-item",
@@ -350,7 +350,7 @@
       "With FairPrice, Sheng Siong and Giant taken off the map, and with every other receipt, it does not ask",
       "Reloading the question keeps it. The 15 coins are earned once, and the list shows \"+15\" after either answer"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "old-price",
@@ -362,7 +362,7 @@
       "With Giant taken off the map, Green tea has only its 5.90",
       "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea adds nothing: −$0.80 after \"Yes\" and −$0.65 after \"No\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "no-other-price",
@@ -372,7 +372,7 @@
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $35.70 paid",
       "With no shop taken off, Mochi is only behind the arrow, with 4.80"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "bad-photo",
@@ -410,7 +410,7 @@
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
       "On the list of a repeat there is no \"+23\" and no coin, and the list starts higher up, as in `14-sent-again.png`"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "repeat-still-helps",
@@ -470,7 +470,7 @@
       "The same receipt again is a repeat and leaves 23 coins",
       "FairPrice is then the one shop on the map, in place of the outline"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "open-receipt",
@@ -484,7 +484,7 @@
       "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
       "Swiping the line never opens a receipt, and leaving the coin jar during the leap opens nothing"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tap-receipt",
@@ -512,7 +512,7 @@
       "Items on opened receipts have their full names",
       "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "result-kept",
@@ -548,6 +548,6 @@
       "At 320×568 nothing is clipped or overlaps",
       "The arrow works with the keyboard, and the end of the longest receipt can be reached"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
