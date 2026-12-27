@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: The top of the profile is one row, with the coin tag at the right, and the map gets the space. The owner found the row with only the back arrow too empty, and picked this from two versions. The tag is at the top right here, on the list and on the best pick screen.
 - 2026-12-27: The coin tag is at the top right on the list and on the best pick screen. The owner moved it on the list; the best pick screen follows, so it has one place after a receipt.
 - 2026-12-27: No savings screen. Loading leads straight to the list of items, with no headline and no back arrow. The owner found the screen redundant: "All together" says the same. This replaces the one-number screen chosen earlier the same day, which was never built.
 - 2026-12-27: The savings screen has one receipt and one big number, "$6.40 less". The owner found two receipts too crowded and picked this from three versions. It gives up showing paid and could pay side by side.

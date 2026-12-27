@@ -124,12 +124,14 @@
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "\"Hi, Mei!\", the coins, \"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up",
+      "It looks like `7-profile.png`: the back arrow, the dog, \"Hi, Mei!\" and the coin tag with 120 are in one row, and the map starts right under it",
+      "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
       "No dog on the map, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
-      "The coins open the coin jar, and the back arrow goes to the opening screen"
+      "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
+      "At 320 px the row still fits with \"Hi, Mei!\" and with \"Hi there!\", nothing touches, and the arrow and the tag are at least 44 px high. A long name such as \"Bartholomew\" never runs into the tag"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "take-off",
@@ -169,7 +171,7 @@
       "Five shops fit at 320×568 without covering each other, the words or the plus button",
       "A photo dropped before its coins were earned adds no shop"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "move-shops",
@@ -178,11 +180,11 @@
     "checks": [
       "A dragged shop follows the finger, and the path follows while it moves",
       "Dropped on another shop, it settles in the nearest free place and covers nothing",
-      "Let go outside the map, it stays inside it",
+      "Let go outside the map, it stays inside it, also at the top, where it never covers \"Shops I visited\"",
       "A drag never takes a shop off the map",
       "The arrow keys move a shop that has focus"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "awake-compared",
@@ -255,9 +257,10 @@
     "checks": [
       "After a finished receipt, a moved shop and a shop taken off the map, a reload keeps all three",
       "\"Start over\" puts back 120 coins, eight receipts and the first map",
-      "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map, and has no \"New to you\" tag if there is a receipt from it"
+      "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map, and has no \"New to you\" tag if there is a receipt from it",
+      "A shop moved in the version before this one is still inside the map and covers nothing"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "accessible",
@@ -441,12 +444,12 @@
     "screen": "profile",
     "description": "The profile greets a shopper whose name it does not know",
     "checks": [
-      "It says \"Hi there!\" and \"0 coins\" beside an empty little jar",
+      "It says \"Hi there!\", and the coin tag shows an empty little jar and 0",
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
       "\"More shops\" is not in the menu"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "first-receipt",

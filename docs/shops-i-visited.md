@@ -23,6 +23,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## The map
 
+- **One row at the top:** the back arrow, the dog, "Hi, Mei!" and, at the right, the coin tag from the opening screen. The map starts right under it and gets the rest of the screen, and the shops are spread over its whole height. The coin tag keeps its place and size. A name that does not fit gets smaller, and then ends in "…", but never runs into the tag. On a narrow phone the dog and the tag are smaller.
 - **Words:** "Shops I visited". No sleeping shops, no shutters and no dog on the map. The dog is the profile picture and stands still.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
 - **Tap a shop** to take it off the map. It shrinks into the plus button, and the path closes up.
