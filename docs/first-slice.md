@@ -1,6 +1,6 @@
 # First slice
 
-Opening tip → snap → loading → savings → items → back to the opening screen, plus the profile and the coin jar. The goal is one receipt that works from start to finish on a phone, on sample data.
+Opening tip → snap → loading → items → back to the opening screen, plus the profile and the coin jar. The goal is one receipt that works from start to finish on a phone, on sample data.
 
 ## In scope
 
@@ -17,10 +17,10 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 
 - **Opening:** the first tip shows at once. Poking the basket swaps the grocery and the tip, in order, and goes round again after the third. A tip that names a shop the shopper took off is skipped, see [shops-i-visited.md](shops-i-visited.md).
 - **Camera:** a picture of the sample receipt stands in for the camera view, so no permission is asked for. The round button takes the photo. The cross goes back.
-- **Loading:** ends as soon as the answer is ready, but always stays for about 2 seconds so that the receipt gets its walk. On sample data that is 2 seconds every time. A tap skips it. It leads straight to the savings.
-- **Coins:** they have no screen of their own. The savings show at once, with the coin tag from the opening screen at the top left. About a second later its number rolls from 120 to 143. The button works from the first moment. It rolls only when coins were really added: after a reload, or on the way back, it stands at the new number. 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward.
-- **Savings and items:** compare with every shop except the ones the shopper took off. An item counts when one of them sells it for less. Both receipts on the savings screen are drawn true to scale, so the gap is the real saving.
-- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". The coin tag is there too. See `10-best-pick.png`.
+- **Loading:** ends as soon as the answer is ready, but always stays for about 2 seconds so that the receipt gets its walk. On sample data that is 2 seconds every time. A tap skips it. It leads straight to the list of items. There is no savings screen, and wherever these docs say "the savings" after a receipt, that is the list with its total.
+- **Coins:** they have no screen of their own. The list has the coin tag from the opening screen, but at the top right. Once the list stands still, its number rolls from 120 to 143. "Done" works from the first moment. It rolls only when coins were really added: after a reload, or on the way back, it stands at the new number. 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward.
+- **Items:** compare with every shop except the ones the shopper took off. An item counts when one of them sells it for less. "All together" shows the sum, with what was paid and what it could have been.
+- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". It comes in place of the list. The coin tag is at the top right there too. See `10-best-pick.png`.
 - **After "Done":** the opening screen shows the new number of coins, and the receipt hangs first on the washing line with today's date.
 - **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
 - **Profile:** a map of the shops visited, with a plus button. The path joins them from top to bottom. See [shops-i-visited.md](shops-i-visited.md).
@@ -43,7 +43,7 @@ The receipt is from FairPrice, total $51.95.
 | Bananas | 2.30 | nowhere | | |
 | Tofu | 1.25 | nowhere | | |
 
-What the savings screen shows:
+What "All together" shows:
 
 | Compared with | Saving | Could pay |
 |---|---|---|

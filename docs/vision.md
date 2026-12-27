@@ -16,10 +16,10 @@ The person who does the weekly shop for a household in Singapore. They care abou
 
 The app gives before it asks. It opens on something useful for today's shop, and only then offers to check a receipt.
 
-The heart of the product is the few seconds after the photo, when a pile of prices turns into one number: "$6.40 less, for the same groceries."
+The heart of the product is the few seconds after the photo, when a pile of prices turns into something to use: "Rice, $2 less at Sheng Siong."
 
 1. They snap the receipt, at the till or at home.
-2. The app shows how much less the same groceries could have cost.
+2. The app lists what costs less elsewhere, at which shop, and what it adds up to.
 3. The number by the coin jar goes up in the corner, more for longer receipts and most for prices the app has not seen yet.
 4. It lists which items cost less, how much less, and at which shop.
 5. Next week they shop a little differently, and pay less.

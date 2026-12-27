@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: The coin tag is at the top right on the list and on the best pick screen. The owner moved it on the list; the best pick screen follows, so it has one place after a receipt.
+- 2026-12-27: No savings screen. Loading leads straight to the list of items, with no headline and no back arrow. The owner found the screen redundant: "All together" says the same. This replaces the one-number screen chosen earlier the same day, which was never built.
 - 2026-12-27: The savings screen has one receipt and one big number, "$6.40 less". The owner found two receipts too crowded and picked this from three versions. It gives up showing paid and could pay side by side.
 - 2026-12-27: A receipt that was already sent goes straight from loading to the savings. This replaces the "Hey, we've met!" screen, which the owner had not approved: it added a step, and it was about coins.
 - 2026-12-26: Below the app each screen's bottom colour goes on, and the line about made-up prices starts lower. On the owner's iPhone it was a white strip behind Safari's buttons.
