@@ -819,6 +819,28 @@ test('whole-receipt: the arrow unfolds it and folds it again', async ({ page }) 
   await expect(rows).toHaveCount(8);
 });
 
+test('whole-receipt: the keyboard frame is whole, and the rest has smaller drawings', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toList(page);
+  for (const route of ['items', 'receipt/sample-2026-12-22']) {
+    await page.goto(`/?test#/${route}`);
+    const fold = page.locator('.total');
+    await fold.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.other').first()).toBeVisible();
+    // Inside the paper, so that neither its edge nor the teeth cut it off
+    const frame = await fold.evaluate(t => {
+      const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(t);
+      return [outlineStyle, parseFloat(outlineWidth) + parseFloat(outlineOffset)] as const;
+    });
+    expect(frame[0]).toBe('solid');
+    expect(frame[1]).toBeLessThanOrEqual(-1); // The teeth lie one pixel over it
+    // As in 15-whole-receipt.png: 47 design pixels, and 63 for what costs less
+    const [item, other] = await page.locator('.list li:first-child > svg, .other > svg').evaluateAll(all => all.slice(0, 2).map(s => s.getBoundingClientRect().height));
+    expect(other! / item!).toBeCloseTo(47 / 63, 1);
+  }
+});
+
 test('whole-receipt: the longest one, also hanging from its peg', async ({ page }) => {
   await send(page, 'Giant');
   await page.goto('/?test#/jar');

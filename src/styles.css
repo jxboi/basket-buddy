@@ -675,7 +675,7 @@ b.what > span {
 .list:not(.open) .other {
   opacity: 0;
 }
-.other > svg {
+.list .other > svg {
   height: calc(47 * var(--u));
 }
 .other .what,
@@ -715,6 +715,9 @@ b.what > span {
   justify-content: space-between;
   align-items: center;
   text-align: left;
+}
+.total:focus-visible {
+  outline-offset: -4px;
 }
 .fold {
   flex: 0 0 100%;
