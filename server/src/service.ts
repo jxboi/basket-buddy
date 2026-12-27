@@ -10,7 +10,7 @@ const PLACE = `Library/LaunchAgents/${LABEL}.plist`;
 
 const xml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Starts with the Mac's user, and again whenever the server stops. */
+/** Starts when the Mac's user logs in, and again whenever the server stops. */
 export const plist = (bun: string, folder: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -59,7 +59,7 @@ function install() {
   if (running) launchctl('bootout', `${target()}/${LABEL}`);
   // Stopping the old one can take a moment
   for (let tries = 0; tries < 10; tries++) {
-    if (launchctl('bootstrap', target(), path).success) return console.log('The server runs, and starts again with this Mac. Its log is data/server.log');
+    if (launchctl('bootstrap', target(), path).success) return console.log('The server runs, and starts again whenever you log in. Its log is data/server.log');
     Bun.sleepSync(500);
   }
   throw new Error('The Mac did not start it. Log out and in again, or restart the Mac');

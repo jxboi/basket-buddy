@@ -26,6 +26,13 @@ function whole(name: string, text: string | undefined, usual: number): number {
   return n;
 }
 
+/** Where the app is, as a browser names it. */
+function site(text: string): string {
+  const url = URL.canParse(text) ? new URL(text) : null;
+  if (url?.protocol !== 'https:' && url?.protocol !== 'http:') throw new Error('APP in .env is not an address such as https://jxboi.github.io');
+  return url.origin;
+}
+
 /** Reads the settings, and says in plain words what is wrong with them. */
 export function settingsFrom(env: Record<string, string | undefined>): Settings {
   const text = (name: string, usual: string) => env[name]?.trim() || usual;
@@ -36,6 +43,8 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
   if (zdr !== 'on' && zdr !== 'off') throw new Error('ZDR in .env is "on" or "off"');
   const key = text('OPENROUTER_API_KEY', '');
   if (!fake && !key) throw new Error('OPENROUTER_API_KEY is missing in .env. To try without a key: READER=fake bun start');
+  const port = whole('PORT', env.PORT, 3000);
+  if (port > 65_535) throw new Error('PORT in .env is above 65535');
   return {
     reader,
     key,
@@ -45,8 +54,8 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     codes: text('CODES', fake ? 'test' : '').split(',').map(code => code.trim()).filter(Boolean),
     perCode: whole('PER_CODE', env.PER_CODE, 20),
     perDay: whole('PER_DAY', env.PER_DAY, 100),
-    app: new URL(text('APP', 'https://jxboi.github.io')).origin,
-    port: whole('PORT', env.PORT, 3000),
+    app: site(text('APP', 'https://jxboi.github.io')),
+    port,
     data: text('DATA', join(HOME, fake ? 'data/fake' : 'data')),
   };
 }

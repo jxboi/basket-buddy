@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { dayOf } from './days';
 import { fakePrices, fakeReader } from './fake';
 import { openRouter } from './openrouter';
-import { PriceFile, readPrices, withoutExamples } from './priceFile';
+import { PriceFile, readPrices } from './priceFile';
 import type { Reader } from './receipt';
 import { HOME, type Settings } from './settings';
 
@@ -20,14 +20,6 @@ export function partsFor(settings: Settings, say: (text: string) => void, now = 
       : new PriceFile(EXAMPLE, text => readPrices(fakePrices(text, today()), today()), say);
     return { reader: fakeReader(now), file };
   }
-  const file = new PriceFile(
-    join(settings.data, 'prices.csv'),
-    text => {
-      const { list, left } = withoutExamples(readPrices(text, today()), readPrices(readFileSync(EXAMPLE, 'utf8'), '9999-12-31'));
-      if (left) say(`Prices: ${left} products still have the invented prices of the example, so those are not used`);
-      return list;
-    },
-    say,
-  );
+  const file = new PriceFile(join(settings.data, 'prices.csv'), text => readPrices(text, today()), say);
   return { reader: openRouter(settings), file };
 }

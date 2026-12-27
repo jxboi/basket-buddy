@@ -10,10 +10,16 @@ For the owner. The builder keeps this page true and tries every command that doe
    cd basket-buddy/server
    bun install
    cp .env.example .env
-   mkdir -p data && cp prices.example.csv data/prices.csv
+   mkdir -p data && cp prices.start.csv data/prices.csv
    ```
 
-3. **Put the key in `server/.env`,** never in a chat or in GitHub. Choose a code for each tester there too, such as `CODES=mei-4821,ben-7730`. Every other setting is explained in that file and can stay as it is.
+3. **Put the key in `server/.env`,** never in a chat or in GitHub. Choose a code for each tester there too: a name and something random that nobody can guess, such as `CODES=mei-3f9a1c07b2de,ben-81d4e6a90c5f`, but not these two. This prints a random part:
+
+   ```sh
+   openssl rand -hex 6
+   ```
+
+   Every other setting is explained in that file and can stay as it is.
 4. **Try it on about 20 real receipts.** Put the photos in a folder outside the repo:
 
    ```sh
@@ -23,24 +29,41 @@ For the owner. The builder keeps this page true and tries every command that doe
    It prints what it found, the seconds and the cost for each photo, and keeps nothing. If it says that no provider takes the model with these privacy settings, set `ZDR=off` in `.env`.
 
    Look at the names, sizes and prices. If they are often wrong, try another `MODEL` in `.env` before going on.
-5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. The prices in it now are invented. The server ignores a line until you change its prices or its day, so nobody ever sees them as real. Write the day as `2026-12-28` or `28/12/2026`. The server reads the file again by itself, and names a line that is wrong in `data/server.log`.
-6. **Start it, also after a restart:**
+5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. It starts with 20 products and no prices. Leave a price empty when you did not check it, and write the day you checked as `2026-12-28` or `28/12/2026`. You can add, rename and remove products and shops. `prices.example.csv` is only for tests: its prices are invented, and the server ignores every line that says `example` in place of a day.
+6. **Start it, and let it start by itself:**
 
    ```sh
    bun run install-service
    ```
 
-   It starts when you log in, and again after a crash. After a change in `.env`, run `bun run restart`.
-
-7. **Make it public:**
+   From now on it starts when you log in to the Mac, and again after a crash. After a change in `.env`, run `bun run restart`. After a change in the price file you need nothing: the server reads it again within seconds, and names a line that is wrong in `data/server.log`.
+7. **Keep the Mac awake and logged in.** In System Settings:
+   - **Energy:** turn on "Prevent automatic sleeping when the display is off" and "Start up automatically after a power failure".
+   - **Users & Groups:** choose your user under "Automatically log in as". The server waits for that login after a restart. The Mac only offers this while FileVault is off. Without it, log in yourself after each restart.
+8. **Install Tailscale and sign in.** It gives the server a public address. Its own pages disagree on whether the Tailscale app can do that on a Mac, so this uses the version that can, with [Homebrew](https://brew.sh):
 
    ```sh
-   tailscale funnel --bg 3000
+   brew install --formula tailscale
+   sudo brew services start tailscale
+   sudo tailscale up
    ```
 
-   The first time it may ask you to allow Funnel in the browser. It prints an address that ends in `.ts.net`. Open it with `/health` at the end, on a phone that is not on your wifi.
-8. **Tell the app where the server is:** on GitHub, under Settings, Secrets and variables, Actions, Variables, add `API_URL` with that address. Then run "Publish to GitHub Pages" again.
-9. **Restart the Mac once** and open `/health` again. If it does not answer, Tailscale probably waits for somebody to log in: let the Mac log in by itself.
-10. **Send each tester their link:** `https://jxboi.github.io/basket-buddy/?try=THEIR-CODE`
+   The last one prints a link to sign in or to make a free account. It starts with the Mac, before anybody logs in. If the Tailscale app is already on this Mac, do not install a second one: skip this step and try the next one without `sudo`.
 
-**To stop everything:** `tailscale funnel reset`. **To stop one tester:** take their code out of `.env` and run `bun run restart`.
+   Then find this Mac on the [Machines page](https://login.tailscale.com/admin/machines) and choose "Disable key expiry" in its menu. Otherwise it has to sign in again after some months, and the server is gone until then.
+9. **Make it public:**
+
+   ```sh
+   sudo tailscale funnel --bg 3000
+   ```
+
+   The first time it may print a link to allow Funnel in the browser. It prints an address that ends in `.ts.net`, and keeps it after a restart. Open it with `/health` at the end, on a phone that is not on your wifi. A new address can take 10 minutes to work.
+10. **Tell the app where the server is:** on GitHub, under [Settings, Secrets and variables, Actions, Variables](https://github.com/jxboi/basket-buddy/settings/variables/actions), add `API_URL` with that address, without `/health`. Then run ["Publish to GitHub Pages"](https://github.com/jxboi/basket-buddy/actions/workflows/pages.yml) again.
+11. **Restart the Mac once** and open `/health` again without touching the Mac. If it does not answer, look at step 7.
+12. **Send each tester their link:** `https://jxboi.github.io/basket-buddy/?try=THEIR-CODE`
+
+**To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
+
+**To stop one tester:** take their code out of `.env` and run `bun run restart`. **To stop everything:** `sudo tailscale funnel reset`.
+
+**Wrong codes:** after 10 of them from one address in an hour, that address gets no answer for the rest of the hour. A tester with a broken link who tried too often only has to wait.

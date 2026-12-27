@@ -4,9 +4,11 @@ import { Heart } from '../art/Icons';
 import { nameFor, pictureFor, shop } from '../data';
 import { amount } from '../savings';
 import { getState, isLiked, toggleListed, update, useApp } from '../store';
-import { TwoLines } from './ResultList';
+import { NameAndMoney } from './ResultList';
 
 const ITEM = 92; // Design pixels
+/** Beside the drawing. */
+const BESIDE = 274;
 /** A name this short stays on one line. */
 const SHORT = 14;
 
@@ -45,8 +47,9 @@ export function LikedItems() {
             aria-label={`Like ${nameFor(like)}, ${amount(like.price)} at ${shop(like.shop).name}`}
           >
             <Grocery id={pictureFor(like)} />
-            {nameFor(like).length > SHORT ? <TwoLines name={nameFor(like)} /> : <b className="what">{nameFor(like)}</b>}{' '}
-            <span className="money"><b>{amount(like.price)}</b> <span className="where">at {shop(like.shop).name}</span></span>
+            {like.name === undefined && nameFor(like).length <= SHORT ? (
+              <><b className="what">{nameFor(like)}</b> <span className="money"><b>{amount(like.price)}</b> <span className="where">at {shop(like.shop).name}</span></span></>
+            ) : <NameAndMoney item={like} money={amount(like.price)} room={BESIDE} letters={19} />}
           </button>
         </li>
       ))}

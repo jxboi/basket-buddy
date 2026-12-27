@@ -2,7 +2,14 @@
 
 Newest first. One line each: date, choice, reason.
 
-- 2026-12-27: Claude chose, for the server: the invented prices of the example file are ignored until their line is changed. The setup starts from a copy of it, and a tester must never see an invented price as a real one. For the same reason testers get no price tips on the opening screen.
+- 2026-12-27: Claude chose, after the verifier: the check for the Mac says that the server starts when the owner logs in, not at boot. Starting before that would need it to run as the Mac's administrator, for a server that strangers can reach.
+- 2026-12-27: Claude chose, after the verifier: 10 wrong codes in an hour make one address wait, also with a right code. Slowing everybody down would let a stranger lock out the testers. Somebody with many addresses can still try, so the codes have a long random end.
+- 2026-12-27: Claude chose: Tailscale comes from Homebrew, not as the app. Two of its three pages say that Funnel on a Mac needs that version, and it runs before anybody logs in.
+- 2026-12-27: Claude chose, after the judge: a name that does not fit is shortened in the middle, never inside a word unless one word is too long by itself, and the size of a product always stays. A shop's name keeps its start, and the day of a receipt always stays. Beside a long product the shop gives way first. Real receipts have names of any length, and the size is what tells two products apart.
+- 2026-12-27: Claude chose, after the judge: the corners, the dashed line and the cross are white with a plum edge while a real picture is behind them. White alone vanished on a white receipt on a pale table.
+- 2026-12-27: Claude chose, after the judge: the plain packet has no face in a list, because ten of the same face are a lazy repeat. The basket still gives it one when it asks about an item.
+- 2026-12-27: Claude chose, after the judge: the message before the first photo slides away while the camera picture fades in, at once with reduced motion. The cross closes the camera before the message is answered too, so nobody has to agree to leave.
+- 2026-12-27: Claude chose, for the server: an invented price says `example` in place of its day, and such a line is never used. The owner starts from another file, with products and no prices. Comparing lines with the example failed as soon as a shop or a product was renamed. For the same reason testers get no price tips on the opening screen.
 - 2026-12-27: Claude chose: a price is not kept when the match was not sure, or when the day of the receipt is missing or has not come yet. At a shop that has no price for a product, "half or double" is measured against another shop, because a wrong match is likeliest there.
 - 2026-12-27: Claude chose: when the app stops waiting, the server stops reading and keeps nothing. Otherwise "Try again" would find the prices already there and earn fewer coins. A photo that failed still counts for the day, because it may have cost something.
 - 2026-12-27: Claude chose: `/health` also says whether an invite code is known. So a wrong link is noticed when it is opened, not after a photo was taken.

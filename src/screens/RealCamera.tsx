@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
+import { calm } from '../motion';
 import { back, go, isAt } from '../router';
 import { update, useApp } from '../store';
 import { SAY } from './Camera';
@@ -14,6 +15,8 @@ type View = 'starting' | 'live' | 'none';
 /** The phone's camera, for testers. Without one, the round button opens the phone's own photo picker. */
 export function RealCamera() {
   const { told } = useApp();
+  const [telling, setTelling] = useState(!told);
+  const shutter = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
@@ -102,9 +105,11 @@ export function RealCamera() {
   };
 
   return (
-    <Screen name={`camera real ${bad ? 'taken' : view}`} label="Camera">
-      <button type="button" className="icon-button" aria-label="Close camera" inert={!told} onClick={() => back('')}><CrossIcon /></button>
-      {bad ? picture && <img className="behind-frame" src={picture} alt="Your photo" /> : <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
+    <Screen name={`camera real ${bad ? 'taken' : view}${bad || view === 'live' || (picture && view === 'starting') ? ' seen' : ''}${telling && !told ? ' telling' : ''}`} label="Camera">
+      <button type="button" className="icon-button" aria-label="Close camera" onClick={() => back('')}><CrossIcon /></button>
+      {/* A bad photo stays until the camera shows over it again */}
+      {picture && view !== 'none' && <img className="behind-frame" src={picture} alt={bad ? 'Your photo' : ''} />}
+      {!bad && <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
       <svg className="view" aria-hidden="true" viewBox="42 118 306 460" fill="none">
         <path
           d="M46 166V148A26 26 0 0 1 72 122H90M300 122H318A26 26 0 0 1 344 148V166M344 530V548A26 26 0 0 1 318 574H300M90 574H72A26 26 0 0 1 46 548V530"
@@ -122,22 +127,36 @@ export function RealCamera() {
       </svg>
       <div className="sheet" inert={!told}>
         <h1 aria-live="polite">{bad ? SAY[bad] : view === 'none' ? 'Pick a photo of your receipt' : SAY.clear}</h1>
-        <button type="button" className="shutter" aria-label={bad ? 'Take it again' : view === 'none' ? 'Pick a photo' : 'Take photo'} onClick={press}><i /></button>
+        <button ref={shutter} type="button" className="shutter" aria-label={bad ? 'Take it again' : view === 'none' ? 'Pick a photo' : 'Take photo'} onClick={press}><i /></button>
         <input ref={picker} type="file" accept="image/*" hidden onChange={pick} />
       </div>
-      {!told && <Told />}
+      {telling && <Told leaving={told === true} onLeft={() => {
+        setTelling(false);
+        // The keyboard goes on from here
+        shutter.current?.focus({ preventScroll: true });
+      }} />}
     </Screen>
   );
 }
 
-/** What happens to a photo. It comes once, before the first one. */
-function Told() {
+/** As long as it takes to slide away. */
+const AWAY = 300;
+
+/** What happens to a photo. It comes once, before the first one. While it leaves it still catches taps, so that the second half of a double tap takes no photo. */
+function Told({ leaving, onLeft }: { leaving: boolean; onLeft(): void }) {
   const sheet = useCallback((el: HTMLDivElement | null) => el?.focus({ preventScroll: true }), []);
+  const left = useRef(onLeft);
+  left.current = onLeft;
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => left.current(), calm() ? 0 : AWAY);
+    return () => clearTimeout(timer);
+  }, [leaving]);
   return (
     <>
-      <div className="cover dim" />
-      <div ref={sheet} className="from-below promise" role="dialog" aria-modal="true" aria-labelledby="promise" tabIndex={-1}>
-        <p id="promise">Your photo is read by AI, and we don't keep it. We only keep the prices.</p>
+      <div className={leaving ? 'cover dim leaving' : 'cover dim'} />
+      <div ref={sheet} className={leaving ? 'from-below promise leaving' : 'from-below promise'} role="dialog" aria-labelledby="promise" tabIndex={-1}>
+        <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices.</span></p>
         <button type="button" className="main-button" onClick={() => update(s => ({ ...s, told: true }))}>OK</button>
       </div>
     </>

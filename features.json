@@ -712,7 +712,7 @@
     "description": "The owner can set the server up alone",
     "checks": [
       "Every command in docs/mac-mini.md exists and does what the page says. What cannot be tried here is listed in docs/for-owner.md",
-      "`bun run install-service` writes a launchd file that starts the server at boot and again after a crash, and a second run changes nothing",
+      "`bun run install-service` writes a launchd file that starts the server when the owner logs in and again after a crash, and a second run changes nothing",
       "`.env.example` has every setting with a short explanation and no real value",
       "The workflow for GitHub Pages passes `API_URL` to the app. Without it the app builds and shows only samples",
       "The tests of the server run in the same workflow as those of the app"

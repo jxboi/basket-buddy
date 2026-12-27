@@ -3,6 +3,7 @@ import { keyOf, receiptFrom, type Answer } from './answer';
 import { CoinPile, COIN, JAR, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
+import { oneLine, start, twoLines } from './names';
 import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
@@ -551,5 +552,24 @@ describe('coins in the jar', () => {
     expect(highest).toBeLessThan(JAR.y - 100);
     settle(pile);
     check(pile, 28);
+  });
+});
+
+describe('A name of any length', () => {
+  // Every letter counts as one
+  const long = (text: string) => text.length;
+  it.each([
+    ['Fresh Milk 2L', 15, 8, ['Fresh', 'Milk 2L']],
+    ['Kang Kang Premium Fragrant Thai Jasmine Rice 5kg', 20, 10, ['Kang Kang Premium...', 'Rice 5kg']],
+    ['Dettol Antibacterial Handwash Original 250ml', 14, 14, ['Dettol...', 'Original 250ml']],
+    ['Old Town White Coffee Classic 15 x 38g', 14, 10, ['Old Town...', '15 x 38g']],
+    ['Coke 1.5 L', 5, 5, ['Coke', '1.5 L']],
+    ['Supercalifragilistic', 10, 10, ['Superca...', '']],
+  ])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
+
+  it('is shortened in the middle on one line, and a shop at the end', () => {
+    expect(oneLine('Meiji Fresh Milk 2L', 19, long)).toBe('Meiji Fresh Milk 2L');
+    expect(oneLine('Meiji Fresh Milk 2L', 15, long)).toBe('Meiji... 2L');
+    expect(start('Mustafa Centre Shopping Mall', 18, long)).toBe('Mustafa Centre...');
   });
 });

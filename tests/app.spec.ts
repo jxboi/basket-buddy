@@ -903,6 +903,12 @@ test('unclear-item, old-price, no-other-price: yes, back, then no', async ({ pag
   await page.locator('.total').tap();
   await expect(page.getByRole('listitem')).toHaveText([rolls, milk, noodles, towel, tea, mochi]);
   await expect(page.locator('.total')).toContainText('All together−$1.8035.7033.90');
+  // The old price stays on one line
+  expect(await page.locator('.other .where').evaluate(el => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].map(box => Math.round(box.top / 4))).size;
+  })).toBe(1);
   await page.goBack();
   await heading(page, 'Is this the 2 litre milk?');
   await page.waitForTimeout(300);

@@ -11,7 +11,7 @@ const NO_PRICES = ['Ayam Brand Sardines,230g', 'Prima Taste Laksa,225g', 'Khong 
 
 /** The sample prices for the fake reader, always checked today, so that they never grow old. */
 export const fakePrices = (example: string, today: string) =>
-  `${example.trimEnd().replace(/,\d{4}-\d{2}-\d{2},/g, `,${today},`)}\n${NO_PRICES.map(product => `${product},,,`).join('\n')}\n`;
+  `${example.trimEnd().replace(/,example,/g, `,${today},`)}\n${NO_PRICES.map(product => `${product},,,`).join('\n')}\n`;
 
 /** The one old price of the samples, see docs/when-unsure.md. On 27 December 2026 it was seen on 3 November. */
 export const addOldPrice = (book: Book, today: string) => book.put('Lipton Green Tea 20s', 'Giant', 560, addDays(today, -54));

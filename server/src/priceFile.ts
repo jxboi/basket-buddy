@@ -21,6 +21,9 @@ export interface PriceList {
   problems: string[];
 }
 
+/** In place of a day, it marks an invented price. Whatever else changes in its line or its shop, it never reaches a shopper as a real one. */
+const INVENTED = 'example';
+
 const FIXED = ['product', 'size', 'picture', 'other names', 'checked'];
 
 /** The rows of a CSV file, each with the line it starts on. Cells can be in quotes, also with commas and new lines inside. */
@@ -86,6 +89,7 @@ export function readPrices(text: string, today: string): PriceList {
     if (name && shops.findIndex(other => other.toLowerCase() === name.toLowerCase()) !== i) problems.push(`line 1: ${name} is there twice, and only the first one counts`);
   });
   const products: Product[] = [];
+  let invented = 0;
   for (const { line, cells } of rows) {
     const [product = '', size = '', picture = '', others = '', checked = ''] = cells;
     const wrong = (what: string) => void problems.push(`line ${line}: ${what}`);
@@ -108,6 +112,14 @@ export function readPrices(text: string, today: string): PriceList {
       else if (price === null) bad ||= `"${text}" at ${shop} is not a price`;
       else prices[shop] ??= price;
     });
+    const drawing = Object.entries(PICTURES).find(([name]) => name.toLowerCase() === picture.toLowerCase())?.[1];
+    const known = { name, others, ...(drawing && { picture: drawing }) };
+    if (checked.toLowerCase() === INVENTED) {
+      invented++;
+      used.add(name.toLowerCase());
+      products.push({ ...known, checked: '', prices: {} });
+      continue;
+    }
     const seen = checked ? day(checked) : null;
     if (!bad && checked && !seen) bad = `"${checked}" is not a day such as 2026-12-28`;
     if (!bad && seen && seen > today) bad = `${checked} has not come yet`;
@@ -116,26 +128,12 @@ export function readPrices(text: string, today: string): PriceList {
       wrong(bad);
       continue;
     }
-    const drawing = Object.entries(PICTURES).find(([name]) => name.toLowerCase() === picture.toLowerCase())?.[1];
     if (picture && !drawing) wrong(`there is no picture "${picture}", so it gets a plain packet`);
     used.add(name.toLowerCase());
-    products.push({ name, others, checked: seen ?? '', prices, ...(drawing && { picture: drawing }) });
+    products.push({ ...known, checked: seen ?? '', prices });
   }
+  if (invented) problems.push(`${invented} products say "${INVENTED}" in place of a day, so their invented prices are not used`);
   return { shops: [...new Set(shops.filter(Boolean))], products, problems };
-}
-
-const asKept = ({ name, checked, prices }: Product) => JSON.stringify([name, checked, Object.entries(prices).sort()]);
-
-/** The invented prices of the example must never reach a shopper as real ones. Their products can stay. */
-export function withoutExamples(list: PriceList, example: PriceList): { list: PriceList; left: number } {
-  const invented = new Set(example.products.map(asKept));
-  let left = 0;
-  const products = list.products.map(product => {
-    if (!Object.keys(product.prices).length || !invented.has(asKept(product))) return product;
-    left++;
-    return { ...product, prices: {} };
-  });
-  return { list: { ...list, products }, left };
 }
 
 /** The file of the owner, read again whenever it has changed. */
@@ -151,9 +149,11 @@ export class PriceFile {
 
   now(): PriceList {
     let stamp: string;
+    let text = '';
     try {
       const { mtimeMs, size } = statSync(this.path);
       stamp = `${mtimeMs} ${size}`;
+      if (stamp !== this.stamp) text = readFileSync(this.path, 'utf8');
     } catch {
       stamp = 'missing';
     }
@@ -163,7 +163,7 @@ export class PriceFile {
       this.say(`${this.path} is missing${this.list.products.length ? ', so the prices from before still count' : ''}`);
       return this.list;
     }
-    this.list = this.read(readFileSync(this.path, 'utf8'));
+    this.list = this.read(text);
     this.say(`Prices: ${this.list.products.length} products at ${this.list.shops.length} shops`);
     this.list.problems.forEach(problem => this.say(`Prices, ${problem}`));
     return this.list;

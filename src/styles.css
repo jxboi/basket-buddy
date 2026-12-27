@@ -480,19 +480,31 @@ h2 {
   height: calc(100% - 178 * var(--u) - var(--spare) * 0.26 + 40 * var(--u));
   object-fit: cover;
 }
-.starting .behind-frame,
-.none .behind-frame {
-  visibility: hidden;
+video.behind-frame {
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.live video.behind-frame {
+  opacity: 1;
 }
 .real > .view,
 .real > .sheet {
   position: relative;
 }
-:is(.live, .taken) > :is(.icon-button, .view) {
+/* White with a plum edge can be seen on any picture, also on white paper */
+.seen > :is(.icon-button, .view) {
   color: #fff;
-  filter: drop-shadow(0 0 3px rgb(74 16 48 / 0.7));
+  filter: drop-shadow(1.5px 0 #4a1030) drop-shadow(-1.5px 0 #4a1030) drop-shadow(0 1.5px #4a1030) drop-shadow(0 -1.5px #4a1030);
 }
-:is(.live, .taken) > .icon-button path {
+.seen > .icon-button path {
+  stroke: #fff;
+}
+/* The way out is there before the message is answered too */
+.telling > .icon-button {
+  z-index: 5;
+  color: #fff;
+}
+.telling > .icon-button path {
   stroke: #fff;
 }
 .camera .dim {
@@ -510,6 +522,16 @@ h2 {
   line-height: 1.35;
   font-weight: 500;
   text-wrap: balance;
+}
+.promise p > span,
+.trouble .bubble p > span {
+  display: block;
+}
+.camera .leaving {
+  animation: undim 0.3s ease-in forwards;
+}
+.camera .promise.leaving {
+  animation: sink 0.3s ease-in forwards;
 }
 .promise .main-button {
   width: 100%;
@@ -796,18 +818,18 @@ b.what > span {
   display: block;
   white-space: nowrap;
 }
-/* Names from real receipts have any length. The whole one is always in the spoken label. */
-.what.long-name {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+/* Names from real receipts have any length. They are cut into lines that fit, and the whole one is in the spoken label. */
+.other .what.real > span:not(.where) {
+  display: block;
+  white-space: nowrap;
+}
+.cut {
+  min-width: 0;
   overflow: hidden;
-  overflow-wrap: anywhere;
-  text-wrap: wrap;
-  font-size: calc(16 * var(--u));
+  text-overflow: ellipsis;
 }
 .where {
-  max-width: calc(150 * var(--u));
+  margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
@@ -832,8 +854,11 @@ b.what > span {
   font-size: calc(18 * var(--u));
   font-weight: 500;
 }
-.other .what.long-name {
-  font-size: calc(15 * var(--u));
+/* The day always stays */
+.other .where {
+  display: flex;
+  margin: 0;
+  white-space: pre;
 }
 .money {
   text-align: right;
@@ -942,9 +967,6 @@ b.what > span {
   font-size: calc(22 * var(--u));
   font-weight: 600;
   white-space: nowrap;
-}
-.title.long-name {
-  font-size: calc(17 * var(--u));
 }
 .opened .rope {
   position: absolute;
@@ -1441,6 +1463,16 @@ b.what > span {
     transform: translateY(100%);
   }
 }
+@keyframes undim {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sink {
+  to {
+    transform: translateY(100%);
+  }
+}
 @keyframes shake {
   25% {
     transform: rotate(-3deg);
@@ -1542,6 +1574,10 @@ b.what > span {
   font-size: calc(15 * var(--u));
   line-height: 1.05;
   font-weight: 600;
+}
+.from > span > span {
+  display: block;
+  white-space: nowrap;
 }
 .slip b {
   position: absolute;

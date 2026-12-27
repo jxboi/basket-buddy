@@ -35,6 +35,7 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
 | A price: product, shop, price, day | The SQLite file | Until the owner deletes it |
+| Addresses that sent a wrong code | In the memory of the server | An hour |
 | How many photos a code sent today | The SQLite file | One day |
 
 - A kept price says nothing about who paid it: no code, no time of day, no receipt number.
@@ -61,6 +62,7 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 **Guards,** because the address is public and each photo costs a little:
 
 - No answer without a valid code. Codes are in the server's settings, and the owner can take one away.
+- After 10 wrong codes in an hour, an address gets no answer for the rest of that hour, so that codes cannot be guessed. The addresses are only in memory, never on disk or in the log.
 - 20 photos a day for each code, and 100 a day in all.
 - Only JPEG, PNG or WebP up to 8 MB. Only the app's own address and localhost may call it from a browser.
 - The OpenRouter key is only in `server/.env` on the Mac Mini. It never reaches the app, a log or this repo.
@@ -75,8 +77,8 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 ```
 
 - `picture` is one of the drawings the app has, such as Rice or Milk. Empty means a plain packet.
-- `server/data/` is not in the repo. `server/prices.example.csv` is, with the invented sample prices.
-- The server reads the file again when it changes, and names the line when something in it is wrong.
+- `server/data/` is not in the repo. `server/prices.start.csv` is, with products and no prices, for the owner to start from. So is `server/prices.example.csv`, with the invented sample prices. They say `example` in place of a day, and such a line is never used as real.
+- The server reads the file again within seconds when it changes, and names the line when something in it is wrong.
 - For each product and shop the newest price counts, from the file or from a receipt. A price older than 28 days counts as old, see [when-unsure.md](when-unsure.md).
 - The owner collects these prices by hand. Never scrape a supermarket site.
 

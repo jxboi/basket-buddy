@@ -188,12 +188,11 @@ const SMALL: Record<GroceryId, ReactNode> = {
   ),
 };
 
-/** For a product without a drawing of its own. */
+/** For a product without a drawing of its own. A list can have ten of them, so it has no face there. */
 const PACKET = (
   <>
     <path d="M22 18L30 10L38 18L46 10L54 18L62 10L70 18L78 10L86 18L94 10L98 18V128L94 136L86 128L78 136L70 128L62 136L54 128L46 136L38 128L30 136L22 128Z" fill="#E9DCC6" />
     <path d="M22 34H98V46H22Z" fill="#CDB591" />
-    <Face y={78} />
   </>
 );
 
@@ -235,7 +234,7 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | Gro
       <path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38" />
       <g key={pokes} className="jump" data-grocery={holds}>
         {/* Any other grocery is its small drawing, a little higher so that its face clears the rim */}
-        {!isSeated(holds) && <g transform="translate(86 50) scale(1.4)">{holds ? SMALL[holds] : PACKET}</g>}
+        {!isSeated(holds) && <g transform="translate(86 50) scale(1.4)">{holds ? SMALL[holds] : <>{PACKET}<Face y={78} /></>}</g>}
         {isSeated(holds) && <g transform={`translate(86 ${g.top}) scale(1.4)`}>
           <clipPath id={`seated-${holds}`}><path d={g.body} /></clipPath>
           <path d={g.body} fill={g.shade} />

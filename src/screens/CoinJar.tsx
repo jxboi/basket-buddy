@@ -7,6 +7,7 @@ import { go, isAt } from '../router';
 import { shortDate, totalCoins, useApp } from '../store';
 import { OpenedReceipt } from './OpenedReceipt';
 import { BackArrow, Screen } from './Screen';
+import { PaperName, ShopDay } from './ShopName';
 
 const EDGE = 22;
 const SLIP = 78;
@@ -62,7 +63,7 @@ export function CoinJar({ opened }: { opened?: string }) {
         <BackArrow home="" />
         <div className="count" aria-live="polite">
           <h1>{receipt ? `+${receipt.coins}` : total} coins</h1>
-          <p>{receipt && `${shop(receipt.shop).name}, ${shortDate(receipt.date)}`}</p>
+          <p>{receipt && <ShopDay id={receipt.shop} day={shortDate(receipt.date)} room={236} letters={18} weight={500} />}</p>
         </div>
         <WashingLine picked={picked} onPick={pick} />
         <Jar key={total} total={total} surprised={receipt !== null} throwRef={throwCoins} />
@@ -168,7 +169,7 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
                   <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill={on ? '#FFD34E' : '#FFFFFF'} />
                   <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
                 </svg>
-                <span className="from">{shop(r.shop).name}</span>
+                <PaperName id={r.shop} />
                 <b>+{r.coins}</b>
               </span>
             </button>

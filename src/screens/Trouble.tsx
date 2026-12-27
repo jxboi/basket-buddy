@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Basket } from '../art/Grocery';
 import { CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, type Trouble as Kind } from '../reading';
@@ -31,12 +31,12 @@ export function Trouble() {
 /** For a link with a code that the server does not know. */
 export const Invite = () => (
   <Screen name="question trouble floor" label="I don't know this invite">
-    <Says title="I don't know this invite" sub="Ask for a new link, or look around first" />
+    <Says title="I don't know this invite" sub={<><span>Ask for a new link,</span> <span>or look around first</span></>} />
     <MainButton onClick={lookAround}>Look around</MainButton>
   </Screen>
 );
 
-function Says({ title, sub }: { title: string; sub?: string }) {
+function Says({ title, sub }: { title: string; sub?: ReactNode }) {
   const [pokes, setPokes] = useState(0);
   return (
     <>

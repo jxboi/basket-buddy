@@ -122,6 +122,44 @@ test('camera: told once, on only while it shows, and a small photo', async ({ pa
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('camera: the message slides away, and a double tap on "OK" takes no photo', async ({ page }) => {
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  const [there, half] = await page.evaluate(async () => {
+    const top = () => document.querySelector('.promise')?.getBoundingClientRect().top ?? NaN;
+    const first = top();
+    document.querySelector<HTMLElement>('.promise .main-button')!.click();
+    await new Promise(done => setTimeout(done, 180));
+    return [first, top()];
+  });
+  expect(half).toBeGreaterThan(there! + 5);
+  await expect(page.locator('.promise')).toHaveCount(0);
+  await expect(main(page, 'Take photo')).toBeFocused();
+
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/?try=test&test');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  const { x, y, width, height } = (await main(page, 'OK').boundingBox())!;
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await page.waitForTimeout(80);
+  await page.touchscreen.tap(x + width / 2, y + height / 2);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  // The way out works before the message is answered too
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto('/?try=test&test');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'Close camera').tap();
+  await expect(page.locator('.opening')).toBeVisible();
+});
+
 test('camera: refused, so the photo picker opens, and the photo is upright, small and without a place', async ({ page, context }) => {
   await context.clearPermissions();
   await page.waitForTimeout(300);
@@ -208,6 +246,82 @@ test('answer: a shop and items without a drawing', async ({ page }) => {
   await main(page, 'Done').tap();
   await page.goto('/?test#/profile');
   await expect(page.locator('.map').getByRole('button', { name: 'Corner Minimart' })).toBeVisible();
+});
+
+test('answer: names of any length fit, and keep the size and the day', async ({ page }) => {
+  const at = 'Mustafa Centre Shopping Mall';
+  const cheaper = [['Fresh Milk 2L', 'Prime Supermarket'], ['Kang Kang Premium Fragrant Thai Jasmine Rice 5kg', 'Prime Supermarket'], ['Dettol Antibacterial Handwash Original 250ml', 'FairPrice'], ['Supercalifragilistic', 'Sheng Siong']] as const;
+  const item = (line: string) => ({ line, product: line, picture: null, quantity: 1, price: 900, paid: 900, sure: true });
+  await say(page, {
+    shop: at, day: '2026-12-27', total: 4500, newPrices: 0,
+    items: [...cheaper.map(([name]) => item(name)), item('Old Town White Coffee Classic Hazelnut 15 x 38g')],
+    prices: Object.fromEntries(cheaper.map(([name, shop], i) => [name, { [shop]: { price: 300 + 50 * i, day: '2026-12-20' } }])),
+  } satisfies Answer);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await snap(page);
+  const names = page.locator('.item .what');
+  await expect(names).toHaveCount(4);
+  await page.waitForTimeout(600);
+  await expect(names.filter({ hasText: 'Milk' })).toHaveText(/^Fresh ?Milk 2L$/);
+  await expect(names.filter({ hasText: 'Kang' })).toHaveText(/\.\.\. ?(Jasmine )?Rice 5kg$/);
+  await expect(names.filter({ hasText: 'Dettol' })).toHaveText(/^Dettol.*\.\.\. ?(Original )?250ml$/);
+  // No line of a name touches how much or where
+  const touching = await page.locator('.item').evaluateAll(rows => rows.flatMap(row => {
+    const boxes = (all: Iterable<Element>) => [...all].map(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    });
+    const right = [...boxes(row.querySelectorAll('.money b')), ...[...row.querySelectorAll('.where')].map(el => el.getBoundingClientRect())];
+    return boxes(row.querySelectorAll('.what > span')).filter(a => right.some(b => a.right + 4 > b.left && a.bottom > b.top + 3 && a.top < b.bottom - 3)).map(() => row.textContent);
+  }));
+  expect(touching).toEqual([]);
+  // The same face ten times would be too much
+  await expect(page.locator('.item ellipse')).toHaveCount(0);
+  await page.locator('.total').tap();
+  await expect(page.locator('.other')).toHaveText(/15 x 38g ?9\.00$/);
+  await main(page, 'Done').tap();
+
+  await page.goto('/?test#/jar');
+  const slip = page.locator('.slip[data-receipt]');
+  const paper = await slip.boundingBox();
+  for (const line of await slip.locator('.from > span > span').all()) {
+    const box = (await line.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(paper!.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(paper!.x + paper!.width);
+  }
+  await page.waitForTimeout(500);
+  await slip.tap();
+  await expect(page.locator('.count p')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
+  await expect(page.locator('.opened .title')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
+});
+
+test('answer: ordinary shop names fit on their receipts in the jar, above the coins', async ({ page }) => {
+  const names = ['Hao Mart Food Hall Toa Payoh', 'Prime Supermarket (1996) Pte Ltd', 'Ang Mo Supermarket'];
+  for (const [i, shop] of names.entries()) {
+    await page.unrouteAll();
+    await say(page, { shop, day: '2026-12-27', total: 900 + i, newPrices: 0, prices: {}, items: [{ line: 'X', product: 'X', picture: null, quantity: 1, price: 900 + i, paid: 900 + i, sure: true }] } satisfies Answer);
+    await snap(page);
+    await main(page, 'Done').tap();
+  }
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(500);
+  const slips = page.locator('.slip[data-receipt]');
+  await expect(slips).toHaveCount(3);
+  const outside = await slips.evaluateAll(all => all.flatMap(slip => {
+    // As if it hung straight
+    slip.style.transform = 'none';
+    const paper = slip.getBoundingClientRect();
+    const coins = slip.querySelector('b')!.getBoundingClientRect();
+    return [...slip.querySelectorAll('.from > span > span')].filter(line => {
+      const range = document.createRange();
+      range.selectNodeContents(line);
+      const box = range.getBoundingClientRect();
+      return box.left < paper.left || box.right > paper.right || box.bottom > coins.top + 2;
+    }).map(line => `${line.textContent} on ${slip.textContent}`);
+  }));
+  expect(outside).toEqual([]);
+  for (const slip of await slips.all()) expect(await slip.locator('.from > span > span').count()).toBeLessThanOrEqual(2);
 });
 
 test('answer: one question, and "No" leaves the item out', async ({ page }) => {

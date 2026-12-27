@@ -9,7 +9,7 @@ import { Book } from '../src/book';
 import { addDays, dayOf } from '../src/days';
 import { addOldPrice, fakePrices, fakeReader } from '../src/fake';
 import { openRouter } from '../src/openrouter';
-import { PriceFile, readPrices, withoutExamples } from '../src/priceFile';
+import { PriceFile, readPrices } from '../src/priceFile';
 import { check, type Read, type Reader } from '../src/receipt';
 import { plist } from '../src/service';
 import { HOME, settingsFrom } from '../src/settings';
@@ -141,7 +141,7 @@ describe('reading', () => {
 
 describe('prices', () => {
   test('the example is the same as the samples in the app', () => {
-    const { shops, products, problems } = readPrices(EXAMPLE, TODAY);
+    const { shops, products, problems } = readPrices(EXAMPLE.replaceAll(',example,', `,${TODAY},`), TODAY);
     expect(problems).toEqual([]);
     expect(shops).toEqual(SHOPS.map(s => s.name));
     const expected = Object.keys(PRODUCTS).map(id => [nameOf(id as GroceryId), id, Object.fromEntries(SHOPS.flatMap(s => {
@@ -175,14 +175,28 @@ describe('prices', () => {
     expect(file.now().products).toHaveLength(1);
   });
 
-  test('never uses the invented prices of the example as real ones', () => {
-    const example = readPrices(EXAMPLE, TODAY);
-    const mine = readPrices(EXAMPLE.replace('14.90,14.10', '14.90,13.80'), TODAY);
-    const { list, left } = withoutExamples(mine, example);
-    expect(left).toBe(example.products.length - 1);
-    expect(list.products).toHaveLength(example.products.length);
-    expect(list.products[0]!.prices['Sheng Siong']).toBe(1380);
-    expect(list.products[1]!.prices).toEqual({});
+  test('never uses the invented prices of the example as real ones, whatever else is changed', () => {
+    const columns = (keep: number) => EXAMPLE.split('\n').map(line => line.split(',').slice(0, keep).join(',')).join('\n');
+    const changed = {
+      nothing: EXAMPLE, 'no U Stars': columns(-1), 'two shops less': columns(-2), 'a shop': EXAMPLE.replace('FairPrice', 'NTUC FairPrice'),
+      'a product': EXAMPLE.replace('SongHe Thai Rice', 'SongHe Rice'), 'a price': EXAMPLE.replace('14.90', '13.80'), 'capital letters': EXAMPLE.replaceAll(',example,', ',Example,'),
+    };
+    for (const [what, text] of Object.entries(changed)) {
+      const { products, problems } = readPrices(text, TODAY);
+      expect(products, what).toHaveLength(20);
+      expect(products.filter(p => Object.keys(p.prices).length), what).toEqual([]);
+      expect(problems, what).toEqual([expect.stringContaining('20 products')]);
+    }
+    // Checked for real
+    expect(readPrices(EXAMPLE.replace('example,14.90', '2026-12-28,14.90'), TODAY).products[0]!.prices.FairPrice).toBe(1490);
+  });
+
+  test('the file that the owner starts from has products and shops, and no price at all', () => {
+    const { shops, products, problems } = readPrices(readFileSync(join(HOME, 'prices.start.csv'), 'utf8'), TODAY);
+    expect(problems).toEqual([]);
+    expect(shops).toHaveLength(4);
+    expect(products).toHaveLength(20);
+    expect(products.every(p => p.picture && !Object.keys(p.prices).length)).toBe(true);
   });
 
   const list = readPrices(`${HEAD}Rice,5kg,,,2026-12-10,10.00,9.00,\nMilk,2L,,,2026-11-29,5.00,,\nJam,,,,,,,`, TODAY);
@@ -245,6 +259,20 @@ describe('guards', () => {
     expect((await app.request('/health', { headers: { Authorization: 'Bearer no' } })).status).toBe(401);
     expect((await app.request('/health', { headers: { Authorization: 'Bearer ben-2' } })).status).toBe(200);
     expect(asked).toEqual([]);
+  });
+
+  test('ten wrong codes from one address make it wait an hour, and nobody else', async () => {
+    const { app, send, clock, log } = start();
+    const from = (address: string, code: string) => send('', { code, headers: { 'X-Forwarded-For': address } });
+    for (let i = 0; i < 9; i++) expect((await from('203.0.113.7', `mei-${i + 2}`)).status).toBe(401);
+    expect((await from('203.0.113.7', 'mei-1')).status).toBe(200);
+    expect((await app.request('/health', { headers: { Authorization: 'Bearer no', 'X-Forwarded-For': '203.0.113.7' } })).status).toBe(401);
+    expect((await from('203.0.113.7', 'mei-1')).status).toBe(503);
+    expect((await app.request('/health', { headers: { 'X-Forwarded-For': '203.0.113.7' } })).status).toBe(200);
+    expect((await from('203.0.113.8', 'mei-1')).status).toBe(200);
+    expect(log.join()).not.toMatch(/203|mei/);
+    clock.now = new Date(NOON.getTime() + 3_600_001);
+    expect((await from('203.0.113.7', 'mei-1')).status).toBe(200);
   });
 
   test('stops after 20 photos for a code and 100 in all, until the next day in Singapore', async () => {
@@ -342,6 +370,34 @@ describe('on the Mac', () => {
     expect(settingsFrom({ OPENROUTER_API_KEY: 'k', CODES: 'a-1, b-2,' }).codes).toEqual(['a-1', 'b-2']);
     expect(() => settingsFrom({})).toThrow('OPENROUTER_API_KEY');
     expect(() => settingsFrom({ READER: 'fake', PORT: 'x' })).toThrow('PORT');
+    for (const APP of ['nonsense', 'jxboi.github.io', 'ftp://x.y']) expect(() => settingsFrom({ READER: 'fake', APP })).toThrow('APP in .env');
+    expect(() => settingsFrom({ READER: 'fake', PORT: '70000' })).toThrow('PORT in .env');
+  });
+
+  test('a server that cannot start says why, and a wrong line is named when the file is saved', async () => {
+    const run = (PORT: number, DATA = folder) => Bun.spawn([process.execPath, 'src/index.ts'], { cwd: HOME, env: { ...process.env, READER: 'fake', PORT: String(PORT), DATA }, stdout: 'pipe', stderr: 'pipe' });
+    const taken = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Response() });
+    const port = taken.port!;
+    const second = run(port);
+    expect(await new Response(second.stderr).text()).toBe(`Port ${port} is in use, maybe by this server already. Stop the other one, or change PORT in .env\n`);
+    expect(await second.exited).toBe(1);
+    writeFileSync(join(folder, 'prices.csv'), HEAD);
+    const file = join(folder, 'not-a-folder');
+    writeFileSync(file, '');
+    const nowhere = run(port, file);
+    expect(await new Response(nowhere.stderr).text()).toContain('DATA in .env');
+    await taken.stop(true);
+    const server = run(port);
+    let said = '';
+    const until = async (words: string) => {
+      for await (const part of server.stdout) if ((said += new TextDecoder().decode(part)).includes(words)) return;
+    };
+    const reader = until('line 2');
+    await Bun.sleep(700);
+    writeFileSync(join(folder, 'prices.csv'), `${HEAD}Rice,5kg,,,2026-12-01,abc,,\n`);
+    await Promise.race([reader, Bun.sleep(4000)]);
+    server.kill();
+    expect(said).toContain('line 2: "abc" at FairPrice is not a price');
   });
 
   test('.env.example has every setting, and no secret', () => {

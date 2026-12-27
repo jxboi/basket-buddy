@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import type { Answer } from '../../src/answer';
 import type { Book } from './book';
@@ -32,6 +32,10 @@ export function kindOf(bytes: Uint8Array): string | null {
   return null;
 }
 
+/** Wrong codes from one address in an hour. After that it gets no answer for the rest of the hour, not even with a right one. */
+const GUESSES = 10;
+const HOUR = 3_600_000;
+
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
 export function serverApp({ settings, file, book, reader, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
@@ -47,6 +51,25 @@ export function serverApp({ settings, file, book, reader, now = () => new Date()
   });
   app.use(cors({ origin: origin => (mayUse(origin) ? origin : null), allowHeaders: ['Authorization', 'Content-Type'], allowMethods: ['GET', 'POST'], maxAge: 86_400 }));
 
+  // Only in memory. Tailscale says who asks, and replaces what the sender claims.
+  const wrong = new Map<string, { times: number; until: number }>();
+  /** The code, 401 for one that is not known, or 503 after too many of those. */
+  const enter = (c: Context): string | 401 | 503 => {
+    const from = c.req.header('X-Forwarded-For') ?? '';
+    const time = now().getTime();
+    const before = wrong.get(from);
+    const times = before && before.until > time ? before.times : 0;
+    if (times >= GUESSES) return 503;
+    const header = c.req.header('Authorization');
+    const code = codeOf(header);
+    if (code) return code;
+    if (header) {
+      for (const [address, { until }] of wrong) if (until <= time) wrong.delete(address);
+      wrong.set(from, { times: times + 1, until: times ? before!.until : time + HOUR });
+      if (times + 1 === GUESSES) say('Too many wrong codes from one address, so it has to wait an hour');
+    }
+    return 401;
+  };
   const codeOf = (header: string | undefined) => {
     // The app sends it encoded, because a header can only have simple letters
     const sent = header?.replace(/^Bearer /, '');
@@ -55,14 +78,14 @@ export function serverApp({ settings, file, book, reader, now = () => new Date()
 
   /** With a code it also says whether that one is known, so that an invite link can be checked without a photo. */
   app.get('/health', c => {
-    const header = c.req.header('Authorization');
-    if (header !== undefined && !codeOf(header)) return c.body(null, 401);
+    const code = c.req.header('Authorization') === undefined ? '' : enter(c);
+    if (typeof code === 'number') return c.body(null, code);
     return c.json({ ok: true });
   });
 
   app.post('/receipts', async c => {
-    const code = codeOf(c.req.header('Authorization'));
-    if (!code) return c.body(null, 401);
+    const code = enter(c);
+    if (typeof code === 'number') return c.body(null, code);
 
     if (Number(c.req.header('Content-Length') ?? 0) > BIGGEST) return c.json({ problem: 'too-big' }, 413);
     const bytes = new Uint8Array(await c.req.arrayBuffer());
