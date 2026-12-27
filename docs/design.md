@@ -6,7 +6,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 
 1. **Value first.** Give something useful before asking for anything: no camera, sign-up or permission request on opening. This rule outranks the rest.
 2. **Fun to use.** It should feel like play. Groceries, shops and receipts have faces and react to a tap.
-3. **Simple, not complicated.** When a screen feels busy, take something away. Decoration that does nothing goes first.
+3. **Simple, not complicated.** When a screen feels busy, take something away. Decoration that does nothing goes first: every picture shows something, or does something when tapped.
 4. **One job per screen.** A new task gets its own page and is never squeezed into an existing one.
 5. **Let the design say it, not text.** Assume the user is smart. Leave out labels and lines that repeat what the picture shows. Add words only when the picture fails.
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back, close and settings are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
@@ -59,7 +59,7 @@ Font: Fredoka, large and rounded, with a sans-serif fallback.
 
 ## Characters
 
-Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every grocery has its own shape, so it is recognised without a label. The basket holds one grocery at a time. The profile picture is the shopper's dog with a receipt in its mouth, never a grocery.
+Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every grocery has its own shape, so it is recognised without a label. The basket holds one grocery at a time. The profile picture is the shopper's dog with a receipt in its mouth, never a grocery. It is on the opening screen only, as the way to the profile.
 
 ## Motion
 
@@ -149,6 +149,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - Two receipts side by side, "You paid" and "Could pay", with "−$6.40" in a dashed box and lines that stand for items: too crowded, and the saving was there twice.
 - "Hey, we've met!" on a screen of its own for a receipt that was already sent, and "Already counted" by the coin tag: an extra step, and more to read.
 - A coins screen of its own between the loading and the savings, and coins that fall over the savings: coins are not the main reason to use the app.
+- The dog beside the back arrow on the profile, and a green bush on the map: they had no purpose.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.
 - Shops with shutters or asleep on the map: with twenty shops it would be cluttered.
 - A drawer with "12 hidden" and a line with "+12 more" under the map: the drawer drew too much attention, and the plus button leaves room for more options.

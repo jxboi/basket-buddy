@@ -22,8 +22,8 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## The map
 
-- **One row at the top:** the back arrow and the dog at the left, with no words, and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
-- **Words:** "Shops I visited". No sleeping shops, no shutters and no dog on the map. The dog is the profile picture and stands still.
+- **One row at the top:** the back arrow at the left, and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
+- **Words:** "Shops I visited". No sleeping shops, no shutters, no bushes and no dog, neither on the map nor in the row above it. The dog is on the opening screen, where it opens the profile.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
 - **Tap a shop:** it only hops. Nothing opens, and it stays on the map.
 - **Remove a shop:** the option in the plus menu. Each shop gets a red circle with a white minus on its top left corner, as on an iPhone. All shops shake twice, each minus together with its shop, and then stand still. Tap a minus: that shop shrinks into the plus button, and the path closes up. The plus button says "Done" meanwhile, so several shops can go at once. "Done", Escape and the phone's own back end it, and it ends by itself when the last shop is gone. Tapping the shop itself removes nothing, and shops can still be dragged.

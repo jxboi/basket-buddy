@@ -157,9 +157,9 @@
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "It looks like `7-profile.png`: the back arrow, the dog and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
+      "It looks like `7-profile.png`: the back arrow and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
       "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
-      "No dog on the map, and no shop that is asleep or shut",
+      "No dog and no bush anywhere on the profile, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
       "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
       "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Items I like\" and \"Shops I visited\" are headings for a screen reader",
