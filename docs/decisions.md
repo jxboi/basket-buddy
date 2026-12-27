@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Items are exact products with brand and size, such as "SongHe Thai Rice 5kg". The owner: "Rice" is more a category than a product. It also shows that the app compares the same thing.
+- 2026-12-27: No coin tag on the best pick screen. The owner found it distracting. This replaces having it on both screens after a receipt. The coins are still earned.
+- 2026-12-27: All sample prices are closer together, so one item saves between 10 cents and $1. The owner found the old ones unrealistic, such as $1.20 on kopi. The FairPrice receipt stays $51.95 and now saves $1.95. Numbers in older lines here are from before.
 - 2026-12-27: The first screen says "I'll find where it's cheaper" with "Show me your last receipt", and the basket holds a receipt. The owner found that "Eggs are $7.50 today" did not tell what the app is about. The tips stay, one poke away. It does not say "snap", because the button right below does.
 - 2026-12-27: In the coin jar "120 coins" is in line with the back arrow, as on an opened receipt. The owner found the space above it not necessary. The line moves up with it and the jar is a quarter bigger, so the space is not just moved further down.
 - 2026-12-27: No greeting on the profile. The owner found "Hi, Mei!" not needed and cluttered. The app shows no name anywhere now, so it never has to ask for one. "Hi there!" goes too.

@@ -53,9 +53,9 @@ class Component extends DCLogic {
 state = { n: 0 };
 renderVals() {
 const all = [
-{ say: 'Psst! Eggs are $7.50 today', sub: 'At Giant. Poke me for more', y: 56, top: 52, body: 'M60 16C86 16 102 62 102 88C102 116 84 130 60 130C36 130 18 116 18 88C18 62 34 16 60 16Z', c: '#FFDDBB', cs: '#FACDA4', d1: 'M0 0', c1: '#fff', d2: 'M0 0', c2: '#fff' },
-{ say: 'Rice is $2 off its usual', sub: '$12.90 at Sheng Siong', y: 62, top: 66, body: 'M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z', c: '#FFF4DA', cs: '#F3E0B6', d1: 'M36 28Q28 10 40 6Q60 14 80 6Q92 10 84 28Q60 22 36 28Z', c1: '#E8B95B', d2: 'M0 0', c2: '#fff' },
-{ say: 'Skip milk at FairPrice', sub: 'It is $1 less at Sheng Siong', y: 76, top: 60.4, body: 'M22 52H98V136H22Z', c: '#FFFFFF', cs: '#E6ECF8', d1: 'M22 52L38 22V10H82V22L98 52Z', c1: '#4C7DE0', d2: 'M0 0', c2: '#fff' }];
+{ say: 'Psst! Eggs are $8.50 today', sub: 'Seng Choon 30s at Giant', y: 56, top: 52, body: 'M60 16C86 16 102 62 102 88C102 116 84 130 60 130C36 130 18 116 18 88C18 62 34 16 60 16Z', c: '#FFDDBB', cs: '#FACDA4', d1: 'M0 0', c1: '#fff', d2: 'M0 0', c2: '#fff' },
+{ say: 'Rice is 80¢ off its usual', sub: 'SongHe 5kg at Sheng Siong', y: 62, top: 66, body: 'M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z', c: '#FFF4DA', cs: '#F3E0B6', d1: 'M36 28Q28 10 40 6Q60 14 80 6Q92 10 84 28Q60 22 36 28Z', c1: '#E8B95B', d2: 'M0 0', c2: '#fff' },
+{ say: 'Skip Meiji milk at FairPrice', sub: '25¢ less at Sheng Siong', y: 76, top: 60.4, body: 'M22 52H98V136H22Z', c: '#FFFFFF', cs: '#E6ECF8', d1: 'M22 52L38 22V10H82V22L98 52Z', c1: '#4C7DE0', d2: 'M0 0', c2: '#fff' }];
 // First what the app does. A poke brings the tips, and they go round
 const hello = { say: "I'll find where it's cheaper", sub: 'Show me your last receipt', y: 52, top: 58, body: 'M24 22L33 12L42 22L51 12L60 22L69 12L78 22L87 12L96 22V138H24Z', c: '#FFFFFF', cs: '#F3DDE5', d1: 'M36 32H64V37H36ZM74 32H84V37H74Z', c1: '#F3B7C9' };
 const n = this.state.n, i = n ? all[(n - 1) % 3] : hello;

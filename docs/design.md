@@ -68,7 +68,8 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 
 Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
-- **Opening:** "I'll find where it's cheaper" with "Show me your last receipt", and a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $7.50 today" with "At Giant. Poke me for more", "Rice is $2 off its usual" with "$12.90 at Sheng Siong", "Skip milk at FairPrice" with "It is $1 less at Sheng Siong".
+- **Opening:** "I'll find where it's cheaper" with "Show me your last receipt", and a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
+- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name takes up to two lines, evenly broken, with the shop under it.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
@@ -117,6 +118,8 @@ The owner rejected these. Bring one back only if the owner asks.
 - "8 items +8" and "5 new prices +15" on the coins screen, and "143 in your jar" under it: they complicated it.
 - "More items, more coins" on the coin jar page.
 - Big profile picture, big red coins card and plain on-and-off buttons for shops on the profile.
+- "Rice" or "Milk" as the name of an item: that is a kind of product, and a shopper cannot tell that it is the same thing.
+- The coin tag on the best pick screen: distracting.
 - A price tip as the first message: it did not say what the app is about. The tips come after a poke.
 - "120 coins" on a row of its own under the back arrow in the coin jar: empty space for nothing.
 - "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.

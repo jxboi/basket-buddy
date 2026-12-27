@@ -20,7 +20,7 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 - **Loading:** ends as soon as the answer is ready, but always stays for about 2 seconds so that the receipt gets its walk. On sample data that is 2 seconds every time. A tap skips it. It leads straight to the list of items. There is no savings screen, and wherever these docs say "the savings" after a receipt, that is the list with its total.
 - **Coins:** they have no screen of their own. The list has the coin tag from the opening screen, but at the top right. Once the list stands still, its number rolls from 120 to 143. "Done" works from the first moment. It rolls only when coins were really added: after a reload, or on the way back, it stands at the new number. 1 coin for each item on the receipt and 3 for each new price. The sample receipt has 8 items and 5 new prices, so 23 coins. The coins are added once, even if the page is reloaded or the shopper goes back and forward.
 - **Items:** compare with every shop except the ones the shopper took off. An item counts when one of them sells it for less. "All together" shows the sum, with what was paid and what it could have been.
-- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". It comes in place of the list. The coin tag is at the top right there too. See `10-best-pick.png`.
+- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". It comes in place of the list. There is no coin tag on it, but the coins are earned as always, and show on the opening screen. See `10-best-pick.png`.
 - **After "Done":** the opening screen shows the new number of coins, and the receipt hangs first on the washing line with today's date.
 - **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
 - **Profile:** a map of the shops visited, with a plus button. The path joins them from top to bottom. See [shops-i-visited.md](shops-i-visited.md).
@@ -30,15 +30,15 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 
 ## Sample data
 
-The receipt is from FairPrice, total $51.95.
+The receipt is from FairPrice, total $51.95. Every item is one exact product, with its brand and size, and only the same product at another shop is compared. The names here are short: the full ones are in [more-receipts.md](more-receipts.md). Sample savings stay realistic: between 10 cents and $1 for one item, never more.
 
 | Item on the receipt | Paid | Cheaper at | Price there | Saving |
 |---|---|---|---|---|
-| Rice 5kg | 14.90 | Sheng Siong | 12.90 | 2.00 |
-| Eggs 30s | 8.90 | Giant | 7.50 | 1.40 |
-| Kopi powder | 7.80 | Sheng Siong | 6.60 | 1.20 |
-| Fresh milk 2L | 6.95 | Sheng Siong | 5.95 | 1.00 |
-| Kitchen towel | 6.90 | Giant | 6.10 | 0.80 |
+| Rice 5kg | 14.90 | Sheng Siong | 14.10 | 0.80 |
+| Eggs 30s | 8.90 | Giant | 8.50 | 0.40 |
+| Kopi powder | 7.80 | Sheng Siong | 7.50 | 0.30 |
+| Fresh milk 2L | 6.95 | Sheng Siong | 6.70 | 0.25 |
+| Kitchen towel | 6.90 | Giant | 6.70 | 0.20 |
 | Bread | 2.95 | nowhere | | |
 | Bananas | 2.30 | nowhere | | |
 | Tofu | 1.25 | nowhere | | |
@@ -47,9 +47,9 @@ What "All together" shows:
 
 | Compared with | Saving | Could pay |
 |---|---|---|
-| Sheng Siong and Giant | $6.40 | $45.55 |
-| Sheng Siong only | $4.20 | $47.75 |
-| Giant only | $2.20 | $49.75 |
+| Sheng Siong and Giant | $1.95 | $50.00 |
+| Sheng Siong only | $1.35 | $50.60 |
+| Giant only | $0.60 | $51.35 |
 | Neither | none | best pick |
 
 The items screen groups by shop: Sheng Siong first (Rice, Kopi, Milk), then Giant (Eggs, Kitchen towel).
