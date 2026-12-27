@@ -13,20 +13,20 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 
 ## Sample data
 
-One more receipt, from Don Don Donki, total $36.90. It has 6 items and 3 new prices, so 15 coins.
+One more receipt, from Don Don Donki, total $35.70. It has 6 items and 3 new prices, so 15 coins.
 
 | Item | On the receipt | Paid | Cheaper at | Price there | Saving |
 |---|---|---|---|---|---|
-| Toilet rolls | Toilet rolls 10s | 7.60 | FairPrice | 6.95 | 0.65 |
-| Milk | Fresh milk, with no size | 7.20 | Sheng Siong | 5.95 | 1.25, only after "Yes" |
-| Noodles | Noodles 5s | 3.50 | Sheng Siong | 2.85 | 0.65 |
-| Kitchen towel | Kitchen towel | 7.90 | Giant | 6.10 | 1.80 |
-| Green tea | Green tea 20s | 5.90 | Giant, seen 3 Nov | 4.90 | not counted |
+| Toilet rolls | Toilet rolls 10s | 7.35 | FairPrice | 6.95 | 0.40 |
+| Milk | "Meiji Milk", with no size | 7.20 | Sheng Siong | 6.70 | 0.50, only after "Yes" |
+| Noodles | Noodles 5s | 3.25 | Sheng Siong | 2.85 | 0.40 |
+| Kitchen towel | Kitchen towel | 7.20 | Giant | 6.70 | 0.50 |
+| Green tea | Green tea 20s | 5.90 | Giant, seen 3 Nov | 5.60 | not counted |
 | Mochi | Mochi 6s | 4.80 | no other price known | | |
 
 | Answer | Saving | Could pay | Listed |
 |---|---|---|---|
-| Yes | $4.35 | $32.55 | Toilet rolls, Milk, Noodles, Kitchen towel, Green tea |
-| No | $3.10 | $33.80 | Toilet rolls, Noodles, Kitchen towel, Green tea |
+| Yes | $1.80 | $33.90 | Toilet rolls, Milk, Noodles, Kitchen towel, Green tea |
+| No | $1.30 | $34.40 | Toilet rolls, Noodles, Kitchen towel, Green tea |
 
-With FairPrice, Sheng Siong and Cold Storage taken off, "Yes" saves $2.30 and "No" saves $2.20. With FairPrice, Sheng Siong and Giant taken off, the milk is not cheaper at any compared shop, so the basket does not ask.
+With FairPrice, Sheng Siong and Cold Storage taken off, "Yes" saves $0.80 and "No" saves $0.65. With FairPrice, Sheng Siong and Giant taken off, the milk is not cheaper at any compared shop, so the basket does not ask.

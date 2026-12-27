@@ -16,7 +16,7 @@ The person who does the weekly shop for a household in Singapore. They care abou
 
 The app gives before it asks. It opens on something useful for today's shop, and only then offers to check a receipt.
 
-The heart of the product is the few seconds after the photo, when a pile of prices turns into something to use: "Rice, $2 less at Sheng Siong."
+The heart of the product is the few seconds after the photo, when a pile of prices turns into something to use: "Rice, 80 cents less at Sheng Siong."
 
 1. They snap the receipt, at the till or at home.
 2. The app lists what costs less elsewhere, at which shop, and what it adds up to.

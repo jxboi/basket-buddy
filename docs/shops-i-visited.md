@@ -41,22 +41,22 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## Tips and the loading screen
 
-- A tip that names a shop the shopper took off is skipped. When none of the three is left, it is "Apples are $3.95 today" with "At FairPrice". With FairPrice off as well there is no tip, and a poke only makes the receipt jump.
+- A tip that names a shop the shopper took off is skipped. When none of the three is left, it is "Apples are $3.95 today" with "Royal Gala 6s at FairPrice". With FairPrice off as well there is no tip, and a poke only makes the receipt jump.
 - The loading screen shows only shops that are being compared.
 
 ## Sample data
 
-- **A sixth shop, U Stars, #5FC4C0.** It is listed last. Its prices: Soy sauce 2.90, Noodles 3.80, Kopi 8.50, Bread 3.40. Only the soy sauce is the cheapest anywhere.
-- **A sixth sample receipt, from U Stars:** Soy sauce and Noodles with new prices, Kopi and Bread. 10 coins, paid 18.60, could pay 15.30, saving 3.30: Bread −0.45 at FairPrice, Kopi −1.90 and Noodles −0.95 at Sheng Siong.
+- **A sixth shop, U Stars, #5FC4C0.** It is listed last. Its prices: Soy sauce 3.10, Noodles 3.30, Kopi 8.00, Bread 3.15. Only the soy sauce is the cheapest anywhere.
+- **A sixth sample receipt, from U Stars:** Soy sauce and Noodles with new prices, Kopi and Bread. 10 coins, paid 17.55, could pay 16.40, saving 1.15: Bread −0.20 at FairPrice, Kopi −0.50 and Noodles −0.45 at Sheng Siong.
 - **Mei at the start:** FairPrice, Sheng Siong, Giant and Cold Storage are on the map, because she has receipts from them. Don Don Donki and U Stars are new to her. Nothing is taken off.
 - **A new shopper:** no shop on the map, and every shop is compared.
-- **Giant's sample receipt** now saves 10.20 and could cost 98.25, with Soy sauce −0.50 at U Stars as the 13th item, with the tag.
+- **Giant's sample receipt** now saves 4.70 and could cost 103.25, with Soy sauce −0.30 at U Stars as the 13th item, with the tag.
 
 | Taken off | FairPrice receipt says |
 |---|---|
-| nothing | $6.40 less, could pay $45.55 |
-| Giant | $4.20 less, could pay $47.75 |
-| Sheng Siong | $2.20 less, could pay $49.75 |
+| nothing | $1.95 less, could pay $50.00 |
+| Giant | $1.35 less, could pay $50.60 |
+| Sheng Siong | $0.60 less, could pay $51.35 |
 | Sheng Siong and Giant | "FairPrice was your best pick" |
 
 These numbers are invented. Never present them as real prices.

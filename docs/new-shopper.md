@@ -13,4 +13,4 @@ The fourth item on the roadmap. The app before the first receipt: nothing in the
 
 ## Why every shop is compared
 
-The app cannot know yet where a new shopper goes. Leaving a shop out would be guessing, and the first receipt would get a smaller answer than it could. The sample receipts save the same as for Mei: $6.40, $0.25, $10.20, $11.40, $3.30, and $3.10 or $4.35. There are no "New to you" tags until there are receipts from two shops.
+The app cannot know yet where a new shopper goes. Leaving a shop out would be guessing, and the first receipt would get a smaller answer than it could. The sample receipts save the same as for Mei: $1.95, $0.25, $4.70, $3.95, $1.15, and $1.30 or $1.80. There are no "New to you" tags until there are receipts from two shops.

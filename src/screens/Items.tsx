@@ -9,8 +9,7 @@ import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
 /** The savings come first. The coins roll this long after, when the list stands still. */
-const LIST = 1500;
-const BEST_PICK = 900;
+const WAIT = 1500;
 
 /** The shop has a line of its own, so that long names fit. */
 export const BestPick = ({ id }: { id: ShopId }) => <h1 className="praise">{shop(id).name}<br />was your best pick</h1>;
@@ -23,13 +22,11 @@ export function Items() {
   // The list comes out of its slot once for each photo, not after a reload or on the way back
   const [printing] = useState(() => !getState().trip?.seen);
   useEffect(() => update(s => seen(earn(s))), []);
-  const total = totalCoins(earn(state));
   const result = tripResult(state);
   const done = <MainButton onClick={() => go('')}>Done</MainButton>;
   if (!savingOf(result)) {
     return (
       <Screen name="best-pick floor" label="Your best pick">
-        <CoinTag coins={total} from={before} wait={BEST_PICK} />
         <BestPick id={tripReceipt(state).shop} />
         <ProudReceipt paid={result.paid} />
         {done}
@@ -38,7 +35,7 @@ export function Items() {
   }
   return (
     <Screen name="items floor" label="What's cheaper">
-      <CoinTag coins={total} from={before} wait={LIST} />
+      <CoinTag coins={totalCoins(earn(state))} from={before} wait={WAIT} />
       <div className={printing ? 'slot printing' : 'slot'}>
         <ResultList result={result} />
       </div>

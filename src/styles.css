@@ -549,15 +549,9 @@ h2 {
 
 /* ---- Best pick ---- */
 
-.best-pick .coin-tag,
-.items .coin-tag {
-  flex: none;
-  align-self: flex-end;
-  margin: calc(12 * var(--u) + var(--spare) * 0.143) calc(22 * var(--u)) 0;
-}
 .best-pick h1 {
   flex: none;
-  margin-top: calc(8 * var(--u) + var(--spare) * 0.078);
+  margin-top: calc(56 * var(--u) + var(--spare) * 0.195);
   height: calc(89 * var(--u));
   text-align: center;
   font-size: calc(41 * var(--u));
@@ -567,7 +561,7 @@ h2 {
   flex: 0 1 calc(478 * var(--u));
   min-height: 0;
   width: 100%;
-  margin-top: calc(28 * var(--u) + var(--spare) * 0.022);
+  margin-top: calc(50 * var(--u) + var(--spare) * 0.045);
   margin-bottom: calc(16 * var(--u));
 }
 .hop {
@@ -587,6 +581,11 @@ h2 {
 
 /* ---- Items ---- */
 
+.items .coin-tag {
+  flex: none;
+  align-self: flex-end;
+  margin: calc(12 * var(--u) + var(--spare) * 0.143) calc(22 * var(--u)) 0;
+}
 .list {
   position: relative;
   flex: 0 1 auto;
@@ -641,8 +640,9 @@ h2 {
   border-top: calc(20 * var(--u)) solid var(--yellow);
 }
 .list li {
+  /* Never lower than its words and some air */
   flex: 0 1 calc(92 * var(--u));
-  min-height: calc(62 * var(--u));
+  padding: calc(5 * var(--u)) 0;
   display: flex;
   align-items: center;
   gap: calc(12 * var(--u));
@@ -659,11 +659,7 @@ h2 {
   line-height: 1.3;
   color: var(--brown);
 }
-/* Room for a tag under the shop, and air before the next item */
-.list.tagged li {
-  min-height: calc(80 * var(--u));
-}
-/* Six and a half items show, so the cut one says there is more. With tags they are taller, and fewer show. */
+/* Too many for this phone. Always half an item at the edge, so the cut one says there is more. */
 .list.long,
 .long ul {
   flex: 1 1 0;
@@ -678,16 +674,24 @@ h2 {
 .long ul::-webkit-scrollbar {
   display: none;
 }
-.long li,
-.list.long.tagged li {
-  height: calc(100cqh / var(--rows, 6.5));
-  min-height: 0;
+.long li {
+  height: calc(100cqh / var(--rows, 5.5));
 }
 .long.tagged li {
-  --rows: 4.5;
+  --rows: 3.5;
 }
-/* Tall enough for one more: the list is 310 design pixels wide inside, and an item takes 91 */
-@container (max-aspect-ratio: 310 / 500) {
+/* Tall enough for one more. The list is 310 design pixels wide inside. An item takes 74 of them, or 101 with a tag. */
+@container (max-aspect-ratio: 310 / 455) {
+  .long.tagged li {
+    --rows: 4.5;
+  }
+}
+@container (max-aspect-ratio: 310 / 481) {
+  .long:not(.tagged) li {
+    --rows: 6.5;
+  }
+}
+@container (max-aspect-ratio: 310 / 556) {
   .long.tagged li {
     --rows: 5.5;
   }
@@ -706,7 +710,10 @@ h2 {
   color: var(--brown);
 }
 .what b {
-  font-size: calc(21 * var(--u));
+  white-space: normal;
+  text-wrap: balance;
+  font-size: calc(18 * var(--u));
+  line-height: 1.2;
   font-weight: 600;
   color: var(--plum);
 }
@@ -752,6 +759,11 @@ h2 {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+}
+/* A tag under the last item keeps clear of the dashes */
+.pegged .total,
+.tagged .total {
+  padding-top: calc(12 * var(--u));
 }
 .total::before {
   content: '';
@@ -807,11 +819,12 @@ h2 {
   width: 100%;
   height: calc(40 * var(--u));
 }
-/* The same place as after a photo, where the coin tag and the button are */
+/* Lower than after a photo, to clear the shop and day at the top */
 .opened .praise {
   margin-top: calc(78 * var(--u) + var(--spare) * 0.221);
 }
 .opened > svg:last-child {
+  margin-top: calc(28 * var(--u) + var(--spare) * 0.022);
   margin-bottom: auto;
 }
 

@@ -74,14 +74,14 @@ const sample = (shop: ShopId, coins: number, date: string, paid: number, ...item
 
 /** The receipts on the line at the start, as in docs/open-a-receipt.md. */
 const SAMPLES: readonly Earned[] = [
-  sample('fairprice', 28, '2026-12-22', 6240, ['rice', 'shengsiong', 1490, 1290], ['kopi', 'shengsiong', 780, 660], ['milk', 'shengsiong', 695, 595], ['eggs', 'ustars', 890, 720]),
-  sample('giant', 19, '2026-12-17', 4820, ['rice', 'shengsiong', 1520, 1290], ['kopi', 'shengsiong', 780, 660], ['milk', 'shengsiong', 710, 595]),
-  sample('shengsiong', 23, '2026-12-12', 3980, ['eggs', 'giant', 890, 750], ['towel', 'giant', 690, 610]),
-  sample('fairprice', 11, '2026-12-06', 2415, ['milk', 'shengsiong', 695, 595], ['eggs', 'giant', 890, 750]),
-  sample('coldstorage', 8, '2026-11-29', 4190, ['rice', 'shengsiong', 1650, 1290], ['milk', 'shengsiong', 745, 595], ['eggs', 'giant', 980, 750]),
-  sample('shengsiong', 14, '2026-11-22', 3125, ['eggs', 'giant', 890, 750]),
-  sample('giant', 6, '2026-11-15', 1860, ['milk', 'shengsiong', 710, 595]),
-  sample('fairprice', 11, '2026-11-08', 2770, ['kopi', 'shengsiong', 780, 660], ['towel', 'giant', 690, 610]),
+  sample('fairprice', 28, '2026-12-22', 6240, ['rice', 'shengsiong', 1490, 1410], ['kopi', 'shengsiong', 780, 750], ['milk', 'shengsiong', 695, 670], ['eggs', 'ustars', 890, 835]),
+  sample('giant', 19, '2026-12-17', 4820, ['rice', 'shengsiong', 1500, 1410], ['milk', 'shengsiong', 705, 670], ['kopi', 'shengsiong', 780, 750]),
+  sample('shengsiong', 23, '2026-12-12', 3980, ['eggs', 'giant', 890, 850], ['towel', 'giant', 690, 670]),
+  sample('fairprice', 11, '2026-12-06', 2415, ['milk', 'shengsiong', 695, 670], ['eggs', 'giant', 890, 850]),
+  sample('coldstorage', 8, '2026-11-29', 4190, ['rice', 'shengsiong', 1510, 1410], ['milk', 'shengsiong', 730, 670], ['eggs', 'giant', 930, 850]),
+  sample('shengsiong', 14, '2026-11-22', 3125, ['eggs', 'giant', 890, 850]),
+  sample('giant', 6, '2026-11-15', 1860, ['milk', 'shengsiong', 705, 670]),
+  sample('fairprice', 11, '2026-11-08', 2770, ['kopi', 'shengsiong', 780, 750], ['towel', 'giant', 690, 670]),
 ];
 
 export const firstState = (): State => ({
@@ -274,10 +274,11 @@ function upgrade(s: any) {
     delete s.dog;
   }
   // And they kept no results. Each is worked out once, with the shops that are compared now.
+  // The samples from the start are not the shopper's own, so they always have the prices of this version.
   for (const r of s.receipts) {
-    if (r.result) continue;
-    r.off = s.off;
-    r.result = SAMPLES.find(sample => sample.id === r.id)?.result ?? (isReceipt(r.receipt) && isShopList(s.off) ? compare(RECEIPTS[r.receipt as ReceiptId], s.off, r.sure === true) : undefined);
+    const sample = SAMPLES.find(sample => sample.id === r.id);
+    r.off ??= s.off;
+    r.result = sample?.result ?? r.result ?? (isReceipt(r.receipt) && isShopList(s.off) ? compare(RECEIPTS[r.receipt as ReceiptId], s.off, r.sure === true) : undefined);
   }
 }
 

@@ -35,34 +35,34 @@ interface Product {
 /**
  * One price for each product at each shop, in cents, like all money here.
  * Every receipt is made from this list, so two of them can never disagree.
- * `printed` is what the receipt says, and `name` is what a shopper would call it.
+ * `printed` is what the receipt says, and `name` is the exact product with its brand and size.
  */
 const PRODUCTS = {
-  rice: { printed: 'Rice 5kg', name: 'Rice', prices: { fairprice: 1490, shengsiong: 1290, giant: 1520, coldstorage: 1650 } },
-  eggs: { printed: 'Eggs 30s', name: 'Eggs', prices: { fairprice: 890, shengsiong: 890, giant: 750, coldstorage: 980 } },
-  kopi: { printed: 'Kopi powder', name: 'Kopi', prices: { fairprice: 780, shengsiong: 660, giant: 780, donki: 850, ustars: 850 } },
-  milk: { printed: 'Fresh milk 2L', name: 'Milk', prices: { fairprice: 695, shengsiong: 595, giant: 710, coldstorage: 745, donki: 720 } },
-  towel: { printed: 'Kitchen towel', name: 'Kitchen towel', prices: { fairprice: 690, shengsiong: 690, giant: 610, donki: 790 } },
-  bread: { printed: 'Bread', name: 'Bread', prices: { fairprice: 295, shengsiong: 295, giant: 310, coldstorage: 340, ustars: 340 } },
-  bananas: { printed: 'Bananas', name: 'Bananas', prices: { fairprice: 230, shengsiong: 240, giant: 230, donki: 290 } },
-  tofu: { printed: 'Tofu', name: 'Tofu', prices: { fairprice: 125, shengsiong: 130, coldstorage: 165, donki: 150 } },
-  oil: { printed: 'Cooking oil 2L', name: 'Cooking oil', prices: { fairprice: 845, shengsiong: 790, giant: 890, coldstorage: 995 } },
-  noodles: { printed: 'Noodles 5s', name: 'Noodles', prices: { fairprice: 320, shengsiong: 285, giant: 310, coldstorage: 380, donki: 350, ustars: 380 } },
-  chicken: { printed: 'Whole chicken', name: 'Chicken', prices: { fairprice: 790, shengsiong: 750, giant: 820, coldstorage: 1090 } },
-  apples: { printed: 'Apples 6s', name: 'Apples', prices: { fairprice: 395, shengsiong: 420, giant: 450, coldstorage: 520, donki: 480 } },
-  carrots: { printed: 'Carrots 1kg', name: 'Carrots', prices: { fairprice: 190, shengsiong: 160, giant: 185, coldstorage: 260 } },
-  soy: { printed: 'Soy sauce', name: 'Soy sauce', prices: { fairprice: 365, shengsiong: 340, giant: 340, coldstorage: 425, donki: 390, ustars: 290 } },
-  rolls: { printed: 'Toilet rolls 10s', name: 'Toilet rolls', prices: { fairprice: 695, shengsiong: 720, giant: 790, coldstorage: 895, donki: 760 } },
-  detergent: { printed: 'Detergent 3L', name: 'Detergent', prices: { fairprice: 1090, shengsiong: 1050, giant: 990, coldstorage: 1290 } },
-  yogurt: { printed: 'Yogurt 4s', name: 'Yogurt', prices: { fairprice: 480, shengsiong: 510, giant: 540, coldstorage: 560, donki: 590 } },
-  cheese: { printed: 'Cheese slices', name: 'Cheese', prices: { fairprice: 575, shengsiong: 560, giant: 620, coldstorage: 690 } },
-  tea: { printed: 'Green tea 20s', name: 'Green tea', prices: { donki: 590, coldstorage: 640 }, old: { giant: { price: 490, seen: '2026-11-03' } } },
-  mochi: { printed: 'Mochi 6s', name: 'Mochi', prices: { donki: 480 } },
+  rice: { printed: 'SongHe Rice 5kg', name: 'SongHe Thai Rice 5kg', prices: { fairprice: 1490, shengsiong: 1410, giant: 1500, coldstorage: 1510 } },
+  eggs: { printed: 'S.Choon Eggs 30s', name: 'Seng Choon Eggs 30s', prices: { fairprice: 890, shengsiong: 890, giant: 850, coldstorage: 930 } },
+  kopi: { printed: 'Owl Kopi-O 30s', name: 'Owl Kopi-O 30s', prices: { fairprice: 780, shengsiong: 750, giant: 780, donki: 820, ustars: 800 } },
+  milk: { printed: 'Meiji Milk 2L', name: 'Meiji Fresh Milk 2L', prices: { fairprice: 695, shengsiong: 670, giant: 705, coldstorage: 730, donki: 720 } },
+  towel: { printed: 'Scott Towel 8s', name: 'Scott Kitchen Towel 8s', prices: { fairprice: 690, shengsiong: 690, giant: 670, donki: 720 } },
+  bread: { printed: 'Gardenia White', name: 'Gardenia White Bread 400g', prices: { fairprice: 295, shengsiong: 295, giant: 310, coldstorage: 330, ustars: 315 } },
+  bananas: { printed: 'Dole Bananas', name: 'Dole Bananas', prices: { fairprice: 230, shengsiong: 240, giant: 230, donki: 270 } },
+  tofu: { printed: 'Unicurd Tofu', name: 'Unicurd Silken Tofu 300g', prices: { fairprice: 125, shengsiong: 130, coldstorage: 150, donki: 145 } },
+  oil: { printed: 'Knife Oil 2L', name: 'Knife Cooking Oil 2L', prices: { fairprice: 845, shengsiong: 820, giant: 860, coldstorage: 890 } },
+  noodles: { printed: 'Koka Noodles 5s', name: 'Koka Chicken Noodles 5s', prices: { fairprice: 305, shengsiong: 285, giant: 310, coldstorage: 330, donki: 325, ustars: 330 } },
+  chicken: { printed: 'Chicken 1.2kg', name: 'Fresh Whole Chicken 1.2kg', prices: { fairprice: 790, shengsiong: 750, giant: 795, coldstorage: 850 } },
+  apples: { printed: 'Gala Apples 6s', name: 'Royal Gala Apples 6s', prices: { fairprice: 395, shengsiong: 420, giant: 430, coldstorage: 450, donki: 440 } },
+  carrots: { printed: 'AU Carrots 1kg', name: 'Australian Carrots 1kg', prices: { fairprice: 190, shengsiong: 165, giant: 185, coldstorage: 215 } },
+  soy: { printed: 'Tai Hua Soy', name: 'Tai Hua Light Soy Sauce 640ml', prices: { fairprice: 345, shengsiong: 340, giant: 340, coldstorage: 370, donki: 360, ustars: 310 } },
+  rolls: { printed: 'Kleenex TR 10s', name: 'Kleenex Toilet Rolls 10s', prices: { fairprice: 695, shengsiong: 720, giant: 745, coldstorage: 780, donki: 735 } },
+  detergent: { printed: 'Top Deterg 3L', name: 'Top Detergent 3L', prices: { fairprice: 1040, shengsiong: 1030, giant: 990, coldstorage: 1080 } },
+  yogurt: { printed: 'Marigold Yog 4s', name: 'Marigold Yogurt 4s', prices: { fairprice: 480, shengsiong: 490, giant: 510, coldstorage: 530, donki: 540 } },
+  cheese: { printed: 'Cowhead Chs 12s', name: 'Cowhead Cheese Slices 12s', prices: { fairprice: 575, shengsiong: 560, giant: 585, coldstorage: 615 } },
+  tea: { printed: 'Lipton GrTea 20s', name: 'Lipton Green Tea 20s', prices: { coldstorage: 620, donki: 590 }, old: { giant: { price: 560, seen: '2026-11-03' } } },
+  mochi: { printed: 'RoyalFam Mochi', name: 'Royal Family Mochi 6s', prices: { donki: 480 } },
 } satisfies Record<string, Product>;
 
 export type GroceryId = keyof typeof PRODUCTS;
 export const isGrocery = (v: unknown): v is GroceryId => typeof v === 'string' && Object.hasOwn(PRODUCTS, v);
-/** What a shopper would call it. */
+/** The exact product, such as "Meiji Fresh Milk 2L". */
 export const nameOf = (id: GroceryId): string => PRODUCTS[id].name;
 
 export interface ReceiptItem {
@@ -114,7 +114,7 @@ export const RECEIPTS = {
   ),
   coldstorage: receipt('coldstorage', ['chicken', 'detergent'], ['oil', 'cheese', 'apples', 'tofu']),
   ustars: receipt('ustars', ['soy', 'noodles'], ['kopi', 'bread']),
-  donki: receipt('donki', ['noodles', 'tea', 'mochi'], ['milk', 'towel', 'rolls'], { id: 'milk', printed: 'Fresh milk', ask: '2 litre milk' }),
+  donki: receipt('donki', ['noodles', 'tea', 'mochi'], ['milk', 'towel', 'rolls'], { id: 'milk', printed: 'Meiji Milk', ask: '2 litre milk' }),
 };
 
 export type ReceiptId = keyof typeof RECEIPTS;
@@ -129,14 +129,14 @@ interface Tip {
 }
 
 const TIPS: readonly Tip[] = [
-  { grocery: 'eggs', say: 'Psst! Eggs are $7.50 today', sub: 'At Giant. Poke me for more', names: ['giant'] },
-  { grocery: 'rice', say: 'Rice is $2 off its usual', sub: '$12.90 at Sheng Siong', names: ['shengsiong'] },
-  { grocery: 'milk', say: 'Skip milk at FairPrice', sub: 'It is $1 less at Sheng Siong', names: ['fairprice', 'shengsiong'] },
+  { grocery: 'eggs', say: 'Psst! Eggs are $8.50 today', sub: 'Seng Choon 30s at Giant', names: ['giant'] },
+  { grocery: 'rice', say: 'Rice is 80¢ off its usual', sub: 'SongHe 5kg at Sheng Siong', names: ['shengsiong'] },
+  { grocery: 'milk', say: 'Skip Meiji milk at FairPrice', sub: '25¢ less at Sheng Siong', names: ['fairprice', 'shengsiong'] },
 ];
 
 /** For when none of those is left. */
 const SPARE_TIPS: readonly Tip[] = [
-  { grocery: 'apples', say: 'Apples are $3.95 today', sub: 'At FairPrice', names: ['fairprice'] },
+  { grocery: 'apples', say: 'Apples are $3.95 today', sub: 'Royal Gala 6s at FairPrice', names: ['fairprice'] },
 ];
 
 /** The tips to go round, without the shops the shopper took off the map. There may be none. */
