@@ -676,7 +676,7 @@
       "Blurred, cut off and not a receipt each have their own answer",
       "`bun run try <folder>` prints shop, items, prices, seconds and cost for each photo, and with the fake reader it works here"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-prices",
@@ -690,7 +690,7 @@
       "\"2 for 5.00\" is kept as 2.50",
       "The number of new prices follows the rule of the coins: a product and shop without a price from the last 28 days"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-guards",
@@ -704,7 +704,7 @@
       "After a photo, neither the disk nor the log has the photo, the code next to a price, or any text of the receipt",
       "The key is in no answer, no log and no file of the repo, and `server/.env` and `server/data/` are ignored by git"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-on-mac",
@@ -744,7 +744,7 @@
       "Leaving the screen turns the camera off",
       "A blurred or cut-off photo brings the screens that are already there"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "real-answer",
@@ -772,6 +772,6 @@
       "A slow answer keeps the walk going, and leaving the screen meanwhile adds nothing",
       "It works at 320×568 and with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
