@@ -188,8 +188,17 @@ const SMALL: Record<GroceryId, ReactNode> = {
   ),
 };
 
-export const Grocery = ({ id }: { id: GroceryId }) => (
-  <svg aria-hidden="true" viewBox="0 0 120 140" fill="none">{SMALL[id]}</svg>
+/** For a product without a drawing of its own. */
+const PACKET = (
+  <>
+    <path d="M22 18L30 10L38 18L46 10L54 18L62 10L70 18L78 10L86 18L94 10L98 18V128L94 136L86 128L78 136L70 128L62 136L54 128L46 136L38 128L30 136L22 128Z" fill="#E9DCC6" />
+    <path d="M22 34H98V46H22Z" fill="#CDB591" />
+    <Face y={78} />
+  </>
+);
+
+export const Grocery = ({ id }: { id: GroceryId | undefined }) => (
+  <svg aria-hidden="true" viewBox="0 0 120 140" fill="none">{id ? SMALL[id] : PACKET}</svg>
 );
 
 /** How the receipt and each tip's grocery sit in the basket. Their tops are level, so the gap under the bubble stays the same. */
@@ -213,10 +222,11 @@ const SEATED = {
   },
 };
 export type SeatedId = keyof typeof SEATED;
+const isSeated = (id: string | undefined): id is SeatedId => id !== undefined && Object.hasOwn(SEATED, id);
 
 /** With `asking` it looks up at the grocery and wonders. */
-export function Basket({ holds, pokes, asking = false }: { holds: SeatedId; pokes: number; asking?: boolean }) {
-  const g = SEATED[holds];
+export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | GroceryId | undefined; pokes: number; asking?: boolean }) {
+  const g = SEATED[isSeated(holds) ? holds : 'receipt'];
   return (
     // The box starts at the top of the grocery and ends under the shadow
     <svg aria-hidden="true" viewBox="0 74.4 340 350.6" preserveAspectRatio="xMidYMin meet" fill="none">
@@ -224,7 +234,9 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId; poke
       <path d="M54 218C54 90 286 90 286 218" stroke="#C22A45" strokeWidth="15" strokeLinecap="round" />
       <path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38" />
       <g key={pokes} className="jump" data-grocery={holds}>
-        <g transform={`translate(86 ${g.top}) scale(1.4)`}>
+        {/* Any other grocery is its small drawing, a little higher so that its face clears the rim */}
+        {!isSeated(holds) && <g transform="translate(86 50) scale(1.4)">{holds ? SMALL[holds] : PACKET}</g>}
+        {isSeated(holds) && <g transform={`translate(86 ${g.top}) scale(1.4)`}>
           <clipPath id={`seated-${holds}`}><path d={g.body} /></clipPath>
           <path d={g.body} fill={g.shade} />
           <g clipPath={`url(#seated-${holds})`}><path d={g.body} fill={g.fill} transform="translate(-7 -3)" /></g>
@@ -235,7 +247,7 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId; poke
             <ellipse cx="73" cy="0" rx="3.6" ry="4.8" fill="#4A1030" />
             <path d="M54 10Q60 15 66 10" stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />
           </g>
-        </g>
+        </g>}
       </g>
       <path d="M52 300C22 298 14 318 18 346" stroke="#F2455B" strokeWidth="17" strokeLinecap="round" />
       <path d="M290 306C322 306 332 288 330 262" stroke="#F2455B" strokeWidth="17" strokeLinecap="round" />

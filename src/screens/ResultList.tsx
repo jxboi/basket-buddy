@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameOf, shop, type GroceryId } from '../data';
+import { nameFor, pictureFor, shop, titleFor } from '../data';
 import { calm } from '../motion';
-import { amount, dollars, less, savingOf, type Result } from '../savings';
-import { isLiked, shortDate, toggleLike, update, useApp, type Like } from '../store';
+import { amount, dollars, less, savingOf, type Found, type Result } from '../savings';
+import { isLiked, shortDate, toggleLike, update, useApp } from '../store';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
   <span className="change">
@@ -19,15 +19,20 @@ const Change = ({ from, to }: { from: number; to: number }) => (
 
 const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ? 16 : 4}`).join('');
 
+/** The most letters that fit on one of the two lines. */
+const WIDEST = 15;
+
 /**
  * The name on two lines, as even as they can be. The browser would keep both lines clear of the
  * longest words at the right, but the first one stands beside the short saving and has more room.
  */
-export function TwoLines({ id }: { id: GroceryId }) {
-  const words = nameOf(id).split(' ');
+export function TwoLines({ name }: { name: string }) {
+  const words = name.split(' ');
   const cut = (n: number) => [words.slice(0, n).join(' '), words.slice(n).join(' ')] as const;
   const longer = (n: number) => Math.max(...cut(n).map(line => line.length));
   const best = words.map((_, n) => n).slice(1).reduce((a, b) => (longer(b) < longer(a) ? b : a), 1);
+  // A name from a real receipt can be too long for that. Then it gets smaller letters and breaks where it can.
+  if (longer(best) > WIDEST) return <b className="what long-name">{name}</b>;
   const [first, second] = cut(best);
   return <b className="what"><span>{first}</span> <span>{second}</span></b>;
 }
@@ -69,10 +74,11 @@ export function ResultList({ result, printing = false, pegged = false }: { resul
   const saving = savingOf(result);
   const state = useApp();
   // The heart that pops. One that was red already when the list opened stays still.
-  const [popped, setPopped] = useState<GroceryId | null>(null);
-  const like = ({ id, shop, price }: Like) => {
-    setPopped(id);
-    update(s => toggleLike(s, { id, shop, price }));
+  const [popped, setPopped] = useState<string | null>(null);
+  const like = (item: Found) => {
+    setPopped(item.id);
+    // The price of one, also when more were bought
+    update(s => toggleLike(s, { ...item, price: item.price / (item.quantity ?? 1) }));
   };
   const [list, room] = useRoom(items.length);
   const scroller = useRef<HTMLUListElement>(null);
@@ -118,27 +124,27 @@ export function ResultList({ result, printing = false, pegged = false }: { resul
     <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
       <div ref={list} className={`list${open ? ' open' : ''}${long ? ' long' : ''}`}>
         <ul ref={scroller} aria-label={open ? 'The whole receipt' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
-          {items.map(item => {
+          {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
             const liked = isLiked(state, item);
             return (
-              <li key={id} style={{ height: room.item }}>
+              <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
                   type="button" className="item" aria-pressed={liked} onClick={() => like(item)}
-                  aria-label={`Like ${nameOf(id)}, ${dollars(paid - price)} less at ${shop(at).name}`}
+                  aria-label={`Like ${nameFor(item)}, ${dollars(paid - price)} less at ${shop(at).name}`}
                 >
-                  <span className="pic"><Grocery id={id} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
-                  <TwoLines id={id} />{' '}
+                  <span className="pic"><Grocery id={pictureFor(item)} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
+                  <TwoLines name={titleFor(item)} />{' '}
                   <span className="money"><b>{less(paid - price)}</b> <span className="where">at {shop(at).name}</span></span>
                 </button>
               </li>
             );
           })}
-          {whole && rest.map(({ id, paid, old }) => (
-            <li key={id} className="other" style={{ height: room.rest }}>
-              <Grocery id={id} />
-              <span className="what">
-                {nameOf(id)}
+          {whole && rest.map((item, i) => ({ ...item, title: titleFor(item), i })).map(({ paid, old, title, i, ...item }) => (
+            <li key={`${item.id} ${i}`} className="other" style={{ height: room.rest }}>
+              <Grocery id={pictureFor(item)} />
+              <span className={title.length > 30 ? 'what long-name' : 'what'}>
+                {title}
                 {old && <> <span className="where">{amount(old.price)} at {shop(old.shop).name} on {shortDate(old.seen)}</span></>}
               </span>{' '}
               <span className="paid">{amount(paid)}</span>

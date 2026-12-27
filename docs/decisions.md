@@ -2,6 +2,18 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Claude chose, for the server: the invented prices of the example file are ignored until their line is changed. The setup starts from a copy of it, and a tester must never see an invented price as a real one. For the same reason testers get no price tips on the opening screen.
+- 2026-12-27: Claude chose: a price is not kept when the match was not sure, or when the day of the receipt is missing or has not come yet. At a shop that has no price for a product, "half or double" is measured against another shop, because a wrong match is likeliest there.
+- 2026-12-27: Claude chose: when the app stops waiting, the server stops reading and keeps nothing. Otherwise "Try again" would find the prices already there and earn fewer coins. A photo that failed still counts for the day, because it may have cost something.
+- 2026-12-27: Claude chose: `/health` also says whether an invite code is known. So a wrong link is noticed when it is opened, not after a photo was taken.
+- 2026-12-27: Claude chose: no provider that keeps data is ever used by itself. If none takes the model with `zdr`, the owner has to set `ZDR=off`. Less privacy should not happen silently.
+- 2026-12-27: Claude chose: the same receipt is recognised by its shop, day, total and what each line cost, not by the words. Another photo can be read with other letters.
+- 2026-12-27: Claude chose: more than one of an item is one row, "2 × ...", with the saving for all of them, so that the rows add up. A like keeps the price of one.
+- 2026-12-27: Claude chose: a real receipt hangs on the line under the day it was sent, like the samples, not the day printed on it. The result is what was known that day.
+- 2026-12-27: Claude chose: only one unsure item is asked about, the first that costs less somewhere. Others stay behind the arrow as printed.
+- 2026-12-27: Claude chose: after a blurred or cut-off real photo the round button first brings the live view back. Nobody can aim at a still picture. The outline is round the whole photo when it is blurred, because the model does not say which part.
+- 2026-12-27: Claude chose: "I can't find a receipt" leads back to the camera, not to the same photo again. "That's all for today" has only "Done".
+- 2026-12-27: Claude chose: for testers the street on the loading screen goes on past all shops until the answer comes. The app does not know yet which shop is on the receipt.
 - 2026-12-27: The smallest server that works, for invited testers. The owner wants feedback before committing, and does not want to spend long on the backend: a Mac Mini that is already there, Tailscale Funnel because it is free and needs no domain, a model through OpenRouter, prices collected by hand, no accounts.
 - 2026-12-27: Gemini 3.5 Flash-Lite in place of the owner's choice, Gemini 2.5 Flash, which Google retired on 1 December 2026. Same price, and Google's own replacement.
 - 2026-12-27: Photos are read and not kept. Only prices are, with nothing about who paid them. A tester's own history stays on the phone until there are real accounts.

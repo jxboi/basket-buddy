@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { keyOf, receiptFrom, type Answer } from './answer';
 import { CoinPile, COIN, JAR, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
 import {
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, newShopper, parse, putInView, repeated, seen, setPlaces,
-  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
+  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
+const reply = answer;
 const ALL = SHOPS.map(s => s.id);
 const names = (result: Result) => result.items.map(i => i.id).join(' ');
 
@@ -356,12 +358,85 @@ describe('state', () => {
   });
 });
 
+describe('a real receipt', () => {
+  const item = (line: string, product: string | null, paid: number, more: Partial<Answer['items'][number]> = {}) =>
+    ({ line, product, picture: null, quantity: 1, price: paid, paid, sure: product !== null, ...more });
+  const now = (price: number) => ({ price, day: '2026-12-20' });
+  const answer: Answer = {
+    shop: 'Corner Minimart', day: '2026-12-26', total: 2500, newPrices: 2,
+    items: [
+      item('RICE', 'Rice 5kg', 1000, { picture: 'rice' }), item('NOODLES 2X', 'Noodles 5s', 600, { quantity: 2, price: 300 }),
+      item('MILK', 'Milk 2L', 700, { sure: false, picture: 'milk' }), item('JAM', null, 200),
+    ],
+    prices: {
+      'Rice 5kg': { Giant: now(900), 'Other Shop': now(950), 'Corner Minimart': now(1000) },
+      'Noodles 5s': { 'Sheng Siong': now(280), Giant: { price: 100, day: '2026-10-01', old: true } },
+      'Milk 2L': { FairPrice: now(650) },
+    },
+  };
+  const later = new Date('2026-12-27T10:00:00');
+  const sent = (state = newTester(), what = answer) => earn(snapReal(state, later, what));
+
+  it('is compared like a sample, for as many as were bought', () => {
+    const { paid, items, rest } = compare(receiptFrom(answer), []);
+    expect(paid).toBe(2500);
+    expect(items).toEqual([
+      { id: 'Noodles 5s', name: 'Noodles 5s', quantity: 2, shop: 'shengsiong', paid: 600, price: 560 },
+      { id: 'Rice 5kg', name: 'Rice 5kg', picture: 'rice', shop: 'giant', paid: 1000, price: 900 },
+    ]);
+    expect(rest.map(r => r.name)).toEqual(['MILK', 'JAM']);
+    expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
+  });
+
+  it('asks about one item that is not sure, and "No" leaves it out', () => {
+    const state = snapReal(newTester(), later, answer);
+    expect(mustAsk(state)).toBe(true);
+    expect(tripResult(reply(state, true)).items.map(i => i.name)).toEqual(['Milk 2L', 'Noodles 5s', 'Rice 5kg']);
+    expect(tripResult(reply(state, false)).items).toHaveLength(2);
+    const two = { ...answer, items: [...answer.items, item('RICE?', 'Rice 5kg', 990, { sure: false })] };
+    const receipt = receiptFrom(two);
+    expect(receipt.unclear!.printed).toBe('MILK');
+    expect(compare(receipt, [], true).rest.map(r => r.name)).toEqual(['JAM', 'RICE?']);
+  });
+
+  it('earns a coin for each item and 3 for each new price, once, also from another photo', () => {
+    const state = sent();
+    expect(totalCoins(state)).toBe(4 + 6);
+    const again = { ...answer, newPrices: 0, items: [...answer.items].reverse().map(i => ({ ...i, line: `${i.line}.` })) };
+    expect(keyOf(again)).toBe(keyOf(answer));
+    expect(totalCoins(sent(state, again))).toBe(10);
+    expect(earned(sent(state, again))).toBeUndefined();
+    expect(sent(state, { ...answer, day: '2026-12-27' }).receipts).toHaveLength(2);
+  });
+
+  it('puts its shop on the map, also one without a drawing', () => {
+    const state = sent();
+    expect(state.map).toEqual(['Corner Minimart']);
+    expect(moreShops(takeOff(state, 'Corner Minimart')).map(s => s.name)).toEqual(['Corner Minimart']);
+  });
+
+  it('says when no other price is known, and only then', () => {
+    const nothing = { ...answer, prices: { 'Rice 5kg': { 'Corner Minimart': now(1000), Giant: { ...now(1), old: true as const } } } };
+    expect(compare(receiptFrom(nothing), []).unknown).toBe(true);
+    expect(compare(receiptFrom({ ...answer, prices: { 'Rice 5kg': { Giant: now(1100) } } }), []).unknown).toBeUndefined();
+    expect(compare(receiptFrom(answer), []).unknown).toBeUndefined();
+  });
+
+  it('is read back, and never as a sample', () => {
+    const state = toggleLike(sent(), { id: 'Rice 5kg', name: 'Rice 5kg', picture: 'rice', shop: 'Other Shop', price: 950 });
+    const kept = JSON.stringify({ ...state, told: true });
+    expect(parse(kept, true)).toEqual({ ...state, told: true });
+    expect(parse(kept)).toEqual(firstState());
+    for (const bad of [null, '{', JSON.stringify({ ...state, trip: { ...state.trip, real: { shop: '' } } })]) expect(parse(bad, true)).toEqual(newTester());
+  });
+});
+
 describe('map', () => {
   const sizes = [{ w: 390, h: 664 }, { w: 390, h: 546 }, { w: 390, h: 536 }, { w: 468, h: 536 }];
   const five: ShopId[] = ['fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki'];
   const touching = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < SHOP.w && Math.abs(a.y - b.y) < SHOP.h;
   const check = (spots: Spots, size: { w: number; h: number }) => {
-    const all = Object.values(spots);
+    const all = Object.values(spots).map(spot => spot!);
     all.forEach((a, k) => {
       expect(a.x >= 0 && a.x + SHOP.w <= size.w && a.y >= 52 && a.y + SHOP.h <= size.h).toBe(true);
       expect(isFree(a, [], size)).toBe(true); // Clear of the plus button

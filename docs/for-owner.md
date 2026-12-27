@@ -3,6 +3,8 @@
 Things only the owner can settle. None of them stops the first slice.
 
 - **Setting up the server.** Only you can do it, because it needs your key, your Mac and real receipts: [mac-mini.md](mac-mini.md). Start with step 4, about 20 real receipts, before you invite anybody.
+- **What could not be tried without your key and your Mac.** The steps in [mac-mini.md](mac-mini.md) are built and tested with a stand-in. Not tried for real: how well the model reads real receipts, what one costs, whether OpenRouter has a provider for it that keeps nothing (`ZDR=on`, else set `ZDR=off`), turning iPhone photos into smaller ones in `bun run try`, starting with the Mac (`install-service`, `restart`), Tailscale Funnel, and the camera in Safari on a real iPhone.
+- **Are these pictures right for testers?** There were no approved ones for the message about the photo, the basket when something goes wrong, "No other prices yet", an unknown invite and a phone without a camera. The app uses its own until you say otherwise.
 - **Prices by hand.** About 50 things people buy often, at three or four shops, in `server/data/prices.csv`. Without them the app can read a receipt but has nothing to compare it with.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) and a [cut-off](pictures/cut-off.png) photo. The app uses them until you say otherwise.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.

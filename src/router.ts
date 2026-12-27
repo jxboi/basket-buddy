@@ -4,7 +4,7 @@ import { calm } from './motion';
 
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
-  | '' | 'camera' | 'loading' | 'question' | 'items'
+  | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
   | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/me' | 'profile/animals' | 'profile/delete'
   | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `receipt/${string}`;
@@ -102,6 +102,18 @@ export function isStrayClick(e: MouseEvent): boolean {
   const stray = strayPress || (performance.now() - changedAt < QUICK && (touch || e.detail > 1));
   strayPress = false;
   return stray;
+}
+
+/**
+ * The mouse event that follows such a press would take the cursor out of a field that has just
+ * got it, as after a double tap on "Continue with email". It can land anywhere on the page.
+ */
+export function keepFocus() {
+  let touch = false;
+  window.addEventListener('pointerdown', e => void (touch = e.pointerType === 'touch'), true);
+  window.addEventListener('mousedown', e => {
+    if (strayPress || (performance.now() - changedAt < QUICK && (touch || e.detail > 1))) e.preventDefault();
+  }, true);
 }
 
 export function useRoute(): string {

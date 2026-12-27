@@ -23,8 +23,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
       - run: npm test
+      - run: bun install --frozen-lockfile
+        working-directory: server
+      - run: bun run typecheck
+        working-directory: server
+      - run: bun test
+        working-directory: server
+      # Without the variable API_URL the app has only the samples
       - run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

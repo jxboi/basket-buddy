@@ -1,6 +1,6 @@
 # Basket Buddy
 
-Snap a supermarket receipt and see what the same groceries could have cost at another shop. Early prototype. Every price, coin and date is an invented sample. Not affiliated with any supermarket.
+Snap a supermarket receipt and see what the same groceries could have cost at another shop. Early prototype. Every price, coin and date is an invented sample, except for invited testers, whose real receipts are read by the small server in `server/`. Not affiliated with any supermarket.
 
 ## Run it
 
@@ -15,20 +15,41 @@ Open the address it prints. On a computer the app sits in a phone frame. Add `?t
 
 To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. With `?test` the test control is below the app, one scroll down.
 
+## Run the server
+
+It needs [Bun](https://bun.sh) 1.4 or newer. The fake reader answers with sample receipts, so no key is needed:
+
+```sh
+cd server
+bun install
+READER=fake bun start
+```
+
+Then, from the main folder in another window, start an app that knows where the server is:
+
+```sh
+VITE_API_URL=http://localhost:3000 npm run dev
+```
+
+Open the address it prints with `?try=test` at the end to be a tester, or `?try=test&test` to choose what the fake reader sees. To be a normal visitor again, clear the site's data in the browser.
+
+`bun run try <folder>` reads every photo in a folder, and all settings are explained in `server/.env.example`. Setting up the real server is in [docs/mac-mini.md](docs/mac-mini.md).
+
 ## Publish it
 
-Every push to `main` publishes the app to GitHub Pages at https://jxboi.github.io/basket-buddy/, through `.github/workflows/pages.yml`. With the test control: https://jxboi.github.io/basket-buddy/?test. In the repository's settings, under Pages, the source must be "GitHub Actions".
+Every push to `main` publishes the app to GitHub Pages at https://jxboi.github.io/basket-buddy/, through `.github/workflows/pages.yml`. With the test control: https://jxboi.github.io/basket-buddy/?test. In the repository's settings, under Pages, the source must be "GitHub Actions". The variable `API_URL` tells the app where the server is. Without it everybody gets the samples.
 
 ## Test it
 
 ```sh
 npm test                          # the sums, the map and the coins
 npx playwright install chromium   # once, to get a browser
-npm run e2e                       # every feature, by touch, at 390×844 and 320×568
+npm run e2e                       # every feature, by touch, at 390×844 and 320×568. Needs Bun for the server
+(cd server && bun install && bun test)   # the server
 npm run build                     # type check, and build into dist/
 ```
 
-`npm run e2e` builds the app and serves it on port 4173. If something is already running there, it tests that instead.
+`npm run e2e` builds the app and serves it on port 4173, with the server and its fake reader on port 4174. If something is already running there, it tests that instead.
 
 When you script taps yourself, wait a quarter of a second after a new screen appears. The app ignores quicker ones, because they are usually the second half of a double tap.
 

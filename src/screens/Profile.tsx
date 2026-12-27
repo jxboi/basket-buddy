@@ -2,15 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Animal } from '../art/Animal';
 import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
-import { SHOPS, shop, type ShopId } from '../data';
+import { shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, useGlide } from '../motion';
 import { back, go, leaveScreen, returnTo } from '../router';
-import { bringBack, moreShops, seenArrivals, setPlaces, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { allShops, bringBack, moreShops, seenArrivals, setPlaces, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
 import { Screen } from './Screen';
+import { TESTER } from '../tester';
 import { Animals, DeleteAccount, MoreShops } from './Sheets';
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
@@ -138,7 +139,7 @@ export function Profile({ open }: { open?: Open }) {
               <button type="button" onClick={() => returnTo('', () => update(signOut))}><SignOutIcon />Sign out</button>
               <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
             </>
-          ) : (
+          ) : !TESTER && (
             <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
           )}
         </div>
@@ -170,7 +171,7 @@ function useMapSize() {
 }
 
 const sharesOf = (spots: Spots, size: Size): Spots =>
-  Object.fromEntries(Object.entries(spots).map(([id, spot]) => [id, toShare(spot, size)]));
+  Object.fromEntries(Object.entries(spots).map(([id, spot]) => [id, toShare(spot!, size)]));
 
 /** Keeps every shop where it is drawn, so that moving one never moves another. */
 const keepPlaces = (s: State, size: Size) => setPlaces(s, sharesOf(spotsFor(s.map, s.places, size), size));
@@ -209,6 +210,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
   }, [removing]);
 
   // With reduced motion a new shop is simply there
+  const shops = allShops(state);
   const { arrived } = state;
   const waiting = (id: ShopId) => !calm() && arrived.includes(id);
   useEffect(() => {
@@ -272,7 +274,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
         <path className="road" d={roadPath(path)} stroke="#F6E2B0" strokeWidth="38" strokeLinejoin="round" />
       </svg>
       <p id="shop-help" hidden>Arrow keys move it.</p>
-      {SHOPS.map(({ id, name, colour }, i) => {
+      {shops.map(({ id, name, colour }, i) => {
         // A shop that is not on the map waits out of sight in the plus button. It shrinks into it, and comes out of it again.
         const spot = spots[id];
         const isHeld = held?.id === id;
@@ -284,11 +286,11 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
             onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(e.currentTarget)} onKeyDown={spot && pressKey(id)}
           >
             <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} />
-            <span>{name}</span>
+            <span className={name.length > 13 ? 'long-name' : undefined}>{name}</span>
           </button>
         );
       })}
-      {removing && SHOPS.map(({ id, name }) => spots[id] && held?.id !== id && (
+      {removing && shops.map(({ id, name }) => spots[id] && held?.id !== id && (
         <button key={id} type="button" className="minus" style={at(spots[id])} aria-label={`Remove ${name}`} onClick={() => onRemove(id)} />
       ))}
       {!state.receipts.length && (

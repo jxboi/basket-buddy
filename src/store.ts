@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import { ANIMAL_IDS, ANIMALS, isGrocery, RECEIPT_IDS, RECEIPTS, SHOPS, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type ShopId } from './data';
+import { keyOf, receiptFrom, type Answer } from './answer';
+import { ANIMAL_IDS, ANIMALS, isGrocery, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
+import { TESTER } from './tester';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
 export interface Place {
@@ -27,7 +29,7 @@ export interface Earned {
   /** Local date, YYYY-MM-DD. */
   date: string;
   /** Which receipt it was, so that a repeat is noticed. The ones hanging there at the start are other visits. */
-  receipt?: ReceiptId;
+  receipt?: string;
   /** The shopper's answer about its unclear item, so that the basket never asks twice. */
   sure?: boolean;
   /** What the shopper saw that day. It stays the same, whatever happens to the map later. */
@@ -41,8 +43,7 @@ export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
 
 /** A product at a shop, with the price it was liked at. */
-export interface Like {
-  id: GroceryId;
+export interface Like extends About {
   shop: ShopId;
   price: number;
 }
@@ -80,14 +81,18 @@ export interface State extends Belongings {
    * The receipt being looked at. Its id is what stops coins being added twice.
    * `sure` is the shopper's answer about the unclear item, or null before there is one.
    * `seen` is whether the shopper has had its list on the screen.
+   * `real` is what the server read. Without it `receipt` is one of the samples.
    */
-  trip: { id: string; date: string; receipt: ReceiptId; sure: boolean | null; seen: boolean } | null;
+  trip: { id: string; date: string; receipt: string; sure: boolean | null; seen: boolean; real?: Receipt } | null;
   /** The sample receipt in front of the camera, chosen in the test control. */
   inView: ReceiptId;
   nextPhoto: Photo;
+  /** A tester has read what happens to a photo. */
+  told?: true;
 }
 
-const KEY = 'basket-buddy/v1';
+/** Real receipts and the samples are kept apart, so that they never mix. */
+const KEY = TESTER ? 'basket-buddy/tester/v1' : 'basket-buddy/v1';
 
 /** Five fit on the smallest phone without covering anything. */
 export const MOST = 5;
@@ -157,6 +162,9 @@ export const firstState = (): State => ({
 /** Before the first receipt. */
 export const newShopper = (): State => ({ ...firstState(), receipts: [], map: [], places: {}, signedIn: false, asked: false });
 
+/** A tester at the start. There is no account for them, so nobody offers one. */
+export const newTester = (): State => ({ ...newShopper(), asked: true });
+
 const earnedCoins = (receipts: Earned[]) => receipts.reduce((sum, r) => sum + r.coins, 0);
 
 /** The coins that are left. */
@@ -177,11 +185,14 @@ export const shortDate = (date: string) => {
 /** There is a receipt from this shop. */
 export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.shop === id);
 
+/** Every shop that can be on the map: the ones with a drawing, and then others from real receipts. */
+export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].map(shop);
+
 /** Visited shops that are not on the map: taken off, or there was no room. */
-export const moreShops = (state: State) => SHOPS.filter(s => visited(state, s.id) && !state.map.includes(s.id));
+export const moreShops = (state: State) => allShops(state).filter(s => visited(state, s.id) && !state.map.includes(s.id));
 
 /** The receipt being looked at. Screens that show it are never open without one. */
-export const tripReceipt = (state: State): Receipt => RECEIPTS[state.trip?.receipt ?? state.inView];
+export const tripReceipt = ({ trip, inView }: State): Receipt => trip?.real ?? RECEIPTS[(trip?.receipt as ReceiptId | undefined) ?? inView];
 
 export const tripResult = (state: State) => compare(tripReceipt(state), state.off, state.trip?.sure === true);
 
@@ -196,12 +207,12 @@ export function answer(state: State, sure: boolean): State {
   const receipts = state.receipts.map(r => {
     if (r.receipt !== trip.receipt) return r;
     // The result on the line follows the answer only while this is the photo it came from
-    return r.id === trip.id ? { ...r, sure, result: compare(RECEIPTS[trip.receipt], r.off, sure) } : { ...r, sure };
+    return r.id === trip.id ? { ...r, sure, result: compare(tripReceipt(state), r.off, sure) } : { ...r, sure };
   });
   return { ...state, receipts, trip: { ...trip, sure, seen: trip.seen && trip.sure === sure } };
 }
 
-const earnedBefore = (state: State, id: ReceiptId) => state.receipts.find(r => r.receipt === id);
+const earnedBefore = (state: State, id: string) => state.receipts.find(r => r.receipt === id);
 
 /** The first time the receipt being looked at was sent, when this is not that time. */
 export const repeated = ({ trip, receipts }: State): Earned | undefined =>
@@ -212,14 +223,20 @@ export const setNextPhoto = (state: State, nextPhoto: Photo): State => ({ ...sta
 export const putInView = (state: State, inView: ReceiptId): State => ({ ...state, inView });
 
 /** Taking the photo starts a new trip. An answer given when the same receipt was sent before still holds. */
-export const snap = (state: State, now: Date): State => ({
+export const snap = (state: State, now: Date): State => startTrip(state, now, state.inView);
+
+/** The same with what the server read on a tester's photo. */
+export const snapReal = (state: State, now: Date, answer: Answer): State => startTrip(state, now, keyOf(answer), receiptFrom(answer));
+
+const startTrip = (state: State, now: Date, receipt: string, real?: Receipt): State => ({
   ...state,
   trip: {
     id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
     date: localDate(now),
-    receipt: state.inView,
-    sure: earnedBefore(state, state.inView)?.sure ?? null,
+    receipt,
+    sure: earnedBefore(state, receipt)?.sure ?? null,
     seen: false,
+    ...(real && { real }),
   },
 });
 
@@ -250,7 +267,7 @@ export const earned = (state: State): number | undefined => earn(state).receipts
 export function earn(state: State): State {
   const { trip } = state;
   if (!trip || !willEarn(state)) return state;
-  const receipt = RECEIPTS[trip.receipt];
+  const receipt = tripReceipt(state);
   const { shop } = receipt;
   const receipts: Earned[] = [
     {
@@ -291,15 +308,16 @@ export const setPlaces = (state: State, places: State['places']): State => ({ ..
 
 export const seenArrivals = (state: State): State => (state.arrived.length ? { ...state, arrived: [] } : state);
 
-type Liked = Pick<Like, 'id' | 'shop'>;
-const same = (a: Liked) => (b: Liked) => a.id === b.id && a.shop === b.shop;
+type Liked = About & Pick<Like, 'shop'>;
+const same = (a: Liked) => (b: Liked) => (a.name ?? a.id) === (b.name ?? b.id) && a.shop === b.shop;
 export const isLiked = (state: Belongings, item: Liked) => state.likes.some(same(item));
 
 /** Likes an item, or takes the like back. The same product at another shop is another like. */
-export const toggleLike = (state: State, { id, shop, price }: Like): State => ({
-  ...state,
-  likes: isLiked(state, { id, shop }) ? state.likes.filter(like => !same({ id, shop })(like)) : [{ id, shop, price }, ...state.likes],
-});
+export const toggleLike = (state: State, item: Like): State => {
+  const { id, name, picture, shop, price } = item;
+  const like: Like = { id, ...(name !== undefined && { name }), ...(picture && { picture }), shop, price };
+  return { ...state, likes: isLiked(state, item) ? state.likes.filter(like => !same(item)(like)) : [like, ...state.likes] };
+};
 
 /** The same on a list of likes, where an item that comes back takes its old place again. */
 export const toggleListed = (state: State, list: Like[], item: Like): State =>
@@ -335,7 +353,7 @@ export function signIn(state: State): State {
   const animals = [...new Set([...account.animals, ...phone.animals])];
   // An animal that was unlocked twice is paid once. Coins never go below nothing.
   const twice = phone.animals.filter(id => account.animals.includes(id)).reduce((sum, id) => sum + ANIMALS[id], 0);
-  const off = SHOPS.map(s => s.id).filter(id => account.off.includes(id) || phone.off.includes(id));
+  const off = SHOPS.map((s): ShopId => s.id).filter(id => account.off.includes(id) || phone.off.includes(id));
   const stays = (id: ShopId) => !off.includes(id);
   const both: State = {
     ...phone,
@@ -357,20 +375,33 @@ export function signIn(state: State): State {
 export const deleteAccount = (): State => newShopper();
 
 const isPlace = (v: any): v is Place => Number.isFinite(v?.x) && Number.isFinite(v?.y);
-const isShop = (v: unknown): v is ShopId => SHOPS.some(s => s.id === v);
+/** While a tester's state is read, it can have any shop, product and receipt. */
+let real = false;
+const isWord = (v: unknown): v is string => typeof v === 'string' && v !== '';
+const isShop = (v: unknown): v is ShopId => SHOPS.some(s => s.id === v) || (real && isWord(v));
 const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === v);
 
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
-const isFound = (v: any): v is Found => isGrocery(v?.id) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
+const isAbout = (v: any): boolean =>
+  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)));
+const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
 const isOther = (v: any): v is Other =>
-  isGrocery(v?.id) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));
+  isAbout(v) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));
 const isResult = (v: any): v is Result =>
   Number.isFinite(v?.paid) && Array.isArray(v.items) && v.items.every(isFound) && Array.isArray(v.rest) && v.rest.every(isOther);
 const isEarned = (r: any): r is Earned =>
   typeof r?.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && isDate(r.date) &&
-  (r.receipt === undefined || isReceipt(r.receipt)) && [undefined, true, false].includes(r.sure) &&
+  (r.receipt === undefined || isReceipt(r.receipt) || (real && isWord(r.receipt))) && [undefined, true, false].includes(r.sure) &&
   isShopList(r.off) && isResult(r.result);
+
+const isPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every(Number.isFinite);
+const isOldPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every((o: any) => Number.isFinite(o?.price) && isDate(o.seen));
+/** What the server read, as it was made by `receiptFrom`. */
+const isRealReceipt = (v: any): v is Receipt =>
+  real && isShop(v?.shop) && Array.isArray(v.items) && v.items.every((i: any) => isAbout(i) && isWord(i.printed) && Number.isFinite(i.paid) && isPrices(i.prices) && isOldPrices(i.old)) &&
+  (v.unclear === undefined || (isWord(v.unclear?.id) && isWord(v.unclear.printed) && isWord(v.unclear.ask))) &&
+  Number.isFinite(v.real?.total) && Number.isFinite(v.real.newPrices);
 
 const near = (a: any, b: Place) => isPlace(a) && Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
 
@@ -379,10 +410,10 @@ function addRest(result: any, id: ReceiptId) {
   if (!Array.isArray(result?.items) || result.rest) return;
   const receipt = RECEIPTS[id];
   const then = result.paid === paidTotal(receipt) ? undefined : EARLIER[id];
-  const listed = (item: GroceryId) => result.items.find((i: any) => i?.id === item);
+  const listed = (item: string) => result.items.find((i: any) => i?.id === item);
   result.rest = receipt.items.filter(i => !listed(i.id) || listed(i.id).seen).map(({ id, paid }): Other => {
     const old = listed(id);
-    return { id, paid: then?.[id] ?? paid, ...(old && { old: { shop: old.shop, price: old.price, seen: old.seen } }) };
+    return { id, paid: then?.[id as GroceryId] ?? paid, ...(old && { old: { shop: old.shop, price: old.price, seen: old.seen } }) };
   });
   result.items = result.items.filter((i: any) => !i?.seen);
 }
@@ -436,7 +467,7 @@ function upgrade(s: any) {
 }
 
 const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
-const isLike = (v: any): v is Like => isGrocery(v?.id) && isShop(v.shop) && Number.isFinite(v.price);
+const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price);
 const isBelongings = (v: any): boolean =>
   Array.isArray(v?.receipts) && v.receipts.every(isEarned) &&
   isShopList(v.map) && v.map.length <= MOST && isShopList(v.off) && !v.off.some((id: ShopId) => v.map.includes(id)) && isShopList(v.arrived) &&
@@ -446,7 +477,9 @@ const isBelongings = (v: any): boolean =>
   Number.isFinite(v.spent) && v.spent >= 0 && totalCoins(v) >= 0;
 
 /** Reads what was kept on the device. Anything damaged means a fresh start. */
-export function parse(text: string | null): State {
+export function parse(text: string | null, tester = false): State {
+  const fresh = tester ? newTester : firstState;
+  real = tester;
   try {
     const s: any = JSON.parse(text ?? 'null');
     if (s) upgrade(s);
@@ -454,12 +487,12 @@ export function parse(text: string | null): State {
       isBelongings(s) &&
       (s.account === null || isBelongings(s.account)) &&
       typeof s.signedIn === 'boolean' && typeof s.asked === 'boolean' &&
-      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt) && [null, true, false].includes(s.trip.sure) && typeof s.trip.seen === 'boolean')) &&
+      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && (tester ? isRealReceipt(s.trip.real) : isReceipt(s.trip.receipt)) && [null, true, false].includes(s.trip.sure) && typeof s.trip.seen === 'boolean')) &&
       isReceipt(s.inView) &&
       PHOTOS.includes(s.nextPhoto);
-    return ok ? s : firstState();
+    return ok ? s : fresh();
   } catch {
-    return firstState();
+    return fresh();
   }
 }
 
@@ -473,7 +506,7 @@ const read = () => {
   }
 };
 
-let state = parse(read());
+let state = parse(read(), TESTER);
 const listeners = new Set<() => void>();
 
 export const getState = () => state;

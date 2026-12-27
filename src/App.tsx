@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
 import { RECEIPT_IDS, RECEIPTS, shop } from './data';
+import { FAKE_IDS, FAKES } from './fakes';
+import { photo } from './reading';
 import { go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Items } from './screens/Items';
-import { Loading } from './screens/Loading';
+import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
+import { RealCamera } from './screens/RealCamera';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
-import { firstState, moreShops, mustAsk, newShopper, PHOTOS, putInView, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { Invite, Trouble } from './screens/Trouble';
+import { firstState, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
 
@@ -33,12 +38,18 @@ function allowed(path: string, state: State): Route {
     case 'sign-in':
     case 'sign-in/email':
     case 'sign-in/terms':
+      if (TESTER) return ''; // They would think that their receipts are safe somewhere
       return state.signedIn ? homeOfSignIn() : path;
     case 'sign-in/code':
+      if (TESTER) return '';
       // The address is never kept, so after a reload it has to be typed again
       return state.signedIn ? homeOfSignIn() : typed.address ? path : 'sign-in/email';
     case 'loading':
-      return state.trip ? path : '';
+      return (TESTER ? photo.taken : state.trip) ? path : '';
+    case 'trouble':
+      return photo.trouble ? path : '';
+    case 'invite':
+      return invite.unknown ? path : '';
     case 'question':
       return state.trip && tripQuestion(state) ? path : allowed('items', state);
     case 'coins': // Screens of earlier versions
@@ -55,8 +66,10 @@ function allowed(path: string, state: State): Route {
 function Current({ route }: { route: Route }) {
   switch (route) {
     case '': return <Opening />;
-    case 'camera': return <Camera />;
-    case 'loading': return <Loading />;
+    case 'camera': return TESTER ? <RealCamera /> : <Camera />;
+    case 'loading': return TESTER ? <Reading /> : <Loading />;
+    case 'trouble': return <Trouble />;
+    case 'invite': return <Invite />;
     case 'question': return <Question />;
     case 'items': return <Items />;
     case 'profile': return <Profile />;
@@ -107,10 +120,25 @@ export function App() {
         <Current key={fresh} route={route} />
       </div>
       <div className="outside">
-        <p>{route.startsWith('sign-in') ? TRY_OUT : 'Every price, coin and date here is made up'}</p>
-        {new URLSearchParams(location.search).has('test') && <TestControl state={state} open={open} />}
+        <p>{TESTER ? 'Prices were checked by hand or seen on receipts, and can be out of date' : route.startsWith('sign-in') ? TRY_OUT : 'Every price, coin and date here is made up'}</p>
+        {new URLSearchParams(location.search).has('test') && (TESTER ? <TesterControl open={open} /> : <TestControl state={state} open={open} />)}
       </div>
     </>
+  );
+}
+
+/** The same for a tester. It says what the server's fake reader should pretend, and a real server does not listen. */
+function TesterControl({ open }: { open(route: Route, change: (state: State) => State): void }) {
+  const [fake, setFake] = useState(pretend.fake);
+  return (
+    <aside className="test-control" aria-label="Test control">
+      <h2>Test control</h2>
+      <h3 id="fake">What the fake reader sees</h3>
+      <div role="group" aria-labelledby="fake">
+        {FAKE_IDS.map(id => <button key={id} type="button" aria-pressed={fake === id} onClick={() => setFake((pretend.fake = id))}>{FAKES[id]}</button>)}
+      </div>
+      <button type="button" onClick={() => open('', newTester)}>Start over</button>
+    </aside>
   );
 }
 

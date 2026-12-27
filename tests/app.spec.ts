@@ -1318,7 +1318,7 @@ test('items-i-like: a long list scrolls, and the map stays in view', async ({ pa
 test('items-i-like: a cut item says there is more, and every name fits', async ({ page }) => {
   // Everything that any sample receipt can find cheaper somewhere
   const likes = Object.entries(Object.fromEntries(Object.values(RECEIPTS).flatMap(r => r.items.map(i => [i.id, i.prices]))))
-    .flatMap(([id, prices]) => Object.entries(prices).filter(([, price]) => price < Math.max(...Object.values(prices))).map(([shop, price]) => ({ id, shop, price })));
+    .flatMap(([id, prices]) => (Object.entries(prices) as [string, number][]).filter(([, price]) => price < Math.max(...(Object.values(prices) as number[]))).map(([shop, price]) => ({ id, shop, price })));
   const keep = async (list: typeof likes) => {
     await page.evaluate(list => {
       const [key, kept] = Object.entries(localStorage).find(([, v]) => v.includes('"likes"'))!;
@@ -1491,6 +1491,22 @@ test('sign-in-page: once, after the first receipt', async ({ page }) => {
   await heading(page, HELLO);
   await expect(page.locator('.coin-tag')).toHaveText('23');
   expect(page.context().pages()).toHaveLength(1);
+});
+
+test('sign-in-email: a double tap still leaves the cursor in the field', async ({ page }) => {
+  for (const gap of [40, 100, 180]) {
+    await choose(page, 'Start as a new shopper');
+    await page.goto('/?test#/sign-in');
+    await page.waitForTimeout(400);
+    const at = await middle(main(page, 'Continue with email'));
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(gap);
+    await page.touchscreen.tap(at.x, at.y);
+    await page.waitForTimeout(400);
+    await expect(page.getByRole('textbox', { name: 'Your email' }), `${gap} ms`).toBeFocused();
+    await page.keyboard.type('a');
+    await expect(page.getByRole('textbox', { name: 'Your email' })).toHaveValue('a');
+  }
 });
 
 test('sign-in-email: an address, six numbers, and nothing kept or sent', async ({ page }) => {
