@@ -23,7 +23,7 @@ const TEETH = Array.from({ length: 21 }, (_, i) => `L${346 - i * 17.3} ${i % 2 ?
  * The name on two lines, as even as they can be. The browser would keep both lines clear of the
  * longest words at the right, but the first one stands beside the short saving and has more room.
  */
-function TwoLines({ id }: { id: GroceryId }) {
+export function TwoLines({ id }: { id: GroceryId }) {
   const words = nameOf(id).split(' ');
   const cut = (n: number) => [words.slice(0, n).join(' '), words.slice(n).join(' ')] as const;
   const longer = (n: number) => Math.max(...cut(n).map(line => line.length));

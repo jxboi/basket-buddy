@@ -1,5 +1,5 @@
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test';
-import { nameOf, type GroceryId } from '../src/data';
+import { nameOf, RECEIPTS, type GroceryId } from '../src/data';
 
 // One test for each feature in features.json, using the app by touch
 
@@ -1313,6 +1313,50 @@ test('items-i-like: a long list scrolls, and the map stays in view', async ({ pa
   await expect(page.locator('.liked button[aria-pressed=false]')).toHaveCount(0);
   const [last, title] = [(await liked(page).last().boundingBox())!, (await main(page, 'Shops I visited').boundingBox())!];
   expect(last.y + last.height).toBeLessThanOrEqual(title.y + 12);
+});
+
+test('items-i-like: a cut item says there is more, and every name fits', async ({ page }) => {
+  // Everything that any sample receipt can find cheaper somewhere
+  const likes = Object.entries(Object.fromEntries(Object.values(RECEIPTS).flatMap(r => r.items.map(i => [i.id, i.prices]))))
+    .flatMap(([id, prices]) => Object.entries(prices).filter(([, price]) => price < Math.max(...Object.values(prices))).map(([shop, price]) => ({ id, shop, price })));
+  const keep = async (list: typeof likes) => {
+    await page.evaluate(list => {
+      const [key, kept] = Object.entries(localStorage).find(([, v]) => v.includes('"likes"'))!;
+      localStorage.setItem(key, JSON.stringify({ ...JSON.parse(kept), likes: list }));
+    }, list);
+    await page.goto('/?test#/profile/likes');
+    await page.reload();
+    await expect(liked(page)).toHaveCount(list.length);
+  };
+  await page.goto('/?test#/profile');
+  await startRemoving(page);
+  await main(page, 'Remove Giant').tap(); // So that something is kept
+  for (const size of [page.viewportSize()!, { width: 360, height: 640 }, { width: 412, height: 915 }]) {
+    await page.setViewportSize(size);
+    for (const count of [5, 6, 7, 8, 12]) {
+      await keep(likes.slice(0, count));
+      const cut = await page.locator('.liked').evaluate(ul => {
+        const edge = ul.getBoundingClientRect().bottom;
+        const seen = [...ul.querySelectorAll('svg')].map(s => s.getBoundingClientRect()).map(b => (edge - b.top) / b.height);
+        return ul.scrollHeight > ul.clientHeight + 1 ? seen.some(part => part > 0.25 && part < 0.75) : seen.every(part => part >= 1);
+      });
+      expect(cut, `${count} at ${size.width}`).toBe(true);
+    }
+    await keep(likes);
+    const names = await liked(page).evaluateAll(all => all.map(row => {
+      const [name, money] = [row.querySelector('.what')!, row.querySelector('.money')!];
+      const words = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const left = name.children.length ? [...name.children].map(words) : [words(name)];
+      const right = [...money.children].map(words);
+      const apart = left.flatMap(l => right.filter(r => l.top < r.bottom - 5 && r.top < l.bottom - 5).map(r => r.left - l.right));
+      return { says: row.ariaLabel, lines: name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight), gap: Math.min(...apart) };
+    }));
+    expect(names.filter(n => n.lines > 2.1 || n.gap < 3), `at ${size.width}`).toEqual([]);
+  }
 });
 
 test('my-menu: closes three ways, signs out and in, and deletes', async ({ page }) => {

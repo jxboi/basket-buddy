@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Claude chose: "Items I like" breaks long names as the list after a photo does, and when it scrolls its rows get a little taller or lower, so that one is always cut in half at the edge. Five items filled a small phone exactly, and nothing said that a sixth was there.
 - 2026-12-27: Claude chose, while building the account: any way to sign in opens the same one account of this phone, and a new address does not make a second one. It is a try-out without a server.
 - 2026-12-27: Claude chose: when a phone with new receipts signs in, each receipt counts once and the first one stays. Shops removed on either side stay removed, all unlocked animals are kept and paid once, coins never go below 0, and an animal other than the dog that was picked on the phone stays in use.
 - 2026-12-27: Claude chose: signing out is a full start as a new shopper, so the sign-in page can come once more after a first receipt there. Someone who already had receipts before this version is never asked, and is signed in if the sample receipts are there, as Mei is.
