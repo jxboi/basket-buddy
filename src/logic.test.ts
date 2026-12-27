@@ -4,7 +4,7 @@ import { nameOf, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type Sho
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
 import {
-  answer, bringBack, earn, firstState, isNew, moreShops, newShopper, parse, putInView, repeated, setPlaces, shortDate, SLOTS, snap, takeOff, totalCoins,
+  answer, bringBack, earn, firstState, isNew, moreShops, newShopper, parse, putInView, repeated, seen, setPlaces, shortDate, SLOTS, snap, takeOff, totalCoins,
   tripReceipt, tripResult, type State,
 } from './store';
 
@@ -206,10 +206,26 @@ describe('state', () => {
 
   it('keeps the coins of someone who used the first version', () => {
     const { name, inView, nextPhoto, trip, ...old } = before(send(firstState(), 'fairprice'), ['coldstorage', 'donki']);
-    const { receipt, sure, ...oldTrip } = trip!;
+    const { receipt, sure, seen, ...oldTrip } = trip!;
     const read = parse(JSON.stringify({ ...old, receipts: old.receipts.map(({ receipt, ...r }) => r), trip: oldTrip }));
-    expect(read).toMatchObject({ name, inView, nextPhoto, trip });
+    expect(read).toMatchObject({ name, inView, nextPhoto, trip: { ...trip, seen: true } });
     expect(repeated(snap(read, now))).toMatchObject({ coins: 23 });
+  });
+
+  it('spreads a first map from before over the taller map, but leaves a moved shop alone', () => {
+    const kept = firstState();
+    const flat = { ...kept.places, shengsiong: { x: 0.87, y: 0.185 }, giant: { x: 0.13, y: 0.3903 } };
+    const first = { fairprice: { x: 0.13, y: 0.02 }, shengsiong: { x: 0.87, y: 0.185 }, giant: { x: 0.13, y: 0.3903 }, coldstorage: { x: 0.87, y: 0.5553 } };
+    expect(parse(JSON.stringify({ ...kept, places: first })).places).toEqual(kept.places);
+    for (const places of [flat, { ...first, giant: { x: 0.5, y: 0.7 } }]) expect(parse(JSON.stringify({ ...kept, places })).places).toEqual(places);
+  });
+
+  it('shows a list as new once for each photo, and again after another answer', () => {
+    const first = seen(earn(answer(snap(putInView(firstState(), 'donki'), now), true)));
+    expect(first.trip!.seen).toBe(true);
+    expect(answer(first, true).trip!.seen).toBe(true);
+    expect(answer(first, false).trip!.seen).toBe(false);
+    expect(snap(first, now).trip!.seen).toBe(false);
   });
 
   it('reads back what it kept, and starts fresh from anything damaged', () => {
@@ -225,7 +241,7 @@ describe('state', () => {
 });
 
 describe('map', () => {
-  const sizes = [{ w: 390, h: 618 }, { w: 390, h: 536 }, { w: 468, h: 500 }];
+  const sizes = [{ w: 390, h: 728 }, { w: 390, h: 610 }, { w: 390, h: 536 }, { w: 468, h: 500 }];
   const five: ShopId[] = ['fairprice', 'shengsiong', 'giant', 'coldstorage', 'donki'];
   const touching = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.abs(a.x - b.x) < SHOP.w && Math.abs(a.y - b.y) < SHOP.h;
   const check = (spots: Spots, size: { w: number; h: number }) => {
@@ -254,7 +270,7 @@ describe('map', () => {
     }
   });
 
-  it.each([sizes[0]!, sizes[1]!, { w: 390, h: 545 }, { w: 570, h: 524 }])('moves every shop with every arrow key from the first map on %j', size => {
+  it.each([...sizes.slice(0, 2), { w: 390, h: 545 }, { w: 570, h: 524 }])('moves every shop with every arrow key from the first map on %j', size => {
     const spots = spotsFor(five, setPlaces(firstState(), {}).places, size);
     for (const id of five) {
       const others = five.filter(o => o !== id).map(o => spots[o]!);

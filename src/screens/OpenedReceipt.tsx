@@ -3,7 +3,7 @@ import { shop } from '../data';
 import { savingOf } from '../savings';
 import { shortDate, type Earned } from '../store';
 import { ResultList } from './ResultList';
-import { BestPick } from './Savings';
+import { BestPick } from './Items';
 import { BackArrow, Screen } from './Screen';
 
 /** An earlier receipt with the result of its day, on top of the coin jar. */
@@ -14,7 +14,7 @@ export function OpenedReceipt({ receipt }: { receipt: Earned }) {
   const label = `${from} receipt, ${shortDate(receipt.date)}`;
   if (!savingOf(result)) {
     return (
-      <Screen name="opened savings floor" label={label}>
+      <Screen name="opened best-pick floor" label={label}>
         <BackArrow home="jar" />
         <p className="title">{title}</p>
         <BestPick id={receipt.shop} />

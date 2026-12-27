@@ -23,7 +23,7 @@ async function swipe(page: Page, from: { x: number; y: number }, to: { x: number
   await send('touchEnd', []);
 }
 
-async function toSavings(page: Page) {
+async function toList(page: Page) {
   await page.waitForTimeout(260); // The app ignores the second half of a double tap
   await main(page, 'Snap my receipt').tap();
   await takePhoto(page);
@@ -33,9 +33,11 @@ async function takePhoto(page: Page) {
   await page.getByRole('button', { name: 'Take photo' }).tap();
   await page.waitForTimeout(260);
   await page.getByRole('button', { name: 'Skip to the result' }).tap();
-  // The coins are added when the savings are on the screen, which is a moment after the address changes
-  await expect(page.locator('.savings, .question, .repeat')).toBeVisible();
+  // The coins are added when the list is on the screen, which is a moment after the address changes
+  await expect(page.locator('.items, .best-pick, .question')).toBeVisible();
 }
+/** What "All together" says, such as "−$6.40" and "51.95 45.55". */
+const total = (page: Page, saving: string, change = '') => expect(page.locator('.total')).toContainText(`All together−$${saving}${change.replace(' ', '')}`);
 const choose = (page: Page, name: string) => page.locator('.test-control').getByRole('button', { name }).tap();
 /** Sends a receipt for its coins, and waits until they are there. */
 async function send(page: Page, name: string) {
@@ -75,8 +77,8 @@ test.afterEach(() => expect(problems).toEqual([]));
 
 test('app-shell: no sideways scroll on any screen', async ({ page }) => {
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-  await toSavings(page);
-  for (const route of ['', 'camera', 'savings', 'items', 'profile', 'profile/menu', 'jar', 'receipt/sample-2026-12-22']) {
+  await toList(page);
+  for (const route of ['', 'camera', 'items', 'profile', 'profile/menu', 'jar', 'receipt/sample-2026-12-22']) {
     await page.goto(`/?test#/${route}`);
     expect(await fits(), route).toBe(true);
   }
@@ -139,53 +141,77 @@ test('loading: passes the compared shops and moves on by itself', async ({ page 
   const start = Date.now();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('the shops...');
   await expect(page.locator('.street text')).toHaveText(['Sheng Siong', 'Cold Storage']);
-  await expect(page).toHaveURL(/savings/, { timeout: 6000 });
+  await expect(page).toHaveURL(/items/, { timeout: 6000 });
   expect(Date.now() - start).toBeGreaterThan(1700);
   expect(Date.now() - start).toBeLessThan(2500);
 });
 
-test('coins: they roll beside the savings, and are added once', async ({ page }) => {
-  await toSavings(page);
-  await heading(page, 'Same groceries,$6.40 less');
+test('coins: they roll beside the list, and are added once', async ({ page }) => {
+  await toList(page);
   const tag = page.locator('.coin-tag');
   const strips = page.locator('.reel > span');
   const rolled = () => strips.evaluateAll(all => all.map(s => (s as HTMLElement).style.getPropertyValue('--rolled')).join());
-  expect(await rolled()).toBe('0,0');
+  const sliding = () => page.locator('.list').evaluate(l => l.getAnimations().length);
+  expect([await sliding(), await rolled()]).toEqual([1, '0,0']);
   await expect(tag).toHaveAccessibleName('143 coins. Open the coin jar');
+  await expect.poll(sliding).toBe(0);
+  expect(await rolled()).toBe('0,0');
   await expect.poll(rolled).toBe('2,23');
   await page.waitForTimeout(1500);
   const window = (await tag.locator('.reels').boundingBox())!;
   const seen = await strips.evaluateAll((all, top) => all.map(s => [...s.children].find(b => Math.abs(b.getBoundingClientRect().top - top) < 2)?.textContent), window.y);
   expect(seen).toEqual(['4', '3']);
+  const box = (await tag.boundingBox())!;
+  expect(box.x).toBeGreaterThan(page.viewportSize()!.width / 2);
   await page.reload();
-  await expect(strips).toHaveCount(0);
   await expect(tag).toHaveText('143');
-  await page.goto('/?test#/coins');
-  await heading(page, 'Same groceries,$6.40 less');
-  await expect(page).toHaveURL(/savings/);
+  await expect(strips).toHaveCount(0);
   await tag.tap();
   await heading(page, '143 coins');
   await page.goBack();
   await expect(tag).toHaveText('143');
+  await expect(strips).toHaveCount(0);
 });
 
-test('savings: true to scale', async ({ page }) => {
-  await toSavings(page);
-  await heading(page, 'Same groceries,$6.40 less');
-  for (const text of ['$51.95', '$45.55', '−$6.40']) await expect(page.getByText(text, { exact: true })).toBeVisible();
-  const [paid, could] = await page.locator('.savings .paper').evaluateAll(all => all.map(p => (p as SVGGraphicsElement).getBBox().height));
-  expect(could! / paid! / (45.55 / 51.95)).toBeCloseTo(1, 2);
+test('coins: "Done" works before the roll', async ({ page }) => {
+  await toList(page);
+  await page.waitForTimeout(260);
+  await main(page, 'Done').tap();
+  await heading(page, 'Psst! Eggs are $7.50 today');
+  await expect(page.locator('.coin-tag')).toHaveText('143');
+});
+
+test('savings: the list slides out once, straight after loading', async ({ page }) => {
+  const slides = () => page.locator('.list').evaluate(l => l.getAnimations().map(a => (a as CSSAnimation).animationName).join());
+  await toList(page);
+  await expect(page).toHaveURL(/items/);
+  expect(await slides()).toBe('print');
+  await page.reload();
+  await total(page, '6.40');
+  expect(await slides()).toBe('');
+  for (const old of ['coins', 'savings', 'repeat']) {
+    await page.goto(`/?test#/${old}`);
+    await expect(page).toHaveURL(/items/);
+    await total(page, '6.40');
+  }
+  await main(page, 'Start over').tap();
+  await toList(page);
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Take photo' })).toBeVisible();
+  await page.goForward();
+  await total(page, '6.40');
+  expect(await slides()).toBe('');
+  await expect(page.locator('.coin-tag')).toHaveText('143');
 });
 
 test('items: what costs less, and where', async ({ page }) => {
-  await toSavings(page);
-  await page.waitForTimeout(260);
-  await main(page, "See what's cheaper").tap();
+  await toList(page);
   await expect(page.getByRole('listitem')).toHaveText([
     'RiceSheng Siong −$2.0014.9012.90', 'KopiSheng Siong −$1.207.806.60', 'MilkSheng Siong −$1.006.955.95',
     'EggsGiant −$1.408.907.50', 'Kitchen towelGiant −$0.806.906.10',
   ]);
-  await expect(page.locator('.total')).toHaveText('All together−$6.4051.9545.55');
+  await total(page, '6.40', '51.95 45.55');
+  await expect(page.locator('.items h1, .items .icon-button')).toHaveCount(0);
 });
 
 test('profile-map: the shops visited', async ({ page }) => {
@@ -193,8 +219,33 @@ test('profile-map: the shops visited', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Shops I visited' })).toBeVisible();
   await expect(onMap(page)).toHaveText(['FairPrice', 'Sheng Siong', 'Giant', 'Cold Storage']);
   await expect(page.locator('.map .tilt')).toHaveCount(0);
-  await page.locator('.coin-line').tap();
+  await clear(page);
+  await page.locator('.coin-tag').tap();
   await heading(page, '120 coins');
+});
+
+test('profile-map: one row at the top, whatever the name', async ({ page }) => {
+  const row = async () => {
+    await page.waitForTimeout(400);
+    const boxes = await page.locator('.profile header > *').evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON()));
+    boxes.slice(1).forEach((b, i) => expect(b.left).toBeGreaterThanOrEqual(boxes[i].right));
+    const middles = boxes.map(b => (b.top + b.bottom) / 2);
+    expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(1);
+    for (const b of [boxes[0], boxes[3]]) expect(b.height).toBeGreaterThanOrEqual(44);
+    return page.locator('.profile h1').evaluate(h => h.scrollWidth <= h.clientWidth);
+  };
+  await page.goto('/?test#/profile');
+  expect(await row()).toBe(true);
+  await main(page, 'Start as a new shopper').tap();
+  await page.goto('/?test#/profile');
+  await heading(page, 'Hi there!');
+  expect(await row()).toBe(true);
+  await main(page, 'Start over').tap();
+  await page.evaluate(() => localStorage.setItem('basket-buddy/v1', localStorage.getItem('basket-buddy/v1')!.replace('"Mei"', '"Bartholomew"')));
+  await page.goto('/?test#/profile');
+  await page.reload();
+  await heading(page, 'Hi, Bartholomew!');
+  await row();
 });
 
 test('take-off: into the plus button, and back to the same place', async ({ page }) => {
@@ -294,7 +345,7 @@ for (const start of ['Start as a new shopper', 'Start over']) {
     for (const from of ['receipt', 'shops', 'items']) {
       await main(page, 'Start over').tap();
       await takeOff(page, 'Cold Storage');
-      await toSavings(page);
+      await toList(page);
       if (from === 'receipt') {
         await page.goto('/?test#/jar');
         await page.waitForTimeout(300);
@@ -347,7 +398,7 @@ test('new-shop: pops up, and the sixth takes the place of the least visited', as
   await send(page, 'Don Don Donki');
   await page.waitForTimeout(300);
   await main(page, 'No').tap();
-  await heading(page, 'Same groceries,$3.10 less');
+  await total(page, '3.10');
   await page.goto('/?test#/profile');
   await expect(onMap(page)).toHaveCount(4);
   await expect(shopButton(page, 'Don Don Donki')).toBeVisible();
@@ -413,21 +464,19 @@ test('move-shops: every arrow key moves every shop from the first map', async ({
   }
 });
 
-for (const [off, title, could, items] of [
-  ['Giant', 'Same groceries,$4.20 less', '$47.75', 3],
-  ['Sheng Siong', 'Same groceries,$2.20 less', '$49.75', 2],
+for (const [off, saving, change, items] of [
+  ['Giant', '4.20', '51.95 47.75', 3],
+  ['Sheng Siong', '2.20', '51.95 49.75', 2],
 ] as const) {
   test(`awake-compared: ${off} taken off`, async ({ page }) => {
     await takeOff(page, off);
-    await toSavings(page);
-    await heading(page, title);
-    await expect(page.getByText(could)).toBeVisible();
-    await toItems(page);
+    await toList(page);
+    await total(page, saving, change);
     await expect(page.getByRole('listitem')).toHaveCount(items);
     await page.goto('/?test#/profile');
     await putBack(page, off);
-    await page.goto('/?test#/savings');
-    await heading(page, 'Same groceries,$6.40 less');
+    await page.goto('/?test#/items');
+    await total(page, '6.40');
   });
 }
 
@@ -447,7 +496,7 @@ test('awake-compared: tips skip a shop that was taken off', async ({ page }) => 
 
 test('nothing-cheaper, opened-nothing-cheaper: a kind answer', async ({ page }) => {
   await takeOff(page, 'Sheng Siong', 'Giant');
-  await toSavings(page);
+  await toList(page);
   await heading(page, 'FairPricewas your best pick');
   await expect(page.locator('.coin-tag')).toHaveAccessibleName(/^143 coins/);
   await page.waitForTimeout(260);
@@ -572,14 +621,12 @@ test('result-kept: whatever happens to the map later', async ({ page }) => {
     await expect(page.getByRole('listitem')).toHaveCount(5);
     await expect(page.locator('.total')).toContainText('−$6.40');
   };
-  await toSavings(page);
+  await toList(page);
   await openFirst();
   await takeOff(page, 'Giant');
   await openFirst();
   await sendAgain(page, 'FairPrice');
-  await page.waitForTimeout(300);
-  await main(page, 'See my savings').tap();
-  await heading(page, 'Same groceries,$4.20 less');
+  await total(page, '4.20');
   await openFirst();
   await page.reload();
   await expect(page.locator('.total')).toContainText('−$6.40');
@@ -588,7 +635,6 @@ test('result-kept: whatever happens to the map later', async ({ page }) => {
 
 test('new-to-you: a tag until there is a receipt from the shop', async ({ page }) => {
   await send(page, 'Giant');
-  await toItems(page);
   await expect(page.getByRole('listitem').last()).toHaveText('Soy sauceU Stars New to you−$0.503.402.90');
   await expect(page.locator('.tag')).toHaveCount(1);
   await page.getByRole('listitem').last().scrollIntoViewIfNeeded();
@@ -613,14 +659,12 @@ for (const width of [320, 360, 390]) {
     await send(page, 'U Stars');
     // Five items, which is as many as fit without scrolling
     await send(page, 'FairPrice');
-    await toItems(page);
     await page.waitForTimeout(600);
     await expect(page.locator('.tag')).toHaveCount(5);
     expect(await smallestGap()).toBeGreaterThan(5);
     await expect(page.locator('.list li').last()).toBeInViewport({ ratio: 1 });
     await main(page, 'Start as a new shopper').tap();
     for (const name of ['Cold Storage', 'U Stars', 'Giant']) await send(page, name);
-    await toItems(page);
     await page.waitForTimeout(600);
     await expect(page.locator('.tag')).toHaveCount(12);
     expect(await smallestGap()).toBeGreaterThan(12);
@@ -639,8 +683,7 @@ for (const width of [320, 360, 390]) {
 }
 
 test('done and kept: the app is up to date, and remembers', async ({ page }) => {
-  await toSavings(page);
-  await toItems(page);
+  await toList(page);
   await page.waitForTimeout(260);
   await main(page, 'Done').tap();
   await expect(page.locator('.coin-tag')).toHaveText('143');
@@ -667,14 +710,14 @@ test('choose-receipt: only the next photo changes', async ({ page }) => {
   const chosen = receipts.locator('[aria-pressed=true]');
   await expect(receipts.getByRole('button')).toHaveText(['FairPrice, 8 items', 'Sheng Siong, 3 items', 'Giant, 17 items', 'Cold Storage, 6 items', 'U Stars, 4 items', 'Don Don Donki, 6 items']);
   await expect(chosen).toHaveText('FairPrice, 8 items');
-  await toSavings(page);
-  await heading(page, 'Same groceries,$6.40 less');
+  await toList(page);
+  await total(page, '6.40');
   await choose(page, 'Giant');
   await expect(page.locator('.paper-photo')).toContainText('Giant');
   await page.goBack();
-  await heading(page, 'Same groceries,$6.40 less');
+  await total(page, '6.40');
   await page.reload();
-  await heading(page, 'Same groceries,$6.40 less');
+  await total(page, '6.40');
   await expect(chosen).toHaveText('Giant, 17 items');
   await main(page, 'Start over').tap();
   await expect(chosen).toHaveText('FairPrice, 8 items');
@@ -702,18 +745,7 @@ for (const r of [
     expect(inside).toBe(true);
 
     await takePhoto(page);
-    await heading(page, `Same groceries,$${r.saving} less`);
-    for (const text of [`$${r.paid}`, `$${r.could}`, `−$${r.saving}`]) await expect(page.getByText(text, { exact: true })).toBeVisible();
-    const [paid, could] = await page.locator('.savings .paper').evaluateAll(all => all.map(p => {
-      const { width, height } = (p as SVGGraphicsElement).getBBox();
-      return { width, height };
-    }));
-    expect(could!.height / paid!.height / (Number(r.could) / Number(r.paid))).toBeCloseTo(1, 2);
-    const wide = await page.getByText(`$${r.paid}`, { exact: true }).evaluate(t => (t as unknown as SVGGraphicsElement).getBBox().width);
-    expect(wide).toBeLessThan(paid!.width - 16);
-
-    await page.waitForTimeout(260);
-    await main(page, "See what's cheaper").tap();
+    await total(page, r.saving);
     await expect(page.locator('.what b')).toHaveText(r.items);
     await expect(page.locator('.total')).toHaveText(`All together−$${r.saving}${r.paid}${r.could}`);
     await expect(page.locator('.total')).toBeInViewport({ ratio: 1 });
@@ -732,8 +764,6 @@ const cutOff = (page: Page) => page.locator('.list ul').evaluate(ul => {
 test('any-items: a long list scrolls by finger and by keyboard', async ({ page }) => {
   await choose(page, 'Giant');
   await takePhoto(page);
-  await page.waitForTimeout(300); // A tap during the fade makes Playwright scroll the page
-  await main(page, "See what's cheaper").tap();
   await page.waitForTimeout(700);
   const list = page.getByRole('list');
   const rows = page.getByRole('listitem');
@@ -758,10 +788,6 @@ async function toQuestion(page: Page) {
   await choose(page, 'Don Don Donki');
   await takePhoto(page);
 }
-const toItems = async (page: Page) => {
-  await page.waitForTimeout(300);
-  await main(page, "See what's cheaper").tap();
-};
 
 test('unclear-item, old-price, no-other-price: yes, back, then no', async ({ page }) => {
   await toQuestion(page);
@@ -769,13 +795,11 @@ test('unclear-item, old-price, no-other-price: yes, back, then no', async ({ pag
   await expect(page.locator('.bubble p')).toHaveText('Fresh milk 7.20');
   await page.reload();
   await heading(page, 'Is this the 2 litre milk?');
-  await page.goto('/?test#/savings');
+  await page.goto('/?test#/items');
   await heading(page, 'Is this the 2 litre milk?');
   await expect(page).toHaveURL(/question/);
   await main(page, 'Yes').tap();
-  await heading(page, 'Same groceries,$4.35 less');
-  await expect(page.getByText('$32.55', { exact: true })).toBeVisible();
-  await toItems(page);
+  await total(page, '4.35');
   const tea = 'Green teaGiant 5.904.90seen 3 Nov';
   const [rolls, milk, noodles, towel] = [
     'Toilet rollsFairPrice −$0.657.606.95', 'MilkSheng Siong −$1.257.205.95', 'NoodlesSheng Siong −$0.653.502.85', 'Kitchen towelGiant −$1.807.906.10',
@@ -783,15 +807,12 @@ test('unclear-item, old-price, no-other-price: yes, back, then no', async ({ pag
   await expect(page.getByRole('listitem')).toHaveText([rolls, milk, noodles, towel, tea]);
   await expect(page.locator('.total')).toHaveText('All together−$4.3536.9032.55');
   await page.goBack();
-  await heading(page, 'Same groceries,$4.35 less');
-  await page.goBack();
   await heading(page, 'Is this the 2 litre milk?');
   await page.waitForTimeout(300);
   await main(page, 'No').tap();
-  await heading(page, 'Same groceries,$3.10 less');
-  for (const text of ['$36.90', '$33.80']) await expect(page.getByText(text, { exact: true })).toBeVisible();
-  await toItems(page);
+  await total(page, '3.10');
   await expect(page.getByRole('listitem')).toHaveText([rolls, noodles, towel, tea]);
+  await total(page, '3.10', '36.90 33.80');
   await page.goto('/?test#/jar');
   await heading(page, '135 coins');
 });
@@ -834,7 +855,7 @@ for (const [name, says] of [['Blurred', 'Oops, this bit is blurry'], ['Cut off',
     await heading(page, says);
     await page.waitForTimeout(600);
     await takePhoto(page);
-    await heading(page, 'Same groceries,$6.40 less');
+    await total(page, '6.40');
     await choose(page, name);
     await main(page, 'Start over').tap();
     await expect(page.getByRole('group', { name: 'Next photo' }).locator('[aria-pressed=true]')).toHaveText('Clear');
@@ -843,50 +864,43 @@ for (const [name, says] of [['Blurred', 'Oops, this bit is blurry'], ['Cut off',
 
 // As in docs/same-receipt-twice.md
 async function sendAgain(page: Page, name: string) {
-  await choose(page, name);
-  await takePhoto(page);
-  await heading(page, "Hey, we've met!");
+  await send(page, name);
+  await expect(page).toHaveURL(/items/);
+  await expect(page.locator('.items .reel')).toHaveCount(0); // The number stands still
 }
 
 test('repeat-noticed, repeat-no-coins: every receipt, once each', async ({ page }) => {
   test.setTimeout(40_000);
-  const all = [['FairPrice', 23], ['Sheng Siong', 6], ['Giant', 47], ['Cold Storage', 12], ['U Stars', 10], ['Don Don Donki', 15]] as const;
+  const all = [['FairPrice', '6.40'], ['Sheng Siong', '0.25'], ['Giant', '10.20'], ['Cold Storage', '11.40'], ['U Stars', '3.30'], ['Don Don Donki', '3.10']] as const;
   for (const [name] of all) {
     await send(page, name);
   }
   await page.waitForTimeout(300);
   await main(page, 'No').tap(); // Don Don Donki was last, and earns its coins after the answer
-  await heading(page, 'Same groceries,$3.10 less');
-  const day = await today(page);
-  for (const [name, coins] of all) {
+  await total(page, '3.10');
+  for (const [name, saving] of all) {
     await sendAgain(page, name);
-    await expect(page.locator('.bubble p')).toHaveText(`My ${coins} coins are in your jar`);
-    await expect(page.locator('.hang text')).toHaveText([name, day]);
+    await total(page, saving);
+    await expect(page.locator('.coin-tag')).toHaveText('233');
   }
   await page.goto('/?test#/jar');
   await heading(page, '233 coins');
   await expect(page.locator('.slip')).toHaveCount(14);
   await main(page, 'Start over').tap();
-  await toSavings(page);
+  await toList(page);
 });
 
 test('repeat-no-coins: reload, back and forward', async ({ page }) => {
-  await toSavings(page);
+  await toList(page);
   await page.reload();
-  await heading(page, 'Same groceries,$6.40 less');
+  await total(page, '6.40');
   await sendAgain(page, 'FairPrice');
-  await expect(page).toHaveURL(/repeat/);
   await page.reload();
-  await heading(page, "Hey, we've met!");
-  await page.waitForTimeout(300);
-  const waves = () => page.locator('.wave').evaluate(w => w.getAnimations().length);
-  await expect.poll(waves).toBe(0);
-  await page.locator('.hang').tap();
-  expect(await waves()).toBe(1);
-  await main(page, 'See my savings').tap();
-  await heading(page, 'Same groceries,$6.40 less');
+  await total(page, '6.40');
+  await expect(page.locator('.coin-tag')).toHaveText('143');
   await page.goBack();
-  await heading(page, "Hey, we've met!");
+  await page.goForward();
+  await total(page, '6.40');
   await page.goto('/?test#/jar');
   await heading(page, '143 coins');
   await expect(page.locator('.slip')).toHaveCount(9);
@@ -898,18 +912,15 @@ test('repeat-no-coins: a photo dropped before its coins is not a repeat', async 
   await page.getByRole('button', { name: 'Take photo' }).tap();
   await expect(page).toHaveURL(/loading/);
   await page.goto('/?test#/');
-  await toSavings(page);
-  await heading(page, 'Same groceries,$6.40 less');
+  await toList(page);
+  await total(page, '6.40');
 });
 
 test('repeat-still-helps: with the shops that are compared now', async ({ page }) => {
-  await toSavings(page);
+  await toList(page);
   await takeOff(page, 'Giant');
   await sendAgain(page, 'FairPrice');
-  await page.waitForTimeout(300);
-  await main(page, 'See my savings').tap();
-  await heading(page, 'Same groceries,$4.20 less');
-  await toItems(page);
+  await total(page, '4.20');
   await expect(page.getByRole('listitem')).toHaveCount(3);
 });
 
@@ -919,32 +930,10 @@ test('repeat-still-helps: the basket does not ask twice', async ({ page }) => {
     await toQuestion(page);
     await page.waitForTimeout(300);
     await main(page, word).tap();
-    await heading(page, `Same groceries,$${saving} less`);
+    await total(page, saving);
     await sendAgain(page, 'Don Don Donki');
-    await page.waitForTimeout(300);
-    await main(page, 'See my savings').tap();
-    await heading(page, `Same groceries,$${saving} less`);
+      await total(page, saving);
   }
-});
-
-test('repeat-noticed: a second poke never makes the receipt jump', async ({ page }) => {
-  await toSavings(page);
-  await sendAgain(page, 'FairPrice');
-  await heading(page, "Hey, we've met!");
-  const swing = page.locator('.swing');
-  const time = () => swing.evaluate(s => (s.getAnimations()[0]?.currentTime as number | undefined) ?? null);
-  await expect.poll(time).toBeNull();
-  // In one go, so the time between the two pokes is certain
-  const [before, after] = await page.locator('.hang').evaluate(async (hang: HTMLElement) => {
-    const now = () => hang.querySelector('.swing')!.getAnimations()[0]?.currentTime as number;
-    hang.click();
-    await new Promise(done => setTimeout(done, 200));
-    const at = now();
-    hang.click();
-    return [at, now()];
-  });
-  expect(before).toBeGreaterThan(50);
-  expect(after).toBeGreaterThanOrEqual(before!);
 });
 
 test('new-start, new-profile: a tip first, and no name', async ({ page }) => {
@@ -958,7 +947,7 @@ test('new-start, new-profile: a tip first, and no name', async ({ page }) => {
   await page.waitForTimeout(300);
   await page.locator('.dog-button').tap();
   await heading(page, 'Hi there!');
-  await expect(page.locator('.coin-line')).toHaveText('0 coins');
+  await expect(page.locator('.coin-tag')).toHaveText('0');
   await expect(onMap(page)).toHaveText(['+?']);
   await main(page, 'Options').tap();
   await expect(page.locator('.menu').getByRole('button')).toHaveText(['Snap a receipt']);
@@ -992,8 +981,7 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await heading(page, '0 coins');
   await outline.press('Enter');
   await takePhoto(page);
-  await heading(page, 'Same groceries,$6.40 less');
-  await toItems(page);
+  await total(page, '6.40');
   await expect(page.locator('.tag')).toHaveCount(0);
   await page.goto('/?test#/profile');
   await expect(onMap(page)).toHaveText(['FairPrice']);
@@ -1012,15 +1000,14 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await heading(page, '+23 coins');
   await heading(page, /^FairPrice, /);
   await sendAgain(page, 'FairPrice');
-  await heading(page, "Hey, we've met!");
   await page.goto('/?test#/');
   await expect(page.locator('.coin-tag')).toHaveText('23');
 });
 
 test('accessible: labels, sizes, reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await toSavings(page);
-  for (const route of ['', 'camera', 'savings', 'items', 'profile', 'profile/menu', 'jar', 'receipt/sample-2026-12-22']) {
+  await toList(page);
+  for (const route of ['', 'camera', 'items', 'profile', 'profile/menu', 'jar', 'receipt/sample-2026-12-22']) {
     await page.goto(`/?test#/${route}`);
     await expect(page.getByRole('main')).toBeVisible();
     const bad = await page.locator('button').evaluateAll(all =>
@@ -1049,7 +1036,6 @@ test('accessible: the whole flow by keyboard', async ({ page }) => {
   await press('Snap my receipt');
   await press('Take photo');
   await press('Skip to the result');
-  await press("See what's cheaper");
   await press('Done');
   await press(/Open your profile/);
   await press('Cold Storage');

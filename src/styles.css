@@ -375,43 +375,6 @@ h2 {
   }
 }
 
-/* ---- Repeat ---- */
-
-.repeat .bubble {
-  height: calc(144 * var(--u));
-  margin-top: calc(56 * var(--u) + var(--spare) * 0.35);
-}
-/* Keeps the tail of the bubble off the line */
-.repeat .bubble + .gap {
-  flex-basis: calc(26 * var(--u));
-}
-.hang {
-  flex: 0 1 calc(392 * var(--u));
-  min-height: 0;
-  align-self: center;
-  aspect-ratio: 270 / 392;
-}
-/* Clear of the bubble's tail */
-.hang:focus-visible {
-  outline-offset: -3px;
-}
-.hang svg {
-  width: 100%;
-  height: 100%;
-}
-.swing {
-  transform-origin: 135px 34px;
-  animation: flap 0.9s ease-out;
-}
-.wave {
-  animation: wave 0.5s ease-in-out 0.2s 4;
-}
-@keyframes wave {
-  50% {
-    transform: rotate(-28deg);
-  }
-}
-
 /* ---- Question ---- */
 
 .question .bubble {
@@ -586,14 +549,15 @@ h2 {
   }
 }
 
-/* ---- Savings ---- */
+/* ---- Best pick ---- */
 
-.savings .coin-tag {
+.best-pick .coin-tag,
+.items .coin-tag {
   flex: none;
-  align-self: flex-start;
-  margin: calc(12 * var(--u) + var(--spare) * 0.143) 0 0 calc(22 * var(--u));
+  align-self: flex-end;
+  margin: calc(12 * var(--u) + var(--spare) * 0.143) calc(22 * var(--u)) 0;
 }
-.savings h1 {
+.best-pick h1 {
   flex: none;
   margin-top: calc(8 * var(--u) + var(--spare) * 0.078);
   height: calc(89 * var(--u));
@@ -601,7 +565,7 @@ h2 {
   font-size: calc(41 * var(--u));
   line-height: 1.08;
 }
-.savings > svg {
+.best-pick > svg {
   flex: 0 1 calc(478 * var(--u));
   min-height: 0;
   width: 100%;
@@ -631,15 +595,28 @@ h2 {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin: calc(64 * var(--u) + var(--spare) * 0.286) calc(22 * var(--u)) calc(14 * var(--u));
-  transform-origin: 70% 60%;
-  animation: open 0.45s ease-out;
+}
+/* The list comes out from under the top edge, like a receipt from a till */
+.slot {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: calc(10 * var(--u) + var(--spare) * 0.091) calc(22 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(16 * var(--u)) calc(16 * var(--u)) 0 0;
+  overflow: clip;
+}
+.slot:has(.long) {
+  flex: 1 1 0;
+}
+.printing .list {
+  animation: print 0.8s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 /* Hangs from its peg and unrolls from there */
 .list.pegged {
   margin: calc(90 * var(--u) + var(--spare) * 0.286) calc(22 * var(--u)) calc(20 * var(--u));
   transform-origin: 50% 0;
-  animation-name: unroll;
+  animation: unroll 0.45s ease-out;
 }
 .peg {
   position: absolute;
@@ -797,15 +774,11 @@ h2 {
   height: calc(18 * var(--u));
   margin-top: -1px;
 }
-@keyframes open {
+@keyframes print {
   from {
-    transform: scale(0.44);
-  }
-  70% {
-    transform: scale(1.02);
+    transform: translateY(-101%);
   }
 }
-
 @keyframes unroll {
   from {
     transform: scale(0.24);
@@ -836,7 +809,7 @@ h2 {
   width: 100%;
   height: calc(40 * var(--u));
 }
-/* The same place as on the savings, where the coin tag and the button are */
+/* The same place as after a photo, where the coin tag and the button are */
 .opened .praise {
   margin-top: calc(78 * var(--u) + var(--spare) * 0.221);
 }
@@ -849,29 +822,30 @@ h2 {
 .profile header {
   flex: none;
   display: flex;
-  gap: calc(14 * var(--u));
-  padding: calc(62 * var(--u) + var(--spare) * 0.325) calc(28 * var(--u)) calc(4 * var(--u) + var(--spare) * 0.2);
+  align-items: center;
+  padding: calc(12 * var(--u) + var(--spare) * 0.143) calc(22 * var(--u)) calc(10 * var(--u) + var(--spare) * 0.091) calc(14 * var(--u));
+}
+.profile .icon-button {
+  position: static;
+  flex: none;
 }
 .portrait {
   flex: none;
-  width: calc(66 * var(--u));
-  margin-top: calc(3 * var(--u));
+  width: calc(58 * var(--u));
 }
+/* A name that does not fit gets smaller first, see `useFit` */
 .profile h1 {
-  font-size: calc(34 * var(--u));
-  line-height: 1;
+  flex: 1;
+  min-width: 0;
+  margin: 0 calc(12 * var(--u));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(28 * var(--u) * var(--fit, 1));
+  line-height: 1.3;
 }
-.coin-line {
-  min-height: 44px;
-  margin-top: calc(2 * var(--u));
-  display: flex;
-  align-items: center;
-  gap: calc(7 * var(--u));
-  font-size: calc(20 * var(--u));
-  font-weight: 500;
-}
-.coin-line svg {
-  width: calc(28 * var(--u));
+.profile .coin-tag {
+  flex: none;
 }
 .map {
   position: relative;

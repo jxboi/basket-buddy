@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { go, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
-import { savingOf } from './savings';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Items } from './screens/Items';
@@ -9,9 +8,7 @@ import { Loading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
-import { Repeat } from './screens/Repeat';
-import { Savings } from './screens/Savings';
-import { firstState, moreShops, mustAsk, newShopper, PHOTOS, putInView, repeated, setNextPhoto, tripQuestion, tripResult, update, useApp, type State } from './store';
+import { firstState, moreShops, mustAsk, newShopper, PHOTOS, putInView, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 
 const RECEIPT = 'receipt/';
 
@@ -27,16 +24,14 @@ function allowed(path: string, state: State): Route {
       return moreShops(state).length ? path : 'profile';
     case 'loading':
       return state.trip ? path : '';
-    case 'repeat':
-      return repeated(state) ? path : allowed('savings', state);
     case 'question':
-      return state.trip && tripQuestion(state) ? path : allowed('savings', state);
-    case 'coins': // A screen of an earlier version
+      return state.trip && tripQuestion(state) ? path : allowed('items', state);
+    case 'coins': // Screens of earlier versions
     case 'savings':
-      if (!state.trip) return '';
-      return mustAsk(state) ? 'question' : 'savings';
+    case 'repeat':
     case 'items':
-      return state.trip && !mustAsk(state) && savingOf(tripResult(state)) ? path : allowed('savings', state);
+      if (!state.trip) return '';
+      return mustAsk(state) ? 'question' : 'items';
   }
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
   return '';
@@ -47,9 +42,7 @@ function Current({ route }: { route: Route }) {
     case '': return <Opening />;
     case 'camera': return <Camera />;
     case 'loading': return <Loading />;
-    case 'repeat': return <Repeat />;
     case 'question': return <Question />;
-    case 'savings': return <Savings />;
     case 'items': return <Items />;
     case 'profile': return <Profile />;
     case 'profile/menu': return <Profile open="menu" />;

@@ -10,12 +10,15 @@ export interface Place {
 
 /** Where shops stand on the first map, from top to bottom. A new shop takes the first free one. */
 export const SLOTS: readonly [Place, Place, Place, Place, Place] = [
-  { x: 0.13, y: 0.02 },
-  { x: 0.87, y: 0.185 },
-  { x: 0.13, y: 0.3903 },
-  { x: 0.87, y: 0.5553 },
-  { x: 0.13, y: 0.7606 },
+  { x: 0.13, y: 0.0332 },
+  { x: 0.87, y: 0.2288 },
+  { x: 0.13, y: 0.4244 },
+  { x: 0.87, y: 0.62 },
+  { x: 0.13, y: 0.8155 },
 ];
+
+/** How far down the same places were in the two versions before the map got taller. */
+const OLD_SLOTS = [[0.02, 0.019], [0.185, 0.2], [0.3903, 0.449], [0.5553, 0.635], [0.7606, 0.879]];
 
 export interface Earned {
   id: string;
@@ -53,8 +56,9 @@ export interface State {
   /**
    * The receipt being looked at. Its id is what stops coins being added twice.
    * `sure` is the shopper's answer about the unclear item, or null before there is one.
+   * `seen` is whether the shopper has had its list on the screen.
    */
-  trip: { id: string; date: string; receipt: ReceiptId; sure: boolean | null } | null;
+  trip: { id: string; date: string; receipt: ReceiptId; sure: boolean | null; seen: boolean } | null;
   /** The sample receipt in front of the camera, chosen in the test control. */
   inView: ReceiptId;
   nextPhoto: Photo;
@@ -130,7 +134,7 @@ export const tripResult = (state: State) => compare(tripReceipt(state), state.of
 
 export const tripQuestion = (state: State) => question(tripReceipt(state), state.off);
 
-/** The savings have to wait for an answer. */
+/** The list has to wait for an answer. */
 export const mustAsk = (state: State) => state.trip?.sure === null && tripQuestion(state) !== undefined;
 
 export function answer(state: State, sure: boolean): State {
@@ -141,7 +145,7 @@ export function answer(state: State, sure: boolean): State {
     // The result on the line follows the answer only while this is the photo it came from
     return r.id === trip.id ? { ...r, sure, result: compare(RECEIPTS[trip.receipt], r.off, sure) } : { ...r, sure };
   });
-  return { ...state, receipts, trip: { ...trip, sure } };
+  return { ...state, receipts, trip: { ...trip, sure, seen: trip.seen && trip.sure === sure } };
 }
 
 const earnedBefore = (state: State, id: ReceiptId) => state.receipts.find(r => r.receipt === id);
@@ -162,8 +166,12 @@ export const snap = (state: State, now: Date): State => ({
     date: localDate(now),
     receipt: state.inView,
     sure: earnedBefore(state, state.inView)?.sure ?? null,
+    seen: false,
   },
 });
+
+/** The list of the current trip is on the screen. */
+export const seen = (state: State): State => (state.trip && !state.trip.seen ? { ...state, trip: { ...state.trip, seen: true } } : state);
 
 /** Puts a shop on the map. A full map loses the shop with the fewest receipts, and of those the one that was visited longest ago. */
 function putOnMap(state: State, id: ShopId): State & { madeRoom?: ShopId } {
@@ -236,6 +244,8 @@ const isEarned = (r: any): r is Earned =>
   (r.receipt === undefined || isReceipt(r.receipt)) && [undefined, true, false].includes(r.sure) &&
   isShopList(r.off) && Number.isFinite(r.result?.paid) && Array.isArray(r.result.items) && r.result.items.every(isFound);
 
+const near = (a: any, b: Place) => isPlace(a) && Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
+
 /** Brings what earlier versions kept up to date, in place. */
 function upgrade(s: any) {
   // The first ones had only Mei, the FairPrice receipt, no questions and no bad photos
@@ -245,6 +255,13 @@ function upgrade(s: any) {
   if (s.trip) {
     s.trip.receipt ??= 'fairprice';
     s.trip.sure ??= null;
+    s.trip.seen ??= true;
+  }
+  // A map that nobody rearranged follows the first map. Shops that were moved all stay where they are.
+  if (s.places) {
+    const ids = Object.keys(s.places);
+    const slots = ids.map(id => OLD_SLOTS.findIndex((ys, i) => ys.some(y => near(s.places[id], { x: SLOTS[i]!.x, y }))));
+    if (!slots.includes(-1)) ids.forEach((id, i) => (s.places[id] = SLOTS[slots[i]!]));
   }
   if (!Array.isArray(s.receipts)) return;
   // They did not keep which receipt it was either, but each shop has only one sample receipt
@@ -277,7 +294,7 @@ export function parse(text: string | null): State {
       Array.isArray(s.receipts) && s.receipts.every(isEarned) &&
       isShopList(s.map) && s.map.length <= MOST && isShopList(s.off) && !s.off.some((id: ShopId) => s.map.includes(id)) && isShopList(s.arrived) &&
       s.places && Object.entries(s.places).every(([id, place]) => isShop(id) && isPlace(place)) &&
-      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt) && [null, true, false].includes(s.trip.sure))) &&
+      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && isReceipt(s.trip.receipt) && [null, true, false].includes(s.trip.sure) && typeof s.trip.seen === 'boolean')) &&
       isReceipt(s.inView) &&
       PHOTOS.includes(s.nextPhoto);
     return ok ? s : firstState();

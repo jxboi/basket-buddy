@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press, type RefObject } from 'react';
 import { Dog } from '../art/Dog';
-import { DownIcon, JarIcon, PlusIcon, ReceiptIcon, ShopIcon } from '../art/Icons';
+import { DownIcon, PlusIcon, ReceiptIcon, ShopIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
 import { SHOPS, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
@@ -8,6 +8,7 @@ import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spo
 import { calm, useGlide } from '../motion';
 import { back, go } from '../router';
 import { bringBack, getState, moreShops, seenArrivals, setPlaces, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { CoinTag } from './CoinTag';
 import { BackArrow, Screen } from './Screen';
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
@@ -17,7 +18,8 @@ const ARRIVE = 700;
 /** `open` is what lies on top of the map. */
 export function Profile({ open }: { open?: 'menu' | 'shops' }) {
   const state = useApp();
-  const coins = totalCoins(state);
+  const hello = state.name ? `Hi, ${state.name}!` : 'Hi there!';
+  const title = useFit(hello);
   const [map, size] = useMapSize();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
@@ -57,13 +59,8 @@ export function Profile({ open }: { open?: 'menu' | 'shops' }) {
       <header inert={open !== undefined}>
         <BackArrow home="" />
         <span className="portrait" role="img" aria-label="Your dog"><Dog /></span>
-        <div>
-          <h1>{state.name ? `Hi, ${state.name}!` : 'Hi there!'}</h1>
-          <button type="button" className="coin-line" aria-label={`${coins} coins. Open the coin jar`} onClick={() => go('jar')}>
-            <JarIcon empty={!coins} />
-            {coins} coins
-          </button>
-        </div>
+        <h1 ref={title}>{hello}</h1>
+        <CoinTag coins={totalCoins(state)} />
       </header>
       <ShopMap map={map} size={size} covered={open !== undefined} landed={landed} setLanded={setLanded} setNews={setNews} plus={plus} />
       {open === 'menu' && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
@@ -111,6 +108,26 @@ function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
       </div>
     </>
   );
+}
+
+/** Makes a line that is too long smaller, down to two thirds. If that is not enough, it ends in "…". */
+function useFit(text: string) {
+  const line = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const el = line.current!;
+    const fit = () => {
+      el.style.setProperty('--fit', '1');
+      // A little less than what fits, because these are whole pixels
+      const share = (el.clientWidth - 1) / el.scrollWidth;
+      if (el.scrollWidth > el.clientWidth) el.style.setProperty('--fit', String(Math.max(0.66, share)));
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(el);
+    document.fonts.ready.then(fit);
+    return () => watch.disconnect();
+  }, [text]);
+  return line;
 }
 
 /** Size of the map in design pixels, and how big one of those is on this phone. Null until it is measured, before anything is painted. */
@@ -227,7 +244,7 @@ function Shops({ size, landed, setLanded, setNews, plus }: Omit<MapProps, 'map' 
     <>
       <svg className="ground" aria-hidden="true" viewBox={`0 0 ${size.w} ${size.h}`} fill="none">
         <path className="road" d={roadPath(path)} stroke="#F6E2B0" strokeWidth="38" strokeLinejoin="round" />
-        <g fill="#7CCB9B" transform={`translate(${size.w - 52} ${size.h * 0.9 - 82})`}>
+        <g fill="#7CCB9B" transform={`translate(${size.w - 52} ${size.h * 0.9 - 71})`}>
           <circle r="20" />
           <circle cx="-22" cy="12" r="14" />
           <circle cx="18" cy="16" r="12" />
