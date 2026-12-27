@@ -88,6 +88,17 @@ test('invite: without a code nothing leaves the app', async ({ browser }) => {
 test('invite: an unknown code leads to the samples', async ({ page }) => {
   await page.goto('/?try=nobody');
   await heading(page, "I don't know this invite");
+  const lines = page.locator('.bubble p > span');
+  await expect(lines).toHaveText(['Ask for a new link,', 'or look around first']);
+  // Two whole lines, one under the other
+  const [first, second] = await lines.evaluateAll(all => all.map(el => {
+    const { left, top, bottom } = el.getBoundingClientRect();
+    return { left, top, bottom, cut: el.scrollWidth > el.clientWidth, tall: el.clientHeight };
+  }));
+  expect([first!.cut, second!.cut]).toEqual([false, false]);
+  expect(second!.top).toBeGreaterThanOrEqual(first!.bottom - 1);
+  expect(second!.left).toBe(first!.left);
+  expect(second!.tall).toBe(first!.tall);
   await page.waitForTimeout(300);
   await main(page, 'Look around').tap();
   await expect(coins(page)).toHaveText('120');

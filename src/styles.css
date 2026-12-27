@@ -387,6 +387,7 @@ h2 {
   height: calc(182 * var(--u));
 }
 .trouble .bubble p {
+  display: block;
   padding: 0;
   border: 0;
 }
@@ -524,8 +525,9 @@ video.behind-frame {
   text-wrap: balance;
 }
 .promise p > span,
-.trouble .bubble p > span {
+.question.trouble .bubble p > span {
   display: block;
+  padding: 0;
 }
 .camera .leaving {
   animation: undim 0.3s ease-in forwards;
