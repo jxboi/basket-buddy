@@ -66,7 +66,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Things hop, bob and pop. Motion always answers a tap or shows what changed.
 - Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
-- After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: "+23" and its coin are there and stand still, with no falling coins and no confetti.
+- After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: the little jar with "+23" is there and stands still, with no falling coins and no confetti.
 - "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. A liked heart pops once.
 - If the phone is set to reduce motion, show the finished screen at once.
 
@@ -75,7 +75,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
 - **Opening:** "I'll find where it's cheaper" with "Show me your last receipt", and a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
-- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. No old and new price in the row. What the receipt earned: "+23" and a coin, no jar and no total.
+- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
 - **The whole receipt:** a down arrow in the middle of the dotted line above "All together", with no words. The other items show their name and the price that was paid.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
@@ -135,6 +135,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - Two titles side by side to switch between shops and items: the owner preferred two layers.
 - Removing a shop with a tap on it, a line of words, a "Remove" button on a card, or by dragging it to the corner. Shops that keep shaking: weird.
 - "Rice" or "Milk" as the name of an item: that is a kind of product, and a shopper cannot tell that it is the same thing.
+- A coin in place of the jar beside "+23": a flat one, a smiling one, a little stack and a chunky one. The owner liked none of them.
 - The coin tag on the best pick screen: distracting.
 - A price tip as the first message: it did not say what the app is about. The tips come after a poke.
 - "120 coins" on a row of its own under the back arrow in the coin jar: empty space for nothing.

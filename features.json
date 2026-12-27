@@ -87,13 +87,13 @@
     "screen": "items",
     "description": "The list says what the receipt earned",
     "checks": [
-      "\"+23\" with a coin after it is at the top right of the list, as in `6-items.png`. No jar and no total there",
+      "The little jar with \"+23\" is at the top right of the list, as in `6-items.png`. It is the same tag as on the opening screen and the profile, with no loose coin and no total",
       "It stands still: nothing rolls, falls or pops",
       "Reloading this screen, or going back and forward, adds the 23 coins only once and still shows \"+23\"",
       "An old address of the coins screen leads to the list",
       "It opens the coin jar when tapped, and its spoken label says 23 coins for this receipt"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "savings",
@@ -445,7 +445,7 @@
       "Reloading the list of a repeat, or going back and forward, still shows 143 and nine receipts",
       "Reloading the list of a first photo still shows it with \"+23\"",
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
-      "On the list of a repeat there is no \"+23\" and no coin, and the list starts higher up, as in `14-sent-again.png`, with the hearts"
+      "On the list of a repeat there is no jar and no \"+23\", and the list starts higher up, as in `14-sent-again.png`, with the hearts"
     ],
     "status": "failing"
   },

@@ -20,7 +20,7 @@ The heart of the product is the few seconds after the photo, when a pile of pric
 
 1. They snap the receipt, at the till or at home.
 2. The app lists what costs less elsewhere, at which shop, and what it adds up to.
-3. A small "+23" and a coin in the corner say what the receipt earned, more for longer receipts and most for prices the app has not seen yet.
+3. A small jar with "+23" in the corner says what the receipt earned, more for longer receipts and most for prices the app has not seen yet.
 4. It lists which items cost less, how much less, and at which shop.
 5. Next week they shop a little differently, and pay less.
 

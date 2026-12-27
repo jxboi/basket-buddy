@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: The jar is back beside "+23" on the list, in place of a coin. The owner did not like the coin, nor three others, and wanted the same jar as on the other screens. The number is still what this receipt earned.
 - 2026-12-27: Shoppers can like an item, with a small outline heart on its picture and a tap anywhere on it. The owner went to a shop, saw that an item really was cheaper and wanted to remember it. The first choice was no heart until the tap, but then nobody sees that it is possible.
 - 2026-12-27: "Items I like" is a sheet behind the map on the profile. The owner wanted one more layer above "Shops I visited", and picked two layers over two titles side by side.
 - 2026-12-27: Shops cannot be liked and carry no mark. The owner tried seven marks and found none right.
