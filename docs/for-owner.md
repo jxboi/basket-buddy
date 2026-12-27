@@ -2,6 +2,8 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
+- **Setting up the server.** Only you can do it, because it needs your key, your Mac and real receipts: [mac-mini.md](mac-mini.md). Start with step 4, about 20 real receipts, before you invite anybody.
+- **Prices by hand.** About 50 things people buy often, at three or four shops, in `server/data/prices.csv`. Without them the app can read a receipt but has nothing to compare it with.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) and a [cut-off](pictures/cut-off.png) photo. The app uses them until you say otherwise.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.
 - **Is this picture right for an earlier receipt with nothing cheaper?** There was no approved one: [opened-best-pick.png](pictures/opened-best-pick.png). The app uses it until you say otherwise.
@@ -12,7 +14,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **How should a receipt with nothing cheaper show what is on it?** The best pick screen has no list, so it is the one receipt whose items cannot be seen. Recommended: the same down arrow there too.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.
 - **The saving can need several trips.** The total adds up the cheapest shop for every item. The owner has parked this one.
-- After how many days is a price too old to count? The sample one is simply marked as old. Recommended: four weeks.
+- Is 28 days right for a price that is too old to count? The server works this way until you say otherwise.
 - **Real accounts.** The sign-in screens are a try-out. To make them real you need to choose a server and who pays for it, set up Apple and Google, and write the terms and the privacy page under Singapore's PDPA. Nothing of this starts before you say so.
 - Are the prices of the animals right? Cat 60, rabbit 90, otter 120, panda 200, penguin 300. A receipt earns about 5 to 30 coins, so the cat takes a few receipts and the penguin some months of weekly shops.
 - Should coins ever be worth something outside the app, such as vouchers, and who pays for it? Until this is settled the app promises nothing.

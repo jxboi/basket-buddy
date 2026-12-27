@@ -1,0 +1,102 @@
+# Reading real receipts
+
+The ninth item on the roadmap. The owner chose it on 2026-12-27: the smallest server that lets five to ten invited testers snap their own receipts, to learn whether people care before more is built. When something here can be simpler, make it simpler.
+
+## The whole idea
+
+1. A tester takes a photo in the app.
+2. The app sends it to a small server on the owner's Mac Mini.
+3. The server asks a vision model what is on the receipt, and looks up what the other shops ask for the same products.
+4. The app shows the list it already has, now with real items and prices.
+
+| Part | Choice |
+|---|---|
+| Server | TypeScript in `server/`, with Bun and Hono |
+| Where it runs | The owner's Mac Mini, always on |
+| Public address | Tailscale Funnel. Free, a fixed address, no domain |
+| Vision model | `google/gemini-3.5-flash-lite` through OpenRouter. The name is a setting, `MODEL`, so another one can be tried |
+| Prices by hand | `server/data/prices.csv`, kept by the owner |
+| Prices from receipts | One SQLite file, `server/data/prices.db` |
+| Accounts | None. The sign-in screens stay a try-out |
+
+The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and sends its requests to 3.5 Flash-Lite, which has the same price.
+
+## Who gets it
+
+- **Testers** open the app with an invite link, `?try=CODE`. The app remembers the code and takes it out of the address. From then on it reads real receipts.
+- **Everybody else** gets the samples, exactly as now. The public page never sends anything.
+- A tester starts as a new shopper. Real and sample receipts are kept apart on the phone and never mix.
+- A tester never meets the sign-in page, and the menu from the animal has only "Pick your animal". A pretend account would make them think that their receipts are safe somewhere.
+
+## What is kept, and where
+
+| What | Where | How long |
+|---|---|---|
+| The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
+| Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
+| A price: product, shop, price, day | The SQLite file | Until the owner deletes it |
+| How many photos a code sent today | The SQLite file | One day |
+
+- A kept price says nothing about who paid it: no code, no time of day, no receipt number.
+- The model is asked only for the shop, the day, the total and the items. Names, card digits, member numbers and addresses are never asked for, sent back, kept or logged.
+- Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
+- When real accounts come, the tester's own history moves to the server. Not now.
+
+## The server
+
+`GET /health` says that it runs. `POST /receipts` takes one photo and answers with:
+
+- the shop, the day and the total
+- each item: the line as printed, the product or nothing, the quantity, the price for one, and whether the match is sure
+- for each product, the newest known price at every shop, with its day
+- how many prices are new
+- or one of: `blurred`, `cut-off`, `not-a-receipt`
+
+**Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. It picks a product only when brand, kind and size fit. When it hesitates between two sizes, the match is not sure, and the app asks its one question. When nothing fits, the item has no product.
+
+**The price of an item** is what one costs after its own discount: "2 for 5.00" is 2.50 each. Loose goods sold by weight are listed, but never compared or kept.
+
+**Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown but not kept. A price less than half or more than double the known one is not kept either.
+
+**Guards,** because the address is public and each photo costs a little:
+
+- No answer without a valid code. Codes are in the server's settings, and the owner can take one away.
+- 20 photos a day for each code, and 100 a day in all.
+- Only JPEG, PNG or WebP up to 8 MB. Only the app's own address and localhost may call it from a browser.
+- The OpenRouter key is only in `server/.env` on the Mac Mini. It never reaches the app, a log or this repo.
+
+## The price file
+
+A spreadsheet saved as CSV, so that the owner can fill it in quickly. One line for each product, an empty cell for a price nobody checked:
+
+```csv
+product,size,picture,other names,checked,FairPrice,Sheng Siong,Giant,Cold Storage
+SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
+```
+
+- `picture` is one of the drawings the app has, such as Rice or Milk. Empty means a plain packet.
+- `server/data/` is not in the repo. `server/prices.example.csv` is, with the invented sample prices.
+- The server reads the file again when it changes, and names the line when something in it is wrong.
+- For each product and shop the newest price counts, from the file or from a receipt. A price older than 28 days counts as old, see [when-unsure.md](when-unsure.md).
+- The owner collects these prices by hand. Never scrape a supermarket site.
+
+## In the app, for testers
+
+- **Camera:** the screen looks as it does now, with the phone's real camera behind the frame. When the camera is refused or missing, the round button opens the phone's own photo picker. The photo is made smaller, at most 2000 px on its long side, before it is sent.
+- **Before the first photo** a sheet says "Your photo is read by AI, and we don't keep it. We only keep the prices." The button is "OK". It comes once.
+- **Loading:** the walk goes on until the answer is there. After 30 seconds it counts as failed.
+- **The list, the arrow, the hearts, the coins and the best pick** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
+- **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "No other prices yet", with "Your receipt adds 6 new ones" under it, and the button "Done".
+- **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
+- **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". Out of photos for the day: "That's all for today".
+- **The line outside the phone** says "Prices were checked by hand or seen on receipts, and can be out of date" in place of the one about samples.
+
+## Building it without the key
+
+The build never has the key, a real receipt or the owner's prices. A fake reader, `READER=fake`, answers with the sample receipts, so everything can be built and tested here. What only the owner can do is in [mac-mini.md](mac-mini.md).
+
+`bun run try <folder>` reads every photo in a folder on the owner's Mac and prints what was found, the seconds and the cost for each. That is the first thing the owner does, with about 20 real receipts, some crumpled, before anybody is invited.
+
+## Not part of this
+
+Real accounts, storing photos, a page to manage prices, scraping, several photos of one long receipt, reading without internet, and the iPhone app. The iPhone app can use the same server later. Its codes then need to be replaced by something like Apple's App Attest, and the server moves from the Mac Mini to a real host.

@@ -9,6 +9,7 @@ A phone web app for people who do the weekly shop in Singapore. Snap a supermark
 - `docs/vision.md`: who it is for and what it must never be. Read before planning or adding a feature.
 - `docs/design.md`: look, wording and motion. Read before touching anything a user sees.
 - `docs/first-slice.md`: scope, behaviour and sample data for the current build. Read before building or testing.
+- `docs/backend.md`: the small server that reads real receipts for invited testers. Read before touching `server/`, the camera or anything a tester sees.
 - `docs/mockups/`: pictures of the approved screens. Match them.
 - `docs/mockups/play/`: the same screens, working. Open `1-open.html` in a browser and play with them, because dragging, swiping and coins do not show in a picture. Take shapes, colours and timing from these files, but build the app properly: they are fixed at 390×844 and hold no real state.
 - `features.json`: what is done and what is next.
@@ -38,12 +39,12 @@ Once the build status is GO, the owner does not want to be asked for approval. D
 - **All features pass or are blocked:** take the next item in `docs/roadmap.md`, write its features and checks into `features.json` as `failing`, and continue.
 - **The roadmap is finished:** stop and report. Do not invent work to fill the time.
 
-Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data, scraping supermarket sites, promising what coins can buy, publishing the app anywhere but GitHub Pages, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
+Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data in any way that `docs/backend.md` does not describe, scraping supermarket sites, promising what coins can buy, publishing the app anywhere but GitHub Pages, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
 
 A decision belongs to the owner only when a wrong guess would change what the product is or could not be undone. Put it in `docs/for-owner.md`, message the owner once with your recommendation, and carry on with other work while you wait.
 
 ## Keep the repo true
 
-- This repo is public. Never commit secrets, real receipts or personal data.
+- This repo is public. Never commit secrets, real receipts, collected prices or personal data. The build works without the key and never asks for it.
 - `README.md` always has the commands to run and test the app.
 - When the owner corrects something, change the doc that owns that rule, so it is written in one place.

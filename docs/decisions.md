@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: The smallest server that works, for invited testers. The owner wants feedback before committing, and does not want to spend long on the backend: a Mac Mini that is already there, Tailscale Funnel because it is free and needs no domain, a model through OpenRouter, prices collected by hand, no accounts.
+- 2026-12-27: Gemini 3.5 Flash-Lite in place of the owner's choice, Gemini 2.5 Flash, which Google retired on 1 December 2026. Same price, and Google's own replacement.
+- 2026-12-27: Photos are read and not kept. Only prices are, with nothing about who paid them. A tester's own history stays on the phone until there are real accounts.
+- 2026-12-27: Claude chose, and the owner has not reviewed: invite codes, because anybody could use up the credits otherwise. The public page stays on samples, and testers do not see the pretend sign-in.
 - 2026-12-27: Claude chose: "Items I like" breaks long names as the list after a photo does, and when it scrolls its rows get a little taller or lower, so that one is always cut in half at the edge. Five items filled a small phone exactly, and nothing said that a sixth was there.
 - 2026-12-27: Claude chose, while building the account: any way to sign in opens the same one account of this phone, and a new address does not make a second one. It is a try-out without a server.
 - 2026-12-27: Claude chose: when a phone with new receipts signs in, each receipt counts once and the first one stays. Shops removed on either side stay removed, all unlocked animals are kept and paid once, coins never go below 0, and an animal other than the dog that was picked on the phone stays in use.

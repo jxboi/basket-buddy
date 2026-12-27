@@ -663,5 +663,115 @@
       "The arrow works with the keyboard, and the end of the longest receipt can be reached"
     ],
     "status": "passing"
+  },
+  {
+    "id": "server-reads",
+    "screen": "server",
+    "description": "The server reads a receipt",
+    "checks": [
+      "`cd server && bun install && READER=fake bun start` runs without a key, and `/health` answers",
+      "A photo sent to `/receipts` with the fake reader brings back the FairPrice sample: shop, day, total, 8 items with product, quantity and price",
+      "The real reader sends the photo, the product list, a fixed JSON shape, `MODEL` and the privacy settings from docs/backend.md to OpenRouter. A test with a stand-in for OpenRouter shows it",
+      "An answer in the wrong shape, a refusal, an error or 30 seconds without an answer becomes a clear failure, never a crash",
+      "Blurred, cut off and not a receipt each have their own answer",
+      "`bun run try <folder>` prints shop, items, prices, seconds and cost for each photo, and with the fake reader it works here"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "server-prices",
+    "screen": "server",
+    "description": "The server knows prices from the file and from receipts",
+    "checks": [
+      "`prices.example.csv` loads. A changed file is read again without a restart, and a bad line is named with its number while the rest still works",
+      "For each product and shop the newest price is returned with its day, from the file or from a receipt, and older than 28 days is marked as old",
+      "After a receipt its prices are in the SQLite file with product, shop, price and day, and nothing else",
+      "Prices are not kept when the items miss the total by more than 5 cents, when a price is under half or over double the known one, or when an item is sold by weight or has no product",
+      "\"2 for 5.00\" is kept as 2.50",
+      "The number of new prices follows the rule of the coins: a product and shop without a price from the last 28 days"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "server-guards",
+    "screen": "server",
+    "description": "Nobody can misuse the server or learn about a tester",
+    "checks": [
+      "No code or a wrong code gets no answer, and the reader is not called",
+      "Photo 21 of a day for one code, and photo 101 in all, are refused, and the count starts again the next day in Singapore",
+      "More than 8 MB, or something that is not a JPEG, PNG or WebP, is refused before it is read",
+      "A browser page from another address is refused, and the app's own address and localhost work",
+      "After a photo, neither the disk nor the log has the photo, the code next to a price, or any text of the receipt",
+      "The key is in no answer, no log and no file of the repo, and `server/.env` and `server/data/` are ignored by git"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "server-on-mac",
+    "screen": "server",
+    "description": "The owner can set the server up alone",
+    "checks": [
+      "Every command in docs/mac-mini.md exists and does what the page says. What cannot be tried here is listed in docs/for-owner.md",
+      "`bun run install-service` writes a launchd file that starts the server at boot and again after a crash, and a second run changes nothing",
+      "`.env.example` has every setting with a short explanation and no real value",
+      "The workflow for GitHub Pages passes `API_URL` to the app. Without it the app builds and shows only samples",
+      "The tests of the server run in the same workflow as those of the app"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "invite",
+    "screen": "opening",
+    "description": "An invite link turns on real receipts",
+    "checks": [
+      "`?try=CODE` is remembered and disappears from the address, and a reload still has it",
+      "The tester starts with 0 coins, no receipts and the dog. The samples on the same phone are untouched and never mix with it",
+      "Without a code nothing on the public page changes, and no request leaves the app",
+      "A tester never sees the sign-in page, and the menu from the animal has only \"Pick your animal\"",
+      "A code the server does not know says so kindly, and leads to the samples"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "real-camera",
+    "screen": "camera",
+    "description": "Testers use the real camera",
+    "checks": [
+      "The camera shows behind the frame of the approved camera screen, and the round button takes the photo",
+      "Before the first one a sheet says what happens to the photo, once",
+      "When the camera is refused or missing, the round button opens the phone's photo picker, and the rest works the same",
+      "The photo that is sent is at most 2000 px on its long side, upright, and has no location in it",
+      "Leaving the screen turns the camera off",
+      "A blurred or cut-off photo brings the screens that are already there"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "real-answer",
+    "screen": "items",
+    "description": "A real receipt gives the same list",
+    "checks": [
+      "With the fake reader the whole way works: photo, walk, list, coins, \"Done\", the receipt on the line, and its shop on the map",
+      "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
+      "An item without a product is behind the arrow, as printed, with a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
+      "An unsure match brings the one question, and \"No\" leaves the item out",
+      "With no prices to compare, the screen says \"No other prices yet\" and how many this receipt adds, and never that the shop was the best pick",
+      "The same receipt again earns nothing, also from another photo",
+      "The line outside the phone speaks of checked prices, not of made-up ones"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "server-trouble",
+    "screen": "loading",
+    "description": "When the server does not answer, nothing is lost",
+    "checks": [
+      "With the server off, the walk ends within 30 seconds with \"I can't read it right now\", and \"Try again\" sends the same photo",
+      "The cross leads to the opening screen, with no coins and no receipt added",
+      "A photo of something else says \"I can't find a receipt\", and photo 21 says \"That's all for today\"",
+      "A slow answer keeps the walk going, and leaving the screen meanwhile adds nothing",
+      "It works at 320×568 and with a screen reader"
+    ],
+    "status": "failing"
   }
 ]
