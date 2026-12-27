@@ -6,19 +6,27 @@ export interface Found {
   shop: ShopId;
   paid: number;
   price: number;
-  /** The day an old price was last seen, YYYY-MM-DD. Such a price is shown but never counted. */
-  seen?: string;
+}
+
+/** Any other item on the receipt. */
+export interface Other {
+  id: GroceryId;
+  paid: number;
+  /** A cheaper price that is too old to count, with the day it was last seen, YYYY-MM-DD. */
+  old?: { shop: ShopId; price: number; seen: string };
 }
 
 /** What a shopper gets to see for a receipt. Plain data, so it can be kept exactly as it was that day. */
 export interface Result {
   /** The whole bill, also what is not cheaper anywhere. */
   paid: number;
-  /** Grouped by shop, biggest saving first within a shop. Old prices are last. */
+  /** Grouped by shop, biggest saving first within a shop. */
   items: Found[];
+  /** Everything else that was bought, in the order of the receipt. */
+  rest: Other[];
 }
 
-export const savingOf = ({ items }: Result) => items.reduce((sum, i) => sum + (i.seen ? 0 : i.paid - i.price), 0);
+export const savingOf = ({ items }: Result) => items.reduce((sum, i) => sum + i.paid - i.price, 0);
 
 export const paidTotal = (receipt: Receipt) => receipt.items.reduce((sum, i) => sum + i.paid, 0);
 
@@ -28,33 +36,36 @@ export const coinsFor = (receipt: Receipt) =>
 
 /**
  * Compares a receipt with every shop except the ones in `off`, which the shopper took off the map.
- * An unclear item stays out until the shopper has made it `sure`.
+ * An unclear item is with the rest until the shopper has made it `sure`.
  */
 export function compare(receipt: Receipt, off: readonly ShopId[], sure = false): Result {
   const shops = SHOPS.map(s => s.id).filter(id => id !== receipt.shop && !off.includes(id));
-  const counted: Found[] = [];
-  const old: Found[] = [];
+  const items: Found[] = [];
+  const rest: Other[] = [];
   for (const { id, paid, prices, old: oldPrices } of receipt.items) {
-    if (id === receipt.unclear?.id && !sure) continue;
+    if (id === receipt.unclear?.id && !sure) {
+      rest.push({ id, paid });
+      continue;
+    }
     let best: Found | null = null;
     for (const shop of shops) {
       const price = prices[shop];
       if (price !== undefined && price < (best?.price ?? paid)) best = { id, shop, paid, price };
     }
     if (best) {
-      counted.push(best);
+      items.push(best);
       continue;
     }
-    let last: Found | null = null;
+    let old: Other['old'];
     for (const shop of shops) {
       const known = oldPrices[shop];
-      if (known && known.price < (last?.price ?? paid)) last = { id, shop, paid, ...known };
+      if (known && known.price < (old?.price ?? paid)) old = { shop, ...known };
     }
-    if (last) old.push(last);
+    rest.push({ id, paid, ...(old && { old }) });
   }
   const order = (id: ShopId) => shops.indexOf(id);
-  counted.sort((a, b) => order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items: [...counted, ...old] };
+  items.sort((a, b) => order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
+  return { paid: paidTotal(receipt), items, rest };
 }
 
 /** The item to ask about, when the answer would change the saving. */
