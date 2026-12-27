@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nameOf, PRODUCTS, SHOPS, type GroceryId } from '../../src/data';
@@ -11,7 +11,7 @@ import { addOldPrice, fakePrices, fakeReader } from '../src/fake';
 import { openRouter } from '../src/openrouter';
 import { PriceFile, readPrices } from '../src/priceFile';
 import { check, type Read, type Reader } from '../src/receipt';
-import { plist } from '../src/service';
+import { lasting, plist } from '../src/service';
 import { HOME, settingsFrom } from '../src/settings';
 
 const TODAY = '2026-12-28';
@@ -381,7 +381,8 @@ describe('on the Mac', () => {
     const second = run(port);
     expect(await new Response(second.stderr).text()).toBe(`Port ${port} is in use, maybe by this server already. Stop the other one, or change PORT in .env\n`);
     expect(await second.exited).toBe(1);
-    writeFileSync(join(folder, 'prices.csv'), HEAD);
+    mkdirSync(join(folder, 'fake'), { recursive: true });
+    writeFileSync(join(folder, 'fake/prices.csv'), HEAD);
     const file = join(folder, 'not-a-folder');
     writeFileSync(file, '');
     const nowhere = run(port, file);
@@ -394,7 +395,7 @@ describe('on the Mac', () => {
     };
     const reader = until('line 2');
     await Bun.sleep(700);
-    writeFileSync(join(folder, 'prices.csv'), `${HEAD}Rice,5kg,,,2026-12-01,abc,,\n`);
+    writeFileSync(join(folder, 'fake/prices.csv'), `${HEAD}Rice,5kg,,,2026-12-01,abc,,\n`);
     await Promise.race([reader, Bun.sleep(4000)]);
     server.kill();
     expect(said).toContain('line 2: "abc" at FairPrice is not a price');
@@ -406,6 +407,27 @@ describe('on the Mac', () => {
     const used = [...readFileSync(join(HOME, 'src/settings.ts'), 'utf8').matchAll(/(?:text|whole)\('([A-Z_]+)'/g)].map(m => m[1]!);
     expect(names.sort()).toEqual([...new Set(used)].sort());
     for (const name of ['OPENROUTER_API_KEY', 'CODES']) expect(lines).toContain(`${name}=`);
+  });
+
+  test('invented prices never get into the price database of the real reader, also with DATA set', async () => {
+    const real = (DATA?: string) => settingsFrom({ OPENROUTER_API_KEY: 'k', DATA }).data;
+    const fake = (DATA?: string) => settingsFrom({ READER: 'fake', DATA }).data;
+    expect(real(folder)).toBe(folder);
+    expect([fake(folder), fake()]).toEqual([join(folder, 'fake'), join(real(), 'fake')]);
+    // It stores its old price before it finds that the port is in use
+    const taken = Bun.serve({ port: 0, hostname: '127.0.0.1', fetch: () => new Response() });
+    const start = Bun.spawn([process.execPath, 'src/index.ts'], { cwd: HOME, env: { ...process.env, READER: 'fake', PORT: String(taken.port), DATA: folder }, stdout: 'ignore', stderr: 'ignore' });
+    expect(await start.exited).toBe(1);
+    await taken.stop(true);
+    expect(readdirSync(folder)).toEqual(['fake']);
+    expect(existsSync(join(folder, 'fake/prices.db'))).toBe(true);
+  });
+
+  test('the service keeps a path to Bun that stays after an update', () => {
+    const cellar = '/opt/homebrew/Cellar/bun/1.4.5/bin/bun';
+    expect(lasting(cellar, path => path === '/opt/homebrew/opt/bun/bin/bun')).toBe('/opt/homebrew/opt/bun/bin/bun');
+    expect(lasting(cellar, () => false)).toBe(cellar);
+    expect(lasting('/Users/me/.bun/bin/bun', () => true)).toBe('/Users/me/.bun/bin/bun');
   });
 
   test('the service starts by itself and again after a crash', () => {

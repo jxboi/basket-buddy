@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-27: Claude chose, after the verifier: the fake reader always keeps its prices in a folder `fake` of its own, also when `DATA` is set. Otherwise its invented prices would be given out as real ones.
 - 2026-12-27: Claude chose, after the verifier: the check for the Mac says that the server starts when the owner logs in, not at boot. Starting before that would need it to run as the Mac's administrator, for a server that strangers can reach.
 - 2026-12-27: Claude chose, after the verifier: 10 wrong codes in an hour make one address wait, also with a right code. Slowing everybody down would let a stranger lock out the testers. Somebody with many addresses can still try, so the codes have a long random end.
 - 2026-12-27: Claude chose: Tailscale comes from Homebrew, not as the app. Two of its three pages say that Funnel on a Mac needs that version, and it runs before anybody logs in.

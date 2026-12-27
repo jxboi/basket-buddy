@@ -6,6 +6,7 @@
     "start": "bun src/index.ts",
     "try": "bun src/try.ts",
     "install-service": "bun src/service.ts install",
+    "uninstall-service": "bun src/service.ts uninstall",
     "restart": "bun src/service.ts restart",
     "typecheck": "tsc --noEmit"
   },

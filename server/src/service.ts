@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { HOME, settingsFrom } from './settings';
@@ -36,16 +36,24 @@ export const plist = (bun: string, folder: string) => `<?xml version="1.0" encod
 </plist>
 `;
 
+/** Homebrew keeps each version of Bun in a folder of its own and later removes it. The path under `opt` always leads to the newest one. */
+export function lasting(bun: string, exists = existsSync): string {
+  const always = bun.replace(/\/Cellar\/([^/]+)\/[^/]+\//, '/opt/$1/');
+  return exists(always) ? always : bun;
+}
+
 const mac = process.platform === 'darwin';
 const target = () => `gui/${process.getuid!()}`;
 const launchctl = (...args: string[]) => Bun.spawnSync(['launchctl', ...args]);
+
+const place = () => join(process.env.HOME || homedir(), PLACE);
 
 function install() {
   // Without these the server would stop as soon as it starts
   settingsFrom(process.env);
   const folder = resolve(HOME);
-  const path = join(process.env.HOME || homedir(), PLACE);
-  const wanted = plist(process.execPath, folder);
+  const path = place();
+  const wanted = plist(lasting(process.execPath), folder);
   const same = existsSync(path) && readFileSync(path, 'utf8') === wanted;
   const running = mac && launchctl('print', `${target()}/${LABEL}`).success;
   if (same && (running || !mac)) return console.log('It is installed already. Nothing changed');
@@ -72,9 +80,19 @@ function restart() {
   console.log('Restarted');
 }
 
+function uninstall() {
+  const path = place();
+  if (!existsSync(path)) return console.log('It is not installed. Nothing changed');
+  if (mac && launchctl('print', `${target()}/${LABEL}`).success && !launchctl('bootout', `${target()}/${LABEL}`).success) throw new Error('The Mac did not stop it. Try again');
+  rmSync(path);
+  console.log(`Removed: ${path}`);
+  console.log('The server no longer starts by itself. The settings and prices are still there');
+}
+
 if (import.meta.main) {
   try {
     if (process.argv[2] === 'restart') restart();
+    else if (process.argv[2] === 'uninstall') uninstall();
     else install();
   } catch (error) {
     console.error((error as Error).message);

@@ -45,6 +45,8 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
   if (!fake && !key) throw new Error('OPENROUTER_API_KEY is missing in .env. To try without a key: READER=fake bun start');
   const port = whole('PORT', env.PORT, 3000);
   if (port > 65_535) throw new Error('PORT in .env is above 65535');
+  // The fake reader keeps invented prices, so they always have a folder of their own
+  const data = text('DATA', join(HOME, 'data'));
   return {
     reader,
     key,
@@ -56,6 +58,6 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     perDay: whole('PER_DAY', env.PER_DAY, 100),
     app: site(text('APP', 'https://jxboi.github.io')),
     port,
-    data: text('DATA', join(HOME, fake ? 'data/fake' : 'data')),
+    data: fake ? join(data, 'fake') : data,
   };
 }
