@@ -27,9 +27,9 @@ Purple is a question, green a good end, yellow a side exit. The examples are fol
 
 ## 1. The whole way of a receipt
 
-Status: Planned
+Status: Built
 
-The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait. Names that we know already are used for their result.
+The shopper only meets the upper box. Nothing in the lower box asks them anything. Names that we know already are used for their result. A new name can count for it too: the shopper waits at most 5 seconds longer for that, and a name that takes longer counts from the next receipt on.
 
 ```mermaid
 flowchart TD
@@ -73,7 +73,7 @@ flowchart TD
 
 ## 2. What does the short name mean?
 
-Status: Planned
+Status: Built
 
 ```mermaid
 flowchart TD
@@ -98,9 +98,12 @@ The name table, with invented examples:
 | FairPrice | MJ HELLO P/DA.MLK50G | Meiji Hello Panda Milk 50g | Automatic |
 | Sheng Siong | MEIJI H.PANDA MILK 50G | Meiji Hello Panda Milk 50g | Automatic |
 | FairPrice | UIC N/P DW S/F+RF&KT | | Left out |
-| FairPrice | PLASTIC BAG | | Skipped |
+| FairPrice | CHN OLD GARLIC200G | China Old Garlic 200g | Approved by the owner |
+| FairPrice | PLASTIC BAG | | Skipped by the owner |
 
-- **The second AI never sees what the first one said,** otherwise it would only agree.
+- **The second AI never sees what the first one said** when it works out a name, otherwise it would only agree.
+- **The same in other words:** the size is compared by a fixed rule, so 1 L is the same as 1000 ml. When only the words differ, such as "White Bread" and "Classic White Bread", the second AI is asked once more whether both are the same product, or one that we know already. Only a clear yes counts.
+- **Without a second AI from another company,** no new name counts. It is shown as printed, and asked when there is one.
 - **Two AIs can agree and be wrong.** Section 3 catches prices that look odd. The owner has a page where he can undo a name or fix one that was left out. Nothing waits for him, and what he says always wins.
 - **Only names from shops that sell groceries** are looked at, and never goods by weight. The "other names" that the owner writes in his price file count at every shop.
 
@@ -118,7 +121,7 @@ The name table, with invented examples:
 | B5 | New, and the size is not printed | Left out |
 | B6 | New, and one of them does not know | Left out |
 | B7 | New, and both agree on a product that we know under another short name | The same product, not a second one |
-| B8 | New, and the second AI does not answer in time | Shown as printed, and asked again the next time |
+| B8 | New, and the second AI does not answer in time | Shown as printed, and asked again the next time. If the answer still comes a little later, it counts from the next receipt on |
 | B9 | The owner undid or fixed it | His word counts, and no AI changes it |
 | B10 | Skipped by the owner | Shown as printed, and never asked again |
 | B11 | Left out before, and seen again | Not asked again. The owner can fix it |
@@ -184,7 +187,7 @@ flowchart TD
 
 ## 4. Do we give a tip?
 
-Status: Planned
+Status: Built
 
 ```mermaid
 flowchart TD

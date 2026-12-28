@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: every size on the line has to be in both names. A line with "6 x 330ml" that both call "330ml" is left out, because one can is not six.
+- 2026-12-28: Claude chose: the prices of an automatic name stay beside their name in the file. So "Undo" takes back all of them, also after a restart, without a list of what came from where.
+- 2026-12-28: Claude chose: names that the second AI has not answered yet also stand under "to check", so the owner can name them when it fails for longer.
+- 2026-12-28: Claude chose: logic.md says that a new name can make the shopper wait up to 5 seconds. It said that nothing behind the scenes does, against row B3 and the checks.
 - 2026-12-28: Claude chose: from the coin jar, a receipt without a headline stands in the middle of the page. Where it stands under a headline it would leave a hole above it.
 - 2026-12-28: Claude chose: while the receipt is folded, a screen reader hears only the items that show, and then "Show all items". Otherwise it would read what nobody can see.
 - 2026-12-28: "Nothing to compare yet" also stands under "Receipt added!" for a clothes shop. backend.md said in one place that there is no second line then, against its own first half, the design rules and the checks.

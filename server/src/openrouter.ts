@@ -31,16 +31,16 @@ The products:
 ${productLine(list)}`;
 
 /** What an error of OpenRouter means for the owner. Its own words are not passed on, because they could hold a part of the request. */
-const MEANS: Record<number, string> = {
+const means = (status: number, setting: string) => ({
   401: 'the key is not right',
   402: 'the credit is used up',
-  404: 'no provider takes this MODEL with these privacy settings. See ZDR in .env.example',
+  404: `no provider takes this ${setting} with these privacy settings. See ZDR in .env.example`,
   429: 'too many requests at once',
-};
+}[status]);
 
 export class ReaderError extends Error {}
 
-interface Way {
+export interface Way {
   key: string;
   model: string;
   zdr: boolean;
@@ -48,20 +48,34 @@ interface Way {
   url?: string;
 }
 
-export const openRouter = ({ key, model, zdr, url = URL }: Way): Reader => async ({ photo, list, signal }) => {
-  const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
+interface Question {
+  /** The setting with the model, to name it when no provider takes it. */
+  setting: string;
+  content: string | object[];
+  shape: { name: string; schema: object };
+  signal: AbortSignal;
+  /** How long the model may think, when somebody waits for it. */
+  effort?: 'low';
+}
+
+/** Asks a model through OpenRouter, always with the same privacy settings. */
+export async function chat({ key, model, zdr, url = URL }: Way, { setting, content, shape, signal, effort }: Question): Promise<{ answer: unknown; dollars: number }> {
   const response = await fetch(url, {
     method: 'POST',
     signal,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
-      messages: [{ role: 'user', content: [{ type: 'text', text: words(list) }, { type: 'image_url', image_url: { url: image } }] }],
-      response_format: { type: 'json_schema', json_schema: { name: 'receipt', strict: true, schema: SHAPE } },
+      messages: [{ role: 'user', content }],
+      response_format: { type: 'json_schema', json_schema: { ...shape, strict: true } },
       provider: { data_collection: 'deny', ...(zdr && { zdr: true }), require_parameters: true },
+      ...(effort && { reasoning: { effort } }),
     }),
   });
-  if (!response.ok) throw new ReaderError(`OpenRouter answered ${response.status}${MEANS[response.status] ? `: ${MEANS[response.status]}` : ''}`);
+  if (!response.ok) {
+    const why = means(response.status, setting);
+    throw new ReaderError(`OpenRouter answered ${response.status}${why ? `: ${why}` : ''}`);
+  }
   const body = (await response.json().catch(() => null)) as any;
   const choice = body?.choices?.[0];
   if (body?.error || choice?.error) throw new ReaderError('OpenRouter answered with an error of the model');
@@ -72,4 +86,14 @@ export const openRouter = ({ key, model, zdr, url = URL }: Way): Reader => async
   } catch {
     throw new BadAnswer('no JSON');
   }
+}
+
+export const openRouter = (way: Way): Reader => ({ photo, list, signal }) => {
+  const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
+  return chat(way, {
+    setting: 'MODEL',
+    content: [{ type: 'text', text: words(list) }, { type: 'image_url', image_url: { url: image } }],
+    shape: { name: 'receipt', schema: SHAPE },
+    signal,
+  });
 };

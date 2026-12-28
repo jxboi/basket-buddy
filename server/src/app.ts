@@ -3,14 +3,20 @@ import { cors } from 'hono/cors';
 import type { Book } from './book';
 import { dayOf } from './days';
 import type { Places } from './map';
-import type { PriceFile } from './priceFile';
+import { agree } from './naming';
+import type { PriceFile, PriceList } from './priceFile';
 import { ReaderError } from './openrouter';
-import { BadAnswer, check, type Reader } from './receipt';
+import { BadAnswer, check, type Read, type Reader } from './receipt';
+import type { Second } from './second';
 import type { Settings } from './settings';
 
 export const BIGGEST = 8 * 1024 * 1024;
 /** How long reading may take, in milliseconds. */
 const PATIENCE = 30_000;
+/** How long the phone waits for the names of new lines, in milliseconds. With the places of the shops it stays under 5 seconds. */
+const FOR_NAMES = 3_800;
+/** The app gives up soon after its answer is due, so it gets one before that. */
+const TO_ANSWER = 2_000;
 
 interface Parts {
   settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'app' | 'reader' | 'nearKm'>;
@@ -18,6 +24,8 @@ interface Parts {
   book: Book;
   places: Pick<Places, 'find'>;
   reader: Reader;
+  /** Null when there is none, and new names then wait. */
+  second?: Second | null;
   now?: () => Date;
   /** Only ever gets what happened and how long it took: no photo, no code, and nothing from the receipt. */
   say?: (text: string) => void;
@@ -39,7 +47,7 @@ const HOUR = 3_600_000;
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
-export function serverApp({ settings, file, book, places, reader, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
+export function serverApp({ settings, file, book, places, reader, second = null, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
   const app = new Hono();
   const mayUse = (origin: string) => origin === settings.app || isLocal(origin);
 
@@ -84,6 +92,26 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
     return c.json({ ok: true });
   });
 
+  /** The names of new lines. It never fails, and what comes too late for the phone counts from the next receipt on. */
+  const nameLines = async (read: Read, list: PriceList, today: string, fake: string | undefined) => {
+    const whole = book.whole(list);
+    const lines = book.unnamed(read, whole);
+    if (!lines.length || !second || read.shop === null) return;
+    const started = performance.now();
+    const took = () => `${((performance.now() - started) / 1000).toFixed(1)} s`;
+    try {
+      const { named, trouble } = await agree({ shop: read.shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
+      lines.forEach((line, i) => {
+        const { product } = named[i]!;
+        if (product !== undefined) book.setNamed(read.shop!, line, product, list, today);
+      });
+      if (trouble) say(`The second AI did not name every new line, ${took()}: ${reason(trouble)}`);
+      else say(`New names: ${named.filter(n => n.product).length} known, ${named.filter(n => n.product === null).length} left out, ${took()}`);
+    } catch (error) {
+      say(`New names could not be kept, ${took()}: ${reason(error)}`);
+    }
+  };
+
   app.post('/receipts', async c => {
     const code = enter(c);
     if (typeof code === 'number') return c.body(null, code);
@@ -114,7 +142,9 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
         say(`A photo was ${read}, ${took()}`);
         return c.json({ problem: read });
       }
-      if (read.postal !== null && book.needsPlace(read, whole)) book.addBranch(read.shop ?? '', read.postal);
+      const wait = Math.min(FOR_NAMES, patience - TO_ANSWER - (performance.now() - started));
+      await Promise.race([nameLines(read, list, today, fake), Bun.sleep(Math.max(0, wait))]);
+      if (read.postal !== null && book.needsPlace(read, book.whole(list))) book.addBranch(read.shop ?? '', read.postal);
       await places.find(book.placesFor(read, list, today), today);
       // Whoever has left sends the photo again, and its prices should be new then
       left.throwIfAborted();
@@ -133,8 +163,8 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
 }
 
 /** Only words of our own. An error from elsewhere could repeat something from the receipt. */
-function reason(error: unknown, left: AbortSignal) {
-  if (left.aborted) return 'the app stopped waiting';
+function reason(error: unknown, left?: AbortSignal) {
+  if (left?.aborted) return 'the app stopped waiting';
   if (error instanceof ReaderError) return error.message;
   if (error instanceof BadAnswer) return `the answer was in the wrong shape (${error.message})`;
   if (error instanceof Error && error.name === 'TimeoutError') return 'no answer in time';

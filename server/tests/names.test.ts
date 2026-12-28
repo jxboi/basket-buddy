@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nearest } from '../src/namesPage';
+import { nearest } from '../src/product';
 import { readPrices } from '../src/priceFile';
 import { answerOf, cleanUp, EXAMPLE, HEAD, start, TODAY } from './start';
 

@@ -38,15 +38,16 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
 | A branch: shop, if the receipt names it, postal code, its point on the map | The SQLite file | Until the owner deletes it |
-| A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
-| A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped |
+| A short name: shop, the line as printed, the product, its state, how often it was seen, and the day it became automatic | The SQLite file | Until the owner deletes it |
+| A price whose name is not known | The SQLite file, beside its name | Until the name is known, or the owner skips it |
+| A price that came in through an automatic name | The SQLite file, beside its name, so that both can be taken back | Until the owner deletes it |
 | A price for history: the same, with the reason why we doubt it and the day we got it | The SQLite file, apart from the others | Until the owner deletes it |
 | Addresses that sent a wrong code | In the memory of the server | An hour |
 | How many photos a code sent today | The SQLite file | One day |
 
 - A kept price says nothing about who paid it: no code, no time of day, no receipt number. Nothing kept shows that two items were on the same receipt.
 - The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Other numbers can stand beside it, such as the one of an outlet or a unit, so in the address only the one after "S" or "Singapore" counts, and when anything is unclear, there is none: a wrong place is worse than no distance. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
-- Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none, and its branch is looked up and kept only when something on it has an approved name.
+- Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none, and its branch is looked up and kept only when something on it has a name that we know.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
 - When real accounts come, the tester's own history moves to the server. Not now.
 
@@ -55,7 +56,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 `GET /health` says that it runs. `POST /receipts` takes one photo and answers with:
 
 - the shop, the day and the total
-- each item: the line as printed, the approved product or nothing, the quantity and the price for one
+- each item: the line as printed, the product when its name is known, or nothing, the quantity and the price for one
 - for each product, the best known price at every other shop, with its day and how far the shop is, and apart from them the ones that are far
 - the currency, when the receipt is not from Singapore
 - how many prices are new
@@ -71,17 +72,17 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - The second one gets only the new lines and the name of the shop as text, all in one request: never the photo, the prices or the day, and never what the first one said. It is told that single letters can be read wrong: the owner's receipt gave "MJ HELLO" once and "M) MELO" the next time.
 - Two names are the same when brand, kind and size are. The size is compared by rule, so 1 L is 1000 ml. When the words differ but may mean the same, `NAMES_MODEL` is asked once more whether they are one product, and only a clear yes counts. In the same way it says whether it is a product that we know already with that size.
 - The answer for the phone waits for this at most 5 seconds. What takes longer is used from the next receipt on.
-- If `NAMES_MODEL` is empty, or no provider takes it with the privacy settings, new names are left out and the log says why.
+- If `NAMES_MODEL` is empty or from the same company as `MODEL`, or no provider takes it with the privacy settings, new names are left out and the log says why. They are asked about once that is solved. An `.env` that does not have the setting yet uses the usual one.
 - A new product that both agree on, or that the owner names, joins the list. The price file stays his own, and the server never writes to it.
 - An unsure match brings no question for testers. It is left out. The question stays in the samples.
 
-**The owner's page** is there to correct names, and nothing waits for it. "To check" has the names that were left out, see `33-check-names.png` and `34-fix-name.png`. "Automatic" has the ones that both agreed on, the newest first, see `36-automatic-names.png`. Play with `33-check-names.html`.
+**The owner's page** is there to correct names, and nothing waits for it. "To check" has the names that were left out, and the ones that the second AI has not answered yet, see `33-check-names.png` and `34-fix-name.png`. "Automatic" has the ones that both agreed on, the newest first, see `36-automatic-names.png`. Play with `33-check-names.html`.
 
-- "Undo" on an automatic one takes back the prices that came in through it, and puts it under "to check".
+- "Undo" on an automatic one takes back the prices that came in through it, and puts it under "to check". "Undo" there then has no earlier step to take back.
 - The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step, with every price that came in through it, until the server starts again. After approving, the prices that waited with the name go the way of section 3 in [logic.md](logic.md).
 - It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself. When its port is taken, the log says so and the app still works.
 
-**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "Receipt added!". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
+**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with a name that we know are compared or kept, so a receipt with none of them ends in "Receipt added!". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
 **The price of an item** is what one costs after its own discount: a discount of 0.50 on one that costs 3.00 makes it 2.50. When the price needs more than one, as in "2 for 5.00", the model says so, and it is kept only for history. Loose goods sold by weight are listed, but never compared or kept.
 

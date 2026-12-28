@@ -25,8 +25,19 @@ main { position: relative; width: min(100%, 390 * var(--u)); min-height: 100svh;
 button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid #4a1030; outline-offset: 3px; }
 [tabindex='-1']:focus { outline: none; }
-#left { padding-top: calc(20 * var(--u) + var(--spare) * 0.18); text-align: center; font-size: calc(24 * var(--u)); line-height: 1.25; font-weight: 700; }
-.card { flex: 0 1 auto; min-height: calc(330 * var(--u) + var(--spare) * 0.45); margin-top: calc(24 * var(--u) + var(--spare) * 0.17); padding: calc(28 * var(--u)) calc(24 * var(--u)) calc(16 * var(--u)); position: relative; border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0; background: #fff; text-align: center; }
+/* It stays while a long list scrolls under it */
+#tabs { position: sticky; z-index: 1; top: 0; display: flex; gap: calc(26 * var(--u)); margin: 0 calc(-24 * var(--u)); padding: calc(14 * var(--u) + var(--spare) * 0.169) calc(24 * var(--u)) 0; background: #ffc2d4; }
+#tabs button { min-height: max(44px, 44 * var(--u)); border-bottom: calc(4 * var(--u)) solid transparent; font-size: calc(24 * var(--u)); font-weight: 700; white-space: nowrap; opacity: 0.7; }
+#tabs [aria-selected='true'] { border-color: currentColor; opacity: 1; }
+[role='tabpanel'] { flex: 1; display: flex; flex-direction: column; }
+/* Its first name is level with the top of the card on the other tab */
+#rows { list-style: none; padding: calc(10 * var(--u) + var(--spare) * 0.117) 0 calc(24 * var(--u) + env(safe-area-inset-bottom)); }
+#rows:empty { display: none; }
+#rows li { position: relative; display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(18 * var(--u)) 0; border-bottom: 3px dashed #f08fab; }
+#rows div { position: relative; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: max(15px, 16 * var(--u)); line-height: 1.375; font-weight: 500; }
+#rows .name { font-size: calc(20 * var(--u)); line-height: 1.3; font-weight: 600; }
+#rows button { min-height: max(48px, 52 * var(--u)); padding: 0 0 0 calc(12 * var(--u)); font-size: max(17px, 20 * var(--u)); font-weight: 600; }
+.card { flex: 0 1 auto; min-height: calc(330 * var(--u) + var(--spare) * 0.45); margin-top: calc(20 * var(--u) + var(--spare) * 0.156); padding: calc(28 * var(--u)) calc(24 * var(--u)) calc(16 * var(--u)); position: relative; border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0; background: #fff; text-align: center; }
 .card.next { animation: next 0.3s cubic-bezier(0.3, 0.9, 0.3, 1); }
 @keyframes next { from { transform: translateY(-40px); opacity: 0; } }
 .card svg { position: absolute; left: 0; bottom: calc(-11 * var(--u)); width: 100%; height: calc(12 * var(--u)); }
@@ -41,8 +52,9 @@ hr { margin: calc(24 * var(--u)) 0 0; border: 0; border-top: 3px dashed #f3b7c9;
 .main:disabled { opacity: 0.4; cursor: default; }
 .links { display: flex; justify-content: space-around; margin-top: calc(10 * var(--u)); }
 .link { min-height: max(44px, 52 * var(--u)); padding: 0 calc(18 * var(--u)); font-size: max(17px, 20 * var(--u)); font-weight: 600; }
-#done { margin: auto 0; padding-bottom: calc(80 * var(--u)); text-align: center; }
-#done h1 { font-size: calc(41 * var(--u)); line-height: 1.12; font-weight: 700; }
+/* Both at the same height, so that the words do not jump from one tab to the other */
+#done, #none { margin: auto 0; padding-bottom: calc(80 * var(--u)); text-align: center; }
+#done h1, #none { font-size: calc(41 * var(--u)); line-height: 1.12; font-weight: 700; }
 #done button { margin-top: calc(20 * var(--u)); }
 .top { position: relative; min-height: calc(48 * var(--u)); margin: calc(12 * var(--u) + var(--spare) * 0.156) calc(-12 * var(--u)) 0; padding: 0 max(48px, 48 * var(--u)); display: grid; place-items: center; }
 .top button { position: absolute; left: 0; top: 50%; width: 48px; height: 48px; margin-top: -24px; display: grid; place-items: center; }
@@ -55,14 +67,20 @@ h2 { margin: calc(44 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
 /* It stands in a gap beside the button that was tapped, so nothing moves */
 .trouble { position: absolute; width: calc(100% - 48 * var(--u)); transform: translateY(calc(8 * var(--u))); line-height: 1.25; text-align: center; font-size: max(16px, 18 * var(--u)); font-weight: 600; }
 #yes-trouble { transform: translateY(calc(-100% - 9 * var(--u))); }
-#no-start { position: static; width: auto; margin: auto 0; transform: none; }
+/* In place of the shop and the price, so that nothing moves */
+#rows .trouble { left: 0; right: 0; width: auto; margin-top: -1.375em; transform: none; background: #ffc2d4; text-align: left; font-size: inherit; line-height: inherit; }
+#no-start, #no-list { position: static; width: auto; margin: auto 0; transform: none; }
 @media (prefers-reduced-motion: reduce) { .card.next { animation: none; } }
 </style>
 </head>
 <body>
 <main>
   <p id="no-start" class="trouble" role="alert" hidden>That did not work. Try again</p>
-  <p id="left" role="status" hidden></p>
+  <div role="tablist" aria-label="Names" id="tabs" hidden>
+    <button type="button" role="tab" id="left" aria-controls="check"></button>
+    <button type="button" role="tab" id="agreed" aria-controls="automatic"></button>
+  </div>
+  <div role="tabpanel" id="check" aria-labelledby="left">
   <section class="card" id="card" aria-labelledby="line where ask guess" tabindex="-1" hidden>
     <p id="line"></p>
     <p id="where"></p>
@@ -85,6 +103,12 @@ h2 { margin: calc(44 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
     <button type="button" class="link" id="undo-last">Undo the last one</button>
     <p class="trouble" role="alert" hidden>That did not work. Try again</p>
   </section>
+  </div>
+  <div role="tabpanel" id="automatic" aria-labelledby="agreed" tabindex="0" hidden>
+    <p id="no-list" class="trouble" role="alert" hidden>That did not work. Try again</p>
+    <h1 id="none" hidden>Nothing yet</h1>
+    <ul id="rows"></ul>
+  </div>
   <section id="form" aria-label="Fix the name" hidden>
     <div class="top">
       <button type="button" id="back" aria-label="Back"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#4A1030" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5L8 14L17 23"/></svg></button>
@@ -99,6 +123,8 @@ h2 { margin: calc(44 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
 <script>
 const $ = id => document.getElementById(id);
 let now = null; // What the server said last
+let tab = 'left';
+let list = null; // The automatic names, once they are there
 let busy = false;
 let shownAt = 0;
 /** The next name has its buttons in the same place, so the second half of a double tap could decide about it. */
@@ -116,15 +142,23 @@ function show(focus) {
   const { left, name, undo } = now;
   const open = fixing();
   trouble(false);
-  $('left').hidden = $('card').hidden = $('buttons').hidden = !name || open;
+  $('tabs').hidden = open;
+  $('check').hidden = tab !== 'left' || open;
+  $('automatic').hidden = tab !== 'agreed';
+  for (const id of ['left', 'agreed']) {
+    $(id).setAttribute('aria-selected', tab === id);
+    $(id).tabIndex = tab === id ? 0 : -1;
+  }
+  $('left').textContent = `${left} to check`;
+  $('agreed').textContent = `${now.automatic} automatic`;
+  $('card').hidden = $('buttons').hidden = !name || open;
   $('done').hidden = !!name;
   $('form').hidden = !open;
   $('undo').hidden = $('undo-last').hidden = !undo;
   shownAt = performance.now();
   if (!name) return focus && $('done').focus();
-  $('left').textContent = `${left} to check`;
   $('line').textContent = $('fixing').textContent = name.line;
-  $('where').textContent = name.shop + (name.price === null ? '' : `, $${(name.price / 100).toFixed(2)} each`);
+  $('where').textContent = where(name);
   $('ask').textContent = name.guess ? 'Is this' : "I don't know";
   $('guess').textContent = name.guess ? `${name.guess}?` : 'What is it?';
   $('guess').className = name.guess.length > 40 ? 'long' : '';
@@ -144,6 +178,48 @@ function show(focus) {
   } else if (focus) $('card').focus();
 }
 
+const where = ({ shop, price }) => shop + (price === null ? '' : `, $${(price / 100).toFixed(2)} each`);
+
+const make = (tag, more, ...inside) => {
+  const element = Object.assign(document.createElement(tag), more);
+  element.append(...inside);
+  return element;
+};
+
+function showList() {
+  $('none').hidden = !list || list.length > 0;
+  $('no-list').hidden = !!list;
+  $('rows').replaceChildren(...(list ?? []).map(name => {
+    const undo = make('button', { type: 'button', textContent: 'Undo', ariaLabel: `Undo ${name.product}` });
+    const words = make('p', { className: 'trouble', role: 'alert', hidden: true, textContent: 'That did not work. Try again' });
+    undo.addEventListener('click', async () => {
+      if (!(await ask('automatic/undo', { shop: name.shop, key: name.key }, 'left'))) words.hidden = false;
+    });
+    return make('li', {}, make('div', {}, make('p', { className: 'name', textContent: name.product }), make('p', { textContent: name.line }), make('p', { textContent: where(name) }), words), undo);
+  }));
+}
+
+/** Gets the automatic names, which is only done while they are on the screen. */
+async function getList() {
+  try {
+    const response = await fetch('automatic');
+    if (!response.ok) throw new Error();
+    list = await response.json();
+    now.automatic = list.length;
+    $('agreed').textContent = `${list.length} automatic`;
+  } catch {
+    list = null;
+  }
+  showList();
+}
+
+function choose(id) {
+  if (id !== tab) scrollTo(0, 0);
+  tab = id;
+  show();
+  if (id === 'agreed') getList();
+}
+
 /** As tall as the name that is in it. */
 function grow() {
   const text = $('text');
@@ -152,8 +228,9 @@ function grow() {
   text.style.height = `${text.scrollHeight + text.offsetHeight - text.clientHeight}px`;
 }
 
-async function ask(path, body) {
-  if (busy) return;
+/** Says whether it worked. Then `then` is the part of the page that shows. */
+async function ask(path, body, then = tab) {
+  if (busy) return true;
   busy = true;
   trouble(false);
   try {
@@ -164,14 +241,18 @@ async function ask(path, body) {
       addEventListener('popstate', done, { once: true });
       history.back();
     });
+    if (then !== tab) scrollTo(0, 0);
+    tab = then;
     show(body !== undefined);
-    if (body === undefined) return;
+    if (body === undefined) return true;
     const card = $('card');
     card.classList.remove('next');
     void card.offsetWidth;
     card.classList.add('next');
+    return true;
   } catch {
-    trouble(true);
+    if (tab === 'left') trouble(true);
+    return false;
   } finally {
     busy = false;
   }
@@ -192,6 +273,16 @@ on('skip', () => decide(null));
 on('undo', () => ask('undo', { step: now.undo }));
 on('undo-last', () => ask('undo', { step: now.undo }));
 on('back', () => history.back());
+for (const id of ['left', 'agreed']) {
+  $(id).addEventListener('click', () => choose(id));
+  $(id).addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const other = e.key === 'Home' ? 'left' : e.key === 'End' ? 'agreed' : id === 'left' ? 'agreed' : 'left';
+    choose(other);
+    $(other).focus();
+  });
+}
 const save = () => $('text').value.trim() && decide($('text').value);
 on('save', save);
 $('text').addEventListener('input', () => {
@@ -206,7 +297,11 @@ $('text').addEventListener('keydown', e => {
 addEventListener('popstate', () => busy || show(true));
 addEventListener('resize', () => $('form').hidden || grow());
 // New names can have come while the page was in the background
-document.addEventListener('visibilitychange', () => document.hidden || fixing() || ask('names'));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || fixing()) return;
+  ask('names');
+  if (tab === 'agreed') getList();
+});
 // A page that is opened again starts with the name, not with the form
 if (history.state?.fix) history.replaceState(null, '');
 ask('names');

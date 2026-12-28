@@ -10,6 +10,7 @@ export const FAKES = {
   'no-prices': 'No other prices',
   clothes: 'Clothes shop',
   'all-far': 'Only far shops', 'new-names': 'New names', 'names-giant': 'New names at Giant',
+  'names-agree': 'New names, both agree', 'names-agree-giant': 'Both agree, at Giant', 'names-misread': 'Known name, read differently', 'names-late': 'Second AI too late', 'names-down': 'Second AI broken',
   'no-shop': 'No shop', 'no-day': 'No day', 'too-old': '29 days old', 'unread-line': 'One line not read', 'wrong-total': '6 cents off', 'odd-price': 'Odd price',
   ringgit: 'Ringgit', delivery: 'Delivery', 'map-slow': 'Slow map', 'map-broken': 'Broken map',
   blurred: 'Blurred',

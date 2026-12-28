@@ -4,6 +4,8 @@ export interface Settings {
   reader: 'openrouter' | 'fake';
   key: string;
   model: string;
+  /** The second opinion about short names. Empty for none. */
+  namesModel: string;
   /** Only providers that keep nothing at all. */
   zdr: boolean;
   codes: string[];
@@ -64,6 +66,8 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     reader,
     key,
     model: text('MODEL', 'google/gemini-3.5-flash-lite'),
+    // Left out is not the same as empty: an .env from before does not have it yet
+    namesModel: text('NAMES_MODEL', env.NAMES_MODEL === undefined ? 'anthropic/claude-haiku-5.5' : ''),
     zdr: zdr === 'on',
     // The fake reader costs nothing, so it has a code that everybody may know
     codes: text('CODES', fake ? 'test' : '').split(',').map(code => code.trim()).filter(Boolean),

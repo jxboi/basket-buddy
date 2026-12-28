@@ -25,7 +25,7 @@ bun install
 READER=fake bun start
 ```
 
-The page where the owner approves short names is at http://localhost:3001. It fills up when receipts with new names are sent.
+The page where the owner corrects short names is at http://localhost:3001. It fills up when receipts with new names are sent.
 
 Then, from the main folder in another window, start an app that knows where the server is:
 

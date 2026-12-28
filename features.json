@@ -971,7 +971,7 @@
       "`bun run try <folder>` prints both names for each line, whether they agree, and the cost of both, and keeps nothing",
       "A name table from before works as it is, and names that waited are asked once the next time they are seen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "names-automatic",
@@ -983,7 +983,7 @@
       "The newest are first, and 500 of them scroll well",
       "With none it says \"Nothing yet\". It works at 320×568 and with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-page-2",
@@ -995,6 +995,6 @@
       "The short version at the top says the same as the drawings and rows below it, and no sentence needs knowledge of code",
       "The steps in docs/mac-mini.md are right, and what could not be tried is in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

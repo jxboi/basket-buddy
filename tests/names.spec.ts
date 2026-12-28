@@ -174,3 +174,83 @@ test('names: 40 letters fit', async ({ page, server }) => {
   await tap(page, 'Fix it');
   expect(await outside()).toEqual([]);
 });
+
+const tab = (page: Page, name: string) => page.getByRole('tab', { name });
+const rows = (page: Page) => page.getByRole('tabpanel').getByRole('listitem');
+
+test('names-automatic: "Undo" puts a name under "to check", and no AI approves it again', async ({ page, server }) => {
+  await server.send('names-agree');
+  await page.waitForTimeout(20);
+  await server.send('names-misread');
+  await page.goto(server.page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  await tab(page, '6 automatic').tap();
+  await expect(tab(page, '6 automatic')).toHaveAttribute('aria-selected', 'true');
+  // The newest is the first
+  await expect(rows(page)).toHaveCount(6);
+  await expect(rows(page).first()).toContainText('Meiji Hello Panda Milk 50gM) MELO P/DA.MLK50GFairPrice, $1.16 each');
+  await expect(rows(page).nth(1)).toContainText('Pokka Green Tea 1000ml');
+
+  const undo = button(page, 'Undo Lotte Pepero Almond 32g');
+  await page.route('**/automatic/undo', route => route.abort(), { times: 1 });
+  const place = await undo.boundingBox();
+  await undo.tap();
+  await expect(page.getByRole('alert')).toHaveText('That did not work. Try again');
+  expect(await undo.boundingBox()).toEqual(place);
+  await undo.tap();
+  await asks(page, 1, 'L PEPERO-ALMOND 32G', 'Lotte Pepero Almond 32g?');
+  await expect(tab(page, '1 to check')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#card')).toBeFocused();
+  await expect(button(page, 'Undo')).toHaveCount(0);
+  const LEFT = ['SongHe Thai Rice 5kg', 'Meiji Hello Panda Milk 50g', null, 'Gardenia White Bread 400g', 'Koka Chicken Noodles 5s', 'Pokka Green Tea 1000ml'];
+  expect(await server.send('names-agree')).toEqual(LEFT);
+  await tap(page, 'Yes');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  expect((await server.send('names-agree'))[2]).toBe('Lotte Pepero Almond 32g');
+  await tab(page, '5 automatic').tap();
+  await expect(rows(page)).toHaveCount(5);
+});
+
+test('names-automatic: none yet, no server, and the tabs by keyboard', async ({ page, server }) => {
+  await page.goto(server.page);
+  const height = async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.y;
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  const before = await height();
+  await tab(page, '0 to check').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tab(page, '0 automatic')).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing yet');
+  expect(await height()).toBeCloseTo(before, 0);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  await page.route('**/automatic', route => route.abort());
+  await tab(page, '0 automatic').tap();
+  await expect(page.getByRole('alert')).toHaveText('That did not work. Try again');
+  await page.unroute('**/automatic');
+  await tab(page, '0 automatic').tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing yet');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('names-automatic: 500 scroll under the tabs, and long names fit', async ({ page, server }) => {
+  const long = { shop: 'Prime Supermarket (1996) Pte Ltd', line: 'ABCDEFGHIJKLMNOPQRSTABCDEFGHIJKLMNOPQRST', product: 'Supercalifragilisticexpialidocious 1234kg', price: null };
+  await page.route('**/automatic', route => route.fulfill({ json: Array.from({ length: 500 }, (_, i) => (i % 2 ? { ...long, key: `${i}` } : { shop: 'Giant', key: `${i}`, line: `LINE ${i}`, product: `Tea ${i}g`, price: 100 + i })) }));
+  await page.goto(server.page);
+  await tab(page, '0 automatic').tap();
+  await expect(rows(page)).toHaveCount(500);
+  await expect(tab(page, '500 automatic')).toBeVisible();
+  const outside = () => page.evaluate(() => [...document.querySelectorAll('main *')].filter(el => {
+    const { left, right, width } = el.getBoundingClientRect();
+    return width > 0 && (left < 0 || right > innerWidth);
+  }).length);
+  expect(await outside()).toBe(0);
+  await page.mouse.move(100, 300);
+  await page.mouse.wheel(0, 3_000);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(2_000);
+  await expect(tab(page, '500 automatic')).toBeInViewport();
+  await button(page, 'Undo Tea 498g').scrollIntoViewIfNeeded();
+  await expect(button(page, 'Undo Tea 498g')).toBeInViewport();
+  await tab(page, '0 to check').tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});

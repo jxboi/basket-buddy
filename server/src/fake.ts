@@ -6,6 +6,7 @@ import { addDays, dayOf } from './days';
 import type { Locate, Point } from './map';
 import type { PriceList } from './priceFile';
 import { PROBLEMS, type Reader } from './receipt';
+import type { Second } from './second';
 
 // Everything here is invented, so that all of docs/logic.md can be tried without a key, a map service or a real receipt.
 
@@ -85,6 +86,47 @@ const NEW_NAMES: Row[] = [
   { line: 'CHN OLD GARLIC200G', name: 'China Old Garlic 200g', cents: 190 },
 ];
 
+/** Lines that both AIs name. The second one uses other words for some, and one of these is a product that we know already. */
+const AGREED: Row[] = [
+  MIXED[0]!,
+  { line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
+  { line: 'L PEPERO-ALMOND 32G', name: 'Lotte Pepero Almond 32g', cents: 135 },
+  { line: 'GARDENIA WHT BRD 400G', name: 'Gardenia White Bread 400g', cents: 295 },
+  { line: 'KOKA CHIC NDL 5S', name: 'Koka Noodles Chicken Flavour 5s', cents: 310 },
+  { line: 'POKKA GRN TEA 1000ML', name: 'Pokka Green Tea 1000ml', cents: 220 },
+];
+
+/** What the second AI says. Every other line it does not know. */
+const SECOND: Record<string, string> = {
+  'L PEPERO-ALMOND 32G': 'Lotte Pepero Almond 32g',
+  'GARDENIA WHT BRD 400G': 'Gardenia Classic White Bread 400g',
+  'KOKA CHIC NDL 5S': 'Koka Noodles Chicken Flavour 5s',
+  'POKKA GRN TEA 1000ML': 'Pokka Green Tea 1L',
+  'M) MELO P/DA.MLK50G': 'Meiji Hello Panda Milk 50g',
+  'T OKINAWA BRW SGR340': 'Taikoo Okinawa Brown Sugar 340g',
+  'N PC TOM YAM SFD 70G': 'Nissin Cup Tom Yam Seafood 75g',
+};
+/** Other words for the same product. */
+const ALSO: Record<string, string> = {
+  'Gardenia Classic White Bread 400g': 'Gardenia White Bread 400g',
+  'Koka Noodles Chicken Flavour 5s': 'Koka Chicken Noodles 5s',
+};
+
+/** Stands in for the second AI. */
+export const fakeSecond: Second = {
+  async names({ lines, signal, fake }) {
+    if (fake === 'names-down') throw new Error('The stand-in for the second AI is asked to fail');
+    if (fake === 'names-late') await wait(6_000, signal);
+    // It says Milk or Choco for the same line, so that both can be tried
+    const panda = `Meiji Hello Panda ${fake === 'new-names' || fake === 'names-giant' ? 'Choco' : 'Milk'} 50g`;
+    return { names: lines.map(line => (line === 'MJ HELLO P/DA.MLK50G' ? panda : SECOND[line] ?? '')), dollars: 0 };
+  },
+  async same({ questions }) {
+    const one = (name: string) => ALSO[name] ?? name;
+    return { answers: questions.map(({ names: [a, b], known }) => ({ same: one(a) === one(b), known: known.find(name => name === one(a)) ?? null })), dollars: 0 };
+  },
+};
+
 /** Nothing here is in the price file, and never will be. */
 const CLOTHES: Row[] = [
   { line: 'U AIRISM COTTON T-SHIRT', name: 'Uniqlo U Airism Cotton T-Shirt', quantity: 2, cents: 3980 },
@@ -124,6 +166,10 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
     case 'new-names': return receipt('FairPrice', NEW_NAMES, { postal_code: HERE });
     // The same names at another shop, a little cheaper
     case 'names-giant': return receipt('Giant', NEW_NAMES.map(row => ({ ...row, cents: row.cents - 10 })), { postal_code: WALK });
+    case 'names-agree': case 'names-late': case 'names-down': return receipt('FairPrice', AGREED, { postal_code: HERE });
+    // The same items at another shop, a little cheaper
+    case 'names-agree-giant': return receipt('Giant', AGREED.map(row => ({ ...row, cents: row.cents - 10 })), { postal_code: WALK });
+    case 'names-misread': return receipt('FairPrice', AGREED.slice(0, 2).map((row, i) => (i ? { ...row, line: 'M) MELO P/DA.MLK50G' } : row)), { postal_code: HERE });
     case 'clothes': return receipt('Uniqlo', CLOTHES, { groceries: false, postal_code: HERE });
     case 'no-prices': return minimart({}, NO_PRICES.map((product, i) => ({ line: nameOf(product).toUpperCase(), name: nameOf(product), cents: 245 + i * 130 })));
   }
