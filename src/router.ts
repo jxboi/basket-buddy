@@ -116,6 +116,13 @@ export function keepFocus() {
   }, true);
 }
 
+/** Marks the page while a finger or a mouse is used, and takes the mark away with the first key. */
+export function watchHand() {
+  const mark = (byHand: boolean) => () => document.documentElement.classList.toggle('by-hand', byHand);
+  window.addEventListener('pointerdown', mark(true), true);
+  window.addEventListener('keydown', mark(false), true);
+}
+
 export function useRoute(): string {
   const [route, setRoute] = useState(here);
   const shown = useRef(route);

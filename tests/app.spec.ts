@@ -718,6 +718,25 @@ test('open-receipt: at once, and back to the jar as it was', async ({ page }) =>
   await expect(slips.nth(1)).toBeFocused();
 });
 
+test('open-receipt: the outline after the phone\'s own back is only for the keyboard', async ({ page }) => {
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(300);
+  const slip = page.locator('.slip').nth(1);
+  await slip.tap();
+  await expect(page.locator('.opened')).toBeVisible();
+  await page.waitForTimeout(500); // A click right after a tap counts as its echo
+  await page.goBack();
+  await expect(slip).toBeFocused();
+  await expect(slip).toHaveCSS('outline-style', 'none');
+  // The first key brings it
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.opened')).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await expect(slip).toBeFocused();
+  await expect(slip).toHaveCSS('outline-style', 'solid');
+});
+
 test('tap-receipt: a half-hidden receipt is whole on the way back, and quick taps open one', async ({ page }) => {
   await page.goto('/?test#/jar');
   await page.waitForTimeout(300);

@@ -78,6 +78,10 @@ h2 {
   outline: 3px solid var(--plum);
   outline-offset: 3px;
 }
+/* The browser also draws it when a page gives the focus back after the phone's own back. It is only for the keyboard. */
+.by-hand :focus-visible:not(input) {
+  outline: none;
+}
 .spoken {
   position: absolute;
   width: 1px;

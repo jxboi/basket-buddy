@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose, after the verifier: the outline round what has the focus shows only while the keyboard is used. The browser also drew it round a receipt after the phone's own back, where nobody had asked for it.
 - 2026-12-28: Claude chose: a second cut-off photo that shows more of the same receipt also takes the place of the first and earns the missing coins, as the whole receipt does. The receipt keeps its place and its first day on the line, because it is still the same shopping trip.
 - 2026-12-28: Claude chose: a line on a cut-off receipt without a name or without a price is dropped by the server too, not only by the model. A half line would be a guess.
 - 2026-12-28: Claude chose: on a cut-off sample the paper moves nearer, until its last item and its total lie under the sheet. Then the picture shows what the sheet says. A tap beside the sheet does nothing, because it asks a question, and the buttons wait half a second for the second half of a double tap.
