@@ -728,6 +728,42 @@ test('answer: when all are far, only what was paid is under them', async ({ page
   await expect(page.locator('.total .money')).toHaveText('$7.90');
 });
 
+for (const count of [4, 7]) for (const away of [undefined, 600]) {
+  test(`answer: half of ${count} items with${away ? '' : 'out'} a distance is at the edge when more are below, on any phone`, async ({ page }, { project }) => {
+    test.skip(project.name === 'small phone', 'It tries all sizes itself');
+    test.slow();
+    const names = Array.from({ length: count }, (_, i) => `Product ${i} 1kg`);
+    await say(page, {
+      shop: 'Giant', day: '2026-12-26', total: count * 300, newPrices: 0,
+      items: names.map(product => ({ line: product, product, picture: null, quantity: 1, price: 300, paid: 300, sure: true })),
+      prices: Object.fromEntries(names.map(name => [name, { 'Sheng Siong': { price: 200, day: '2026-12-20', away } }])),
+    } satisfies Answer);
+    await snap(page);
+    await expect(page.locator('.item')).toHaveCount(count);
+    /** How many items show, on each phone where not all do. */
+    const cut = async () => {
+      const seen: string[] = [];
+      for (const [width, height] of [[320, 568], [360, 640], [375, 667], [360, 740], [390, 780], [393, 780], [412, 732], [412, 823], [390, 844], [430, 850], [412, 915], [430, 932]] as const) {
+        await page.setViewportSize({ width, height });
+        // The list takes 0.4 s to change
+        await page.waitForTimeout(600);
+        const shown = await page.locator('.list ul').evaluate(ul => (ul.scrollHeight > ul.clientHeight + 1 ? ul.clientHeight / ul.querySelector('li')!.getBoundingClientRect().height : 0));
+        if (shown) seen.push(`${width}x${height} ${shown.toFixed(2)}`);
+      }
+      return seen;
+    };
+    const list = await cut();
+    if (count === 7) expect(list.length).toBeGreaterThan(3);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await main(page, 'Done').tap();
+    await page.goto('/?test#/jar');
+    await page.waitForTimeout(500);
+    await page.locator('.slip[data-receipt]').tap();
+    await expect(page.locator('.opened .item')).toHaveCount(count);
+    for (const shown of [...list, ...(await cut())]) expect(Math.abs((Number(shown.split(' ')[1]) % 1) - 0.5), shown).toBeLessThan(0.05);
+  });
+}
+
 test('answer: a long shop name with a distance fits', async ({ page }) => {
   const names = ['Kang Kang Premium Fragrant Thai Jasmine Rice 5kg', 'Dettol Antibacterial Handwash Original 250ml', 'Milk 2L'];
   const at = 'Prime Supermarket (1996) Pte Ltd';

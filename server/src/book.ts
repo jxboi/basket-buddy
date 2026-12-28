@@ -125,6 +125,27 @@ export class Book {
       FROM names n WHERE state = 'waiting' ORDER BY shop = $shop AND key = $key DESC, seen DESC, shop, key`).all({ ...this.back }) as Waiting[];
   }
 
+  /** Names that wait although the owner has written them into the price file since: they are approved, and so are their prices. */
+  settle(list: PriceList, today: string) {
+    this.db.transaction(() => {
+      const all = this.whole(list);
+      for (const { shop, key, line } of this.waiting()) {
+        const product = this.productFor(shop, line, all);
+        if (!product) continue;
+        const waited = this.takeWaiting(shop, key);
+        this.db.query('DELETE FROM names WHERE shop = $shop AND key = $key').run({ shop, key });
+        for (const price of waited) this.keep(product.name, price, list, today);
+      }
+    })();
+  }
+
+  /** The prices that wait with a name, which wait no longer. */
+  private takeWaiting(shop: string, key: string): Seen[] {
+    const waited = this.db.query('SELECT shop, postal, price, day, got, why FROM waiting WHERE shop = $shop AND key = $key ORDER BY day').all({ shop, key }) as Seen[];
+    this.db.query('DELETE FROM waiting WHERE shop = $shop AND key = $key').run({ shop, key });
+    return waited;
+  }
+
   private setName(row: NameRow) {
     this.db.query('INSERT OR REPLACE INTO names VALUES ($shop, $key, $line, $state, $guess, $product, $seen)').run({ ...row });
   }
@@ -140,8 +161,7 @@ export class Book {
     this.db.transaction(() => {
       const all = this.whole(list);
       const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
-      const waited = this.db.query('SELECT shop, postal, price, day, got, why FROM waiting WHERE shop = $shop AND key = $key ORDER BY day').all({ shop, key }) as Seen[];
-      this.db.query('DELETE FROM waiting WHERE shop = $shop AND key = $key').run({ shop, key });
+      const waited = this.takeWaiting(shop, key);
       this.setName({ ...name, state: product === null ? 'skipped' : 'approved', product: known });
       const step: Step = { name, waited, wrote: [] };
       this.steps = [...this.steps, step].slice(-STEPS);
@@ -208,7 +228,7 @@ export class Book {
     if (!day) return 'no day';
     if (isOld(day, today)) return 'too old';
     if (why) return why;
-    const like = this.trusted(product, list).reduce<Trusted | null>((newest, one) => (!newest || one.day >= newest.day ? one : newest), null);
+    const like = this.trusted(product, list).filter(one => !isOld(one.day, today)).reduce<Trusted | null>((newest, one) => (!newest || one.day >= newest.day ? one : newest), null);
     return like && (price * 2 < like.price || price > like.price * 2) ? 'odd price' : '';
   }
 
@@ -231,6 +251,7 @@ export class Book {
   /** Learns the names and prices of a receipt, and says how many prices are new. */
   learn({ shop, groceries, postal, foreign, day, total, cut, items }: Read, list: PriceList, today: string): number {
     if (shop === null || foreign !== undefined) return 0;
+    this.settle(list, today);
     const sum = items.reduce((sum, item) => sum + item.paid, 0);
     const wrong = cut ? 'cut off' : Math.abs(sum - total) > CLOSE ? 'wrong total' : '';
     return this.db.transaction(() => {
@@ -258,6 +279,11 @@ export class Book {
   }
 
   // ---- Places and tips: section 4 of docs/logic.md
+
+  /** Is it worth to know where this shop is? Not when nothing from it can be compared, now or later, such as from a clinic. `list` is the whole one. */
+  needsPlace({ shop, groceries, foreign, items }: Read, list: PriceList): boolean {
+    return shop !== null && foreign === undefined && (groceries || items.some(({ line, byWeight }) => !byWeight && this.productFor(shop, line, list)));
+  }
 
   addBranch(shop: string, postal: string) {
     this.db.query("INSERT OR IGNORE INTO branches VALUES ($shop, $postal, NULL, NULL, '')").run({ shop, postal });

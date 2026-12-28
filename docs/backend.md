@@ -46,7 +46,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 - A kept price says nothing about who paid it: no code, no time of day, no receipt number. Nothing kept shows that two items were on the same receipt.
 - The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
-- Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none.
+- Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none, and its branch is looked up and kept only when something on it has an approved name.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
 - When real accounts come, the tester's own history moves to the server. Not now.
 
@@ -66,7 +66,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **Short names** then go the way that is drawn in [logic.md](logic.md):
 
-- The name table is looked at first, by shop and by the text of the line without its spaces. The column "other names" in the price file counts as approved for every shop.
+- The name table is looked at first, by shop and by the text of the line without its spaces. The column "other names" in the price file counts as approved for every shop, also for a name that waits already.
 - The guess for a new name comes with the reading of the photo, in the same request. There is no second one.
 - A new product that the owner approves joins the list. The price file stays his own, and the server never writes to it.
 - An unsure match brings no question for testers. It waits for the owner. The question stays in the samples.

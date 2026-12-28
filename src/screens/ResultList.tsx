@@ -119,9 +119,9 @@ function useRoom(count: number, least: number) {
       const u = parseFloat(getComputedStyle(el).getPropertyValue('--u'));
       const around = el.offsetHeight - el.querySelector('ul')!.clientHeight;
       const most = el.parentElement!.clientHeight - around;
-      // With too many for this phone, half an item stands at the edge, so the cut one says there is more
-      const fit = most >= count * least * u ? count : Math.max(1, Math.floor(most / (least * u) - 0.5)) + 0.5;
-      setRoom({ item: Math.min(ITEM * u, most / fit), rest: REST * u, most });
+      // With too many for this phone, half an item stands at the edge, so the cut one says there is more. They may be a little taller for that.
+      const item = most >= count * least * u ? Math.min(ITEM * u, most / count) : most / (Math.max(1, Math.floor(most / (least * u) - 0.5)) + 0.5);
+      setRoom({ item, rest: REST * u, most });
     };
     measure();
     const watch = new ResizeObserver(measure);

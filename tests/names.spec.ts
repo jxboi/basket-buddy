@@ -104,6 +104,48 @@ test('names: nothing to check, and no server', async ({ page, server }) => {
   await expect(page.locator('#left')).toHaveText('4 to check');
 });
 
+test('names: when saving fails, the words stand beside the button and nothing moves', async ({ page, server }) => {
+  await server.send('new-names');
+  await page.goto(server.page);
+  const words = page.getByRole('alert');
+  const box = async (name: string) => (await button(page, name).boundingBox())!;
+  /** Fails at one button, and says how far below another one the words are. */
+  const fail = async (tapped: string, beside = tapped) => {
+    await page.waitForTimeout(450);
+    const places = () => page.evaluate(() => [...document.querySelectorAll('main :not(.trouble)')].map(el => { const { x, y, width, height } = el.getBoundingClientRect(); return [x, y, width, height].join(); }));
+    const before = await places();
+    await tap(page, tapped);
+    await expect(words).toHaveText('That did not work. Try again');
+    expect(await places()).toEqual(before);
+    const [{ y, height }, main] = [(await words.boundingBox())!, await box(beside)];
+    return y > main.y ? y - main.y - main.height : y + height - main.y;
+  };
+  await page.route('**/names', route => route.abort());
+  await page.route('**/undo', route => route.abort());
+  const above = await fail('Yes');
+  expect(above).toBeLessThanOrEqual(0);
+  expect(above).toBeGreaterThan(-12);
+  const card = (await page.locator('#card svg').boundingBox())!;
+  expect(card.y + card.height).toBeLessThanOrEqual((await words.boundingBox())!.y);
+  await tap(page, 'Fix it');
+  await expect(words).toHaveCount(0);
+  const below = await fail('Save');
+  expect(below).toBeGreaterThanOrEqual(0);
+  expect(below).toBeLessThan(12);
+  const title = (await page.getByRole('heading', { level: 2 }).boundingBox())!;
+  expect((await words.boundingBox())!.y + (await words.boundingBox())!.height).toBeLessThanOrEqual(title.y);
+  await tap(page, 'Back');
+  await page.unroute('**/names');
+  for (let left = 5; left; left--) await tap(page, 'Skip');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  expect(Math.abs(await fail('Undo the last one'))).toBeLessThan(12);
+  // Without a server from the start there is no button, only the words
+  await page.route('**/names', route => route.abort());
+  await page.reload();
+  await expect(words).toHaveCount(1);
+  await expect(words).toBeInViewport();
+});
+
 test('names: 40 letters fit', async ({ page, server }) => {
   await page.route('**/names', route => route.fulfill({ json: { left: 1, undo: true, name: { shop: 'Prime Supermarket (1996) Pte Ltd', key: 'x', line: 'ABCDEFGHIJ KLMNOPQRST ABCDEFGHIJ KLMNOPQ', guess: 'Kang Kang Premium Thai Jasmine Rice 25kg', price: 12_345, near: ['Supercalifragilisticexpialidocious 1234kg'] } } }));
   await page.goto(server.page);

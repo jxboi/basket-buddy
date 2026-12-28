@@ -36,7 +36,7 @@ hr { margin: calc(24 * var(--u)) 0 0; border: 0; border-top: 3px dashed #f3b7c9;
 #ask { margin-top: calc(24 * var(--u) + var(--spare) * 0.1); font-size: calc(20 * var(--u)); line-height: 1.3; font-weight: 500; }
 #guess { margin-top: calc(8 * var(--u)); font-size: calc(34 * var(--u)); line-height: 1.18; font-weight: 700; text-wrap: balance; overflow-wrap: anywhere; }
 #guess.long { font-size: calc(28 * var(--u)); }
-.buttons { margin-top: auto; padding: calc(28 * var(--u)) 0 calc(12 * var(--u) + var(--spare) * 0.1 + env(safe-area-inset-bottom)); }
+.buttons { margin-top: auto; padding: calc(44 * var(--u)) 0 calc(12 * var(--u) + var(--spare) * 0.1 + env(safe-area-inset-bottom)); }
 .main { display: block; width: 100%; min-height: max(52px, 64 * var(--u)); border-radius: 40px; background: #4a1030; color: #fff; font-size: max(18px, 21 * var(--u)); font-weight: 600; }
 .main:disabled { opacity: 0.4; cursor: default; }
 .links { display: flex; justify-content: space-around; margin-top: calc(10 * var(--u)); }
@@ -49,16 +49,19 @@ hr { margin: calc(24 * var(--u)) 0 0; border: 0; border-top: 3px dashed #f3b7c9;
 #fixing { font-size: calc(20 * var(--u)); line-height: 1.3; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
 #text { display: block; width: 100%; min-height: calc(64 * var(--u)); margin: calc(24 * var(--u)) 0 calc(12 * var(--u)); padding: calc(16 * var(--u)) calc(18 * var(--u)); border: 3px solid #4a1030; border-radius: calc(20 * var(--u)); background: #fff; color: inherit; font: inherit; font-size: max(16px, 19 * var(--u)); line-height: 1.4; font-weight: 600; resize: none; overflow: hidden; }
 #text::placeholder { color: #9a6a80; opacity: 1; }
-h2 { margin: calc(32 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.3; font-weight: 700; }
+h2 { margin: calc(44 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.3; font-weight: 700; }
 #near { list-style: none; padding-bottom: calc(24 * var(--u)); }
 #near button { display: block; width: 100%; min-height: max(48px, 56 * var(--u)); padding: 8px 0; border-bottom: 3px dashed #f08fab; text-align: left; font-size: max(16px, 19 * var(--u)); font-weight: 500; overflow-wrap: anywhere; }
-#trouble { padding-top: calc(8 * var(--u)); text-align: center; font-size: max(16px, 18 * var(--u)); font-weight: 600; }
+/* It stands in a gap beside the button that was tapped, so nothing moves */
+.trouble { position: absolute; width: calc(100% - 48 * var(--u)); transform: translateY(calc(8 * var(--u))); line-height: 1.25; text-align: center; font-size: max(16px, 18 * var(--u)); font-weight: 600; }
+#yes-trouble { transform: translateY(calc(-100% - 9 * var(--u))); }
+#no-start { position: static; width: auto; margin: auto 0; transform: none; }
 @media (prefers-reduced-motion: reduce) { .card.next { animation: none; } }
 </style>
 </head>
 <body>
 <main>
-  <p id="trouble" role="alert" hidden>That did not work. Try again</p>
+  <p id="no-start" class="trouble" role="alert" hidden>That did not work. Try again</p>
   <p id="left" role="status" hidden></p>
   <section class="card" id="card" aria-labelledby="line where ask guess" tabindex="-1" hidden>
     <p id="line"></p>
@@ -69,6 +72,7 @@ h2 { margin: calc(32 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
     <svg aria-hidden="true" viewBox="0 0 342 12" preserveAspectRatio="none"><path d="M0 0H342V1L327.750 12L313.500 1L299.250 12L285 1L270.750 12L256.500 1L242.250 12L228 1L213.750 12L199.500 1L185.250 12L171 1L156.750 12L142.500 1L128.250 12L114 1L99.750 12L85.500 1L71.250 12L57 1L42.750 12L28.500 1L14.250 12L0 1Z" fill="#fff"/></svg>
   </section>
   <div class="buttons" id="buttons" hidden>
+    <p id="yes-trouble" class="trouble" role="alert" hidden>That did not work. Try again</p>
     <button type="button" class="main" id="yes"></button>
     <div class="links">
       <button type="button" class="link" id="skip">Skip</button>
@@ -79,6 +83,7 @@ h2 { margin: calc(32 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
   <section id="done" tabindex="-1" hidden>
     <h1>All checked</h1>
     <button type="button" class="link" id="undo-last">Undo the last one</button>
+    <p class="trouble" role="alert" hidden>That did not work. Try again</p>
   </section>
   <section id="form" aria-label="Fix the name" hidden>
     <div class="top">
@@ -87,6 +92,7 @@ h2 { margin: calc(32 * var(--u)) 0 calc(4 * var(--u)); font-size: calc(20 * var(
     </div>
     <textarea id="text" rows="1" maxlength="60" aria-label="Full name with the size" placeholder="Brand, name and size" autocomplete="off" enterkeyhint="done"></textarea>
     <button type="button" class="main" id="save">Save</button>
+    <p class="trouble" role="alert" hidden>That did not work. Try again</p>
     <div id="list"><h2>Or pick one from your list</h2><ul id="near"></ul></div>
   </section>
 </main>
@@ -100,10 +106,16 @@ const NOT_YET = 400;
 
 const fixing = () => history.state?.fix === true && now?.name;
 
+/** Each part of the page has the words beside its own button. Without any name yet they stand alone. */
+function trouble(is) {
+  for (const words of document.querySelectorAll('.trouble')) words.hidden = !is;
+  if (now) $('no-start').hidden = true;
+}
+
 function show(focus) {
   const { left, name, undo } = now;
   const open = fixing();
-  $('trouble').hidden = true;
+  trouble(false);
   $('left').hidden = $('card').hidden = $('buttons').hidden = !name || open;
   $('done').hidden = !!name;
   $('form').hidden = !open;
@@ -143,6 +155,7 @@ function grow() {
 async function ask(path, body) {
   if (busy) return;
   busy = true;
+  trouble(false);
   try {
     const response = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!response.ok) throw new Error();
@@ -158,7 +171,7 @@ async function ask(path, body) {
     void card.offsetWidth;
     card.classList.add('next');
   } catch {
-    $('trouble').hidden = false;
+    trouble(true);
   } finally {
     busy = false;
   }

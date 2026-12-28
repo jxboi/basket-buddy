@@ -21,7 +21,7 @@ const LINE = 'MJ HELLO P/DA.MLK50G';
 /** The shop on the receipt, and others from it, in metres to the north. */
 const HERE = '570101';
 const away = (metres: number): Point => ({ lat: 1.35 + metres / 110_574, lon: 103.848 });
-const POINTS: Record<string, Point> = { [HERE]: away(0), '100600': away(600), '102000': away(2000), '102100': away(2100), '118000': away(-18_000) };
+const POINTS: Record<string, Point> = { [HERE]: away(0), '238801': away(0), '100600': away(600), '102000': away(2000), '102100': away(2100), '118000': away(-18_000) };
 
 const item = (line: string, amount: number, more: object = {}) => ({ line, name: '', product: 0, sure: true, quantity: 1, amount, deal: false, by_weight: false, ...more });
 const receipt = (more: object = {}, items = [item(LINE, 1.16)]) => ({
@@ -216,6 +216,11 @@ describe('3. Can we trust the price?', () => {
     expect(await after({}, undefined, at('0.57'))).toMatchObject(doubted('odd price'));
     for (const price of ['2.32', '0.58']) expect((await after({}, undefined, at(price))).kept).toHaveLength(1);
   });
+  test('D8 an old price does not say what is normal', async () => {
+    const at = (day: string) => after({}, undefined, `${HEAD}Meiji Hello Panda Milk,50g,,${LINE},${day},2.50,,\n`);
+    expect(await at(addDays(TODAY, -29))).toMatchObject({ kept: [yes], history: [] });
+    expect(await at(addDays(TODAY, -28))).toMatchObject(doubted('odd price'));
+  });
   test('D9 "2 for $5.00"', async () => expect(await after({}, [item(LINE, 2.32, { quantity: 2, deal: true })])).toMatchObject(doubted('deal')));
   test('D10 another currency, or a shop abroad', async () => {
     for (const more of [{ currency: 'RM' }, { abroad: true }]) expect(await after(more)).toMatchObject({ kept: [], history: [], fresh: 0 });
@@ -275,6 +280,9 @@ describe('4. Do we give a tip?', () => {
     expect(tips).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
     expect(savingOf(result!)).toBe(0);
   });
+  test('E2 also from a shop without groceries', async () => {
+    expect((await tip([[SS, 105, '118000']], { shop: 'Guardian', groceries: false, postal_code: '238801' })).tips).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
+  });
   test('E3 a near one, and a cheaper one far away', async () => expect((await tip([[SS, 105, '100600'], [SS, 95, '118000']])).tips).toEqual(['−$0.11 at Sheng Siong, 600 m away']));
   test('E4 exactly 2 km away', async () => expect((await tip([[SS, 105, '102000']])).tips).toEqual(['−$0.11 at Sheng Siong, 2 km away']));
   test('E5 2.1 km away', async () => expect((await tip([[SS, 105, '102100']])).tips).toEqual(['−$0.11 at Sheng Siong, Far, 2.1 km']));
@@ -309,5 +317,5 @@ test('every numbered row in docs/logic.md has a test with its number', () => {
   const rows = [...readFileSync(join(HOME, '../docs/logic.md'), 'utf8').matchAll(/^\| *([A-Z]\d+) *\|/gm)].map(m => m[1]!);
   const tests = [...readFileSync(import.meta.path, 'utf8').matchAll(/^\s*test\('([A-Z]\d+) /gm)].map(m => m[1]!);
   expect(rows.length).toBeGreaterThan(40);
-  expect(tests).toEqual(rows);
+  expect([...new Set(tests)]).toEqual(rows);
 });

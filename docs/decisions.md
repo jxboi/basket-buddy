@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: the map service is asked about a shop without groceries only when something on its receipt can be compared. So a pharmacy receipt gets "Far" too, and a clinic leaves nothing.
 - 2026-12-28: Claude chose: goods by weight do not wait for the owner. Their line has the weight in it, so it is another one each time, and they are never compared.
 - 2026-12-28: Claude chose: the address of a shop is asked for but not kept, only its postal code. Nothing uses the rest, and what is not kept cannot leak.
 - 2026-12-28: Claude chose: a FairPrice price is kept without its branch, because it is the same everywhere. So no tip can say how far a FairPrice is.

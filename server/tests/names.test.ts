@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { nearest } from '../src/namesPage';
 import { readPrices } from '../src/priceFile';
-import { answerOf, cleanUp, EXAMPLE, start, TODAY } from './start';
+import { answerOf, cleanUp, EXAMPLE, HEAD, start, TODAY } from './start';
 
 cleanUp();
 
@@ -51,6 +51,18 @@ test('"Undo" brings back a price that was replaced', async () => {
   expect(price()).toBe(190);
   await ask('/undo', {});
   expect(price()).toBe(200);
+});
+
+test('a name that the owner writes into the price file waits no longer, and its price counts', async () => {
+  const server = start({ text: HEAD });
+  await server.send('new-names');
+  const left = async () => ((await (await server.names.request(`${ORIGIN}/names`)).json()) as { left: number }).left;
+  const before = await left();
+  const text = `${HEAD}China Old Garlic,200g,,CHN OLD GARLIC200G,,,,\n`;
+  server.file.now = () => readPrices(text, TODAY);
+  expect(await left()).toBe(before - 1);
+  expect(server.book.others('China Old Garlic 200g', { shop: null, postal: null }, server.file.now(), TODAY, 2).prices.FairPrice).toMatchObject({ price: 190 });
+  expect((await answerOf(await server.send('new-names'))).items.map(i => i.product)).toContain('China Old Garlic 200g');
 });
 
 test('a name that was decided meanwhile, and nonsense, change nothing', async () => {

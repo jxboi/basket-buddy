@@ -50,6 +50,7 @@ export function namesApp({ file, book, now = () => new Date() }: { file: Pick<Pr
   });
 
   const state = (c: Context) => {
+    book.settle(file.now(), dayOf(now()));
     const waiting = book.waiting();
     const name = waiting[0];
     return c.json({ left: waiting.length, undo: book.canUndo, name: name ? { ...name, near: nearest(name.guess || name.line, book.whole(file.now())) } : null });
