@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: The logic is cut down to four questions, because the owner asked for its simplest form. Left out for now: automatic approval, deals, the closest FairPrice, branches by name, and picking a missing shop. The names approved by hand will show later whether automatic approval would be right. This takes the place of the entries below about those.
+- 2026-12-28: A shop that is far is shown with a small tag, "Far, 18 km", and not hidden. The owner's idea: the shopper decides whether it is worth the way. It is not counted in "All together", so that the big number stays honest.
 - 2026-12-28: Prices that we doubt are kept for history and never recommended. The owner asked for it: an old price is still true for its day. Claude chose which ones: no day, too old, cut off, a wrong total or a price that looks odd. Without a shop or from abroad a price is of no use, so it is not kept.
 - 2026-12-28: Three rules corrected in a review that the owner asked for. A deal such as "2 for $5" is not the price of one. A postal code does not say which shop it is, because a mall has many. A receipt with only "$" is from Singapore unless something else on it says otherwise.
 - 2026-12-28: A cheaper price is only recommended when it is close enough. The owner asked how a recommendation can work without distance, and it cannot when prices differ by branch. It is measured from the shop on the receipt, so that the app never asks for a location, and worked out by simple maths, because an AI would only guess.

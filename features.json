@@ -687,7 +687,7 @@
       "For each product and shop the newest price is returned with its day, from the file or from a receipt, and older than 28 days is marked as old",
       "After a receipt its prices are in the SQLite file with product, shop, branch, price and day, and nothing else",
       "Prices are kept only for history when the items miss the total by more than 5 cents, or when a price is under half or over double the known one. An item sold by weight or without a product is not kept",
-      "\"2 for 5.00\" is kept as a deal for two, never as the price of one",
+      "\"2 for 5.00\" is kept only for history, never as the price of one",
       "The number of new prices follows the rule of the coins: a product and shop without a price from the last 28 days"
     ],
     "status": "passing"
@@ -867,40 +867,26 @@
   {
     "id": "logic-accept",
     "screen": "server",
-    "description": "Receipts are accepted as drawn in section 2 of docs/logic.md",
+    "description": "Every receipt that can be read gives a result, as drawn in section 1 of docs/logic.md",
     "checks": [
-      "Rows A1 to A10 are each a test with their number, and pass",
-      "The model is asked for the currency and for how many item lines it could not read. A test with a stand-in for OpenRouter shows it",
-      "A shopper without a shop on the receipt gets the result at once, called \"Shop?\". Tapped on the opened receipt, it brings a list of shops, and after picking one the receipt has its name and is on the map",
+      "Rows A1 to A9 are each a test with their number, and pass",
+      "The model is asked for the currency, and for the address and postal code of the shop. A test with a stand-in for OpenRouter shows it",
+      "A receipt without a shop gives the result at once, called \"Shop?\", and is not on the map",
       "A receipt in ringgit says \"I only know Singapore prices\", earns nothing and leaves nothing on the server",
+      "An address for a delivery, a phone number or a name of a person never reaches the disk or the log, with a fake receipt that has all three",
       "The message before the first photo has its new words",
       "It fits at 320×568 and works with a screen reader"
     ],
     "status": "failing"
   },
   {
-    "id": "logic-branch",
-    "screen": "server",
-    "description": "The branch is known as drawn in section 6 of docs/logic.md",
-    "checks": [
-      "Two receipts of one chain with different postal codes in the same town are two branches, and the same postal code written in two ways is one",
-      "Without a postal code the name or number of the branch decides, and without both it stays empty",
-      "An address for a delivery, a phone number or a name of a person never reaches the disk or the log, with a fake receipt that has all three",
-      "Prices that were kept before stay, with an empty branch",
-      "A receipt without a shop name never gets one from its postal code, and two chains in one mall with the same postal code are two branches"
-    ],
-    "status": "failing"
-  },
-  {
     "id": "logic-names",
     "screen": "server",
-    "description": "Short names become products as drawn in section 3 of docs/logic.md",
+    "description": "Short names become products as drawn in section 2 of docs/logic.md",
     "checks": [
       "Rows B1 to B5 and C1 to C5 are each a test with their number, and pass",
-      "A name that is approved is used for the next receipt of that shop without a second opinion, and not for another shop",
-      "The second opinion gets text only: no photo, no first answer. When it fails or takes too long, the shopper still gets the result in time and the name waits",
       "A new line from a shop that sells groceries waits with its guess. The same line again adds to its count. One from a clothes shop leaves nothing",
-      "With automatic off no new name is used, and the server notes whether it would have passed",
+      "The guess comes with the reading of the photo, and there is no second request",
       "A price file from before works as it is, and the server never writes to it"
     ],
     "status": "failing"
@@ -908,26 +894,26 @@
   {
     "id": "logic-prices",
     "screen": "server",
-    "description": "Prices are saved and compared as drawn in sections 4 and 5 of docs/logic.md",
+    "description": "Prices are trusted, doubted or not kept, as drawn in section 3 of docs/logic.md",
     "checks": [
-      "Rows D1 to D13 and E1 to E8 are each a test with their number, and pass",
-      "The price of a waiting name is kept aside and gone when it is skipped. When the name is approved it is saved under its own day, and for history when that is more than 28 days ago",
-      "Nothing on the disk shows that two items were on one receipt",
-      "The model is asked for how many a price needs. A test with a stand-in for OpenRouter shows it, and one price for one and one deal can be known for the same product, branch and day",
-      "A price for history is never shown, never recommended, earns no coins for a new price and is never used to check another one. It has its reason, and an empty day when the receipt had none"
+      "Rows D1 to D11 are each a test with their number, and pass",
+      "The price of a waiting name waits with it. Approved, it goes through the drawing under its own day. Skipped, it is gone",
+      "A price for history is never shown, never recommended, earns no coins for a new price and is never used to check another one. It has its reason, and an empty day when the receipt had none",
+      "Prices that were kept before stay, without a place",
+      "Nothing on the disk shows that two items were on one receipt"
     ],
     "status": "failing"
   },
   {
-    "id": "logic-distance",
-    "screen": "server",
-    "description": "Only shops that are close enough are recommended, as drawn in section 7 of docs/logic.md",
+    "id": "logic-tips",
+    "screen": "items",
+    "description": "Tips follow the four questions in section 4 of docs/logic.md",
     "checks": [
-      "Rows F1 to F10 are each a test with their number, and pass",
+      "Rows E1 to E14 are each a test with their number, and pass",
+      "The list of savings looks like `35-how-far.png`, also on an opened receipt. Far ones are last, lighter, with their tag, and not in \"All together\". When all are far, \"All together\" shows only what was paid",
       "The distance between two known postal codes is right within 50 m, worked out without the AI",
-      "Each branch is looked up once. Only the postal code of a shop leaves the server, and a slow or broken map service never delays a result",
-      "The limit and the chains with one price everywhere are settings, explained in `.env.example`",
-      "The list of savings and an opened receipt say \"600 m away\" or \"1.4 km away\" with the shop, and nothing where the distance is not known. Long shop names still fit at 320 px, and the samples stay as they are",
+      "Each shop is looked up once on the map service. Only its postal code leaves the server, and a slow or broken map service never delays a result",
+      "A long shop name with a distance still fits at 320 px, and the samples stay as they are",
       "The app never asks for the location of the phone and never says \"nearby\""
     ],
     "status": "failing"
@@ -937,10 +923,8 @@
     "screen": "names",
     "description": "The owner approves short names on a private page",
     "checks": [
-      "It looks like `33-check-names.png`, `34-fix-name.png` and `35-automatic-names.png`, and does what `33-check-names.html` does",
+      "It looks like `33-check-names.png` and `34-fix-name.png`, and does what `33-check-names.html` does",
       "\"Yes\", \"Save\", picking from the list, \"Skip\" and \"Undo\" work, stay after a reload, and count for the next receipt",
-      "Undoing an automatic name takes its prices away and puts it back under \"to check\"",
-      "With automatic off, the second tab says how often it would have been right, and can turn it on. Turned on, it can be turned off again",
       "The port of the app never answers with this page or its data. The page listens only on this computer, refuses a request with the header of Tailscale Funnel, and refuses a change that another website sends",
       "With nothing to check it says \"All checked\". A name of 40 letters fits at 320×568, and it works with a screen reader"
     ],
@@ -952,10 +936,10 @@
     "description": "docs/logic.md is true",
     "checks": [
       "The verifier follows every arrow of every drawing with the running server and the fake reader, and writes \"Built\" under each heading where all is as drawn",
-      "A test fails when a row marked as tested in docs/logic.md has no test with its number",
+      "A test fails when a numbered row in docs/logic.md has no test with its number",
       "All drawings show on GitHub, and no sentence needs knowledge of code",
-      "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md",
-      "The short version at the top of docs/logic.md still says the same as the drawings and rows below it"
+      "The short version at the top still says the same as the drawings and rows below it",
+      "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md"
     ],
     "status": "failing"
   }

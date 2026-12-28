@@ -8,8 +8,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is this rule for long names right?** A name that does not fit is shortened in the middle, such as "Kang Kang... Rice 5kg". The size of a product and the day of a receipt always stay. Recommended: yes. The app works this way until you say otherwise.
 - **Check the logic without reading code:** [logic.md](logic.md) has the drawings and examples. If a row is not what you want, say its number, such as "D6 should be yes".
 - **Keep the pop-up for a cut-off receipt?** You picked it, and later asked for the least friction. Recommended: drop it, and open the result at once with a small line saying that the end is cut off. It stays until you say otherwise.
-- **When to turn automatic on.** Your page for the names shows how often it would have been right. Recommended: after at least 50 names, and only if nearly all were right.
-- **There were no approved pictures for:** "Shop?" and its list of shops, "I only know Singapore prices", and the "Automatic is off" part of your page. The app uses its own until you say otherwise.
+- **There were no approved pictures for:** "Shop?" and "I only know Singapore prices". The app uses its own until you say otherwise.
 - **Prices by hand.** About 50 things people buy often, at three or four shops, in `server/data/prices.csv`. Without them the app can read a receipt but has nothing to compare it with.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) photo. The app uses them until you say otherwise.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.
@@ -28,8 +27,6 @@ Things only the owner can settle. None of them stops the first slice.
 - Should a receipt that was already sent earn nothing? Recommended: yes, nothing. The app works this way until you say otherwise.
 - **How far is too far?** The app starts with 2 km from the shop on the receipt, in a straight line. Say another number and it changes.
 - **The map service.** Recommended: OneMap, the government's own. Before a public launch, check its terms: sources disagree on whether commercial use is free. If it needs an account, only you can make it.
-- **A list of all FairPrice branches** would let the app say how far the closest one is. Without it the app only knows the branches that it has seen on receipts. It needs a proper source, never scraping.
-- **There is no approved picture** for how far a shop is on the list of savings. The app uses its own until you say otherwise.
 - Does a different brand of the same item count as cheaper, or only an exact match? Recommended: only an exact match at first, because one wrong match loses trust.
 - Which household comes first: families, couples or people living alone?
 - What is the final name? Basket Buddy is a working name and has not been checked against other apps.

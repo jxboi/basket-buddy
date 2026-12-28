@@ -19,12 +19,7 @@ input::placeholder{color:#9A6A80;opacity:1}
 </style>
 </helmet>
 <div style="position: relative; width: 390px; height: 844px; background: #FFC2D4; color: #4A1030; font-family: 'Fredoka', sans-serif; overflow: hidden">
-<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="1">
-<div role="tablist" aria-label="Names" style="position: absolute; left: 24px; top: 40px; display: flex; gap: 26px">
-<button type="button" role="tab" aria-selected="{{ t.aOn }}" onClick="{{ t.toCheck }}" style="border: 0; border-bottom: 4px solid {{ t.aLine }}; background: transparent; padding: 0; height: 44px; font: 700 24px 'Fredoka', sans-serif; color: #4A1030; opacity: {{ t.aDim }}; cursor: pointer">{{ t.left }} to check</button>
-<button type="button" role="tab" aria-selected="{{ t.bOn }}" onClick="{{ t.toAuto }}" style="border: 0; border-bottom: 4px solid {{ t.bLine }}; background: transparent; padding: 0; height: 44px; font: 700 24px 'Fredoka', sans-serif; color: #4A1030; opacity: {{ t.bDim }}; cursor: pointer">{{ t.auto }} automatic</button>
-</div>
-</sc-for>
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="1"><p style="position: absolute; left: 0; right: 0; top: 48px; margin: 0; text-align: center; font-size: 24px; line-height: 30px; font-weight: 700">{{ t.left }} to check</p></sc-for>
 <sc-for list="{{ cards }}" as="c" hint-placeholder-count="1">
 <div class="next" style="position: absolute; left: 24px; top: 128px; width: 342px; height: 400px; background: #FFFFFF; border-radius: 10px 10px 0 0; box-sizing: border-box; padding: 32px 24px 0; text-align: center">
 <p style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 600">{{ c.line }}</p>
@@ -45,16 +40,6 @@ input::placeholder{color:#9A6A80;opacity:1}
 <div style="position: absolute; left: 24px; right: 24px; top: 300px; text-align: center">
 <h1 style="margin: 0; font-size: 41px; line-height: 46px; font-weight: 700">All checked</h1>
 <button type="button" onClick="{{ d.undo }}" style="margin-top: 20px; border: 0; background: transparent; padding: 0 18px; height: 52px; font: 600 20px 'Fredoka', sans-serif; color: #4A1030; cursor: pointer">Undo the last one</button>
-</div>
-</sc-for>
-<sc-for list="{{ list }}" as="l" hint-placeholder-count="0">
-<div style="position: absolute; left: 24px; right: 24px; top: 112px; bottom: 0; overflow-y: auto">
-<sc-for list="{{ l.rows }}" as="r" hint-placeholder-count="3">
-<div style="display: flex; align-items: center; gap: 8px; padding: 18px 0; border-bottom: 3px dashed #F08FAB">
-<div style="flex: 1; min-width: 0"><div style="font-size: 20px; line-height: 26px; font-weight: 600">{{ r.name }}</div><div style="font-size: 16px; line-height: 22px; font-weight: 500">{{ r.line }}</div><div style="font-size: 16px; line-height: 22px; font-weight: 500">{{ r.where }}</div></div>
-<button type="button" aria-label="Undo {{ r.name }}" onClick="{{ r.undo }}" style="border: 0; background: transparent; padding: 0 0 0 12px; height: 52px; font: 600 20px 'Fredoka', sans-serif; color: #4A1030; cursor: pointer">Undo</button>
-</div>
-</sc-for>
 </div>
 </sc-for>
 <sc-for list="{{ fixes }}" as="f" hint-placeholder-count="0">
@@ -79,24 +64,19 @@ const NAMES = [
 ['N PC TOM YAM SFD 70G', 'FairPrice', '1.62', 'Nissin Cup Tom Yam Seafood 70g', ['Nissin Cup Seafood 75g', 'Koka Tom Yam Noodles 5s', 'Koka Chicken Noodles 5s']],
 ['UIC N/P DW S/F+RF&KT', 'FairPrice', '6.15', '', ['UIC Dishwash Lemon 1L', 'Mama Lemon Dishwash 1L', 'Top Detergent 3L']],
 ['CHN OLD GARLIC200G', 'FairPrice', '1.90', 'China Old Garlic 200g', ['China Garlic 500g', 'Red Onions 700g', 'Australian Carrots 1kg']]];
-const AUTO = [
-['L PEPERO-ALMOND 32G', 'FairPrice', '1.35', 'Lotte Pepero Almond 32g', ['Lotte Pepero Choco 47g']],
-['GARDENIA WHT BRD 400G', 'Sheng Siong', '2.95', 'Gardenia White Bread 400g', ['Gardenia Wholemeal 400g']],
-['KOKA CHIC NDL 5S', 'Giant', '3.10', 'Koka Chicken Noodles 5s', ['Koka Tom Yam Noodles 5s']]];
 class Component extends DCLogic {
-state = { queue: NAMES, auto: AUTO, past: [], tab: 'check', fix: false, text: '', ...{} };
+state = { queue: NAMES, past: [], fix: false, text: '', ...{} };
 // The first name leaves. What was there before is kept for Undo
 next() { this.setState({ past: [...this.state.past, this.state.queue], queue: this.state.queue.slice(1), fix: false }); }
 undo() { const past = this.state.past; if (past.length) this.setState({ queue: past[past.length - 1], past: past.slice(0, -1), fix: false }); }
 renderVals() {
-const { queue, auto, past, tab, fix, text } = this.state, now = queue[0], check = tab === 'check';
+const { queue, past, fix, text } = this.state, now = queue[0];
 const open = () => this.setState({ fix: true, text: now[3] }), skip = { text: 'Skip', go: () => this.next() };
 const back = past.length ? [{ text: 'Undo', go: () => this.undo() }] : [];
 return {
-tabs: fix ? [] : [{ left: queue.length, auto: auto.length, aOn: check ? 'true' : 'false', bOn: check ? 'false' : 'true', aLine: check ? '#4A1030' : 'transparent', bLine: check ? 'transparent' : '#4A1030', aDim: check ? 1 : .7, bDim: check ? .7 : 1, toCheck: () => this.setState({ tab: 'check' }), toAuto: () => this.setState({ tab: 'auto' }) }],
-cards: check && now && !fix ? [{ key: now[0], line: now[0], where: `${now[1]}, $${now[2]} each`, ask: now[3] ? 'Is this' : "I don't know", guess: now[3] ? now[3] + '?' : 'What is it?', main: now[3] ? () => this.next() : open, mainText: now[3] ? 'Yes' : 'Type the name', links: [skip, ...(now[3] ? [{ text: 'Fix it', go: open }] : []), ...back] }] : [],
-done: check && !now ? [{ undo: () => this.undo() }] : [],
-list: check ? [] : [{ rows: auto.map(a => ({ name: a[3], line: a[0], where: `${a[1]}, $${a[2]} each`, undo: () => this.setState({ auto: auto.filter(x => x !== a), queue: [a, ...queue], past: [] }) })) }],
+tabs: fix || !now ? [] : [{ left: queue.length }],
+cards: now && !fix ? [{ key: now[0], line: now[0], where: `${now[1]}, $${now[2]} each`, ask: now[3] ? 'Is this' : "I don't know", guess: now[3] ? now[3] + '?' : 'What is it?', main: now[3] ? () => this.next() : open, mainText: now[3] ? 'Yes' : 'Type the name', links: [skip, ...(now[3] ? [{ text: 'Fix it', go: open }] : []), ...back] }] : [],
+done: !now ? [{ undo: () => this.undo() }] : [],
 fixes: fix && now ? [{ line: now[0], text, type: e => this.setState({ text: e.target.value }), can: text.trim() ? 1 : .4, back: () => this.setState({ fix: false }), save: () => { if (text.trim()) this.next(); }, near: now[4].map(name => ({ name, pick: () => this.next() })) }] : [] };
 }
 }
