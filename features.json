@@ -1010,7 +1010,7 @@
       "Dragging a shop never opens the page, and neither does a tap on a shop while the minuses show",
       "It works at 320×568 and with a screen reader, which hears the day and the amount of each receipt. With reduced motion nothing sways"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shop-names",
