@@ -14,7 +14,7 @@ export function Screen({ name, label, covered = false, children }: { name: strin
     first = false;
   }, [label, covered]);
   return (
-    <main ref={page} tabIndex={-1} className={`screen ${name}${covered ? ' covered' : ''}`} aria-label={label} inert={covered}>
+    <main ref={page} tabIndex={-1} className={`screen ${name}${covered ? ' covered' : ''}`} aria-label={label} inert={covered} aria-hidden={covered || undefined}>
       {children}
     </main>
   );

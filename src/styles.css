@@ -189,9 +189,10 @@ h2 {
 .screen:focus {
   outline: none;
 }
-/* Keeps its size and how far it is scrolled */
+/* Keeps its size and how far it is scrolled. It is there until the page over it has come. */
 .screen.covered {
   visibility: hidden;
+  transition: visibility 0s 0.1s;
 }
 .floor::before {
   content: '';
@@ -796,7 +797,7 @@ video.behind-frame {
 }
 .pegged .list {
   transform-origin: 50% 0;
-  animation: unroll 0.45s ease-out;
+  animation: unroll 0.28s ease-out;
 }
 .peg {
   position: absolute;
@@ -1043,6 +1044,10 @@ b.what > span {
 }
 
 /* ---- Opened receipt ---- */
+
+.opened {
+  animation: dim 0.1s ease-out;
+}
 
 .title {
   position: absolute;
@@ -1588,28 +1593,18 @@ b.what > span {
 }
 /* ---- Coin jar ---- */
 
-/* In line with the back arrow. Leaping coins stay behind the words and the receipts. */
+/* In line with the back arrow */
 .count {
   flex: none;
-  z-index: 1;
   height: calc(70 * var(--u));
   margin: calc(12 * var(--u) + var(--spare) * 0.195) calc(76 * var(--u)) 0;
   text-align: center;
   white-space: nowrap;
-}
-.count h1 {
   font-size: calc(34 * var(--u));
   line-height: max(44px, 48 * var(--u));
 }
-.count p {
-  margin-top: calc(-4 * var(--u));
-  font-size: calc(18 * var(--u));
-  line-height: 1.2;
-  font-weight: 500;
-}
 .line {
   flex: none;
-  z-index: 1;
   height: calc(160 * var(--u));
   overflow-x: auto;
   overflow-y: hidden;
@@ -1649,9 +1644,6 @@ b.what > span {
 }
 .slip .paper {
   animation: sway 3.6s ease-in-out var(--sway) infinite;
-}
-.slip .paper.on {
-  animation: flap 0.6s ease-out;
 }
 .from {
   position: absolute;
@@ -1696,10 +1688,10 @@ b.what > span {
   -webkit-touch-callout: none;
 }
 .wow,
-:is(.surprised, [data-rocking]) .smile {
+[data-rocking] .smile {
   display: none;
 }
-:is(.surprised, [data-rocking]) .wow {
+[data-rocking] .wow {
   display: inline;
 }
 @keyframes sway {
@@ -1709,17 +1701,6 @@ b.what > span {
   }
   50% {
     transform: rotate(2.5deg);
-  }
-}
-@keyframes flap {
-  20% {
-    transform: rotate(-12deg);
-  }
-  50% {
-    transform: rotate(9deg);
-  }
-  75% {
-    transform: rotate(-5deg);
   }
 }
 

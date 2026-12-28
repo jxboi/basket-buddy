@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { keyOf, receiptFrom, type Answer } from './answer';
-import { CoinPile, COIN, JAR, STILL } from './coinPhysics';
+import { CoinPile, COIN, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { oneLine, start, twoLines } from './names';
@@ -499,7 +499,7 @@ describe('coins in the jar', () => {
   const inGlass = (pile: CoinPile) => Math.max(0, ...pile.discs.map(d => pile.glass(d)?.over ?? 0));
   const check = (pile: CoinPile, count: number) => {
     expect(pile.discs).toHaveLength(count);
-    expect(pile.discs.some(d => d.leaping)).toBe(false);
+    expect(pile.discs.some(d => d.falling)).toBe(false);
     expect(inGlass(pile)).toBeLessThan(0.1);
     expect(deepest(pile)).toBeLessThan(1);
   };
@@ -536,22 +536,6 @@ describe('coins in the jar', () => {
       for (let i = 0; i < 120; i++) pile.step(1 / 60);
       pile.discs.forEach((d, i) => expect(Math.hypot(d.x - before[i]!.x, d.y - before[i]!.y)).toBeLessThan(2));
     }
-  });
-
-  it('leap out and drop back in, also right after a shake and with quick taps', () => {
-    const pile = new CoinPile(28);
-    pile.push(1);
-    let highest = Infinity;
-    for (let tap = 0; tap < 10; tap++) {
-      pile.leap(6);
-      for (let i = 0; i < 12; i++) {
-        pile.step(1 / 60);
-        highest = Math.min(highest, ...pile.discs.map(d => d.y));
-      }
-    }
-    expect(highest).toBeLessThan(JAR.y - 100);
-    settle(pile);
-    check(pile, 28);
   });
 });
 

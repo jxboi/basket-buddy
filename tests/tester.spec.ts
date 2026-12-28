@@ -587,7 +587,6 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
   }
   await page.waitForTimeout(500);
   await slip.tap();
-  await expect(page.locator('.count p')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
   await expect(page.locator('.opened .title')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
 });
 

@@ -126,14 +126,17 @@ export function useRoute(): string {
       const arrived = onArrival;
       onArrival = undefined;
       if (next === shown.current) return arrived?.();
-      const sameScreen = screenOf(next) === screenOf(shown.current);
+      const before = shown.current;
+      const sameScreen = screenOf(next) === screenOf(before);
       shown.current = next;
       changedAt = performance.now();
       const swap = () => flushSync(() => {
         arrived?.();
         setRoute(shown.current);
       });
-      if (sameScreen || !document.startViewTransition || calm() || document.hidden) return swap();
+      // A receipt opens at once, and unrolls by itself
+      const opens = screenOf(next) === 'receipt' && screenOf(before) === 'jar';
+      if (sameScreen || opens || !document.startViewTransition || calm() || document.hidden) return swap();
       // Skipping a fade because another one starts is fine
       document.startViewTransition(swap).ready.catch(() => {});
     };

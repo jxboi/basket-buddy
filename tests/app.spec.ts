@@ -517,34 +517,18 @@ test('nothing-cheaper, opened-nothing-cheaper: a kind answer', async ({ page }) 
   await heading(page, '143 coins');
 });
 
-test('washing-line: the words clear the arrow, the receipts and the leaping coins', async ({ page }) => {
+test('washing-line: the words clear the arrow and the receipts', async ({ page }) => {
   await page.goto('/?test#/jar');
   await page.waitForTimeout(400);
-  const words = () => page.locator('.count').evaluate(c => {
+  const { arrow, pegs, level } = await page.locator('.count').evaluate(title => {
     const range = document.createRange();
-    range.selectNodeContents(c);
+    range.selectNodeContents(title);
     const text = range.getBoundingClientRect();
     const [arrow, ...pegs] = [document.querySelector('.jar .icon-button')!, ...document.querySelectorAll('.slip')].map(e => e.getBoundingClientRect());
-    const title = c.querySelector('h1')!.getBoundingClientRect();
-    range.selectNodeContents(c.querySelector('h1')!);
-    return {
-      arrow: range.getBoundingClientRect().left - arrow!.right, pegs: Math.min(...pegs.map(p => p.top)) - text.bottom,
-      level: Math.abs(title.top + title.height / 2 - arrow!.top - arrow!.height / 2),
-      coins: Math.min(...[...document.querySelectorAll('.disc')].map(d => d.getBoundingClientRect().top)) - text.bottom,
-    };
+    return { arrow: text.left - arrow!.right, pegs: Math.min(...pegs.map(p => p.top)) - text.bottom, level: Math.abs(text.top + text.height / 2 - arrow!.top - arrow!.height / 2) };
   });
-  const check = async () => {
-    const { arrow, pegs, level, coins } = await words();
-    for (const gap of [arrow, pegs, coins]) expect(gap).toBeGreaterThan(0);
-    expect(level).toBeLessThan(1);
-  };
-  await check();
-  await page.locator('.slip').first().tap(); // The most coins
-  await heading(page, '+28 coins');
-  for (let i = 0; i < 8; i++) {
-    await check();
-    await page.waitForTimeout(60);
-  }
+  for (const gap of [arrow, pegs]) expect(gap).toBeGreaterThan(0);
+  expect(level).toBeLessThan(1);
 });
 
 test('washing-line: swipes to the last receipt', async ({ page }) => {
@@ -578,16 +562,37 @@ test('washing-line: a mouse can drag it, and click a receipt', async ({ page }) 
   await heading(page, '120 coins');
   await page.waitForTimeout(700);
   await page.locator('.slip').nth(4).click();
-  await heading(page, '+8 coins');
+  await heading(page, 'Cold Storage, 29 Nov');
 });
 
-test('open-receipt, tap-receipt: the coins leap, then it opens', async ({ page }) => {
+test('open-receipt: at once, and back to the jar as it was', async ({ page }) => {
   await page.goto('/?test#/jar');
   await page.waitForTimeout(300);
   const slips = page.locator('.slip');
+  // What the shopper gets to see, picture by picture, from the moment the finger leaves
+  await page.evaluate(() => {
+    const seen: { at: number; there: boolean; moves: number[]; top: string; jar: string }[] = ((window as any).seen = []);
+    const jar = () => [...document.querySelectorAll('.disc')].map(d => d.getAttribute('transform')).join();
+    window.addEventListener('pointerup', () => {
+      const start = performance.now();
+      const look = () => {
+        const list = document.querySelector('.opened .list');
+        seen.push({ at: performance.now() - start, there: !!list, moves: list?.getAnimations().map(a => Number(a.effect!.getComputedTiming().endTime)) ?? [], top: document.querySelector('.count')!.textContent!, jar: jar() });
+        if (performance.now() - start < 700) requestAnimationFrame(look);
+      };
+      look();
+    }, { once: true, capture: true });
+  });
   await slips.nth(1).tap();
-  await heading(page, '+19 coins');
-  await expect(page.locator('.count p')).toHaveText('Giant, 17 Dec');
+  await page.waitForTimeout(800);
+  const seen: { at: number; there: boolean; moves: number[]; top: string; jar: string }[] = await page.evaluate(() => (window as any).seen);
+  expect(seen.find(s => s.there)!.at).toBeLessThan(100);
+  const moves = seen.flatMap(s => s.moves);
+  expect(moves.length).toBeGreaterThan(0);
+  expect(Math.max(...moves)).toBeLessThan(333);
+  expect(new Set(seen.map(s => s.top))).toEqual(new Set(['120 coins']));
+  expect(new Set(seen.map(s => s.jar)).size).toBe(1);
+
   await heading(page, 'Giant, 17 Dec');
   await expect(page.getByRole('listitem')).toHaveText(['SongHe Thai Rice 5kg −$0.90 at Sheng Siong', 'Meiji Fresh Milk 2L −$0.35 at Sheng Siong', 'Owl Kopi-O 30s −$0.30 at Sheng Siong']);
   await expect(page.locator('.total')).toContainText('All together−$1.5557.2555.70');
@@ -595,36 +600,38 @@ test('open-receipt, tap-receipt: the coins leap, then it opens', async ({ page }
   await page.goBack();
   await heading(page, '120 coins');
   await expect(slips.nth(1)).toBeFocused();
+});
+
+test('tap-receipt: a half-hidden receipt is whole on the way back, and quick taps open one', async ({ page }) => {
+  await page.goto('/?test#/jar');
   await page.waitForTimeout(300);
-  await slips.nth(3).tap();
-  await expect(slips.nth(3)).toBeInViewport({ ratio: 0.99 });
-  await heading(page, 'FairPrice, 6 Dec');
+  const slips = page.locator('.slip');
   const scrolled = () => page.locator('.line').evaluate(l => l.scrollLeft);
+  await slips.nth(3).tap({ position: { x: 5, y: 60 } });
+  await heading(page, 'FairPrice, 6 Dec');
   const before = await scrolled();
   expect(before).toBeGreaterThan(0);
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Back' }).tap();
   await heading(page, '120 coins');
   expect(await scrolled()).toBe(before);
+  await expect(slips.nth(3)).toBeInViewport({ ratio: 0.99 });
   await page.waitForTimeout(300);
-  for (let i = 0; i < 10; i++) await slips.nth(i % 5).dispatchEvent('click');
-  await heading(page, 'Cold Storage, 29 Nov');
-  await page.waitForTimeout(1500);
+  // Two quick taps on different receipts
+  const [one, two] = [await middle(slips.nth(2)), await middle(slips.nth(3))];
+  await page.touchscreen.tap(one.x, one.y);
+  await page.touchscreen.tap(two.x, two.y);
+  await heading(page, 'Sheng Siong, 12 Dec');
+  await page.waitForTimeout(600);
+  await heading(page, 'Sheng Siong, 12 Dec');
   await page.goBack();
   await heading(page, '120 coins');
-  const jar = (await page.locator('.big-jar').boundingBox())!;
-  const discs = await page.locator('.disc').evaluateAll(all => all.map(d => d.getBoundingClientRect().toJSON()));
-  for (const d of discs) expect(d.top > jar.y && d.bottom < jar.y + jar.height && d.left > jar.x && d.right < jar.x + jar.width).toBe(true);
-});
-
-test('open-receipt: leaving during the leap opens nothing', async ({ page }) => {
-  await page.locator('.coin-tag').tap();
   await page.waitForTimeout(300);
-  await page.locator('.slip').nth(1).tap();
-  await page.waitForTimeout(500);
-  await page.getByRole('button', { name: 'Back' }).tap();
-  await page.waitForTimeout(1200);
-  await heading(page, HELLO);
+  // The slips themselves are no safer than the taps
+  for (let i = 0; i < 10; i++) await slips.nth(i % 5).dispatchEvent('click');
+  await heading(page, 'FairPrice, 22 Dec');
+  await page.goBack();
+  await heading(page, '120 coins');
 });
 
 test('every-receipt: all eight at the start', async ({ page }) => {
@@ -1108,7 +1115,6 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await expect(page.locator('.disc')).toHaveCount(5);
   await page.waitForTimeout(300);
   await receipt.tap();
-  await heading(page, '+23 coins');
   await heading(page, /^FairPrice, /);
   await sendAgain(page, 'FairPrice');
   await page.goto('/?test#/');
@@ -1597,11 +1603,10 @@ test('shake-jar: a tap, a shake, and still again', async ({ page }) => {
   for (let i = 0; i < 4; i++) await swipe(page, at, { x: at.x + (i % 2 ? -90 : 90), y: at.y - 40 });
   expect(await inside()).toBe(true);
   await page.locator('.slip').nth(1).tap(); // Right after a shake
-  await heading(page, '+19 coins');
   await heading(page, 'Giant, 17 Dec');
   await page.goBack();
   await heading(page, '120 coins');
-  await page.waitForTimeout(3000); // Until the coins that leapt lie still
+  await page.waitForTimeout(3000); // Until the coins lie still
   const rest = await places();
   const line = await middle(page.locator('.slip').nth(1));
   await swipe(page, line, { x: line.x - 80, y: line.y });
