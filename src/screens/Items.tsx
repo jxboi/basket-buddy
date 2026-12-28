@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ProudReceipt } from '../art/Receipts';
 import { shop, type ShopId } from '../data';
 import { go } from '../router';
 import { savingOf } from '../savings';
 import { askOnce, earn, earned, getState, seen, shouldAsk, tripReceipt, tripResult, update, useApp } from '../store';
 import { EarnedTag } from './CoinTag';
+import { HappyReceipt } from './HappyReceipt';
 import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
@@ -39,7 +39,7 @@ export function Items() {
     return (
       <Screen name="best-pick floor" label={result.unknown ? 'No other prices yet' : 'Your best pick'}>
         {result.unknown ? <NoPrices adds={coins === undefined ? 0 : tripReceipt(state).real?.newPrices} /> : <BestPick id={tripReceipt(state).shop} />}
-        <ProudReceipt paid={result.paid} />
+        <HappyReceipt result={result} />
         {done}
       </Screen>
     );

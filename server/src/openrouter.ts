@@ -10,9 +10,10 @@ const words = (list: PriceList) => `This should be a photo of a receipt from Sin
 
 What the photo is:
 - "blurred" when prices or names cannot be read.
-- "cut-off" when a part of the receipt is missing, such as the total.
+- "cut-off" when a part of the receipt is missing, such as the total. Still fill in the shop, the day if it is there, and every item whose name and price are both whole. Leave out a line that is cut through, and never guess what it says. The total is 0.
 - "not-a-receipt" only when the photo shows no receipt that lists what was bought. What kind of shop it is from, or that nothing on it is in the list of products, is never a reason.
-- "receipt" when it can be read whole. Only then fill in the shop, the day, the total and the items. Otherwise leave them empty.
+- "receipt" when it can be read whole. Fill in the shop, the day, the total and the items.
+For "blurred" and "not-a-receipt" leave them all empty.
 
 The shop: use one of these names when it is that shop, and else the name as printed: ${shopNames(list).join(', ')}.
 The day: receipts here print the day before the month.

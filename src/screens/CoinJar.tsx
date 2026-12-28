@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as Press } from 'react';
-import { COIN, CoinPile, discsFor, FOOT, leapsFor, STILL } from '../coinPhysics';
+import { COIN, CoinPile, discsFor, FOOT, STILL } from '../coinPhysics';
 import { shop } from '../data';
 import { TAP, useDrag } from '../drag';
 import { calm } from '../motion';
@@ -7,12 +7,10 @@ import { go, isAt } from '../router';
 import { shortDate, totalCoins, useApp } from '../store';
 import { OpenedReceipt } from './OpenedReceipt';
 import { BackArrow, Screen } from './Screen';
-import { PaperName, ShopDay } from './ShopName';
+import { PaperName } from './ShopName';
 
 const EDGE = 22;
 const SLIP = 78;
-/** The coins leap first, and then the receipt opens. */
-const LEAP = 1000;
 
 /** The height of the washing line, in design pixels. */
 const sag = (x: number) => 25 - 7 * Math.cos(((x - 10) / 200) * Math.PI);
@@ -27,19 +25,6 @@ const spacing = (width: number) => {
 export function CoinJar({ opened }: { opened?: string }) {
   const state = useApp();
   const total = totalCoins(state);
-  const [picked, setPicked] = useState<{ index: number; time: number } | null>(null);
-  const receipt = picked && state.receipts[picked.index];
-  const throwCoins = useRef<(count: number) => void>(() => {});
-
-  useEffect(() => {
-    if (!picked) return;
-    const { id } = state.receipts[picked.index]!;
-    const timer = setTimeout(() => {
-      setPicked(null);
-      if (isAt('jar')) go(`receipt/${id}`);
-    }, LEAP);
-    return () => clearTimeout(timer);
-  }, [picked]);
 
   // Back from a receipt, the keyboard goes on from where it was
   const page = useRef<HTMLDivElement>(null);
@@ -50,30 +35,20 @@ export function CoinJar({ opened }: { opened?: string }) {
   }, [opened]);
   const open = state.receipts.find(r => r.id === opened);
 
-  const pick = (index: number) => {
-    const { id, coins } = state.receipts[index]!;
-    if (calm()) return go(`receipt/${id}`);
-    setPicked({ index, time: performance.now() });
-    throwCoins.current(leapsFor(coins));
-  };
-
   return (
     <div ref={page}>
       <Screen name="jar floor" label="Coin jar" covered={open !== undefined}>
         <BackArrow home="" />
-        <div className="count" aria-live="polite">
-          <h1>{receipt ? `+${receipt.coins}` : total} coins</h1>
-          <p>{receipt && <ShopDay id={receipt.shop} day={shortDate(receipt.date)} room={236} letters={18} weight={500} />}</p>
-        </div>
-        <WashingLine picked={picked} onPick={pick} />
-        <Jar key={total} total={total} surprised={receipt !== null} throwRef={throwCoins} />
+        <h1 className="count">{total} coins</h1>
+        <WashingLine />
+        <Jar key={total} total={total} />
       </Screen>
       {open && <OpenedReceipt key={open.id} receipt={open} />}
     </div>
   );
 }
 
-function WashingLine({ picked, onPick }: { picked: { index: number; time: number } | null; onPick(index: number): void }) {
+function WashingLine() {
   const { receipts } = useApp();
   const line = useRef<HTMLDivElement>(null);
   const drag = useDrag();
@@ -132,23 +107,23 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
 
   // Right after a shake Chrome sends no click for a tap, so a finger does not wait for one. A swipe is cancelled and never a tap.
   const finger = useDrag(15);
-  const press = (index: number) => (e: Press<HTMLElement>) => {
+  const press = (id: string) => (e: Press<HTMLElement>) => {
     const slip = e.currentTarget;
-    if (e.pointerType !== 'mouse') finger.start(e, { onMove() {}, onEnd() {}, onTap: () => tap(index, slip) });
+    if (e.pointerType !== 'mouse') finger.start(e, { onMove() {}, onEnd() {}, onTap: () => tap(id, slip) });
   };
 
-  const tap = (index: number, slip: HTMLElement) => {
-    // Slide a receipt that is cut off fully into view
+  const tap = (id: string, slip: HTMLElement) => {
+    // Only the first of two quick taps opens its receipt
+    if (!isAt('jar')) return;
+    cancelAnimationFrame(glide.current);
+    // One that is half hidden is whole on the way back
     const el = line.current!;
     const edge = EDGE * unit.current;
     const left = slip.offsetLeft;
     const right = left + slip.offsetWidth;
-    const hidden = left < el.scrollLeft + edge / 2 || right > el.scrollLeft + el.clientWidth - edge / 2;
-    if (hidden) {
-      const to = left < el.scrollLeft + edge / 2 ? left - edge : right + edge - el.clientWidth;
-      el.scrollTo({ left: to, behavior: calm() ? 'instant' : 'smooth' });
-    }
-    onPick(index);
+    if (left < el.scrollLeft + edge / 2) el.scrollLeft = left - edge;
+    else if (right > el.scrollLeft + el.clientWidth - edge / 2) el.scrollLeft = right + edge - el.clientWidth;
+    go(`receipt/${id}`);
   };
 
   return (
@@ -157,24 +132,21 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
         <svg className="rope" aria-hidden="true" viewBox={`0 0 ${long} 60`} fill="none">
           <path d={`M${rope.join('L')}`} stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />
         </svg>
-        {receipts.map((r, i) => {
-          const on = picked?.index === i;
-          return (
-            <button
-              key={r.id} type="button" className="slip" data-receipt={r.id} onPointerDown={press(i)} onClick={e => drag.isEcho() || finger.isEcho() || tap(i, e.currentTarget)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
-              style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
-            >
-              <span key={on ? picked.time : 'still'} className={on ? 'paper on' : 'paper'}>
-                <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
-                  <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill={on ? '#FFD34E' : '#FFFFFF'} />
-                  <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
-                </svg>
-                <PaperName id={r.shop} />
-                <b>+{r.coins}</b>
-              </span>
-            </button>
-          );
-        })}
+        {receipts.map((r, i) => (
+          <button
+            key={r.id} type="button" className="slip" data-receipt={r.id} onPointerDown={press(r.id)} onClick={e => drag.isEcho() || finger.isEcho() || tap(r.id, e.currentTarget)} aria-label={`${shop(r.shop).name}, ${shortDate(r.date)}, ${r.coins} coins`}
+            style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}
+          >
+            <span className="paper">
+              <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
+                <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill="#FFFFFF" />
+                <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
+              </svg>
+              <PaperName id={r.shop} />
+              <b>+{r.coins}</b>
+            </span>
+          </button>
+        ))}
         {pegs.map(i => (
           <svg key={`peg ${i}`} className="slip bare" aria-hidden="true" viewBox="0 0 78 116" style={place(i) as CSSProperties}>
             <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
@@ -194,17 +166,11 @@ function WashingLine({ picked, onPick }: { picked: { index: number; time: number
   );
 }
 
-interface JarProps {
-  total: number;
-  surprised: boolean;
-  throwRef: React.RefObject<(count: number) => void>;
-}
-
 /** The most time between two pictures, in seconds, so that no coin jumps when the phone was busy. */
 const LONGEST = 0.034;
 
 /** Tap it, or hold it and shake it. The coins only follow. */
-function Jar({ total, surprised, throwRef }: JarProps) {
+function Jar({ total }: { total: number }) {
   const pile = useMemo(() => new CoinPile(discsFor(total)), [total]);
   const jar = useRef<SVGSVGElement>(null);
   const layer = useRef<SVGGElement>(null);
@@ -237,16 +203,11 @@ function Jar({ total, surprised, throwRef }: JarProps) {
       frame = requestAnimationFrame(next);
     };
     draw();
-    throwRef.current = count => {
-      pile.leap(count);
-      run.current();
-    };
     return () => {
       cancelAnimationFrame(frame);
       run.current = () => {};
-      throwRef.current = () => {};
     };
-  }, [pile, throwRef]);
+  }, [pile]);
 
   const push = (way: 1 | -1) => {
     if (calm()) return;
@@ -274,7 +235,7 @@ function Jar({ total, surprised, throwRef }: JarProps) {
 
   return (
     <div className="big-jar">
-      <svg ref={jar} className={surprised ? 'surprised' : undefined} role="img" aria-label={total ? `A jar with ${total} coins` : 'An empty jar'} viewBox="0 0 264 308" fill="none">
+      <svg ref={jar} role="img" aria-label={total ? `A jar with ${total} coins` : 'An empty jar'} viewBox="0 0 264 308" fill="none">
         <ellipse cx="132" cy="294" rx="105" ry="10" fill="#4A1030" opacity=".15" />
         <g className="pose">
           <g transform="scale(1.1)">

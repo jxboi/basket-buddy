@@ -582,7 +582,7 @@
       "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
       "Swiping the line never opens a receipt"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tap-receipt",
@@ -594,7 +594,7 @@
       "A receipt that is half hidden is whole on the way back",
       "Nothing of the leap is left in the code: no timer, no picked receipt, no yellow paper on the line"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shake-jar",
@@ -834,7 +834,7 @@
       "It works with the keyboard and a screen reader, which hears whether it is open, and with reduced motion it changes at once",
       "At 320×568 nothing overlaps, open and closed, with 1 item and with 20"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off",
@@ -847,7 +847,7 @@
       "Reading goes into the sheet with a screen reader, and nothing behind it can be reached. With reduced motion it is there at once",
       "It fits at 320×568"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off-real",
@@ -862,6 +862,6 @@
       "The whole receipt after it takes its place on the line and earns only the coins that were missing. The cut-off one again, or after the whole one, earns nothing. Another receipt from the same shop and day still counts as new",
       "Without a shop or without any item the camera says \"Oops, the end is cut off\", as before"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

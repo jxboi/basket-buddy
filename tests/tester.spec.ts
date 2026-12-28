@@ -507,6 +507,85 @@ test('camera: a blurred and a cut-off photo come back, and can be taken again', 
   await heading(page, 'Fit the whole receipt');
 });
 
+const cutOff = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
+const sentPhotos = (page: Page) => page.evaluate(() => (window as any).sent.length as number);
+
+test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns only the rest', async ({ page }) => {
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.camera img')).toBeVisible();
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.items .coin-tag')).toHaveText('+6');
+  expect(await sentPhotos(page)).toBe(1);
+  await page.reload();
+  await expect(page.locator('.items')).toBeVisible();
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('6');
+
+  await send(page, 'fairprice');
+  await expect(page.locator('.items .coin-tag')).toHaveText('+2');
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('8');
+
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.items .item').first()).toBeVisible();
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
+  await page.goto('/?test#/jar');
+  await heading(page, '8 coins');
+  await expect(page.locator('.slip[data-receipt]')).toHaveCount(1);
+});
+
+test('cut-off-real: "At least" when there is nothing to compare', async ({ page }) => {
+  await send(page, 'cut-no-prices');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.best-pick')).toContainText('At least');
+  await expect(page.locator('.best-pick')).toContainText('$17.60');
+  await expect(page.getByText('You paid')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('4');
+});
+
+test('cut-off-real: "No" leads to the camera, and keeps nothing', async ({ page }) => {
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'No, snap it again').tap();
+  await expect(cutOff(page)).toHaveCount(0);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await heading(page, 'Fit the whole receipt');
+  // The answer is gone, also with the phone's own forward
+  await page.goForward().catch(() => null);
+  await expect(cutOff(page)).toHaveCount(0);
+  await page.goto('/?test#/');
+  await expect(coins(page)).toHaveText('0');
+});
+
+test('cut-off-real: without a camera "No" opens the album', async ({ page, context }) => {
+  await context.clearPermissions();
+  const photo = asFile(await lying(page, 1200, 900));
+  await pretend(page, 'cut-items');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  await page.waitForTimeout(600);
+  const [first] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Pick a photo').tap()]);
+  await first.setFiles(photo);
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await pretend(page, 'fairprice');
+  await page.waitForTimeout(600);
+  const [second] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'No, pick another').tap()]);
+  await second.setFiles(photo);
+  await expect(page.locator('.items')).toBeVisible({ timeout: 10_000 });
+});
+
 test('answer: the whole way, and the same receipt again earns nothing', async ({ page }) => {
   await send(page, 'fairprice');
   await expect(page.locator('.items .item')).toHaveCount(5);
@@ -587,7 +666,6 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
   }
   await page.waitForTimeout(500);
   await slip.tap();
-  await expect(page.locator('.count p')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
   await expect(page.locator('.opened .title')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
 });
 
@@ -667,6 +745,41 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await expect(page.locator('.opened .title')).toHaveText(/^Uniqlo, /);
 });
 
+test('open-happy-receipt: real items as they are printed, few and many, long and short', async ({ page }) => {
+  const names = ['KANG KANG PREMIUM FRAGRANT THAI JASMINE RICE 5KG', 'OAT DRINK 1L', 'SUPERCALIFRAGILISTICEXPIALIDOCIOUSLYLONG'];
+  for (const count of [1, 20]) {
+    await page.unrouteAll();
+    const items = Array.from({ length: count }, (_, i) => ({ line: names[i % 3]!, product: i % 3 === 1 ? 'Oatly Oat Drink 1L' : null, picture: null, quantity: 1 + (i % 2), price: 12345, paid: 12345 * (1 + (i % 2)), sure: true }));
+    await say(page, { shop: 'Corner Minimart', day: '2026-12-26', total: items.reduce((sum, i) => sum + i.paid, 0), newPrices: 0, prices: {}, items } satisfies Answer);
+    await snap(page);
+    await heading(page, 'No otherprices yet');
+    await page.waitForTimeout(300);
+    await page.locator('.bill').tap();
+    await page.waitForTimeout(500);
+    const rows = page.getByRole('listitem');
+    await expect(rows).toHaveCount(count);
+    await expect(rows.first().locator('span').first()).toHaveText(/^KANG KANG.*\.\.\. 5KG$/);
+    await expect(rows.first().locator('.spoken')).toHaveText(names[0]!);
+    if (count > 1) await expect(rows.nth(1)).toHaveText('2 × OAT DRINK 1L 246.90');
+    const wrong = await page.locator('.bill').evaluate(bill => {
+      const paper = bill.getBoundingClientRect();
+      const text = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const sum = text(bill.querySelector('b')!);
+      return [
+        paper.top < 0 || paper.bottom > document.querySelector('.main-button')!.getBoundingClientRect().top,
+        sum.left < paper.left || sum.right > paper.right,
+        ...[...bill.querySelectorAll('li')].map(row => text(row.firstElementChild!).right + 4 > text(row.lastElementChild!).left),
+      ];
+    });
+    expect(wrong).not.toContain(true);
+    await main(page, 'Done').tap();
+  }
+});
+
 test('trouble: without the server, nothing is lost', async ({ page }) => {
   await page.route(`${SERVER}/receipts*`, route => route.abort());
   await snap(page);
@@ -716,4 +829,38 @@ test('trouble: no answer ends within 30 seconds', async ({ page }) => {
   test.setTimeout(45_000);
   await send(page, 'stuck');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("I can't read it right now", { timeout: 30_000 });
+});
+
+test('open-happy-receipt: the headline goes only when the receipt comes near it', async ({ page }) => {
+  // Six items need only a little more paper than the folded receipt has, and phones differ in how much room is above it
+  const items = Array.from({ length: 6 }, (_, i) => ({ line: `ITEM ${i}`, product: `Item ${i}`, picture: null, quantity: 1, price: 250, paid: 250, sure: true }));
+  await say(page, { shop: 'FairPrice', day: '2026-12-26', total: 1500, newPrices: 0, prices: { 'Item 0': { Giant: { price: 300, day: '2026-12-20' } } }, items } satisfies Answer);
+  await snap(page);
+  await heading(page, 'FairPricewas your best pick');
+  await page.waitForTimeout(300);
+  await page.locator('.unfold').tap();
+  await page.waitForTimeout(500); // It is a little smaller under the finger
+  // Everything is in its place at once
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const seen = new Set<boolean>();
+  for (const width of [320, 360, 390, 412, 430]) {
+    for (let height = 568; height <= 940; height += 31) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(50);
+      const { gone, air } = await page.evaluate(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.querySelector('.praise')!);
+        const u = parseFloat(getComputedStyle(document.querySelector('.happy')!).getPropertyValue('--u'));
+        const { top } = document.querySelector('.bill')!.getBoundingClientRect();
+        return { gone: !!document.querySelector('.covers'), air: (top - words.getBoundingClientRect().bottom) / u };
+      });
+      expect(gone, `${width}×${height}, ${air} above the paper`).toBe(air < 8.2);
+      seen.add(gone);
+    }
+  }
+  expect(seen.size).toBe(2);
+  await page.setViewportSize({ width: 412, height: 823 });
+  await expect(page.locator('.praise')).toHaveCSS('opacity', '1');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.praise')).toHaveCSS('opacity', '0');
 });

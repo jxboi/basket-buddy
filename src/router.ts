@@ -4,7 +4,7 @@ import { calm } from './motion';
 
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
-  | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
+  | '' | 'camera' | 'camera/cut-off' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
   | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/me' | 'profile/animals' | 'profile/delete'
   | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `receipt/${string}`;
@@ -116,6 +116,13 @@ export function keepFocus() {
   }, true);
 }
 
+/** Marks the page while a finger or a mouse is used, and takes the mark away with the first key. */
+export function watchHand() {
+  const mark = (byHand: boolean) => () => document.documentElement.classList.toggle('by-hand', byHand);
+  window.addEventListener('pointerdown', mark(true), true);
+  window.addEventListener('keydown', mark(false), true);
+}
+
 export function useRoute(): string {
   const [route, setRoute] = useState(here);
   const shown = useRef(route);
@@ -126,14 +133,17 @@ export function useRoute(): string {
       const arrived = onArrival;
       onArrival = undefined;
       if (next === shown.current) return arrived?.();
-      const sameScreen = screenOf(next) === screenOf(shown.current);
+      const before = shown.current;
+      const sameScreen = screenOf(next) === screenOf(before);
       shown.current = next;
       changedAt = performance.now();
       const swap = () => flushSync(() => {
         arrived?.();
         setRoute(shown.current);
       });
-      if (sameScreen || !document.startViewTransition || calm() || document.hidden) return swap();
+      // A receipt opens at once, and unrolls by itself
+      const opens = screenOf(next) === 'receipt' && screenOf(before) === 'jar';
+      if (sameScreen || opens || !document.startViewTransition || calm() || document.hidden) return swap();
       // Skipping a fade because another one starts is fine
       document.startViewTransition(swap).ready.catch(() => {});
     };

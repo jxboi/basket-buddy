@@ -94,6 +94,8 @@ export interface About {
 /** The same with how many were bought, when that is more than one. */
 export interface Bought extends About {
   quantity?: number;
+  /** The words on the receipt, for a real one that has another name in the app. */
+  printed?: string;
 }
 
 export const nameFor = ({ id, name }: About): string => name ?? nameOf(id as GroceryId);
@@ -125,8 +127,8 @@ export interface Receipt {
   items: readonly ReceiptItem[];
   /** One at most, so a shopper never has to fill in a form. */
   unclear?: Unclear;
-  /** Only on a real one: the total that is printed on it, and how many prices nobody had seen lately. */
-  real?: { total: number; newPrices: number };
+  /** Only on a real one: the total that is printed on it, and how many prices nobody had seen lately. When its end is `cut` off, the total is what its items add up to. */
+  real?: { total: number; newPrices: number; cut?: true };
 }
 
 /** A receipt from one shop. The products in `fresh` have prices the app had not seen before. */

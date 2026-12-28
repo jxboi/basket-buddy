@@ -9,8 +9,8 @@ export interface Disc {
   /** How far it has turned, in degrees, and how fast it turns. */
   turn: number;
   spin: number;
-  /** On its way out of the open jar and back in. */
-  leaping: boolean;
+  /** On its way into the open jar. */
+  falling: boolean;
 }
 
 /** The inside of the jar. `round` is the radius of its corners. */
@@ -28,8 +28,6 @@ export const STILL = 6;
 
 /** One disc stands for about five coins, and the jar never looks fuller than it can hold. */
 export const discsFor = (coins: number) => Math.min(28, Math.round(coins / 5));
-/** How many discs leap out for a receipt. */
-export const leapsFor = (coins: number) => Math.max(1, Math.round(coins / 4.5));
 
 const clamp = (v: number, most: number) => Math.max(-most, Math.min(most, v));
 
@@ -51,27 +49,14 @@ export class CoinPile {
     this.discs = Array.from({ length: count }, (_, i) => ({
       x: JAR.x + COIN + 6 + ((i * 37) % (JAR.w - 2 * COIN - 12)),
       y: JAR.y + 30 + (i % 6) * 5 - Math.floor(i / 5) * COIN * 2.1,
-      vx: ((i % 3) - 1) * 30, vy: 0, turn: i * 50, spin: 0, leaping: true,
+      vx: ((i % 3) - 1) * 30, vy: 0, turn: i * 50, spin: 0, falling: true,
     }));
     // They fall in and come to rest before they are first seen
     for (let i = 0; i < 1500; i++) this.move(1 / 420);
     for (const d of this.discs) {
-      d.leaping = false;
+      d.falling = false;
       d.vx = d.vy = d.spin = 0;
     }
-  }
-
-  /** Throws up the highest coins that are still in the jar. */
-  leap(count: number) {
-    this.discs
-      .filter(d => !d.leaping)
-      .sort((a, b) => a.y - b.y)
-      .slice(0, count)
-      .forEach((d, k) => {
-        d.leaping = true;
-        d.vx = (k % 2 ? 1 : -1) * (30 + k * 12);
-        d.vy = -(960 + (k % 4) * 55);
-      });
   }
 
   /** A tap: the jar gets a push to the right (1) or to the left (-1) and hops a little. */
@@ -212,12 +197,12 @@ export class CoinPile {
     const fromY = d.y - FOOT.y - jar.y;
     const x = fromX * cos + fromY * sin;
     const y = -fromX * sin + fromY * cos + (FOOT.y - JAR.y - JAR.h / 2);
-    if (d.leaping && y > -JAR.h / 2 + COIN + 2 && d.vy > 0) d.leaping = false;
+    if (d.falling && y > -JAR.h / 2 + COIN + 2 && d.vy > 0) d.falling = false;
     const wayX = x < 0 ? -1 : 1;
     const wayY = y < 0 ? -1 : 1;
     const outX = Math.abs(x) - (JAR.w / 2 - JAR.round);
-    // The jar has no lid for a coin that leaps
-    const outY = d.leaping && y < 0 ? -Infinity : Math.abs(y) - (JAR.h / 2 - JAR.round);
+    // The jar has no lid for a coin that falls in
+    const outY = d.falling && y < 0 ? -Infinity : Math.abs(y) - (JAR.h / 2 - JAR.round);
     let nx = 0;
     let ny = 0;
     let over: number;

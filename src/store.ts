@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { keyOf, receiptFrom, type Answer } from './answer';
+import { keyOf, partOf, receiptFrom, type Answer } from './answer';
 import { ANIMAL_IDS, ANIMALS, isGrocery, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 import { TESTER } from './tester';
@@ -32,6 +32,10 @@ export interface Earned {
   receipt?: string;
   /** The shopper's answer about its unclear item, so that the basket never asks twice. */
   sure?: boolean;
+  /** On a real one, the item that answer was about. */
+  asked?: string;
+  /** How many of the coins it earned earlier, when less of the receipt was on the photo. */
+  before?: number;
   /** What the shopper saw that day. It stays the same, whatever happens to the map later. */
   result: Result;
   /** The shops that were off the map that day, for when the shopper goes back and changes an answer. */
@@ -212,11 +216,26 @@ export function answer(state: State, sure: boolean): State {
   return { ...state, receipts, trip: { ...trip, sure, seen: trip.seen && trip.sure === sure } };
 }
 
-const earnedBefore = (state: State, id: string) => state.receipts.find(r => r.receipt === id);
+/** The receipt that hangs there already, and whether this photo shows `more` of it. */
+function earnedBefore({ receipts }: State, id: string, shopId?: ShopId): { was: Earned; more: boolean } | undefined {
+  const was = receipts.find(r => r.receipt === id);
+  if (was || !shopId) return was && { was, more: false };
+  for (const r of receipts) {
+    const part = r.shop === shopId && r.receipt ? partOf(id, r.receipt, shop(shopId).name) : undefined;
+    if (part) return { was: r, more: part === 'more' };
+  }
+  return undefined;
+}
 
-/** The first time the receipt being looked at was sent, when this is not that time. */
-export const repeated = ({ trip, receipts }: State): Earned | undefined =>
-  trip && !receipts.some(r => r.id === trip.id) ? receipts.find(r => r.receipt === trip.receipt) : undefined;
+/** What is known from before about the receipt being looked at, until this photo has earned its coins itself. */
+const beforeTrip = (state: State) =>
+  state.trip && !state.receipts.some(r => r.id === state.trip!.id) ? earnedBefore(state, state.trip.receipt, state.trip.real?.shop) : undefined;
+
+/** The first time the receipt being looked at was sent, when this photo shows nothing new. */
+export function repeated(state: State): Earned | undefined {
+  const before = beforeTrip(state);
+  return before && !before.more ? before.was : undefined;
+}
 
 export const setNextPhoto = (state: State, nextPhoto: Photo): State => ({ ...state, nextPhoto });
 
@@ -228,17 +247,22 @@ export const snap = (state: State, now: Date): State => startTrip(state, now, st
 /** The same with what the server read on a tester's photo. */
 export const snapReal = (state: State, now: Date, answer: Answer): State => startTrip(state, now, keyOf(answer), receiptFrom(answer));
 
-const startTrip = (state: State, now: Date, receipt: string, real?: Receipt): State => ({
-  ...state,
-  trip: {
-    id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
-    date: localDate(now),
-    receipt,
-    sure: earnedBefore(state, receipt)?.sure ?? null,
-    seen: false,
-    ...(real && { real }),
-  },
-});
+function startTrip(state: State, now: Date, receipt: string, real?: Receipt): State {
+  const was = earnedBefore(state, receipt, real?.shop)?.was;
+  // Another part of the receipt can have another unclear item, and an answer is only about its own
+  const answered = was && (was.receipt === receipt || was.asked === real?.unclear?.id);
+  return {
+    ...state,
+    trip: {
+      id: `${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`,
+      date: localDate(now),
+      receipt,
+      sure: (answered ? was.sure : undefined) ?? null,
+      seen: false,
+      ...(real && { real }),
+    },
+  };
+}
 
 /** The list of the current trip is on the screen. */
 export const seen = (state: State): State => (state.trip && !state.trip.seen ? { ...state, trip: { ...state.trip, seen: true } } : state);
@@ -258,24 +282,32 @@ function putOnMap(state: State, id: ShopId): State & { madeRoom?: ShopId } {
 const willEarn = (state: State) => state.trip !== null && !state.receipts.some(r => r.id === state.trip!.id) && !repeated(state);
 
 /** What the photo being looked at earned, or will in a moment. A repeat earned nothing. */
-export const earned = (state: State): number | undefined => earn(state).receipts.find(r => r.id === state.trip?.id)?.coins;
+export function earned(state: State): number | undefined {
+  const mine = earn(state).receipts.find(r => r.id === state.trip?.id);
+  return mine && mine.coins - (mine.before ?? 0) || undefined;
+}
 
 /**
  * Adds the coins of the current trip, and a shop never visited before to the map.
- * Doing it again, or with a receipt that was sent before, changes nothing.
+ * Doing it again, or with a receipt that was sent before, changes nothing. When less of it was on the photo before,
+ * it takes the place of that one and earns only the coins that were missing.
  */
 export function earn(state: State): State {
   const { trip } = state;
   if (!trip || !willEarn(state)) return state;
   const receipt = tripReceipt(state);
   const { shop } = receipt;
-  const receipts: Earned[] = [
-    {
-      id: trip.id, date: trip.date, shop, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
-      ...(trip.sure !== null && { sure: trip.sure }),
-    },
-    ...state.receipts,
-  ];
+  const mine: Earned = {
+    id: trip.id, date: trip.date, shop, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
+    ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
+  };
+  const was = beforeTrip(state)?.was;
+  if (was) {
+    // Under its first day, because the line goes by the day
+    const whole = { ...mine, date: was.date, coins: Math.max(mine.coins, was.coins), before: was.coins };
+    return { ...state, receipts: state.receipts.map(r => (r === was ? whole : r)) };
+  }
+  const receipts = [mine, ...state.receipts];
   return visited(state, shop) ? { ...state, receipts } : arrive({ ...state, receipts }, shop);
 }
 
@@ -384,7 +416,7 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
 const isAbout = (v: any): boolean =>
-  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)));
+  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)) && (v.printed === undefined || isWord(v.printed)));
 const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
 const isOther = (v: any): v is Other =>
   isAbout(v) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));
@@ -393,6 +425,7 @@ const isResult = (v: any): v is Result =>
 const isEarned = (r: any): r is Earned =>
   typeof r?.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && isDate(r.date) &&
   (r.receipt === undefined || isReceipt(r.receipt) || (real && isWord(r.receipt))) && [undefined, true, false].includes(r.sure) &&
+  (r.asked === undefined || isWord(r.asked)) && (r.before === undefined || Number.isFinite(r.before)) &&
   isShopList(r.off) && isResult(r.result);
 
 const isPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every(Number.isFinite);

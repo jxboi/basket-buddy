@@ -1,7 +1,7 @@
-import { ProudReceipt } from '../art/Receipts';
 import { shop } from '../data';
 import { savingOf } from '../savings';
 import { shortDate, type Earned } from '../store';
+import { HappyReceipt } from './HappyReceipt';
 import { ResultList } from './ResultList';
 import { BestPick, NoPrices } from './Items';
 import { BackArrow, Screen } from './Screen';
@@ -19,7 +19,7 @@ export function OpenedReceipt({ receipt }: { receipt: Earned }) {
         <BackArrow home="jar" />
         <p className="title">{title}</p>
         {result.unknown ? <NoPrices /> : <BestPick id={receipt.shop} />}
-        <ProudReceipt paid={result.paid} />
+        <HappyReceipt result={result} />
       </Screen>
     );
   }

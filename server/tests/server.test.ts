@@ -1,3 +1,4 @@
+import { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -63,6 +64,22 @@ describe('reading', () => {
     for (const problem of ['blurred', 'cut-off', 'not-a-receipt']) expect(await (await send(problem)).json()).toEqual({ problem });
   });
 
+  test('reads a cut-off receipt as far as it goes, and keeps none of its prices', async () => {
+    const { send, path, log } = start();
+    const answer = await answerOf(await send('cut-items'));
+    expect(answer).toMatchObject({ shop: 'FairPrice', day: TODAY, total: 4840, cut: true, newPrices: 0 });
+    expect(answer.items).toHaveLength(6);
+    const without = await answerOf(await send('cut-no-prices'));
+    expect(without).toMatchObject({ shop: 'Corner Minimart', cut: true, newPrices: 0 });
+    expect(without.total).toBe(without.items.reduce((sum, item) => sum + item.paid, 0));
+    expect(log.at(-1)).toContain('cut-off receipt with 4 items');
+    const db = new Database(path, { readonly: true });
+    expect(db.query('SELECT count(*) AS n FROM prices').get()).toEqual({ n: 0 });
+    db.close();
+    // The whole one is new to the server
+    expect((await answerOf(await send('no-prices'))).newPrices).toBe(6);
+  });
+
   test('ignores what to pretend with a real reader', async () => {
     const { send, asked } = start({ kind: 'openrouter' });
     expect((await answerOf(await send('blurred'))).shop).toBe('FairPrice');
@@ -97,6 +114,8 @@ describe('reading', () => {
     // A receipt from Uniqlo was once turned away because only supermarkets were asked for
     expect(words.text).toContain('any shop');
     expect(words.text).not.toContain('supermarket receipt');
+    expect(words.text).toContain('Still fill in the shop, the day if it is there, and every item whose name and price are both whole');
+    expect(words.text).toContain('Leave out a line that is cut through, and never guess');
     expect(image.image_url.url).toBe(`data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`);
   });
 
@@ -137,6 +156,9 @@ describe('reading', () => {
     expect((check({ ...receipt, items: [{ ...item, product: 99 }] }, list, TODAY) as Read).items[0]!.product).toBeUndefined();
     expect((check({ ...receipt, items: [{ ...item, product: 1, by_weight: true }] }, list, TODAY) as Read).items[0]!.product).toBeUndefined();
     expect(check({ ...receipt, items: [] }, list, TODAY)).toBe('not-a-receipt');
+    const cut = { ...receipt, kind: 'cut-off', total: 0 };
+    expect(check({ ...cut, items: [item, { ...item, line: '' }, { ...item, amount: 0 }] }, list, TODAY)).toMatchObject({ total: 300, cut: true, items: [{ line: 'X' }] });
+    for (const less of [{ shop: '' }, { items: [] }, { items: [{ ...item, line: ' ' }] }]) expect(check({ ...cut, ...less }, list, TODAY)).toBe('cut-off');
     const bad = [null, 'x', {}, { ...receipt, items: 1 }, { ...receipt, items: [null] }, { ...receipt, total: '3' }, { ...receipt, shop: '' }, { ...receipt, items: [{ ...item, amount: -1 }] }, { ...receipt, items: [{ ...item, quantity: 0.5 }] }];
     for (const answer of bad) expect(() => check(answer, list, TODAY)).toThrow();
   });

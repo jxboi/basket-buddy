@@ -23,8 +23,10 @@ export interface Read {
   shop: string;
   /** Null when it is not on the receipt, or cannot be right. */
   day: string | null;
-  /** In cents. */
+  /** In cents. For one that is cut off, what its items add up to. */
   total: number;
+  /** The end of the receipt is not on the photo, so there is nothing to check its items against. */
+  cut?: true;
   items: ReadItem[];
 }
 
@@ -47,7 +49,7 @@ export const SHAPE = object({
   kind: { type: 'string', enum: ['receipt', ...PROBLEMS], description: 'What the photo is' },
   shop: { type: 'string', description: 'The name of the shop. Empty if the photo is not a readable receipt' },
   day: { type: 'string', description: 'The day on the receipt as YYYY-MM-DD. Empty if there is none' },
-  total: { type: 'number', description: 'The total to pay in dollars' },
+  total: { type: 'number', description: 'The total to pay in dollars. 0 if it is not on the photo' },
   items: {
     type: 'array',
     items: object({
@@ -80,11 +82,15 @@ export function check(answer: unknown, list: PriceList, today: string): Read | P
   if (typeof answer !== 'object' || answer === null) return fail('no object');
   const a = answer as Record<string, unknown>;
   const problem = PROBLEMS.find(p => p === a.kind);
-  if (problem) return problem;
-  if (a.kind !== 'receipt') return fail('kind');
+  const cut = problem === 'cut-off';
+  if (problem && !cut) return problem;
+  if (!cut && a.kind !== 'receipt') return fail('kind');
   if (!Array.isArray(a.items) || a.items.length > 300) return fail('items');
-  if (!a.items.length) return 'not-a-receipt';
-  const items = a.items.map((item: Record<string, unknown> | null): ReadItem => {
+  // A line that is cut through has no name or no price, and is no item
+  const whole = cut ? a.items.filter(item => text(item?.line, 'line') && money(item.amount, 'amount')) : a.items;
+  if (cut && (!whole.length || !text(a.shop, 'shop'))) return problem;
+  if (!whole.length) return 'not-a-receipt';
+  const items = whole.map((item: Record<string, unknown> | null): ReadItem => {
     const line = text(item?.line, 'line');
     const quantity = item!.quantity;
     if (typeof quantity !== 'number' || !Number.isInteger(quantity) || quantity < 1 || quantity > 999) return fail('quantity');
@@ -100,7 +106,8 @@ export function check(answer: unknown, list: PriceList, today: string): Read | P
   return {
     shop: shopNames(list).find(name => plain(name) === plain(printed)) ?? printed,
     day: isDay(day) && day <= today ? day : null,
-    total: money(a.total, 'total'),
+    total: cut ? items.reduce((sum, item) => sum + item.paid, 0) : money(a.total, 'total'),
+    ...(cut && { cut }),
     items,
   };
 }
