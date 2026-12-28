@@ -194,7 +194,7 @@ flowchart TD
   class printed,none,far side
 ```
 
-- **How far** is a straight line between the postal codes of the two shops, in steps of 100 m. The server works it out, never the AI. The app never asks where the shopper is.
+- **How far** is a straight line between the postal codes of the two shops, in steps of 100 m. The server works it out, never the AI. The app never asks where the shopper is. A postal code in a printed address counts only with "S" or "Singapore" before it. Without that, the tip usually does not say how far.
 - **The map service** that knows where a postal code is needs a free account. Until the owner has one, every tip is like E13: the shop, without how far it is.
 - **Which one,** when several are cheaper: the cheapest that is not far. A far one only when there is no other.
 - **Far ones** come last in the list, in a lighter colour, and are not counted in "All together".
