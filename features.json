@@ -834,7 +834,7 @@
       "It works with the keyboard and a screen reader, which hears whether there is more, and with reduced motion it changes at once",
       "At 320×568 nothing overlaps, with 1 item and with 20"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off",
@@ -955,7 +955,7 @@
       "A receipt from abroad still says \"I only know Singapore prices\", and \"was your best pick\" stays as it is",
       "It fits at 320×568, and a screen reader reads both lines"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "two-ais",
