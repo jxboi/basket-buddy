@@ -830,3 +830,20 @@ test('trouble: no answer ends within 30 seconds', async ({ page }) => {
   await send(page, 'stuck');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("I can't read it right now", { timeout: 30_000 });
 });
+
+test('open-happy-receipt: the headline goes only when the receipt comes near it', async ({ page }) => {
+  // Six items need only a little more paper on a phone of the usual size
+  for (const [height, stays] of [[844, true], [568, false]] as const) {
+    await page.setViewportSize({ width: height === 844 ? 390 : 320, height });
+    await send(page, 'no-prices');
+    await heading(page, 'No otherprices yet');
+    await page.waitForTimeout(300);
+    await page.locator('.unfold').tap();
+    await expect(page.locator('.praise')).toHaveCSS('opacity', stays ? '1' : '0');
+    await page.waitForTimeout(500);
+    const [headline, paper] = [await page.locator('.praise').boundingBox(), await page.locator('.bill').boundingBox()];
+    await expect(page.locator('.praise')).toHaveCSS('opacity', stays ? '1' : '0');
+    if (stays) expect(headline!.y + headline!.height).toBeLessThan(paper!.y);
+    await main(page, 'Done').tap();
+  }
+});

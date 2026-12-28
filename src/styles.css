@@ -790,9 +790,9 @@ video.behind-frame {
   line-height: 1.08;
 }
 .best-pick {
-  /* How far an open receipt can grow over the headline, and what it can grow without touching it */
+  /* How far an open receipt can grow over the headline, and what it can grow while the words above it still have air */
   --growth: calc(171 * var(--u) - var(--spare) * 0.098);
-  --clear: calc(4 * var(--u));
+  --clear: calc(20 * var(--u));
 }
 .happy {
   /* One pixel of its drawing. On a small phone it gets smaller. */
@@ -939,11 +939,12 @@ video.behind-frame {
   font-size: calc(18 * var(--u));
   font-weight: 500;
 }
-/* The torn end: five teeth, and eleven when it is open. It lies a little under the paper, so that no line shows between them. */
+/* The torn end: five teeth, and eleven when it is open. It lies a little under the paper, so that no line shows between them.
+   The row above the teeth is empty, because at some sizes the first row also shows faintly under the last one. */
 .edge {
-  inset: calc(100% - 1px) 0 auto;
-  height: calc(10 * var(--s) + 1px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 11' preserveAspectRatio='none'%3E%3Cpath d='M0 0H30V1L15 11L0 1Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 20% 100%;
+  inset: calc(100% - 3px) 0 auto;
+  height: calc(10 * var(--s) + 3px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 30 13' preserveAspectRatio='none'%3E%3Cpath d='M0 -1H30V1L15 11L0 1Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 20% 100%;
 }
 .open .edge {
   background-size: 9.0909% 100%;
@@ -1293,7 +1294,7 @@ b.what > span {
 /* An open one stays under the shop and day */
 .opened.best-pick {
   --growth: calc(123 * var(--u) + var(--spare) * 0.048);
-  --clear: calc(12 * var(--u));
+  --clear: calc(18 * var(--u));
 }
 
 /* ---- Profile ---- */
