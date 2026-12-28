@@ -790,6 +790,6 @@
       "Without an invite the camera screen is as before, because the public page reads no photos",
       "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
