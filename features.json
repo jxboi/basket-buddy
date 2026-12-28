@@ -755,7 +755,7 @@
       "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
       "An item without a product is behind the arrow, as printed, with a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
-      "With no prices to compare, the screen says \"No other prices yet\" and how many this receipt adds, and never that the shop was the best pick",
+      "With no prices to compare, the screen says \"Receipt added!\" and how many new prices this receipt adds, and never that the shop was the best pick",
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
@@ -799,7 +799,7 @@
     "description": "A receipt from any shop is accepted",
     "checks": [
       "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
-      "With the fake reader on \"Clothes shop\", a photo leads to \"No other prices yet\" with the bill of $102.60, no line about new prices, and never \"I can't find a receipt\" or \"was your best pick\"",
+      "With the fake reader on \"Clothes shop\", a photo leads to \"Receipt added!\" with the bill of $102.60, \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"was your best pick\"",
       "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
@@ -824,17 +824,17 @@
   {
     "id": "open-happy-receipt",
     "screen": "savings",
-    "description": "The happy receipt opens and shows its items",
+    "description": "The white receipt shows its items at once",
     "checks": [
-      "With FairPrice, and Sheng Siong and Giant off the map, the best pick screen looks like `10-best-pick.png` with the dotted line and arrow of `32-receipt-closed.png` on the receipt",
-      "A tap anywhere on the receipt opens it like `29-receipt-open.png`: wider, no face and no arms, and all 8 items with what was paid, adding up to the bill. Another tap folds it. Scrolling the items never folds it",
-      "It opens on \"No other prices yet\" too, and in both cases also from the coin jar",
-      "A long receipt grows over the headline like `30-receipt-open-long.png`, and its items scroll by finger and by keyboard with half of one at the edge. \"Done\" never moves",
+      "With FairPrice, and Sheng Siong and Giant off the map, \"FairPrice was your best pick\" stands over a receipt like `29-receipt-open.png`: wide, without face and arms, with what was paid for each item, adding up to the bill",
+      "It is the same under \"Receipt added!\", and in both cases also from the coin jar",
+      "When all items fit, there is no arrow, and a tap on the receipt does nothing",
+      "When they do not fit, it looks like `32-long-receipt.png`, and a tap or the arrow opens it like `30-receipt-open-long.png`. Its items scroll by finger and by keyboard, and scrolling never folds it. \"Done\" never moves",
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
-      "It works with the keyboard and a screen reader, which hears whether it is open, and with reduced motion it changes at once",
-      "At 320×568 nothing overlaps, open and closed, with 1 item and with 20"
+      "It works with the keyboard and a screen reader, which hears whether there is more, and with reduced motion it changes at once",
+      "At 320×568 nothing overlaps, with 1 item and with 20"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "cut-off",
@@ -884,9 +884,9 @@
     "screen": "server",
     "description": "Short names become products as drawn in section 2 of docs/logic.md",
     "checks": [
-      "Rows B1 to B5 and C1 to C5 are each a test with their number, and pass",
-      "A new line from a shop that sells groceries waits with its guess. The same line again adds to its count. One from a clothes shop leaves nothing",
-      "The guess comes with the reading of the photo, and there is no second request",
+      "Rows C1 to C5 are each a test with their number, and pass. Rows B1 to B12 belong to the feature two-ais",
+      "A new line from a shop that sells groceries is in the name table afterwards. The same line again adds to its count. One from a clothes shop leaves nothing",
+      "The first name comes with the reading of the photo",
       "A price file from before works as it is, and the server never writes to it"
     ],
     "status": "passing"
@@ -923,7 +923,7 @@
     "screen": "names",
     "description": "The owner approves short names on a private page",
     "checks": [
-      "It looks like `33-check-names.png` and `34-fix-name.png`, and does what `33-check-names.html` does",
+      "It looks like `33-check-names.png` and `34-fix-name.png`, and does what `33-check-names.html` does. The automatic ones belong to the feature names-automatic",
       "\"Yes\", \"Save\", picking from the list, \"Skip\" and \"Undo\" work, stay after a reload, and count for the next receipt",
       "The port of the app never answers with this page or its data. The page listens only on this computer, refuses a request with the header of Tailscale Funnel, and refuses a change that another website sends",
       "With nothing to check it says \"All checked\". A name of 40 letters fits at 320×568, and it works with a screen reader"
@@ -942,5 +942,59 @@
       "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md"
     ],
     "status": "passing"
+  },
+  {
+    "id": "receipt-added",
+    "screen": "savings",
+    "description": "\"Receipt added!\" when there is nothing to compare",
+    "checks": [
+      "The words look like `29-receipt-open.png`",
+      "Under it stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", or \"Nothing to compare yet\" when it adds none",
+      "The same receipt again says \"Already added\" with \"Nothing to compare yet\", and earns nothing",
+      "From the coin jar the receipt has only its shop and day at the top",
+      "A receipt from abroad still says \"I only know Singapore prices\", and \"was your best pick\" stays as it is",
+      "It fits at 320×568, and a screen reader reads both lines"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "two-ais",
+    "screen": "server",
+    "description": "Two AIs approve short names, as drawn in section 2 of docs/logic.md",
+    "checks": [
+      "Rows B1 to B12 are each a test with their number, and pass",
+      "The second AI gets only the lines and the shop: no photo, price, day or first answer. Tests with a stand-in for OpenRouter show it, with the same privacy settings as for the photo",
+      "Both names have to come from different companies. When `MODEL` and `NAMES_MODEL` are from the same one, the server says so at the start and leaves new names out",
+      "1 L and 1000 ml are the same size, and 50 g and 10 × 21 g are not",
+      "The answer reaches the phone at most 5 seconds later than without the second AI, also when it hangs or fails",
+      "A receipt with only known names makes no second request",
+      "`bun run try <folder>` prints both names for each line, whether they agree, and the cost of both, and keeps nothing",
+      "A name table from before works as it is, and names that waited are asked once the next time they are seen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "names-automatic",
+    "screen": "names",
+    "description": "The owner can take back an automatic name",
+    "checks": [
+      "The page looks like `33-check-names.png` and `36-automatic-names.png`, and does what `33-check-names.html` does",
+      "\"Undo\" takes back the name and the prices that came in through it, puts it under \"to check\", and no AI approves it again",
+      "The newest are first, and 500 of them scroll well",
+      "With none it says \"Nothing yet\". It works at 320×568 and with a screen reader"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "logic-page-2",
+    "screen": "server",
+    "description": "docs/logic.md is true after the change",
+    "checks": [
+      "The verifier follows every arrow of sections 1, 2 and 4 with the running server and the fake reader, and writes \"Built\" under each where all is as drawn",
+      "A test fails when a numbered row has no test with its number",
+      "The short version at the top says the same as the drawings and rows below it, and no sentence needs knowledge of code",
+      "The steps in docs/mac-mini.md are right, and what could not be tried is in docs/for-owner.md"
+    ],
+    "status": "failing"
   }
 ]

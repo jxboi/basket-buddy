@@ -5,13 +5,13 @@ The owner does not read code. He checks the logic here, in drawings and examples
 ## The short version
 
 1. **Snap.** The shopper gets a result unless we can read nothing.
-2. **Name.** A short name counts only after the owner has approved it.
+2. **Name.** A short name counts only when two AIs from different companies give the same answer. The owner has to do nothing.
 3. **Trust.** A price is recommended only when the shop, the day and the total are right. One that we doubt is kept for history.
 4. **Tip.** The same product, cheaper at another shop, with how far it is.
 
 When in doubt, we say nothing. A missing tip costs little, and a wrong one costs trust.
 
-**What this means at the start:** the name table is empty, so the first receipts compare almost nothing. The owner sends his own receipts through the app and approves the names before he invites testers. Prices collected by hand count for 28 days too, and then need another look.
+**What this means at the start:** a tip needs the price of the same product at a second shop. The prices that the owner collects by hand give the first ones. They count for 28 days, and after that the receipts of the testers have to be enough.
 
 Purple is a question, green a good end, yellow a side exit. The examples are folded away.
 
@@ -27,9 +27,9 @@ Purple is a question, green a good end, yellow a side exit. The examples are fol
 
 ## 1. The whole way of a receipt
 
-Status: Built
+Status: Planned
 
-The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait. Names that are approved already are used for their result.
+The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait. Names that we know already are used for their result.
 
 ```mermaid
 flowchart TD
@@ -39,8 +39,8 @@ flowchart TD
     read -- Yes --> result[See the result]
   end
   subgraph B[Behind the scenes]
-    name{Name approved?}
-    name -- No --> wait[Waits for the owner]
+    name{Do we know<br>the product?}
+    name -- No --> wait[Shown as printed]
     name -- Yes --> trust{Can we trust<br>the price?}
     trust -- No --> drop[Kept for history]
     trust -- Yes --> save[Can be recommended]
@@ -66,52 +66,63 @@ flowchart TD
 | A5 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
 | A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
-| A8 | The same receipt again | The result again | No |
+| A8 | The same receipt again | The result again. With nothing to compare it says "Already added" | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
 
 </details>
 
 ## 2. What does the short name mean?
 
-Status: Built
+Status: Planned
 
 ```mermaid
 flowchart TD
   line["MJ HELLO P/DA.MLK50G<br>at FairPrice"] --> table{In the name table?<br>Same shop, same text}
   table -- Yes --> match[We know the product]
-  table -- No --> ai[The AI guesses<br>the full name]
-  ai --> wait[Waits for the owner<br>Shown as printed]
-  wait -- "He approves or fixes it" --> table
+  table -- No --> ai[Two AIs from different companies<br>each work out the full name]
+  ai --> same{Same brand, kind and size,<br>and is the size printed?}
+  same -- Yes --> match
+  same -- No --> out[Left out<br>Shown as printed]
   classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
   classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
-  class table ask
+  class table,same ask
   class match good
-  class wait side
+  class out side
 ```
 
 The name table, with invented examples:
 
 | Shop | As printed | Product | State |
 |---|---|---|---|
-| FairPrice | MJ HELLO P/DA.MLK50G | Meiji Hello Panda Milk 50g | Approved |
-| FairPrice | T OKINAWA BRW SGR340 | | Waiting |
+| FairPrice | MJ HELLO P/DA.MLK50G | Meiji Hello Panda Milk 50g | Automatic |
+| Sheng Siong | MEIJI H.PANDA MILK 50G | Meiji Hello Panda Milk 50g | Automatic |
+| FairPrice | UIC N/P DW S/F+RF&KT | | Left out |
 | FairPrice | PLASTIC BAG | | Skipped |
 
-**Who waits:** only names from shops that sell groceries, and never goods by weight, because those are not compared yet. The "other names" that the owner writes in his price file count as approved, at every shop.
+- **The second AI never sees what the first one said,** otherwise it would only agree.
+- **Two AIs can agree and be wrong.** Section 3 catches prices that look odd. The owner has a page where he can undo a name or fix one that was left out. Nothing waits for him, and what he says always wins.
+- **Only names from shops that sell groceries** are looked at, and never goods by weight. The "other names" that the owner writes in his price file count at every shop.
 
 **The same product** means the same brand, kind and size. Something similar never counts, because it would promise a saving that is not real.
 
 <details>
-<summary>Examples B1 to B5 and C1 to C5, tested</summary>
+<summary>Examples B1 to B12 and C1 to C5, tested</summary>
 
 | | The line | What happens |
 |---|---|---|
-| B1 | Approved before at this shop | The product is known, and the AI's guess does not matter |
-| B2 | Approved before, but at another shop | Waits, because shops shorten names in their own way |
-| B3 | New | Waits with the guess of the AI. The shopper sees it as printed |
-| B4 | Skipped before | Shown as printed, and never asked again |
-| B5 | The owner fixed the guess | The name he gave counts from then on |
+| B1 | Known at this shop | The product is known, and no AI is asked about its name again |
+| B2 | Known, but only at another shop | Asked again, because shops shorten names in their own way |
+| B3 | New, and both say Meiji Hello Panda Milk 50g | Known from now on, also for this receipt |
+| B4 | New, and one says Milk, the other Choco | Left out |
+| B5 | New, and the size is not printed | Left out |
+| B6 | New, and one of them does not know | Left out |
+| B7 | New, and both agree on a product that we know under another short name | The same product, not a second one |
+| B8 | New, and the second AI does not answer in time | Shown as printed, and asked again the next time |
+| B9 | The owner undid or fixed it | His word counts, and no AI changes it |
+| B10 | Skipped by the owner | Shown as printed, and never asked again |
+| B11 | Left out before, and seen again | Not asked again. The owner can fix it |
+| B12 | A known line, but read a little differently this time, such as "M) MELO P/DA.MLK50G" | Like a new one: both AIs are asked. If they agree, it is the same product, and if not, it is left out |
 
 The names in these are known already:
 
@@ -129,7 +140,7 @@ The names in these are known already:
 
 Status: Built
 
-This is asked once the name is approved. Until then the price waits with its name.
+This is asked once we know the product. Until then the price waits with its name.
 
 ```mermaid
 flowchart TD
@@ -167,17 +178,17 @@ flowchart TD
 | D8 | $1.16, and the newest price that we trust at any shop is $2.50 | Not this item, only for history |
 | D9 | "2 for $5.00" | Not this item, only for history, because one alone costs more |
 | D10 | Another currency, or a shop abroad | No, and not kept |
-| D11 | Everything is there, but the name still waits | Once it is approved |
+| D11 | Everything is there, but we do not know the product yet | Once we do |
 
 </details>
 
 ## 4. Do we give a tip?
 
-Status: Built
+Status: Planned
 
 ```mermaid
 flowchart TD
-  i[One item on a receipt] --> name{1. Name approved?}
+  i[One item on a receipt] --> name{1. Do we know<br>the product?}
   name -- No --> printed[Shown as printed]
   name -- Yes --> cheap{2. Cheaper at another shop,<br>in the last 28 days?}
   cheap -- No --> none[No tip]
@@ -221,12 +232,10 @@ Today is 28 Dec, and somebody paid $1.16 at a FairPrice with a postal code. Othe
 | E11 | Sheng Siong $1.05, 600 m away, and Giant $1.00, no postal code | $0.16 less at Giant |
 | E12 | Another FairPrice $1.05 | No tip |
 | E13 | Sheng Siong $1.05, and the map service does not answer | $0.11 less at Sheng Siong |
-| E14 | No other price for anything on the receipt | "No other prices yet" |
+| E14 | No other price for anything on the receipt | "Receipt added!" and "Nothing to compare yet" |
 
 </details>
 
 ## Later, when real receipts ask for it
 
-Left out on purpose, so that this stays easy to check: approving names automatically, deals such as "2 for $5", how far the closest FairPrice is, knowing a branch by its name, picking the shop when it is missing, and goods by weight.
-
-When names are approved automatically one day, the names that the owner approved and fixed by hand show how often the AI would have been right.
+Left out on purpose, so that this stays easy to check: deals such as "2 for $5", how far the closest FairPrice is, knowing a branch by its name, picking the shop when it is missing, and goods by weight.

@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: The white receipt shows its items at once, and has an arrow only when they do not fit. The owner wants to save shoppers a tap. The face goes for good on these screens, because the items need its space.
+- 2026-12-28: Two AIs from different companies approve the short names, and what they do not agree on is left out. The owner wants as little human work as possible. This takes the place of approving every name by hand. His page stays, only to correct.
+- 2026-12-28: "Receipt added!" in place of "No other prices yet". The owner found the old words unclear: they said what was missing, not what happened. Not "saved", which could sound as if the photo was kept.
+- 2026-12-28: Claude chose, and the owner has not reviewed: Claude Haiku 5.5 as the second AI, because it is cheap and from another company than Gemini. It is a setting.
 - 2026-12-28: Claude chose: the map service is asked about a shop without groceries only when something on its receipt can be compared. So a pharmacy receipt gets "Far" too, and a clinic leaves nothing.
 - 2026-12-28: Claude chose: goods by weight do not wait for the owner. Their line has the weight in it, so it is another one each time, and they are never compared.
 - 2026-12-28: Claude chose: the address of a shop is asked for but not kept, only its postal code. Nothing uses the rest, and what is not kept cannot leak.

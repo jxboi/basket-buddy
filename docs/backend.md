@@ -67,16 +67,21 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 **Short names** then go the way that is drawn in [logic.md](logic.md):
 
 - The name table is looked at first, by shop and by the text of the line without its spaces. The column "other names" in the price file counts as approved for every shop, also for a name that waits already.
-- The guess for a new name comes with the reading of the photo, in the same request. There is no second one.
-- A new product that the owner approves joins the list. The price file stays his own, and the server never writes to it.
-- An unsure match brings no question for testers. It waits for the owner. The question stays in the samples.
+- The first name for a new line comes with the reading of the photo, in the same request. The second comes from `NAMES_MODEL`, `anthropic/claude-haiku-5.5`, through the same key. It has to be from another company than `MODEL`, so that both do not make the same mistakes.
+- The second one gets only the new lines and the name of the shop as text, all in one request: never the photo, the prices or the day, and never what the first one said. It is told that single letters can be read wrong: the owner's receipt gave "MJ HELLO" once and "M) MELO" the next time.
+- Two names are the same when brand, kind and size are. The size is compared by rule, so 1 L is 1000 ml. When the words differ but may mean the same, `NAMES_MODEL` is asked once more whether they are one product, and only a clear yes counts. In the same way it says whether it is a product that we know already with that size.
+- The answer for the phone waits for this at most 5 seconds. What takes longer is used from the next receipt on.
+- If `NAMES_MODEL` is empty, or no provider takes it with the privacy settings, new names are left out and the log says why.
+- A new product that both agree on, or that the owner names, joins the list. The price file stays his own, and the server never writes to it.
+- An unsure match brings no question for testers. It is left out. The question stays in the samples.
 
-**The owner's page** shows the names that wait, see `33-check-names.png` and `34-fix-name.png`, and play with `33-check-names.html`.
+**The owner's page** is there to correct names, and nothing waits for it. "To check" has the names that were left out, see `33-check-names.png` and `34-fix-name.png`. "Automatic" has the ones that both agreed on, the newest first, see `36-automatic-names.png`. Play with `33-check-names.html`.
 
+- "Undo" on an automatic one takes back the prices that came in through it, and puts it under "to check".
 - The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step, with every price that came in through it, until the server starts again. After approving, the prices that waited with the name go the way of section 3 in [logic.md](logic.md).
 - It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself. When its port is taken, the log says so and the app still works.
 
-**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "No other prices yet". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
+**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "Receipt added!". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
 **The price of an item** is what one costs after its own discount: a discount of 0.50 on one that costs 3.00 makes it 2.50. When the price needs more than one, as in "2 for 5.00", the model says so, and it is kept only for history. Loose goods sold by weight are listed, but never compared or kept.
 
@@ -120,7 +125,7 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 - **Before the first photo** a sheet says "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." The button is "OK". It comes once.
 - **Loading:** the walk goes on until the answer is there. After 30 seconds it counts as failed.
 - **The list, the arrow, the hearts, the coins and the best pick** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
-- **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "No other prices yet", with "Your receipt adds 6 new ones" under it, and the button "Done". When it adds none, such as one from a clothes shop, the second line is not there.
+- **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "Receipt added!", with "Your receipt adds 6 new prices" under it, or "Nothing to compare yet" when it adds none, and the button "Done". When it adds none, such as one from a clothes shop, the second line is not there.
 - **No shop on the receipt:** it is never a reason to stop and never a question. The receipt is called "Shop?" and has the plain shop. It is not on the map. While no other shop is there, the map keeps the dashed place for the first one.
 - **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
 - **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the happy receipt says "At least", with what the items add up to. When all items are missing there is nothing to use, so the camera says "Oops, the end is cut off", as before.

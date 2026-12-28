@@ -30,7 +30,7 @@ For the owner. The builder keeps this page true and tries every command that doe
 
    It prints what it found, the seconds and the cost for each photo, and keeps nothing. If it says that no provider takes the model with these privacy settings, set `ZDR=off` in `.env`.
 
-   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and then approve the names on your page, step 14. One code can send 20 photos a day.
+   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and look at the names on your page, step 14. One code can send 20 photos a day.
 
    Look at the names, sizes and prices. If they are often wrong, try another `MODEL` in `.env` before going on.
 5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. It starts with 20 products and no prices. Leave a price empty when you did not check it, and write the day you checked as `2026-12-28` or `28/12/2026`. You can add, rename and remove products and shops. `prices.example.csv` is only for tests: its prices are invented, and the server ignores every line that says `example` in place of a day.
@@ -75,7 +75,7 @@ For the owner. The builder keeps this page true and tries every command that doe
 
     Only the postal codes of shops are sent there. An `.env` from before does not have these two lines yet, so add them.
 
-14. **Open your page for the short names.** Install the Tailscale app on your phone and sign in with the same account. Then, on the Mac Mini:
+14. **Open your page for the short names.** You can leave this out: the names look after themselves, and the page is only there to correct them. Install the Tailscale app on your phone and sign in with the same account. Then, on the Mac Mini:
 
     ```sh
     sudo tailscale serve --bg --https=8444 3001
