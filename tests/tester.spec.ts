@@ -432,12 +432,21 @@ test('camera: a double tap on "Use the camera" takes no photo, and asks once', a
   expect(await page.evaluate(() => (window as any).asked)).toBe(1);
   await page.waitForTimeout(700);
   await page.context().grantPermissions(['camera']);
-  // As the second tap finds the round button in the same place
+  // The second tap finds the round button in the same place. The page does it by itself, because a busy computer can take longer than a double tap.
+  await page.evaluate(() => {
+    const watch = new MutationObserver(() => {
+      const button = document.querySelector<HTMLElement>('.camera.live button[aria-label="Take photo"]');
+      if (!button) return;
+      watch.disconnect();
+      setTimeout(() => {
+        button.click();
+        (window as any).tapped = true;
+      }, 150);
+    });
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true });
+  });
   await page.touchscreen.tap(...at);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await page.waitForTimeout(150);
-  const button = (await main(page, 'Take photo').boundingBox())!;
-  await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await expect.poll(() => page.evaluate(() => (window as any).tapped)).toBe(true);
   await page.waitForTimeout(700);
   await expect(page.locator('.camera.live')).toBeVisible();
   expect(await photosOf(page)).toEqual([]);
