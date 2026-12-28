@@ -8,7 +8,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is this rule for long names right?** A name that does not fit is shortened in the middle, such as "Kang Kang... Rice 5kg". The size of a product and the day of a receipt always stay. Recommended: yes. The app works this way until you say otherwise.
 - **Check the logic without reading code:** [logic.md](logic.md) has the drawings and examples. If a row is not what you want, say its number, such as "D6 should be yes".
 - **Keep the pop-up for a cut-off receipt?** You picked it, and later asked for the least friction. Recommended: drop it, and open the result at once with a small line saying that the end is cut off. It stays until you say otherwise.
-- **There were no approved pictures for:** "Shop?" and "I only know Singapore prices". The app uses its own until you say otherwise.
+- **Are these pictures right?** There were no approved ones: [a receipt from abroad](pictures/abroad.png) and [when all cheaper shops are far](pictures/all-far.png). The app uses them until you say otherwise.
 - **Prices by hand.** About 50 things people buy often, at three or four shops, in `server/data/prices.csv`. Without them the app can read a receipt but has nothing to compare it with.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) photo. The app uses them until you say otherwise.
 - **Are these pictures right for someone with no receipts yet?** There were no approved ones: the [empty coin jar](pictures/empty-jar.png) and the [profile with no shops](pictures/new-profile.png), with a dashed outline where the first shop will stand. The app uses them until you say otherwise.
@@ -26,7 +26,8 @@ Things only the owner can settle. None of them stops the first slice.
 - Is 1 coin for each item and 3 for each new price the right balance?
 - Should a receipt that was already sent earn nothing? Recommended: yes, nothing. The app works this way until you say otherwise.
 - **How far is too far?** The app starts with 2 km from the shop on the receipt, in a straight line. Say another number and it changes.
-- **The map service.** Recommended: OneMap, the government's own. Before a public launch, check its terms: sources disagree on whether commercial use is free. If it needs an account, only you can make it.
+- **The map service needs an account.** OneMap, the government's own, stopped answering without one in December 2026. It is free, but only you can make it: step 13 in [mac-mini.md](mac-mini.md). Recommended: yes. Until then tips name the shop without how far it is, and no shop is marked as far. Before a public launch, check its terms: sources disagree on whether commercial use is free.
+- **What could not be tried of the page for the names:** Tailscale Serve on your Mac, the page on a real phone, and OneMap with a real account. All three were tried with a stand-in.
 - Does a different brand of the same item count as cheaper, or only an exact match? Recommended: only an exact match at first, because one wrong match loses trust.
 - Which household comes first: families, couples or people living alone?
 - What is the final name? Basket Buddy is a working name and has not been checked against other apps.

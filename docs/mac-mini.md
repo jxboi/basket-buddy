@@ -30,7 +30,7 @@ For the owner. The builder keeps this page true and tries every command that doe
 
    It prints what it found, the seconds and the cost for each photo, and keeps nothing. If it says that no provider takes the model with these privacy settings, set `ZDR=off` in `.env`.
 
-   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and then approve the names on your page, step 13. One code can send 20 photos a day.
+   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and then approve the names on your page, step 14. One code can send 20 photos a day.
 
    Look at the names, sizes and prices. If they are often wrong, try another `MODEL` in `.env` before going on.
 5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. It starts with 20 products and no prices. Leave a price empty when you did not check it, and write the day you checked as `2026-12-28` or `28/12/2026`. You can add, rename and remove products and shops. `prices.example.csv` is only for tests: its prices are invented, and the server ignores every line that says `example` in place of a day.
@@ -66,13 +66,24 @@ For the owner. The builder keeps this page true and tries every command that doe
 11. **Restart the Mac once** and open `/health` again without touching the Mac. If it does not answer, look at step 7.
 12. **Send each tester their link:** `https://jxboi.github.io/basket-buddy/?try=THEIR-CODE`
 
-13. **Open your page for the short names.** Install the Tailscale app on your phone and sign in with the same account. Then, on the Mac Mini:
+13. **Let tips say how far a shop is.** You can leave this out: tips then only name the shop. Make a free account at [OneMap](https://www.onemap.gov.sg/apidocs/), the map service of the government, with a password that you use nowhere else. Put both in `.env`, then run `bun run restart`:
+
+    ```sh
+    ONEMAP_EMAIL=
+    ONEMAP_PASSWORD=
+    ```
+
+    Only the postal codes of shops are sent there. An `.env` from before does not have these two lines yet, so add them.
+
+14. **Open your page for the short names.** Install the Tailscale app on your phone and sign in with the same account. Then, on the Mac Mini:
 
     ```sh
     sudo tailscale serve --bg --https=8444 3001
     ```
 
     It prints an address that ends in `:8444`. Open it on your phone and add it to the home screen. Only devices in your own Tailscale account can open it. Never use `funnel` for this one: that would show it to everybody. Check it once with Tailscale switched off on the phone: it must not open.
+
+    When it does not open at all, look at the end of `data/server.log`: it says where the page is, or that port 3001 is in use. Then put another one in `.env`, such as `NAMES_PORT=3101`, run `bun run restart`, and use that number in the command above.
 
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 

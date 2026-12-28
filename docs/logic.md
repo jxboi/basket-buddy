@@ -64,7 +64,7 @@ flowchart TD
 | A3 | No address or no day | The normal result | Yes |
 | A4 | No shop | The normal result, with "Shop?" as its name | Yes |
 | A5 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
-| A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices" | No |
+| A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
 | A8 | The same receipt again | The result again | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
@@ -97,6 +97,8 @@ The name table, with invented examples:
 | FairPrice | MJ HELLO P/DA.MLK50G | Meiji Hello Panda Milk 50g | Approved |
 | FairPrice | T OKINAWA BRW SGR340 | | Waiting |
 | FairPrice | PLASTIC BAG | | Skipped |
+
+**Who waits:** only names from shops that sell groceries, and never goods by weight, because those are not compared yet. The "other names" that the owner writes in his price file count as approved, at every shop.
 
 **The same product** means the same brand, kind and size. Something similar never counts, because it would promise a saving that is not real.
 
@@ -192,10 +194,11 @@ flowchart TD
   class printed,none,far side
 ```
 
-- **How far** is a straight line between the postal codes of the two shops, worked out by the server and never by the AI. The app never asks where the shopper is.
+- **How far** is a straight line between the postal codes of the two shops, in steps of 100 m. The server works it out, never the AI. The app never asks where the shopper is.
+- **The map service** that knows where a postal code is needs a free account. Until the owner has one, every tip is like E13: the shop, without how far it is.
 - **Which one,** when several are cheaper: the cheapest that is not far. A far one only when there is no other.
 - **Far ones** come last in the list, in a lighter colour, and are not counted in "All together".
-- **FairPrice** says that it charges the same everywhere, so its tips never say how far.
+- **FairPrice** says that it charges the same everywhere, so its tips never say how far, and the newest price from any FairPrice counts.
 - For every shop with its place, the newest price counts. Another branch of the same chain is not compared.
 
 <details>

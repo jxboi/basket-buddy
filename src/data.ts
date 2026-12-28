@@ -20,6 +20,9 @@ export const SHOPS: readonly (Shop & { id: KnownShopId })[] = [
   { id: 'ustars', name: 'U Stars', colour: '#5FC4C0' },
 ];
 
+/** In place of the shop, when a real receipt does not say it. It is no place to visit, so it is never on the map. */
+export const NO_SHOP = 'Shop?';
+
 /** A shop the app has no drawing for is plain, with its own name. */
 export const shop = (id: ShopId): Shop => SHOPS.find(s => s.id === id) ?? { id, name: id, colour: '#DCC3A1' };
 
@@ -113,6 +116,10 @@ export interface ReceiptItem extends Bought {
   prices: Prices;
   /** Prices too old to count. They are shown with their day. */
   old: OldPrices;
+  /** How far the shops in `prices` are from the one on the receipt, in metres, where that is known. */
+  away?: Partial<Record<ShopId, number>>;
+  /** Prices at shops that are far. One counts only when no other shop is cheaper. */
+  far?: Partial<Record<ShopId, { price: number; away: number }>>;
 }
 
 /** An item the app could not read for certain, and what it would ask: "Is this the 2 litre milk?" */
@@ -127,8 +134,8 @@ export interface Receipt {
   items: readonly ReceiptItem[];
   /** One at most, so a shopper never has to fill in a form. */
   unclear?: Unclear;
-  /** Only on a real one: the total that is printed on it, and how many prices nobody had seen lately. When its end is `cut` off, the total is what its items add up to. */
-  real?: { total: number; newPrices: number; cut?: true };
+  /** Only on a real one: the total that is printed on it, and how many prices nobody had seen lately. When its end is `cut` off, the total is what its items add up to. `foreign` is the currency of one that is not from Singapore. */
+  real?: { total: number; newPrices: number; cut?: true; foreign?: string };
 }
 
 /** A receipt from one shop. The products in `fresh` have prices the app had not seen before. */

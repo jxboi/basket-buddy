@@ -19,7 +19,7 @@ export default defineConfig({
       // The server with its fake reader, and no prices from an earlier run
       command: 'cd server && bun install --frozen-lockfile && DATA=$(mktemp -d) bun start',
       url: 'http://localhost:4174/health',
-      env: { READER: 'fake', CODES: 'test', PORT: '4174', PER_CODE: '100000', PER_DAY: '100000' },
+      env: { READER: 'fake', CODES: 'test', PORT: '4174', NAMES_PORT: '4175', PER_CODE: '100000', PER_DAY: '100000' },
       reuseExistingServer: true,
     },
   ],

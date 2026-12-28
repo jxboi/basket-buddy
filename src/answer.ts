@@ -1,4 +1,4 @@
-import { SHOPS, type GroceryId, type Receipt, type ReceiptItem, type ShopId } from './data';
+import { NO_SHOP, SHOPS, type GroceryId, type Receipt, type ReceiptItem, type ShopId } from './data';
 
 /** A price that somebody saw, in cents. */
 export interface Known {
@@ -7,16 +7,21 @@ export interface Known {
   day: string;
   /** Too old to count. */
   old?: true;
+  /** How far the shop is from the one on the receipt, in metres. Only where both places are known. */
+  away?: number;
 }
 
 /** What the server says about a photo of a receipt. */
 export interface Answer {
-  shop: string;
+  /** Null when it is not on the receipt. */
+  shop: string | null;
   day: string | null;
   /** For one that is cut off, what its items add up to. */
   total: number;
   /** The end of the receipt is not on the photo. */
   cut?: true;
+  /** The currency of a receipt that is not from Singapore, as printed. It can be empty. */
+  foreign?: string;
   items: {
     /** As printed. */
     line: string;
@@ -27,22 +32,24 @@ export interface Answer {
     price: number;
     /** For the whole line. */
     paid: number;
-    /** The product is certain. */
+    /** The product is certain. Earlier servers also sent doubtful ones. */
     sure: boolean;
   }[];
   /** By product and shop. */
   prices: Record<string, Record<string, Known>>;
+  /** The same for shops that are far. */
+  far?: Record<string, Record<string, Known>>;
   newPrices: number;
 }
 
-const shopId = (name: string): ShopId => SHOPS.find(shop => shop.name === name)?.id ?? name;
+const shopId = (name: string | null): ShopId => SHOPS.find(shop => shop.name === name)?.id ?? name ?? NO_SHOP;
 
 /**
  * The same receipt gives the same key, also from another photo. Words can be read a little
  * differently each time, so the items count by what they cost.
  */
 export const keyOf = ({ shop, day, total, cut, items }: Answer) =>
-  `real ${[shop, day ?? '', cut ? CUT : total, ...items.map(i => i.paid).sort((a, b) => a - b)].join(' ')}`;
+  `real ${[shop ?? NO_SHOP, day ?? '', cut ? CUT : total, ...items.map(i => i.paid).sort((a, b) => a - b)].join(' ')}`;
 
 /** Stands in a key where the total of a whole receipt is. */
 const CUT = 'cut';
@@ -74,32 +81,23 @@ export function partOf(now: string, before: string, shop: string): 'more' | 'sam
 }
 
 /** Turns an answer into a receipt like the samples, so that all the rest works the same. */
-export function receiptFrom({ shop, total, cut, items, prices, newPrices }: Answer): Receipt {
-  const from = shopId(shop);
-  const itemOf = ({ line, product, picture, quantity, paid }: Answer['items'][number], i: number, as: string | null): ReceiptItem => {
+export function receiptFrom({ shop, total, cut, foreign, items, prices, far, newPrices }: Answer): Receipt {
+  const list = items.map(({ line, product, picture, quantity, paid, sure }, i): ReceiptItem => {
+    const many = quantity > 1 && { quantity };
+    if (!product || !sure) return { id: `line ${i + 1}`, name: line, ...many, printed: line, paid, newPrice: false, prices: {}, old: {} };
     const now: ReceiptItem['prices'] = {};
     const old: ReceiptItem['old'] = {};
-    for (const [name, known] of Object.entries((as && prices[as]) || {})) {
+    const away: NonNullable<ReceiptItem['away']> = {};
+    for (const [name, known] of Object.entries(prices[product] ?? {})) {
       if (known.old) old[shopId(name)] = { price: known.price * quantity, seen: known.day };
       else now[shopId(name)] = known.price * quantity;
+      if (known.away !== undefined) away[shopId(name)] = known.away;
     }
-    const name = as ?? line;
-    return { id: product && as ? name : `line ${i + 1}`, name, ...(as && picture && { picture }), ...(quantity > 1 && { quantity }), printed: line, paid, newPrice: false, prices: now, old };
-  };
-  const cheaper = (item: ReceiptItem) => Object.entries(item.prices).some(([id, price]) => id !== from && price! < item.paid);
-  // One question at most. It is always about the same item, whatever shops are off the map.
-  const asked = items.findIndex((item, i) => !item.sure && item.product && cheaper(itemOf(item, i, item.product)));
-  const list = items.map((item, i): ReceiptItem => {
-    if (item.sure) return itemOf(item, i, item.product);
-    // Its own id, because the same product can be on another line for certain
-    return i === asked ? { ...itemOf(item, i, item.product), id: `? ${item.product}` } : itemOf(item, i, null);
+    const distant = Object.entries(far?.[product] ?? {}).map(([name, { price, away = 0 }]) => [shopId(name), { price: price * quantity, away }]);
+    return {
+      id: product, name: product, ...(picture && { picture }), ...many, printed: line, paid, newPrice: false, prices: now, old,
+      ...(Object.keys(away).length && { away }), ...(distant.length && { far: Object.fromEntries(distant) }),
+    };
   });
-  const unclear = list[asked];
-  return {
-    shop: from,
-    items: list,
-    // A size stays with the word before it when the line breaks
-    ...(unclear && { unclear: { id: unclear.id, printed: unclear.printed, ask: unclear.name!.replace(/ (?=\S+$)/, '\u00a0') } }),
-    real: { total, newPrices, ...(cut && { cut }) },
-  };
+  return { shop: shopId(shop), items: list, real: { total, newPrices, ...(cut && { cut }), ...(foreign !== undefined && { foreign }) } };
 }

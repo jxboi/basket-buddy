@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { titleFor } from '../data';
 import { oneLine, useLetters, widthOf } from '../names';
-import { amount, dollars, type Other, type Result } from '../savings';
+import { amount, money, type Other, type Result } from '../savings';
 
 // In design pixels, as in the mock-ups
 const TALL = 478;
@@ -73,7 +73,7 @@ function Item({ item }: { item: Other }) {
 /** Stands proudly where nothing was cheaper. A tap opens it and shows what was bought, and another one folds it. */
 export function HappyReceipt({ result }: { result: Result }) {
   useLetters();
-  const { paid, items, rest, cut } = result;
+  const { paid, items, rest, cut, foreign } = result;
   const bought: Other[] = [...items, ...rest];
   const [open, setOpen] = useState(false);
   const [figure, { paper, row, long, covers }] = useSizes(bought.length, open);
@@ -82,7 +82,7 @@ export function HappyReceipt({ result }: { result: Result }) {
     if (!open) list.current!.scrollTop = 0;
     setOpen(!open);
   };
-  const sum = dollars(paid);
+  const sum = money(paid, foreign);
   const size = Math.min(38, (38 * 134) / widthOf(38, 700)(sum));
   return (
     <div ref={figure} className={`happy${open ? ' open' : ''}${open && covers ? ' covers' : ''}`}>

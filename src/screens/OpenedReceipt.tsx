@@ -1,9 +1,8 @@
 import { shop } from '../data';
-import { savingOf } from '../savings';
 import { shortDate, type Earned } from '../store';
 import { HappyReceipt } from './HappyReceipt';
 import { ResultList } from './ResultList';
-import { BestPick, NoPrices } from './Items';
+import { Praise } from './Items';
 import { BackArrow, Screen } from './Screen';
 import { ShopDay } from './ShopName';
 
@@ -13,12 +12,12 @@ export function OpenedReceipt({ receipt }: { receipt: Earned }) {
   const from = shop(receipt.shop).name;
   const title = <ShopDay id={receipt.shop} day={shortDate(receipt.date)} room={236} letters={22} weight={600} />;
   const label = `${from} receipt, ${shortDate(receipt.date)}`;
-  if (!savingOf(result)) {
+  if (!result.items.length) {
     return (
       <Screen name="opened best-pick floor" label={label}>
         <BackArrow home="jar" />
         <p className="title">{title}</p>
-        {result.unknown ? <NoPrices /> : <BestPick id={receipt.shop} />}
+        <Praise result={result} id={receipt.shop} />
         <HappyReceipt result={result} />
       </Screen>
     );

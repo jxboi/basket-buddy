@@ -12,6 +12,12 @@ export interface Settings {
   /** The address of the app, as a browser sends it. */
   app: string;
   port: number;
+  /** Where the owner's page for the short names is. */
+  namesPort: number;
+  /** A shop further away than this is far. */
+  nearKm: number;
+  /** The account at the map service. Without one, tips do not say how far a shop is. */
+  map: { email: string; password: string } | null;
   /** The folder with the prices. */
   data: string;
 }
@@ -45,6 +51,13 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
   if (!fake && !key) throw new Error('OPENROUTER_API_KEY is missing in .env. To try without a key: READER=fake bun start');
   const port = whole('PORT', env.PORT, 3000);
   if (port > 65_535) throw new Error('PORT in .env is above 65535');
+  const namesPort = whole('NAMES_PORT', env.NAMES_PORT, 3001);
+  if (namesPort > 65_535) throw new Error('NAMES_PORT in .env is above 65535');
+  if (namesPort === port) throw new Error('PORT and NAMES_PORT in .env are the same. The page for the names needs a port of its own');
+  const nearKm = Number(text('NEAR_KM', '2'));
+  if (!(nearKm > 0)) throw new Error('NEAR_KM in .env is not a number above 0');
+  const [email, password] = [text('ONEMAP_EMAIL', ''), text('ONEMAP_PASSWORD', '')];
+  if (!email !== !password) throw new Error('ONEMAP_EMAIL and ONEMAP_PASSWORD in .env belong together. Fill in both or none');
   // The fake reader keeps invented prices, so they always have a folder of their own
   const data = text('DATA', join(HOME, 'data'));
   return {
@@ -58,6 +71,9 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     perDay: whole('PER_DAY', env.PER_DAY, 100),
     app: site(text('APP', 'https://jxboi.github.io')),
     port,
+    namesPort,
+    nearKm,
+    map: email && !fake ? { email, password } : null,
     data: fake ? join(data, 'fake') : data,
   };
 }

@@ -118,7 +118,7 @@ test('camera: told once, on only while it shows, and a small photo', async ({ pa
   const live = () => page.evaluate(() => (window as any).streams.map((s: MediaStream) => s.getTracks()[0]!.readyState));
   await page.waitForTimeout(300);
   await main(page, 'Snap my receipt').tap();
-  await expect(page.getByRole('dialog')).toHaveText("Your photo is read by AI, and we don't keep it. We only keep the prices.OK");
+  await expect(page.getByRole('dialog')).toHaveText("Your photo is read by AI, and we don't keep it. We only keep the prices and the shop.OK");
   expect(await live()).toEqual([]);
   await page.waitForTimeout(400);
   await main(page, 'OK').tap();
@@ -697,20 +697,91 @@ test('answer: ordinary shop names fit on their receipts in the jar, above the co
   for (const slip of await slips.all()) expect(await slip.locator('.from > span > span').count()).toBeLessThanOrEqual(2);
 });
 
-test('answer: one question, and "No" leaves the item out', async ({ page }) => {
+test('answer: no question, and a doubtful item is shown as printed', async ({ page }) => {
   await send(page, 'donki');
-  await heading(page, 'Is this the Meiji Fresh Milk 2L?');
-  await page.waitForTimeout(300);
-  await main(page, 'No').tap();
   await expect(page.locator('.item')).toHaveCount(3);
   await page.waitForTimeout(300);
   await page.locator('.total').tap();
   await expect(page.locator('.other').filter({ hasText: 'Meiji Milk' })).toHaveCount(1);
   await expect(page.locator('.other').filter({ hasText: 'Lipton' })).toContainText('5.60 at Giant on');
-  await page.goBack();
+});
+
+test('answer: how far a shop is, and a far one is last and not counted', async ({ page }) => {
+  await send(page, 'mixed');
+  const rows = page.locator('.item');
+  const told = [/SongHe.*−\$0\.80 at Sheng Siong 600 m away$/, /Koka.*−\$0\.50 at Sheng Siong 1\.4 km away$/, /Owl.*−\$0\.30 at Sheng Siong Far, 18 km$/];
+  await expect(rows).toHaveText(told);
+  await expect(rows.last()).toHaveAccessibleName('Like Owl Kopi-O 30s, $0.30 less at Sheng Siong, Far, 18 km');
+  await expect(page.locator('.total')).toContainText(/−\$1\.30\s*35\.95\s*34\.65/);
+  await expect(page.getByText('nearby')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(500);
+  await page.locator('.slip[data-receipt]').tap();
+  await expect(page.locator('.opened .item')).toHaveText(told);
+  await expect(page.locator('.opened .total')).toContainText('−$1.30');
+});
+
+test('answer: when all are far, only what was paid is under them', async ({ page }) => {
+  await send(page, 'all-far');
+  await expect(page.locator('.item')).toHaveCount(1);
+  await expect(page.locator('.total .money')).toHaveText('$7.90');
+});
+
+test('answer: a long shop name with a distance fits', async ({ page }) => {
+  const names = ['Kang Kang Premium Fragrant Thai Jasmine Rice 5kg', 'Dettol Antibacterial Handwash Original 250ml', 'Milk 2L'];
+  const at = 'Prime Supermarket (1996) Pte Ltd';
+  const known = (away: number) => ({ [at]: { price: 100, day: '2026-12-20', away } });
+  await say(page, {
+    shop: 'Giant', day: '2026-12-27', total: 90_000, newPrices: 0,
+    items: names.map(line => ({ line, product: line, picture: null, quantity: 3, price: 10_000, paid: 30_000, sure: true })),
+    prices: { [names[0]!]: known(1400), [names[2]!]: known(600) }, far: { [names[1]!]: known(18_000) },
+  } satisfies Answer);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await snap(page);
+  await expect(page.locator('.item')).toHaveCount(3);
+  await page.waitForTimeout(1000);
+  const wrong = await page.locator('.item').evaluateAll(rows => rows.flatMap(row => {
+    const box = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    };
+    const mine = row.getBoundingClientRect();
+    const right = [...[...row.querySelectorAll('.money b')].map(box), ...[...row.querySelectorAll('.where, .way')].map(el => el.getBoundingClientRect())];
+    const over = [...row.querySelectorAll('.what > span')].map(box).filter(a => right.some(b => a.right + 4 > b.left && a.bottom > b.top + 3 && a.top < b.bottom - 3));
+    return [...over.map(() => `touches: ${row.textContent}`), ...right.filter(b => b.top < mine.top || b.bottom > mine.bottom || b.right > mine.right + 1).map(() => `sticks out: ${row.textContent}`)];
+  }));
+  expect(wrong).toEqual([]);
+});
+
+test('answer: from abroad there is no comparison and no coin, and nothing is kept', async ({ page }) => {
+  await send(page, 'ringgit');
+  await heading(page, 'I only knowSingapore prices');
+  await expect(page.locator('.best-pick')).toContainText('RM 35.95');
+  await expect(page.getByText(/best pick|new one/)).toHaveCount(0);
   await page.waitForTimeout(300);
-  await main(page, 'Yes').tap();
-  await expect(page.locator('.item')).toHaveCount(4);
+  await page.locator('.bill').tap();
+  await expect(page.getByRole('listitem')).toHaveCount(6);
+  await page.reload();
+  await heading(page, 'I only knowSingapore prices');
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('0');
+  await page.goto('/?test#/jar');
+  await expect(page.locator('.slip[data-receipt]')).toHaveCount(0);
+});
+
+test('answer: without a shop it is called "Shop?" and is not on the map', async ({ page }) => {
+  await send(page, 'no-shop');
+  await expect(page.locator('.item')).toHaveCount(3);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('6');
+  await page.goto('/?test#/profile');
+  await expect(page.locator('.map .shop')).toHaveCount(0);
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(500);
+  await page.locator('.slip[data-receipt]').tap();
+  await expect(page.locator('.opened .title')).toHaveText(/^Shop\?, /);
 });
 
 const unknown: Answer = {

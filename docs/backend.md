@@ -37,7 +37,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
-| A branch: shop, address and postal code of the shop, its point on the map | The SQLite file | Until the owner deletes it |
+| A branch: shop, postal code, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
 | A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped |
 | A price for history: the same, with the reason why we doubt it and the day we got it | The SQLite file, apart from the others | Until the owner deletes it |
@@ -45,7 +45,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | How many photos a code sent today | The SQLite file | One day |
 
 - A kept price says nothing about who paid it: no code, no time of day, no receipt number. Nothing kept shows that two items were on the same receipt.
-- The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
+- The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
 - Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
 - When real accounts come, the tester's own history moves to the server. Not now.
@@ -55,8 +55,9 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 `GET /health` says that it runs. `POST /receipts` takes one photo and answers with:
 
 - the shop, the day and the total
-- each item: the line as printed, the product or nothing, the quantity, the price for one, and whether the match is sure
-- for each product, the newest known price at every shop, with its day
+- each item: the line as printed, the approved product or nothing, the quantity and the price for one
+- for each product, the best known price at every other shop, with its day and how far the shop is, and apart from them the ones that are far
+- the currency, when the receipt is not from Singapore
 - how many prices are new
 - whether the receipt is cut off
 - or one of: `blurred`, `cut-off`, `not-a-receipt`
@@ -72,8 +73,8 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **The owner's page** shows the names that wait, see `33-check-names.png` and `34-fix-name.png`, and play with `33-check-names.html`.
 
-- The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step. After approving, the prices that waited with the name go the way of section 3 in [logic.md](logic.md).
-- It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself.
+- The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step, with every price that came in through it, until the server starts again. After approving, the prices that waited with the name go the way of section 3 in [logic.md](logic.md).
+- It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself. When its port is taken, the log says so and the app still works.
 
 **Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "No other prices yet". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
@@ -85,10 +86,9 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **How far a shop is** is drawn in [logic.md](logic.md), section 4.
 
-- A map service turns the postal code of a branch into a point, once for each branch, and the point is kept with it. The recommended one is OneMap of the Singapore Land Authority. Only the postal code of a shop is sent there, nothing about a receipt or a tester.
+- A map service turns the postal code of a branch into a point, once for each branch, and the point is kept with it. It is OneMap of the Singapore Land Authority. Since December 2026 it needs a free account, which only the owner can make: `ONEMAP_EMAIL` and `ONEMAP_PASSWORD`. Without them nothing is asked, and tips do not say how far. The fake reader has a stand-in. Only the postal code of a shop is sent there, nothing about a receipt or a tester.
 - It is asked after the answer has gone to the phone, or before when it takes less than a second, so nobody waits for it. A branch without a point is tried again the next day.
-- The limit is a setting, `NEAR_KM=2`. FairPrice charges the same everywhere, so its tips never say how far.
-- If the service needs a key or an account, the build uses a stand-in, and the owner decides.
+- The limit is a setting, `NEAR_KM=2`. FairPrice charges the same everywhere, so its prices are kept without a branch.
 - Up to 1 km the app says "600 m away", in steps of 100 m. From there it says "1.4 km away". Beyond the limit it is a small tag, "Far, 18 km". `35-how-far.png` shows both. It never says "nearby".
 
 **Guards,** because the address is public and each photo costs a little:
