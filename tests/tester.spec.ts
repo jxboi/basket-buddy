@@ -307,6 +307,51 @@ test('album: a cut-off photo comes back, and another one can be picked', async (
   await expect(page.locator('.items')).toBeVisible();
 });
 
+test('album: a bad photo without a camera leads straight to the album', async ({ page, context }) => {
+  await context.clearPermissions();
+  const photo = asFile(await lying(page, 1200, 900));
+  await pretend(page, 'blurred');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  await expect(page.locator('.promise')).toHaveCount(0);
+  await (await openAlbum(page)).setFiles(photo);
+  await heading(page, 'Oops, this bit is blurry');
+  await expect(page.locator('.take button')).toHaveCount(1);
+  await pretend(page, 'fairprice');
+  await page.waitForTimeout(300);
+  await (await openAlbum(page)).setFiles(photo);
+  await expect(page.locator('.items')).toBeVisible();
+});
+
+test('album: closing the camera drops the photo, also when it opens again at once', async ({ page }) => {
+  // A phone that needs a while to open the photo
+  await page.evaluate(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function () {
+      await new Promise(done => setTimeout(done, 2000));
+      await decode.call(this);
+      (window as any).opened = true;
+    };
+  });
+  await (await album(page)).setFiles(asFile(await lying(page, 1200, 900)));
+  await main(page, 'Close camera').tap();
+  await expect(page.locator('.opening')).toBeVisible();
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).opened)).toBeUndefined();
+  await page.waitForFunction(() => (window as any).opened);
+  await page.waitForTimeout(500);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  expect(await photosOf(page)).toEqual([]);
+  // The camera still works
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.items')).toBeVisible();
+});
+
 test('album: a file that is no photo says so, and leads back', async ({ page }) => {
   await (await album(page)).setFiles(asFile(Buffer.from('not a photo')));
   await heading(page, "I can't open this photo");
