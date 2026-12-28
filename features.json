@@ -902,7 +902,7 @@
       "Prices that were kept before stay, without a place",
       "Nothing on the disk shows that two items were on one receipt"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-tips",
@@ -928,7 +928,7 @@
       "The port of the app never answers with this page or its data. The page listens only on this computer, refuses a request with the header of Tailscale Funnel, and refuses a change that another website sends",
       "With nothing to check it says \"All checked\". A name of 40 letters fits at 320×568, and it works with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-page",

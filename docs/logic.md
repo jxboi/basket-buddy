@@ -127,7 +127,7 @@ The names in these are known already:
 
 ## 3. Can we trust the price?
 
-Status: Planned
+Status: Built
 
 This is asked once the name is approved. Until then the price waits with its name.
 
