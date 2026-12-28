@@ -132,6 +132,12 @@ for (const count of [7, 20]) test(`shop-receipts: ${count} scroll under the titl
   expect(last.y + last.height).toBeLessThanOrEqual(end.y + end.height);
   await page.keyboard.press('Enter');
   await heading(page, `FairPrice, ${29 - count} Dec`);
+  // Also after a reload, which forgets how far they were scrolled
+  await page.reload();
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await expect(papers(page).last()).toBeFocused();
+  await expect(papers(page).last()).toBeInViewport({ ratio: 0.45 });
 });
 
 test('shop-receipts: a drag and a tap beside a minus open nothing, and quick taps open one page', async ({ page }) => {

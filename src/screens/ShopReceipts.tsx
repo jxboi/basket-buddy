@@ -47,7 +47,13 @@ export function ShopReceipts({ id, opened }: { id: ShopId; opened?: string }) {
   // Back from a receipt, the keyboard goes on from where it was, and the lines stay where they were
   const wasOpen = useRef(opened);
   useEffect(() => {
-    if (wasOpen.current && !opened) lines.current!.querySelector<HTMLElement>(`[data-receipt="${CSS.escape(wasOpen.current)}"]`)?.focus({ preventScroll: true });
+    const paper = wasOpen.current && !opened && lines.current!.querySelector<HTMLElement>(`[data-receipt="${CSS.escape(wasOpen.current)}"]`);
+    if (paper) {
+      paper.focus({ preventScroll: true });
+      // After a reload they are at the top again
+      const [view, box] = [lines.current!, paper].map(el => el.getBoundingClientRect()) as [DOMRect, DOMRect];
+      if (box.top >= view.bottom || box.bottom <= view.top) paper.scrollIntoView({ block: 'center' });
+    }
     wasOpen.current = opened;
   }, [opened]);
 
