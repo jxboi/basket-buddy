@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: from the coin jar, a receipt without a headline stands in the middle of the page. Where it stands under a headline it would leave a hole above it.
+- 2026-12-28: Claude chose: while the receipt is folded, a screen reader hears only the items that show, and then "Show all items". Otherwise it would read what nobody can see.
+- 2026-12-28: "Nothing to compare yet" also stands under "Receipt added!" for a clothes shop. backend.md said in one place that there is no second line then, against its own first half, the design rules and the checks.
 - 2026-12-28: The white receipt shows its items at once, and has an arrow only when they do not fit. The owner wants to save shoppers a tap. The face goes for good on these screens, because the items need its space.
 - 2026-12-28: Two AIs from different companies approve the short names, and what they do not agree on is left out. The owner wants as little human work as possible. This takes the place of approving every name by hand. His page stays, only to correct.
 - 2026-12-28: "Receipt added!" in place of "No other prices yet". The owner found the old words unclear: they said what was missing, not what happened. Not "saved", which could sound as if the photo was kept.

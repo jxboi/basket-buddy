@@ -2,7 +2,7 @@ import { shop } from '../data';
 import { shortDate, type Earned } from '../store';
 import { HappyReceipt } from './HappyReceipt';
 import { ResultList } from './ResultList';
-import { Praise } from './Items';
+import { BestPick } from './Items';
 import { BackArrow, Screen } from './Screen';
 import { ShopDay } from './ShopName';
 
@@ -16,8 +16,8 @@ export function OpenedReceipt({ receipt }: { receipt: Earned }) {
     return (
       <Screen name="opened best-pick floor" label={label}>
         <BackArrow home="jar" />
-        <p className="title">{title}</p>
-        <Praise result={result} id={receipt.shop} />
+        {/* "Receipt added!" was another day */}
+        {result.unknown ? <h1 className="title">{title}</h1> : <><p className="title">{title}</p><BestPick id={receipt.shop} /></>}
         <HappyReceipt result={result} />
       </Screen>
     );

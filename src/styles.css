@@ -780,7 +780,7 @@ video.behind-frame {
 
 /* ---- Best pick ---- */
 
-.best-pick h1 {
+.best-pick .praise {
   flex: none;
   margin-top: calc(56 * var(--u) + var(--spare) * 0.195);
   height: calc(89 * var(--u));
@@ -810,7 +810,8 @@ video.behind-frame {
   transition: 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
   transition-property: height, opacity, transform, scale;
 }
-.best-pick:has(.covers) > :is(.praise, .adds) {
+/* An open receipt always reaches the words above it */
+.best-pick:has(.open) > :is(.praise, .adds) {
   opacity: 0;
 }
 .legs {
@@ -909,18 +910,23 @@ video.behind-frame {
   height: calc(10 * var(--s) + 3px);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 30 13' preserveAspectRatio='none'%3E%3Cpath d='M0 -1H30V1L15 11L0 1Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 9.0909% 100%;
 }
-/* Takes no room, so that the receipt stands where it always does */
+/* Together as tall as the two lines of the best pick, so that the receipt stands where it always does */
+.best-pick .added {
+  margin-top: calc(74 * var(--u) + var(--spare) * 0.195);
+  height: calc(45 * var(--u));
+  white-space: nowrap;
+}
 .adds {
   flex: none;
   height: calc(28 * var(--u));
   margin-top: calc(6 * var(--u));
-  margin-bottom: calc(-34 * var(--u));
+  margin-bottom: calc(-8 * var(--u));
   text-align: center;
   font-size: calc(21 * var(--u));
   line-height: 1.3;
   font-weight: 500;
 }
-.best-pick h1.long-name {
+.best-pick .long-name {
   margin-inline: calc(22 * var(--u));
   font-size: calc(28 * var(--u));
   overflow-wrap: anywhere;
@@ -1275,6 +1281,13 @@ b.what > span {
 /* An open one stays under the shop and day */
 .opened.best-pick {
   --growth: calc(123 * var(--u) + var(--spare) * 0.048);
+}
+/* Without a headline it stands in the middle of the page, and opens just as far up */
+.opened:not(:has(.praise)) {
+  --growth: calc(64 * var(--u) + var(--spare) * 0.376);
+}
+.opened:not(:has(.praise)) > .happy {
+  margin-top: calc(136 * var(--u) + var(--spare) * 0.571);
 }
 
 /* ---- Profile ---- */

@@ -16,19 +16,7 @@ const FOLD = 48;
 const LEAST = 44;
 const WIDE = 290;
 const GAP = 12;
-/** The least air between the words above and the open receipt, for each pixel of their letters. */
-const AIR = 0.2;
 const TURN = 420;
-
-/** Whether paper that reaches up to `top` comes too near the words above it. */
-function reaches(top: number, page: Element) {
-  const text = document.createRange();
-  return [...page.querySelectorAll('.praise, .adds')].some(words => {
-    text.selectNodeContents(words);
-    const { bottom, height } = text.getBoundingClientRect();
-    return height > 0 && top < bottom + AIR * parseFloat(getComputedStyle(words).fontSize);
-  });
-}
 
 interface Sizes {
   /** All items fit, so there is nothing to open. */
@@ -41,8 +29,6 @@ interface Sizes {
   showing: number;
   /** Open, there are still too many, so they scroll. */
   long: boolean;
-  /** The open receipt reaches the words above it. */
-  covers: boolean;
 }
 
 /** With too many items half of one stands at the edge, so that it says there is more. */
@@ -64,19 +50,18 @@ function useSizes(count: number) {
       const s = el.clientHeight / TALL;
       const least = LEAST * u;
       const free = (PAPER - HEAD - FREE) * s;
-      if (count * least <= free + 0.5) return setSizes({ fits: true, paper: PAPER * s, rows: [free / count, free / count], showing: count, long: false, covers: false });
+      if (count * least <= free + 0.5) return setSizes({ fits: true, paper: PAPER * s, rows: [free / count, free / count], showing: count, long: false });
       const folded = cutInHalf((PAPER - HEAD - FOLD) * s, least);
       const most = (PAPER - HEAD - FOLD) * s + growth;
       const long = count * least > most + 0.5;
       const open = long ? cutInHalf(most, least).row : least;
       const paper = (HEAD + FOLD) * s + (long ? most : count * least);
-      const top = el.getBoundingClientRect().top + PAPER * s - paper;
-      setSizes({ fits: false, paper, rows: [folded.row, open], showing: folded.whole + 1, long, covers: reaches(top, el.parentElement!) });
+      setSizes({ fits: false, paper, rows: [folded.row, open], showing: folded.whole + 1, long });
     };
     measure();
     const watch = new ResizeObserver(measure);
-    // On a taller page it can stand elsewhere and be as large as before
     watch.observe(el);
+    // A taller page can leave it as large as before, with more room to open
     watch.observe(el.parentElement!);
     return () => watch.disconnect();
   }, [count]);
@@ -124,7 +109,7 @@ export function HappyReceipt({ result }: { result: Result }) {
   const sum = money(paid, foreign);
   const size = Math.min(38, (38 * WIDE) / widthOf(38, 700)(sum));
   return (
-    <div ref={figure} className={`happy${more ? ' more' : ''}${open ? ' open' : ''}${open && sizes.covers ? ' covers' : ''}`}>
+    <div ref={figure} className={`happy${more ? ' more' : ''}${open ? ' open' : ''}`}>
       <svg className="legs" aria-hidden="true" viewBox="0 0 390 90" fill="none">
         <ellipse cx="195" cy="62" rx="58" ry="7" fill="#4A1030" opacity=".15" />
         <path d="M174 0V46M218 0V46" stroke="#4A1030" strokeWidth="10" />

@@ -511,13 +511,13 @@ test('nothing-cheaper, opened-nothing-cheaper: a kind answer', async ({ page }) 
   await page.locator('.slip').first().tap();
   await heading(page, 'FairPricewas your best pick');
   await expect(page.locator('.title')).toHaveText(`FairPrice, ${await today(page)}`);
-  await expect(page.locator('.phone').getByRole('button')).toHaveCount(2); // Back, and the arrow on the receipt
+  await expect(page.locator('.phone').getByRole('button')).toHaveCount(2); // Back, and the arrow for the items that do not fit
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Back' }).tap();
   await heading(page, '143 coins');
 });
 
-/** Where the parts of the happy receipt are, and what lies on what. */
+/** Where the parts of the white receipt are, and what lies on what. */
 const billOf = (page: Page) => page.locator('.bill').evaluate(bill => {
   const box = (el: Element) => el.getBoundingClientRect();
   const text = (el: Element) => {
@@ -530,37 +530,43 @@ const billOf = (page: Page) => page.locator('.bill').evaluate(bill => {
   const praise = document.querySelector('.praise')!;
   return {
     top: paper.top, bottom: paper.bottom, width: paper.width,
-    face: getComputedStyle(bill.querySelector('.face')!).opacity,
     said: getComputedStyle(praise).opacity === '1' ? text(praise).bottom : 0,
     title: Math.max(0, ...[...document.querySelectorAll('.title')].map(t => text(t).bottom)),
     touching: rows.filter(row => {
       const [name, price] = [text(row.querySelector('span:not(.spoken)')!), text(row.lastElementChild!)];
       return name.right + 4 > price.left || price.right > paper.right || name.left < paper.left;
     }).map(row => row.textContent),
+    /** How many items show, and .5 for one that is cut in half. */
+    showing: bill.querySelector('ul')!.clientHeight / rows[0]!.getBoundingClientRect().height,
     paid: rows.reduce((sum, row) => sum + Math.round(Number(row.lastElementChild!.textContent) * 100), 0),
   };
 });
 
-test('open-happy-receipt: a tap shows every item, and another one folds it', async ({ page }) => {
+test('open-happy-receipt: the items are there at once, and a tap shows the ones that do not fit', async ({ page }) => {
   await takeOff(page, 'Sheng Siong', 'Giant');
   await toList(page);
   const bill = page.locator('.bill');
-  const arrow = main(page, 'Show the whole receipt');
+  const arrow = main(page, 'Show all items');
   const done = await middle(main(page, 'Done'));
   await page.waitForTimeout(300);
+  await expect(arrow).toHaveAttribute('aria-expanded', 'false');
   const closed = await billOf(page);
+  expect(closed).toMatchObject({ touching: [], paid: 5195 });
+  expect(closed.showing % 1).toBeCloseTo(0.5, 1);
   expect(closed.said).toBeLessThan(closed.top);
-  await expect(page.getByRole('list')).toHaveCount(0);
+  // A screen reader hears the ones that show, and then the arrow
+  await expect(page.getByRole('listitem')).toHaveCount(Math.ceil(closed.showing));
+  await expect(page.getByRole('listitem').first()).toHaveText('SongHe Thai Rice 5kg 14.90');
   await bill.tap({ position: { x: 12, y: 12 } });
-  await expect(main(page, 'Fold the receipt')).toHaveAttribute('aria-expanded', 'true');
+  await expect(main(page, 'Show fewer items')).toHaveAttribute('aria-expanded', 'true');
   await page.waitForTimeout(500);
   const open = await billOf(page);
-  expect(open).toMatchObject({ face: '0', touching: [], paid: 5195 });
-  expect(open.width).toBeGreaterThan(closed.width * 2);
+  expect(open).toMatchObject({ touching: [], paid: 5195, said: 0 });
+  expect(open.showing).toBeCloseTo(8, 1);
+  expect(open.width).toBeCloseTo(closed.width, 0);
   expect(open.bottom).toBeCloseTo(closed.bottom, 0);
-  expect(open.said).toBeLessThan(open.top);
+  expect(open.top).toBeLessThan(closed.top);
   await expect(page.getByRole('listitem')).toHaveCount(8);
-  await expect(page.getByRole('listitem').first()).toHaveText('SongHe Thai Rice 5kg 14.90');
   expect(await middle(main(page, 'Done'))).toEqual(done);
   await page.getByRole('listitem').nth(2).tap();
   await expect(arrow).toHaveAttribute('aria-expanded', 'false');
@@ -571,9 +577,9 @@ test('open-happy-receipt: a tap shows every item, and another one folds it', asy
   await page.keyboard.press('Enter');
   await expect(page.getByRole('listitem')).toHaveCount(8);
   await page.keyboard.press('Space');
-  await expect(page.getByRole('listitem')).toHaveCount(0);
+  await expect(arrow).toBeVisible();
   await main(page, 'Done').tap();
-  // Also from the coin jar, where it starts closed again
+  // Also from the coin jar, where it starts folded again
   await page.goto('/?test#/jar');
   await page.waitForTimeout(300);
   await page.locator('.slip').first().tap();
@@ -582,7 +588,7 @@ test('open-happy-receipt: a tap shows every item, and another one folds it', asy
   await bill.tap();
   await page.waitForTimeout(500);
   const later = await billOf(page);
-  expect(later).toMatchObject({ face: '0', touching: [], paid: 5195 });
+  expect(later).toMatchObject({ touching: [], paid: 5195 });
   expect(later.top).toBeGreaterThan(later.title);
 });
 
@@ -615,7 +621,7 @@ test('open-happy-receipt: a long one grows over the headline and scrolls', async
   await swipe(page, at, { x: at.x, y: at.y - 120 });
   await page.waitForTimeout(400);
   expect((await showing()).at).toBeGreaterThan(50);
-  await expect(main(page, 'Fold the receipt')).toBeVisible(); // Scrolling never folds it
+  await expect(main(page, 'Show fewer items')).toBeVisible(); // Scrolling never folds it
   await list.focus();
   await page.keyboard.press('End');
   await expect.poll(async () => {
@@ -628,9 +634,9 @@ test('open-happy-receipt: a long one grows over the headline and scrolls', async
   const still = await bill.evaluate(async el => {
     (el as HTMLElement).click();
     await new Promise(requestAnimationFrame);
-    return [document.getAnimations().length, getComputedStyle(el.querySelector('.face')!).opacity];
+    return [document.getAnimations().length, el.querySelector('ul')!.scrollTop, getComputedStyle(document.querySelector('.praise')!).opacity];
   });
-  expect(still).toEqual([0, '1']);
+  expect(still).toEqual([0, 0, '1']);
 });
 
 test('washing-line: the words clear the arrow and the receipts', async ({ page }) => {
