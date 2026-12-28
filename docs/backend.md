@@ -39,7 +39,8 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
 | A branch: shop, address and postal code of the shop, name or number, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
-| A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped, at most 28 days |
+| A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped |
+| A price for history: the same, with the reason why we doubt it and the day we got it | The SQLite file, apart from the others | Until the owner deletes it |
 | Addresses that sent a wrong code | In the memory of the server | An hour |
 | How many photos a code sent today | The SQLite file | One day |
 
@@ -80,9 +81,9 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **The price of an item** is what one costs after its own discount: a discount of 0.50 on one that costs 3.00 makes it 2.50. When the price needs more than one, as in "2 for 5.00", the model says for how many, and it is kept and recommended only as a deal for that many, see [logic.md](logic.md). Loose goods sold by weight are listed, but never compared or kept.
 
-**A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
+**A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when all items are missing is the answer `cut-off`. There is no total to check the items against, so its prices are kept only for history, and none count as new.
 
-**Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown but not kept. A price less than half or more than double the known one is not kept either.
+**Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown and kept only for history. The same goes for a price less than half or more than double the known one.
 
 **How far a shop is** is drawn in [logic.md](logic.md), section 7.
 

@@ -7,7 +7,7 @@ The owner does not read code. He checks the logic here, in drawings and examples
 1. **Snap.** The shopper gets a result unless we can read nothing.
 2. **Name.** A short name counts only when it is approved. New ones wait for the owner.
 3. **Same product.** Same brand, kind and size, or we do not compare.
-4. **Trust.** A price is saved only when the shop, the day and the total are right.
+4. **Trust.** A price is recommended only when the shop, the day and the total are right. One that we doubt is kept for history.
 5. **Recommend.** The cheapest shop that is close enough, with a price from the last 28 days.
 
 When in doubt, we say nothing. A missing tip costs little, and a wrong one costs trust.
@@ -47,8 +47,8 @@ flowchart TD
     name{Sure of the name?}
     name -- No --> wait[Waits for the owner]
     name -- Yes --> trust{Can we trust the price?}
-    trust -- No --> drop[Not saved]
-    trust -- Yes --> save[Saved for everyone]
+    trust -- No --> drop[Kept for history]
+    trust -- Yes --> save[Can be recommended]
   end
   result --> name
   classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
@@ -154,7 +154,9 @@ The names are already known.
 
 Status: Planned
 
-A price is saved for everyone only when every answer is yes. The shopper has the result already.
+A price can be recommended only when every answer is yes. The shopper has the result already.
+
+**For history** means: kept with the reason why we doubt it, and never shown, recommended, or used to check another price. The day stays empty when the receipt has none, next to the day we got it.
 
 ```mermaid
 flowchart TD
@@ -163,36 +165,36 @@ flowchart TD
   day -- Yes --> sum{Do the items add up to<br>the total, within 5 cents?}
   sum -- Yes --> known{Is the name approved?}
   known -- Yes --> range{Not under half and not over<br>double of what we know?}
-  range -- Yes --> save[Saved for everyone]
-  shop -- No --> no[Not saved]
-  day -- No --> no
-  sum -- No --> no
-  range -- No --> no
-  known -- Not yet --> hold[Kept aside, and saved<br>when the owner approves]
+  range -- Yes --> save[Can be recommended]
+  shop -- No --> no[Not kept]
+  day -- No --> old[Kept for history<br>Never recommended]
+  sum -- No --> old
+  range -- No --> old
+  known -- Not yet --> hold[Kept aside until<br>the owner approves]
   classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
   classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
   class shop,day,sum,known,range ask
   class save good
-  class no,hold side
+  class no,old,hold side
 ```
 
 <details>
 <summary>Examples D1 to D13, tested</summary>
 
-| | The receipt | Saved? |
+| | The receipt | Can its prices be recommended? |
 |---|---|---|
 | D1 | Everything is there, and the items add up | Yes |
 | D2 | No branch | Yes, for the chain, with the branch empty |
-| D3 | No shop name, but a postal code that we know | No, because a mall has many shops with the same postal code |
-| D4 | No shop name and no postal code | No |
-| D5 | No day | No |
-| D6 | From 29 days ago | No |
-| D7 | Cut off, so there is no total | No |
-| D8 | The items miss the total by 6 cents | No |
-| D9 | One line could not be read, so the rest misses the total | No |
-| D10 | $1.16, and we know $2.50 | Not this item |
-| D11 | Another currency, or a shop abroad | No |
+| D3 | No shop name, but a postal code that we know | No, and not kept, because a mall has many shops with the same postal code |
+| D4 | No shop name and no postal code | No, and not kept |
+| D5 | No day | No, only for history |
+| D6 | From 29 days ago | No, only for history, under its own day |
+| D7 | Cut off, so there is no total | No, only for history |
+| D8 | The items miss the total by 6 cents | No, only for history |
+| D9 | One line could not be read, so the rest misses the total | No, only for history |
+| D10 | $1.16, and we know $2.50 | Not this item, only for history |
+| D11 | Another currency, or a shop abroad | No, and not kept |
 | D12 | "2 for 5.00" | Yes, but only as a deal for two |
 | D13 | Everything is there, but the name still waits for the owner | Later, when he approves it |
 

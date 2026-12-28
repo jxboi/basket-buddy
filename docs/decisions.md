@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Prices that we doubt are kept for history and never recommended. The owner asked for it: an old price is still true for its day. Claude chose which ones: no day, too old, cut off, a wrong total or a price that looks odd. Without a shop or from abroad a price is of no use, so it is not kept.
 - 2026-12-28: Three rules corrected in a review that the owner asked for. A deal such as "2 for $5" is not the price of one. A postal code does not say which shop it is, because a mall has many. A receipt with only "$" is from Singapore unless something else on it says otherwise.
 - 2026-12-28: A cheaper price is only recommended when it is close enough. The owner asked how a recommendation can work without distance, and it cannot when prices differ by branch. It is measured from the shop on the receipt, so that the app never asks for a location, and worked out by simple maths, because an AI would only guess.
 - 2026-12-28: Claude chose, and the owner has not reviewed: 2 km as the limit, and a price without a known place is still shown, with only the name of the shop. Otherwise the prices collected by hand would never show.
