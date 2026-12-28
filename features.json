@@ -687,7 +687,7 @@
       "For each product and shop the newest price is returned with its day, from the file or from a receipt, and older than 28 days is marked as old",
       "After a receipt its prices are in the SQLite file with product, shop, branch, price and day, and nothing else",
       "Prices are not kept when the items miss the total by more than 5 cents, when a price is under half or over double the known one, or when an item is sold by weight or has no product",
-      "\"2 for 5.00\" is kept as 2.50",
+      "\"2 for 5.00\" is kept as a deal for two, never as the price of one",
       "The number of new prices follows the rule of the coins: a product and shop without a price from the last 28 days"
     ],
     "status": "passing"
@@ -869,7 +869,7 @@
     "screen": "server",
     "description": "Receipts are accepted as drawn in section 2 of docs/logic.md",
     "checks": [
-      "Rows A1 to A9 are each a test with their number, and pass",
+      "Rows A1 to A10 are each a test with their number, and pass",
       "The model is asked for the currency and for how many item lines it could not read. A test with a stand-in for OpenRouter shows it",
       "A shopper without a shop on the receipt gets the result at once, called \"Shop?\". Tapped on the opened receipt, it brings a list of shops, and after picking one the receipt has its name and is on the map",
       "A receipt in ringgit says \"I only know Singapore prices\", earns nothing and leaves nothing on the server",
@@ -887,7 +887,7 @@
       "Without a postal code the name or number of the branch decides, and without both it stays empty",
       "An address for a delivery, a phone number or a name of a person never reaches the disk or the log, with a fake receipt that has all three",
       "Prices that were kept before stay, with an empty branch",
-      "A receipt without a shop name but with a known postal code gets that shop"
+      "A receipt without a shop name never gets one from its postal code, and two chains in one mall with the same postal code are two branches"
     ],
     "status": "failing"
   },
@@ -910,9 +910,10 @@
     "screen": "server",
     "description": "Prices are saved and compared as drawn in sections 4 and 5 of docs/logic.md",
     "checks": [
-      "Rows D1 to D12 and E1 to E6 are each a test with their number, and pass",
+      "Rows D1 to D13 and E1 to E8 are each a test with their number, and pass",
       "The price of a waiting name is kept aside, saved with its own day when the name is approved, and gone when it is skipped or 28 days old",
-      "Nothing on the disk shows that two items were on one receipt"
+      "Nothing on the disk shows that two items were on one receipt",
+      "The model is asked for how many a price needs. A test with a stand-in for OpenRouter shows it, and one price for one and one deal can be known for the same product, branch and day"
     ],
     "status": "failing"
   },
@@ -952,7 +953,8 @@
       "The verifier follows every arrow of every drawing with the running server and the fake reader, and writes \"Built\" under each heading where all is as drawn",
       "A test fails when a row marked as tested in docs/logic.md has no test with its number",
       "All drawings show on GitHub, and no sentence needs knowledge of code",
-      "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md"
+      "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md",
+      "The short version at the top of docs/logic.md still says the same as the drawings and rows below it"
     ],
     "status": "failing"
   }

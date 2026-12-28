@@ -2,18 +2,39 @@
 
 The owner does not read code. He checks the logic here, in drawings and examples, so this page has to be true. It covers real receipts from invited testers. The rules for everything around it are in [backend.md](backend.md).
 
-**For whoever changes the server:**
+## The short version
+
+1. **Snap.** The shopper gets a result unless we can read nothing.
+2. **Name.** A short name counts only when it is approved. New ones wait for the owner.
+3. **Same product.** Same brand, kind and size, or we do not compare.
+4. **Trust.** A price is saved only when the shop, the day and the total are right.
+5. **Recommend.** The cheapest shop that is close enough, with a price from the last 28 days.
+
+When in doubt, we say nothing. A missing tip costs little, and a wrong one costs trust.
+
+**What this means at the start:**
+
+- The name table is empty at first, so the first receipts compare almost nothing. The owner fills it by sending his own receipts through the app and approving the names, before he invites testers.
+- Prices collected by hand count for 28 days too. After that they need another look.
+- "All together" adds up the cheapest shop for each item, so it can need several trips.
+
+Each part below has a drawing. The examples are folded away.
+
+<details>
+<summary>For whoever changes the server</summary>
 
 - Change this page in the same commit as the logic, in words that somebody who does not program understands. No names of files, functions or tables.
-- Every row in a table marked **Tested** has an automatic test with the same number, such as `A3`. When a row and the code disagree, the row is right until the owner says otherwise.
+- Every numbered row has an automatic test with the same number, such as `A3`. When a row and the code disagree, the row is right until the owner says otherwise.
 - "Planned" under a heading becomes "Built" only when the verifier has compared the drawing with the running server, arrow by arrow.
 - Purple is a question, green a good end, yellow a side exit.
+
+</details>
 
 ## 1. The whole way of a receipt
 
 Status: Planned
 
-The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait.
+The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait. Names that are approved already are used for their result.
 
 ```mermaid
 flowchart TD
@@ -42,7 +63,10 @@ flowchart TD
 
 Status: Planned
 
-We ask for a new photo only when there is nothing to show. **Tested:**
+We ask for a new photo only when there is nothing to show.
+
+<details>
+<summary>Examples A1 to A10, tested</summary>
 
 | | What is on the photo | What the shopper sees | Coins |
 |---|---|---|---|
@@ -52,9 +76,13 @@ We ask for a new photo only when there is nothing to show. **Tested:**
 | A4 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
 | A5 | Up to half of the item lines cannot be read | The result with the other lines | Yes |
 | A6 | More than half of the item lines cannot be read | New photo: "Oops, this bit is blurry" | No |
-| A7 | Prices in another currency, such as ringgit | The items, and "I only know Singapore prices" | No |
+| A7 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices" | No |
 | A8 | The same receipt again | The result again | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
+| A10 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
+
+</details>
+
 
 ## 3. Which product is it?
 
@@ -88,7 +116,10 @@ The name table, with invented examples:
 | FairPrice | T OKINAWA BRW SGR340 | | Waiting |
 | FairPrice | PLASTIC BAG | | Skipped |
 
-**The checks for an automatic yes.** All of them have to pass. **Tested:**
+**An automatic yes** needs all of this: the AI says the same twice, the size is printed, the price makes sense, and the AI is sure.
+
+<details>
+<summary>Checks B1 to B5, tested</summary>
 
 | | Check | Passes | Does not pass |
 |---|---|---|---|
@@ -98,7 +129,15 @@ The name table, with invented examples:
 | B4 | The AI says itself that it is sure, both times | Sure, sure | Sure, not sure |
 | B5 | Automatic is switched on. It starts off | On | Off: everything new waits |
 
-**The same product** means the same brand, kind and size. Something similar never counts, because it would promise a saving that is not real. **Tested,** with the name already known:
+</details>
+
+
+**The same product** means the same brand, kind and size. Something similar never counts, because it would promise a saving that is not real.
+
+<details>
+<summary>Examples C1 to C5, tested</summary>
+
+The names are already known.
 
 | | Bought | At the other shop | Compared? |
 |---|---|---|---|
@@ -108,6 +147,9 @@ The name table, with invented examples:
 | C4 | Garlic 200g of one brand | Garlic 200g of another brand | No, another brand |
 | C5 | Carrots by weight | Carrots by weight | No, not yet |
 
+</details>
+
+
 ## 4. Can we trust the price?
 
 Status: Planned
@@ -116,7 +158,7 @@ A price is saved for everyone only when every answer is yes. The shopper has the
 
 ```mermaid
 flowchart TD
-  p[One item with its price] --> shop{Shop known, and<br>Singapore dollars?}
+  p[One item with its price] --> shop{Shop known, and<br>not from abroad?}
   shop -- Yes --> day{Day on the receipt,<br>at most 28 days ago?}
   day -- Yes --> sum{Do the items add up to<br>the total, within 5 cents?}
   sum -- Yes --> known{Is the name approved?}
@@ -135,34 +177,43 @@ flowchart TD
   class no,hold side
 ```
 
-**Tested:**
+<details>
+<summary>Examples D1 to D13, tested</summary>
 
 | | The receipt | Saved? |
 |---|---|---|
 | D1 | Everything is there, and the items add up | Yes |
 | D2 | No branch | Yes, for the chain, with the branch empty |
-| D3 | No shop name, but a postal code that we know | Yes, for that branch |
-| D4 | No shop at all | No |
+| D3 | No shop name, but a postal code that we know | No, because a mall has many shops with the same postal code |
+| D4 | No shop name and no postal code | No |
 | D5 | No day | No |
 | D6 | From 29 days ago | No |
 | D7 | Cut off, so there is no total | No |
 | D8 | The items miss the total by 6 cents | No |
 | D9 | One line could not be read, so the rest misses the total | No |
 | D10 | $1.16, and we know $2.50 | Not this item |
-| D11 | Not in Singapore dollars | No |
-| D12 | "2 for 5.00" | Yes, as 2.50 for one |
+| D11 | Another currency, or a shop abroad | No |
+| D12 | "2 for 5.00" | Yes, but only as a deal for two |
+| D13 | Everything is there, but the name still waits for the owner | Later, when he approves it |
+
+</details>
+
 
 ## 5. Which price do we compare with?
 
 Status: Planned
 
-- What somebody paid is what one costs after its discount: five for $5.80 is $1.16 each.
+- What somebody paid is what one costs after its discount: five at $1.16 are $1.16 each.
+- **A deal such as "2 for $2.00" is not the price of one.** It is kept as a deal, and only recommended to somebody who bought two, or four. The newest price of one and the newest deal are kept side by side.
 - For every branch of every other shop we take the newest price that we have. A price without a branch is only used when that shop has none from the last 28 days at a branch that is close enough.
 - An older price is marked as old and counts nowhere.
 - If another shop is cheaper and close enough, see section 7, the item is on the list of savings, with the cheapest of them.
 - Another branch of the same chain is not compared yet.
 
-**Tested:** today is 28 Dec, and somebody paid $1.16 at FairPrice. These prices have no branch unless it says so.
+<details>
+<summary>Examples E1 to E8, tested</summary>
+
+Today is 28 Dec, and somebody paid $1.16 at FairPrice. These prices have no branch unless it says so.
 
 | | What we know | What the shopper sees |
 |---|---|---|
@@ -171,13 +222,18 @@ Status: Planned
 | E3 | Sheng Siong $1.05 on 1 Nov | Nothing that counts, because it is old |
 | E4 | Sheng Siong $1.05 and Giant $1.00, both on 20 Dec | $0.16 less at Giant |
 | E5 | Sheng Siong $1.10 at a branch 600 m away on 18 Dec, $1.00 without a branch on 20 Dec | $0.06 less at Sheng Siong |
-| E6 | No other shop | "No other prices yet", when it is so for every item |
+| E6 | Sheng Siong "2 for $2.00" on 20 Dec, and the shopper bought one | Nothing |
+| E7 | The same, and the shopper bought two at $1.16 | $0.32 less at Sheng Siong, for both |
+| E8 | No other shop | "No other prices yet", when it is so for every item |
+
+</details>
+
 
 ## 6. Which branch is it?
 
 Status: Planned
 
-One place can have two branches of the same chain, so the postal code decides.
+One town can have several branches of the same chain, so the postal code decides, together with the name of the shop. The postal code alone is not enough: a mall has many shops with the same one.
 
 ```mermaid
 flowchart TD
@@ -240,7 +296,10 @@ flowchart TD
 - **The limit** is 2 km. It is a setting.
 - **The same everywhere** is only FairPrice so far. Its own pages say so.
 
-**Tested.** The first seven start from $1.16 paid at a FairPrice whose postal code is known, unless it says otherwise:
+<details>
+<summary>Examples F1 to F10, tested</summary>
+
+F1 to F7 start from $1.16 paid at a FairPrice whose postal code is known, unless it says otherwise.
 
 | | The cheaper price | What the shopper sees |
 |---|---|---|
@@ -254,3 +313,6 @@ flowchart TD
 | F8 | Paid $1.16 at Giant. FairPrice $1.05, seen 18 km away, and we know a FairPrice 800 m away | $0.11 less at FairPrice, 800 m away |
 | F9 | The same, but we know no FairPrice within 2 km | $0.11 less at FairPrice |
 | F10 | The map service does not know a postal code, or does not answer | As if that place were not known |
+
+</details>
+

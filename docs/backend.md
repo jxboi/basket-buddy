@@ -78,7 +78,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "No other prices yet". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
-**The price of an item** is what one costs after its own discount: "2 for 5.00" is 2.50 each. Loose goods sold by weight are listed, but never compared or kept.
+**The price of an item** is what one costs after its own discount: a discount of 0.50 on one that costs 3.00 makes it 2.50. When the price needs more than one, as in "2 for 5.00", the model says for how many, and it is kept and recommended only as a deal for that many, see [logic.md](logic.md). Loose goods sold by weight are listed, but never compared or kept.
 
 **A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
 

@@ -30,6 +30,8 @@ For the owner. The builder keeps this page true and tries every command that doe
 
    It prints what it found, the seconds and the cost for each photo, and keeps nothing. If it says that no provider takes the model with these privacy settings, set `ZDR=off` in `.env`.
 
+   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and then approve the names on your page, step 13. One code can send 20 photos a day.
+
    Look at the names, sizes and prices. If they are often wrong, try another `MODEL` in `.env` before going on.
 5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. It starts with 20 products and no prices. Leave a price empty when you did not check it, and write the day you checked as `2026-12-28` or `28/12/2026`. You can add, rename and remove products and shops. `prices.example.csv` is only for tests: its prices are invented, and the server ignores every line that says `example` in place of a day.
 6. **Start it, and let it start by itself:**
