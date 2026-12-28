@@ -804,6 +804,6 @@
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
