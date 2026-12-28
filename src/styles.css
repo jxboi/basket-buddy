@@ -1444,7 +1444,7 @@ b.what > span {
   cursor: grab;
   z-index: 1;
   width: calc(112 * var(--u));
-  height: calc(126 * var(--u));
+  height: calc(140 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1477,12 +1477,17 @@ b.what > span {
   font-size: calc(26 * var(--u));
   line-height: 1;
 }
-.shop > .long-name,
-.grid .long-name {
-  max-width: calc(124 * var(--u));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: calc(14 * var(--u));
+/* A name of any length, on one or two lines */
+.place {
+  text-align: center;
+  line-height: 1.1;
+}
+.place > span > span {
+  display: block;
+  white-space: nowrap;
+}
+.shop > .place {
+  margin-top: calc(-2 * var(--u));
 }
 .shop svg {
   width: calc(94 * var(--u));
@@ -1953,6 +1958,8 @@ b.what > span {
   background: #a6ddb8;
 }
 .shop-receipts .title {
+  display: grid;
+  place-items: center;
   inset-inline: calc(60 * var(--u));
   font-size: calc(26 * var(--u));
   font-weight: 700;

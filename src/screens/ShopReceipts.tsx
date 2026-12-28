@@ -9,6 +9,7 @@ import { dollars } from '../savings';
 import { useSize } from '../size';
 import { receiptsFrom, shopRoute, shortDate, useApp, type Earned } from '../store';
 import { BackArrow, Screen } from './Screen';
+import { PlaceName } from './ShopName';
 
 // In design pixels, as in the mock-up
 const PAPER = 142;
@@ -68,7 +69,7 @@ export function ShopReceipts({ id, opened }: { id: ShopId; opened?: string }) {
   return (
     <Screen name="shop-receipts" label={`${name} receipts`} covered={opened !== undefined}>
       <BackArrow home="profile" />
-      <h1 className="title">{name}</h1>
+      <h1 className="title"><PlaceName id={id} on="title" /></h1>
       <div ref={lines} className={`lines${scrolls ? ' long' : ''}`} role="group" aria-label="Receipts, newest first">
         {size && (
           <div style={{ height: `calc(${TOP + SAG + (rows - 1) * pitch + paper + END} * var(--u))` }}>

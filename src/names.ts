@@ -62,6 +62,29 @@ export function twoLines(name: string, first: number, second: number, measure: M
   return [firstWords(words.slice(0, -last), first, measure), clip(words.slice(-last).join(' '), second, measure)];
 }
 
+/** The name of a shop as it stands on the map: without a part in brackets at the end, such as "(SINGAPORE)". */
+export function placeName(name: string): string {
+  const short = name.replace(/(\s*\([^()]*\))+\s*$/, '').trim();
+  return short || name;
+}
+
+/** The name of a shop on one or two lines, each as wide as `room`. The first of the `sizes` that shows all of it is the one, or else the last, and then it is shortened. */
+export function fitName(name: string, room: number, sizes: readonly number[], measureFor: (size: number) => Measure): { size: number; lines: string[] } {
+  const linesAt = (size: number) => {
+    const measure = measureFor(size);
+    if (measure(name) <= room) return [name];
+    const lines = twoLines(name, room, room, measure);
+    if (lines.join(' ') === name) return lines;
+    // The start of a shop's name says the most
+    const words = name.split(' ');
+    let count = 1;
+    while (measure(words.slice(0, count + 1).join(' ')) <= room) count++;
+    return [words.slice(0, count), words.slice(count)].map(line => start(line.join(' '), room, measure)).filter(Boolean);
+  };
+  const size = sizes.find(size => linesAt(size).join(' ') === name) ?? sizes.at(-1)!;
+  return { size, lines: linesAt(size) };
+}
+
 let pen: CanvasRenderingContext2D | null = null;
 
 /** How wide text is in design pixels, in the letters of the app. */

@@ -190,3 +190,68 @@ test('shop-receipts: with reduced motion nothing sways', async ({ page }) => {
   await page.locator('.at-shop').tap();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
+
+const LONG = ['RACING WORLD (SINGAPORE)', 'Prime Supermarket Toa Payoh 24', 'NTUC Foodfare Kopitiam Hougang Mall Level Two', 'Supercalifragilisticexpialidoc', '(OLD) TOWN'];
+/** What is written in a box, as wide and as high as its letters. */
+const inkOf = (page: Page, what: string) => page.locator(what).evaluateAll(all => all.map(el => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return range.getBoundingClientRect().toJSON() as DOMRect;
+}));
+const apart = (a: DOMRect, b: DOMRect) => a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+/** No name touches another shop or the plus button, or leaves its own shop or the map. */
+async function clear(page: Page) {
+  const boxes = (what: string) => page.locator(what).evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON() as DOMRect));
+  const [shops, names, [plus], [map]] = [await boxes('.shop:not(.away)'), await inkOf(page, '.shop:not(.away) > span:not(.spoken)'), await boxes('.plus'), await boxes('.map')];
+  expect(names).toHaveLength(shops.length);
+  names.forEach((name, i) => {
+    expect(apart(name, plus!), `${i} and the plus`).toBe(true);
+    shops.forEach((shop, j) => i === j || expect(apart(name, shop), `${i} and ${j}`).toBe(true));
+    expect(name.left >= shops[i]!.left - 0.5 && name.right <= shops[i]!.right + 0.5 && name.bottom <= shops[i]!.bottom + 0.5, `${i} in its own`).toBe(true);
+    expect(name.bottom).toBeLessThanOrEqual(map!.bottom);
+  });
+}
+
+test('shop-names: five long ones fit, also after dragging', async ({ page }) => {
+  await visit(page, Object.fromEntries(LONG.map(name => [name, 2])), true);
+  const shown = page.locator('.shop:not(.away) .place');
+  // "(OLD) TOWN" fits as it is
+  await expect(shown).toHaveText(['RACING WORLD', 'Prime Supermarket Toa Payoh 24', /^NTUC Foodfare Kopitiam.*\.\.\. ?$/, /^Super\w+\.\.\. ?$/]);
+  await expect(page.locator('.shop:not(.away) > span:not(.place, .spoken)')).toHaveText(['(OLD) TOWN']);
+  await clear(page);
+  const by = async (name: string) => (await shopOf(page, name).boundingBox())!;
+  // One right above another, and one into the corner of the plus button
+  const [one, two] = [await by(LONG[0]!), await by(LONG[2]!)];
+  await swipe(page, { x: two.x + 40, y: two.y + 40 }, one.x - two.x, one.y + 60 - two.y);
+  await page.waitForTimeout(600);
+  await clear(page);
+  const three = await by(LONG[1]!);
+  const view = page.viewportSize()!;
+  await swipe(page, { x: three.x + 40, y: three.y + 40 }, view.width - three.x - 60, view.height - three.y - 60);
+  await page.waitForTimeout(600);
+  await clear(page);
+});
+
+test('shop-names: the same at the top of its receipts and under More shops, and spoken in full', async ({ page }) => {
+  await visit(page, Object.fromEntries([...LONG, 'Hao Mart Food Hall Toa Payoh North (Blk 203)'].map(name => [name, 2])), true);
+  await page.getByRole('button', { name: 'RACING WORLD (SINGAPORE)' }).tap();
+  await expect(page.locator('.title .place')).toHaveText('RACING WORLD');
+  for (const name of LONG) {
+    await page.goto(`/?kept#/profile/shop/${encodeURIComponent(name)}`);
+    await expect(page.locator('.title')).toContainText(name.slice(0, 4));
+    const [title] = await inkOf(page, '.title > :first-child');
+    const back = (await page.locator('.shop-receipts .icon-button svg').boundingBox())!;
+    expect(title!.left).toBeGreaterThanOrEqual(back.x + back.width);
+    expect(title!.right).toBeLessThanOrEqual(page.viewportSize()!.width - 40);
+    expect(title!.top).toBeGreaterThanOrEqual(0);
+    expect(title!.bottom).toBeLessThanOrEqual((await page.locator('.lines').boundingBox())!.y);
+  }
+  await page.goto('/?kept#/profile/shops');
+  await expect(page.locator('.grid .place')).toHaveText(/^Hao Mart Food Hall/);
+});
+
+test('shop-names: the ones with a drawing stay as they are', async ({ page }) => {
+  await visit(page, { fairprice: 1, shengsiong: 1, coldstorage: 1, donki: 1, ustars: 1 });
+  await expect(page.locator('.shop:not(.away)')).toHaveText(['FairPrice', 'Sheng Siong', 'Cold Storage', 'Don Don Donki', 'U Stars']);
+  await expect(page.locator('.place')).toHaveCount(0);
+});

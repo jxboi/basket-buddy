@@ -13,6 +13,7 @@ import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
 import { OpenedReceipt } from './OpenedReceipt';
 import { Screen } from './Screen';
+import { PlaceName } from './ShopName';
 import { ShopReceipts } from './ShopReceipts';
 import { TESTER } from '../tester';
 import { Animals, DeleteAccount, MoreShops } from './Sheets';
@@ -280,7 +281,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
         <path className="road" d={roadPath(path)} stroke="#F6E2B0" strokeWidth="38" strokeLinejoin="round" />
       </svg>
       <p id="shop-help" hidden>Arrow keys move it.</p>
-      {shops.map(({ id, name, colour }, i) => {
+      {shops.map(({ id, colour }, i) => {
         // A shop that is not on the map waits out of sight in the plus button. It shrinks into it, and comes out of it again.
         const spot = spots[id];
         const isHeld = held?.id === id;
@@ -292,7 +293,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
             onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(id, e.currentTarget)} onKeyDown={spot && pressKey(id)}
           >
             <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} />
-            <span className={name.length > 13 ? 'long-name' : undefined}>{name}</span>
+            <PlaceName id={id} on="map" />
           </button>
         );
       })}
