@@ -27,6 +27,8 @@ const AFTER_REFUSAL = 3_600_000;
 export function oneMap({ email, password }: NonNullable<Settings['map']>, url = ONEMAP, now = Date.now): Locate {
   let token = { text: '', until: 0 };
   let refused = -Infinity;
+  // Several shops can be looked up at once, and one sign-in is enough
+  let signingIn: Promise<void> | undefined;
   const logIn = async (signal: AbortSignal) => {
     if (now() - refused < AFTER_REFUSAL) throw new Error('not signed in');
     refused = now();
@@ -38,7 +40,7 @@ export function oneMap({ email, password }: NonNullable<Settings['map']>, url = 
     token = { text: said.access_token, until: now() + 2 * 86_400_000 };
   };
   return async (postal, signal) => {
-    if (token.until < now()) await logIn(signal);
+    if (token.until < now()) await (signingIn ??= logIn(signal).finally(() => (signingIn = undefined)));
     const response = await fetch(`${url}/api/common/elastic/search?searchVal=${postal}&returnGeom=Y&getAddrDetails=Y&pageNum=1`, { signal, headers: { Authorization: token.text } });
     if (!response.ok) {
       token.until = 0;
@@ -69,16 +71,16 @@ export class Places {
 
   constructor(private kept: Kept, private locate: Locate | null, private say: (text: string) => void) {}
 
-  /** Comes back when the point of this postal code is there, or after a second. The rest goes on by itself. */
-  async find(postal: string | null, today: string): Promise<void> {
+  /** Comes back when the points of these postal codes are there, or after a second for all of them together. The rest goes on by itself. */
+  async find(postals: string[], today: string): Promise<void> {
     if (!this.locate) return;
     const missing = this.kept.unplaced(today);
-    const mine = postal === null ? undefined : missing.includes(postal) ? this.ask(postal, today) : this.asked.get(postal);
+    const mine = Promise.all(postals.map(postal => (missing.includes(postal) ? this.ask(postal, today) : this.asked.get(postal))));
     void (async () => {
       await mine;
-      for (const other of missing) if (other !== postal) await this.ask(other, today);
+      // Another receipt can have asked for one meanwhile
+      for (const other of missing) if (this.kept.unplaced(today).includes(other)) await this.ask(other, today);
     })();
-    if (!mine) return;
     let timer: Timer | undefined;
     await Promise.race([mine, new Promise(resolve => (timer = setTimeout(resolve, AT_MOST)))]);
     clearTimeout(timer);

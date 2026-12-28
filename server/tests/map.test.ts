@@ -54,6 +54,20 @@ test('a slow map service holds a result back for a second at most, and its answe
   expect(asked).toHaveLength(1);
 });
 
+test('several shops that are slow hold a result back for one second together', async () => {
+  const { asked, locate } = watched(() => new Promise(() => {}));
+  const { send, book, file } = start({ locate });
+  const rice = file.now().products.find(p => p.name === 'SongHe Thai Rice 5kg')!.name;
+  for (const [i, postal] of ['570102', '560103', '640104'].entries()) {
+    book.put(rice, { shop: 'Sheng Siong', postal, price: 1000 + i, day: '2026-12-28' });
+    book.addBranch('Sheng Siong', postal);
+  }
+  const started = performance.now();
+  await send('mixed');
+  expect(performance.now() - started).toBeLessThan(1300);
+  expect(asked.sort()).toEqual(['560103', '570101', '570102', '640104']);
+});
+
 test('without a map service nobody waits, and nothing is marked as tried', async () => {
   const { send, book } = start({ locate: null });
   await send('mixed');
@@ -79,6 +93,10 @@ test('OneMap gets the account once and then only postal codes, and a refusal is 
   expect(await locate('999999', signal)).toBeNull();
   const search = (postal: string) => `GET /api/common/elastic/search?searchVal=${postal}&returnGeom=Y&getAddrDetails=Y&pageNum=1 T `;
   expect(got).toEqual(['POST /api/auth/post/getToken null {"email":"a@b.c","password":"p"}', search('570101'), search('999999')]);
+  // Two at once, and still one sign-in
+  const fresh = oneMap({ email: 'a@b.c', password: 'p' }, url);
+  await Promise.all([fresh('570101', signal), fresh('999999', signal)]);
+  expect(got.splice(3).filter(line => line.includes('getToken'))).toHaveLength(1);
   open = false;
   const refused = oneMap({ email: 'a@b.c', password: 'no' }, url);
   for (let i = 0; i < 3; i++) await expect(refused('570101', signal)).rejects.toThrow('not signed in');

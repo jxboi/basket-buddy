@@ -126,6 +126,12 @@ describe('reading', () => {
     const item = receipt.items[0]!;
     const ok = check(receipt, list, TODAY) as Read;
     expect(ok).toMatchObject({ shop: 'NTUC', total: 300, postal: '570101', groceries: true, items: [{ guess: 'X 1kg' }] });
+    for (const printed of ['570101', 'S570101', 'S(570101)', 'S 570101', 'Singapore 570101', 'SINGAPORE-570101', '570 101', '(S) 570101']) {
+      expect((check({ ...receipt, postal_code: printed, address: '' }, list, TODAY) as Read).postal, printed).toBe('570101');
+    }
+    for (const address of ['Blk 1 Bishan St 11 S570101', 'BISHAN S(570101) TEL 62345678', 'Singapore570101']) {
+      expect((check({ ...receipt, postal_code: '', address }, list, TODAY) as Read).postal, address).toBe('570101');
+    }
     expect((check({ ...receipt, postal_code: 'S 5701', address: 'Tel 91234567' }, list, TODAY) as Read).postal).toBeNull();
     expect((check({ ...receipt, shop: 'SHENG  SIONG' }, list, TODAY) as Read).shop).toBe('Sheng Siong');
     expect((check({ ...receipt, day: '2027-01-01' }, list, TODAY) as Read).day).toBeNull();

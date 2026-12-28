@@ -87,7 +87,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 **How far a shop is** is drawn in [logic.md](logic.md), section 4.
 
 - A map service turns the postal code of a branch into a point, once for each branch, and the point is kept with it. It is OneMap of the Singapore Land Authority. Since December 2026 it needs a free account, which only the owner can make: `ONEMAP_EMAIL` and `ONEMAP_PASSWORD`. Without them nothing is asked, and tips do not say how far. The fake reader has a stand-in. Only the postal code of a shop is sent there, nothing about a receipt or a tester.
-- It is asked after the answer has gone to the phone, or before when it takes less than a second, so nobody waits for it. A branch without a point is tried again the next day.
+- It is asked after the answer has gone to the phone, or before when it takes less than a second for all shops of a result together, so nobody waits for it. A branch without a point is tried again the next day.
 - The limit is a setting, `NEAR_KM=2`. FairPrice charges the same everywhere, so its prices are kept without a branch.
 - Up to 1 km the app says "600 m away", in steps of 100 m. From there it says "1.4 km away". Beyond the limit it is a small tag, "Far, 18 km". `35-how-far.png` shows both. It never says "nearby".
 

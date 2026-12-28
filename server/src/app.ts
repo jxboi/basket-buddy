@@ -106,6 +106,7 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
     const left = c.req.raw.signal;
     try {
       const list = file.now();
+      book.settle(list, today);
       const whole = book.whole(list);
       const { answer } = await reader({ photo: { bytes, type }, list: whole, fake, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
       const read = check(answer, whole, today);
@@ -113,9 +114,8 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
         say(`A photo was ${read}, ${took()}`);
         return c.json({ problem: read });
       }
-      const branch = book.needsPlace(read, whole) ? read.postal : null;
-      if (branch !== null) book.addBranch(read.shop ?? '', branch);
-      await places.find(branch, today);
+      if (read.postal !== null && book.needsPlace(read, whole)) book.addBranch(read.shop ?? '', read.postal);
+      await places.find(book.placesFor(read, list, today), today);
       // Whoever has left sends the photo again, and its prices should be new then
       left.throwIfAborted();
       const newPrices = book.learn(read, list, today);

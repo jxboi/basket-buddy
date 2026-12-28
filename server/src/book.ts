@@ -254,7 +254,6 @@ export class Book {
   /** Learns the names and prices of a receipt, and says how many prices are new. */
   learn({ shop, groceries, postal, foreign, day, total, cut, items }: Read, list: PriceList, today: string): number {
     if (shop === null || foreign !== undefined) return 0;
-    this.settle(list, today);
     const sum = items.reduce((sum, item) => sum + item.paid, 0);
     const wrong = cut ? 'cut off' : Math.abs(sum - total) > CLOSE ? 'wrong total' : '';
     return this.db.transaction(() => {
@@ -300,6 +299,16 @@ export class Book {
     return postal ? (this.db.query('SELECT lat, lon FROM branches WHERE postal = $postal AND lat IS NOT NULL').get({ postal }) as Point | null) : null;
   }
 
+  /** The postal codes that say how far the shops on a receipt's result are: its own, and those where its products can be compared. */
+  placesFor(read: Read, list: PriceList, today: string): string[] {
+    const { shop, postal, foreign, items } = read;
+    if (postal === null || foreign !== undefined) return [];
+    const all = this.whole(list);
+    const products = items.flatMap(({ line, byWeight }) => (byWeight ? [] : this.productFor(shop, line, all)?.name ?? []));
+    const others = products.flatMap(product => this.newest(product, shop, list).filter(one => !isOld(one.day, today)).map(one => one.postal));
+    return [...new Set([postal, ...others])].filter(Boolean);
+  }
+
   unplaced(today: string): string[] {
     const rows = this.db.query('SELECT postal FROM branches GROUP BY postal HAVING max(lat) IS NULL AND max(tried) < $today').all({ today }) as { postal: string }[];
     return rows.map(({ postal }) => postal);
@@ -313,21 +322,26 @@ export class Book {
     this.db.query('UPDATE branches SET lat = $lat, lon = $lon WHERE postal = $postal').run({ postal, lat, lon });
   }
 
+  /** The newest price of each other shop with its place, and of each other chain without one. */
+  private newest(product: string, not: string | null, list: PriceList): Trusted[] {
+    const newest = new Map<string, Trusted>();
+    for (const one of this.trusted(product, list)) {
+      const at = `${one.postal} ${one.shop}`;
+      if (one.shop !== not && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
+    }
+    return [...newest.values()];
+  }
+
   /**
    * What other shops ask for a product. Each shop with its place has one price, the newest, and each chain is
    * in `prices` with its cheapest that is not far, and in `far` with its cheapest that is.
    */
   others(product: string, from: Pick<Read, 'shop' | 'postal'>, list: PriceList, today: string, nearKm: number): { prices: Record<string, Known>; far: Record<string, Known> } {
-    const newest = new Map<string, Trusted>();
-    for (const one of this.trusted(product, list)) {
-      const at = `${one.postal} ${one.shop}`;
-      if (one.shop !== from.shop && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
-    }
     const here = this.point(from.postal ?? '');
     const prices: Record<string, Known> = {};
     const far: Record<string, Known> = {};
     const old: Record<string, Known> = {};
-    for (const { shop, postal, price, day } of newest.values()) {
+    for (const { shop, postal, price, day } of this.newest(product, from.shop, list)) {
       if (isOld(day, today)) {
         if (!old[shop] || day > old[shop].day) old[shop] = { price, day, old: true };
         continue;

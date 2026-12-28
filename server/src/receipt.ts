@@ -124,7 +124,11 @@ export function check(answer: unknown, list: PriceList, today: string): Read | P
   const day = text(a.day, 'day');
   const currency = text(a.currency, 'currency', 4);
   const foreign = flag(a.abroad, 'abroad') || !HERE.includes(currency.toUpperCase());
-  const postal = /^\d{6}$/.exec(text(a.postal_code, 'postal_code'))?.[0] ?? /(?<!\d)\d{6}(?!\d)/.exec(text(a.address, 'address', 200))?.[0];
+  // Also "S570101", "S(570101)" and "Singapore 570 101", as receipts print it
+  const code = text(a.postal_code, 'postal_code');
+  const digits = code.replace(/\D/g, '');
+  const sixIn = (words: string) => /(?<!\d)\d{6}(?!\d)/.exec(words)?.[0];
+  const postal = sixIn(code) ?? (digits.length === 6 ? digits : sixIn(text(a.address, 'address', 200)));
   const total = cut ? 0 : money(a.total, 'total');
   return {
     shop: printed ? shopNames(list).find(name => plain(name) === plain(printed)) ?? printed : null,

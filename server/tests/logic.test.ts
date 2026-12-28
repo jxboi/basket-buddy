@@ -21,7 +21,7 @@ const LINE = 'MJ HELLO P/DA.MLK50G';
 /** The shop on the receipt, and others from it, in metres to the north. */
 const HERE = '570101';
 const away = (metres: number): Point => ({ lat: 1.35 + metres / 110_574, lon: 103.848 });
-const POINTS: Record<string, Point> = { [HERE]: away(0), '238801': away(0), '100600': away(600), '102000': away(2000), '102100': away(2100), '118000': away(-18_000) };
+const POINTS: Record<string, Point> = { [HERE]: away(0), '238801': away(0), '100600': away(600), '102000': away(2000), '102100': away(2100), '118000': away(-18_000), '640104': away(18_500) };
 
 const item = (line: string, amount: number, more: object = {}) => ({ line, name: '', product: 0, sure: true, quantity: 1, amount, deal: false, by_weight: false, ...more });
 const receipt = (more: object = {}, items = [item(LINE, 1.16)]) => ({
@@ -33,9 +33,9 @@ const receipt = (more: object = {}, items = [item(LINE, 1.16)]) => ({
 const FILE = `${HEAD}Meiji Hello Panda Milk,50g,,${LINE},,,,\n`;
 
 /** A server, and the app of one shopper. */
-function shopper({ text = FILE, map = true } = {}) {
+function shopper({ text = FILE, map = true, slow = 0 } = {}) {
   let said: object = receipt();
-  const server = start({ text, reader: async () => ({ answer: said, dollars: 0 }), locate: map ? async postal => POINTS[postal] ?? null : async () => { throw new Error('down'); } });
+  const server = start({ text, reader: async () => ({ answer: said, dollars: 0 }), locate: map ? async postal => (await Bun.sleep(slow), POINTS[postal] ?? null) : async () => { throw new Error('down'); } });
   let state: State = newTester();
   let time = NOON.getTime();
   const snap = async (answer: object) => {
@@ -290,6 +290,41 @@ describe('4. Do we give a tip?', () => {
       }
     });
   }
+  for (const slow of [0, 50, 400]) test(`E2 when the map takes ${slow} ms, and knows none of the shops yet`, async () => {
+    const it = shopper({ slow });
+    for (const [shop, price, postal] of [[SS, 105, '118000'], ['Giant', 110, '640104']] as const) {
+      it.book.put(PANDA, { shop, postal, price, day: DAY });
+      it.book.addBranch(shop, postal);
+    }
+    const started = performance.now();
+    const { tips, result } = await it.snap(receipt());
+    // All of them at the same time
+    expect(performance.now() - started).toBeLessThan(slow + 300);
+    expect(tips).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
+    expect(savingOf(result!)).toBe(0);
+  });
+  test('E2 the postal codes as receipts print them, on both receipts', async () => {
+    for (const [there, here] of [['S118000', 'S570101'], ['S(118000)', 'S(570101)'], ['Singapore 118000', 'Singapore 570101']]) {
+      const it = shopper({ slow: 20 });
+      await it.snap(receipt({ shop: SS, postal_code: there }, [item(LINE, 1.05)]));
+      expect((await it.snap(receipt({ postal_code: here }))).tips, here).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
+    }
+  });
+  test('E2 the day after the map service was down', async () => {
+    let works = false;
+    let said = receipt({ shop: SS, postal_code: '118000' }, [item(LINE, 1.05)]);
+    const { send, clock } = start({ text: FILE, reader: async () => ({ answer: said, dollars: 0 }), locate: async postal => {
+      await Bun.sleep(50);
+      if (!works) throw new Error('down');
+      return POINTS[postal] ?? null;
+    } });
+    await send();
+    said = receipt();
+    expect((await answerOf(await send())).far).toEqual({});
+    works = true;
+    clock.now = new Date(NOON.getTime() + 86_400_000);
+    expect((await answerOf(await send())).far).toMatchObject({ [PANDA]: { [SS]: { price: 105, away: 18_000 } } });
+  });
   test('E3 a near one, and a cheaper one far away', async () => expect((await tip([[SS, 105, '100600'], [SS, 95, '118000']])).tips).toEqual(['−$0.11 at Sheng Siong, 600 m away']));
   test('E4 exactly 2 km away', async () => expect((await tip([[SS, 105, '102000']])).tips).toEqual(['−$0.11 at Sheng Siong, 2 km away']));
   test('E5 2.1 km away', async () => expect((await tip([[SS, 105, '102100']])).tips).toEqual(['−$0.11 at Sheng Siong, Far, 2.1 km']));
