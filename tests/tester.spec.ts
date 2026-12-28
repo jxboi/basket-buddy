@@ -839,6 +839,7 @@ test('open-happy-receipt: the headline goes only when the receipt comes near it'
   await heading(page, 'FairPricewas your best pick');
   await page.waitForTimeout(300);
   await page.locator('.unfold').tap();
+  await page.waitForTimeout(500); // It is a little smaller under the finger
   // Everything is in its place at once
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const seen = new Set<boolean>();

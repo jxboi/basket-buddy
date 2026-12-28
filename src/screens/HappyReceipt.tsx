@@ -49,7 +49,9 @@ function useSizes(count: number, open: boolean) {
     };
     measure();
     const watch = new ResizeObserver(measure);
+    // On a taller page it can stand elsewhere and be as large as before
     watch.observe(el);
+    watch.observe(el.parentElement!);
     return () => watch.disconnect();
   }, [count, open]);
   return [figure, sizes] as const;
