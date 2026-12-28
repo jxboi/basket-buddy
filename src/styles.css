@@ -536,6 +536,10 @@ h2 {
   text-underline-offset: 4px;
   transition: scale 0.12s;
 }
+/* Clear of the round button, which is close above it */
+.sheet .ask-again:focus-visible {
+  outline-offset: -6px;
+}
 /* Not `transform`, which is what lets it glide */
 .ask-again:active {
   scale: 0.94;

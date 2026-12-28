@@ -410,6 +410,42 @@ test('camera: "Use the camera" with the keyboard leads on to the round button', 
   await expect(main(page, 'Take photo')).toBeFocused();
 });
 
+test('camera: a double tap on "Use the camera" takes no photo, and asks once', async ({ page }) => {
+  await refuse(page);
+  await page.evaluate(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = want => {
+      (window as any).asked = ((window as any).asked ?? 0) + 1;
+      return ask(want);
+    };
+  });
+  const { x, y, width, height } = (await main(page, 'Use the camera').boundingBox())!;
+  const at = [x + width / 2, y + height / 2] as const;
+  const twice = async (apart: number) => {
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(apart);
+    await page.touchscreen.tap(...at);
+  };
+  // Refused at once, without a question
+  await twice(100);
+  await heading(page, 'The camera is still off');
+  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
+  await page.waitForTimeout(700);
+  await page.context().grantPermissions(['camera']);
+  // As the second tap finds the round button in the same place
+  await page.touchscreen.tap(...at);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await page.waitForTimeout(150);
+  const button = (await main(page, 'Take photo').boundingBox())!;
+  await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  expect(await photosOf(page)).toEqual([]);
+  // And it works after that
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.items')).toBeVisible();
+});
+
 test('camera: refused, and "Use the camera" asks again straight from the tap', async ({ page }) => {
   // Safari shows its question again only when nothing comes between the tap and the asking
   await page.evaluate(() => {
@@ -427,7 +463,7 @@ test('camera: refused, and "Use the camera" asks again straight from the tap', a
   // Coming back from another app asks nothing, and the screen stays as it is
   const asked = await page.evaluate(() => (window as any).from.length);
   await comeBack(page);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(600);
   await heading(page, 'The camera is still off');
   expect(await page.evaluate(() => (window as any).from.length)).toBe(asked);
   // The album still works, and nothing is cut off
@@ -437,6 +473,8 @@ test('camera: refused, and "Use the camera" asks again straight from the tap', a
   await main(page, 'Use the camera').tap();
   await expect(page.locator('.camera.live')).toBeVisible();
   await expect(main(page, 'Use the camera')).toHaveCount(0);
+  // The second half of a double tap would come before this
+  await page.waitForTimeout(600);
   await main(page, 'Take photo').tap();
   await expect(page.locator('.items')).toBeVisible();
 });

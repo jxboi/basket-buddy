@@ -16,6 +16,9 @@ const PHOTOS = 'image/jpeg,image/png,image/webp';
 /** The last try found no camera, or was refused. Remembered for a bad photo, which shows before the camera is asked again. */
 let noCamera = false;
 
+/** The second half of a double tap comes within this many milliseconds. */
+const DOUBLE = 500;
+
 type View = 'starting' | 'live' | 'none';
 
 /** 'again' when "Use the camera" was refused too, so only the shopper can undo it, in the browser. */
@@ -43,6 +46,8 @@ export function RealCamera() {
   }, []);
   const [view, setView] = useState<View>('starting');
   const [refused, setRefused] = useState<Refused>('no');
+  // When the camera came on in place of the album. The round button is then where another one was, so it waits a moment.
+  const cameOn = useRef(-Infinity);
   const askAgain = useRef<() => void>(undefined);
   // The last photo, when it was a bad one
   const [bad, setBad] = useState(photo.bad);
@@ -68,10 +73,12 @@ export function RealCamera() {
     let stream: MediaStream | undefined;
     let latest = 0;
     let asking = false;
+    let answeredAt = -Infinity;
     let now: View = 'starting';
     let no: Refused = 'no';
     const show = (next: View, refusal: Refused, tapped = false) => {
       const same = next === now && refusal === no;
+      if (next === 'live' && now === 'none') cameOn.current = performance.now();
       now = next;
       no = refusal;
       const change = () => {
@@ -130,10 +137,11 @@ export function RealCamera() {
     };
     // Safari remembers a refusal, and shows its question again only when a tap asks directly. So nothing may come between the tap and `start`.
     askAgain.current = async () => {
-      if (asking) return;
+      if (asking || performance.now() - answeredAt < DOUBLE) return;
       asking = true;
       await start(true);
       asking = false;
+      answeredAt = performance.now();
     };
     const album = picker.current!;
     start();
@@ -162,6 +170,7 @@ export function RealCamera() {
     go('trouble');
   };
   const press = () => {
+    if (performance.now() - cameOn.current < DOUBLE) return;
     if (onlyAlbum) return picker.current!.click();
     if (bad) {
       setView('starting');
@@ -208,8 +217,8 @@ export function RealCamera() {
         {!bad && view === 'none' && refused === 'again' && <p role="status">{HOW}</p>}
         <div className="take">
           {/* Without a camera the round button does this */}
-          {!onlyAlbum && <button type="button" className="album" aria-label="Pick a photo" onClick={() => picker.current!.click()}><AlbumIcon /></button>}
-          <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onClick={press}>{onlyAlbum ? <AlbumIcon /> : <i />}</button>
+          {!onlyAlbum && <button type="button" className="album" aria-label="Pick a photo" onClick={() => performance.now() - cameOn.current >= DOUBLE && picker.current!.click()}><AlbumIcon /></button>}
+          <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onKeyDown={e => e.repeat && e.preventDefault()} onClick={press}>{onlyAlbum ? <AlbumIcon /> : <i />}</button>
         </div>
         {!bad && view === 'none' && refused !== 'no' && <button type="button" className="ask-again" onClick={() => askAgain.current?.()}>Use the camera</button>}
         <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
