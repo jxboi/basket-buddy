@@ -20,7 +20,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Screen | Picture | Its one job |
 |---|---|---|
 | Opening | `1-open.png` | Say what the app does for you |
-| Camera | `2-camera.png` | Take the photo |
+| Camera, on the samples | `2-camera.png` | Take the photo |
+| Adding a receipt, for testers | `38-add-receipt.png`, `39-before-first-photo.png` | Choose the camera or a photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Best pick | `10-best-pick.png` for the words, `29-receipt-open.png` for the receipt | Say that nothing was cheaper |
@@ -89,7 +90,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
-- **Bad photo:** "Oops, this bit is blurry". For one that is cut off: "Your receipt is cut off", "Do you still want to use it?", "Yes, use it" and "No, snap it again", or "No, pick another" without a camera. "Oops, the end is cut off" only when there is nothing to use.
+- **Bad photo:** "Oops, this bit is blurry". For one that is cut off: "Your receipt is cut off", "Do you still want to use it?", "Yes, use it" and "No, snap it again", or "No, pick another" for testers. "Oops, the end is cut off" only when there is nothing to use.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
@@ -97,8 +98,9 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
+- **Adding a receipt, for testers:** "Take a photo" and "Pick from my photos".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Receipt added!" with "Your receipt adds 6 new prices" or "Nothing to compare yet", and "Already added" for the same one again. "I can't read it right now", "I can't find a receipt", "That's all for today".
-- **For testers, chosen by Claude:** "Pick a photo of your receipt" when there is no camera, with "Use the camera" when it was refused, and after another refusal "The camera is still off" with "Tap the menu beside the address, then More, then Camera" in Safari and "Allow it for this page in your browser's settings" elsewhere, "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
+- **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).

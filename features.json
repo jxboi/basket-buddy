@@ -735,20 +735,6 @@
     "status": "passing"
   },
   {
-    "id": "real-camera",
-    "screen": "camera",
-    "description": "Testers use the real camera",
-    "checks": [
-      "The camera shows behind the frame of the approved camera screen, and the round button takes the photo",
-      "Before the first one a sheet says what happens to the photo, once",
-      "When the camera is refused or missing, the round button opens the phone's photo picker, and the rest works the same",
-      "The photo that is sent is at most 2000 px on its long side, upright, and has no location in it",
-      "Leaving the screen turns the camera off",
-      "A blurred photo brings the screen that is already there. A cut-off one follows the feature cut-off-real"
-    ],
-    "status": "passing"
-  },
-  {
     "id": "real-answer",
     "screen": "items",
     "description": "A real receipt gives the same list",
@@ -777,25 +763,6 @@
     "status": "passing"
   },
   {
-    "id": "photo-album",
-    "screen": "camera",
-    "description": "Testers can pick a receipt from the photo album",
-    "checks": [
-      "Beside the round button a small picture opens the phone's photo picker. The round button stays in the middle and still takes the photo",
-      "The message about the photo comes first here too, and the album cannot be opened before \"OK\"",
-      "A picked photo goes the same way as a snapped one: walk, list, coins. The same receipt picked after it was snapped earns nothing, and photo 21 says \"That's all for today\"",
-      "A 48-megapixel photo lying on its side arrives upright, at most 2000 px long, readable, and without its location",
-      "Closing the picker without a photo leaves the camera working, and only one camera is ever on",
-      "A blurred photo from the album shows itself with the outline, and both another photo and the camera are one tap away. With the camera refused or missing the round button opens the album at once, and there is no second button",
-      "Pick a large photo, close the camera before the walk starts and open it again at once: the photo is dropped and never sent",
-      "With the camera refused or missing there is no second album button: the round one opens the album",
-      "A file that the phone cannot open says \"I can't open this photo\", and \"Try again\" leads back to the camera",
-      "Without an invite the camera screen is as before, because the public page reads no photos",
-      "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
-    ],
-    "status": "passing"
-  },
-  {
     "id": "any-shop",
     "screen": "server",
     "description": "A receipt from any shop is accepted",
@@ -805,21 +772,6 @@
       "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
-    ],
-    "status": "passing"
-  },
-  {
-    "id": "camera-again",
-    "screen": "camera",
-    "description": "Testers who refused the camera can still use it",
-    "checks": [
-      "\"Snap my receipt\" opens the camera at once, with the album beside the round button, and no menu comes first",
-      "After a refusal the screen has no corners, the round button shows the album's picture and opens the album, and \"Use the camera\" is under it",
-      "\"Use the camera\" asks for the camera straight from the tap, and when it is allowed the camera shows and takes a photo",
-      "Refused again, it says \"The camera is still off\" and where to allow it: Safari's own menu on an iPhone, the browser's settings elsewhere. The album still works",
-      "The app never asks a second time by itself while the screen stays open, also after another app was in front, unless the camera was allowed in the settings meanwhile. Then it comes on by itself. Two quick taps ask once",
-      "A phone without a camera does not offer \"Use the camera\"",
-      "At 320×568 nothing overlaps or is cut off, and it works with the keyboard and a screen reader"
     ],
     "status": "passing"
   },
@@ -858,13 +810,13 @@
     "checks": [
       "The words sent to the real reader ask for the shop, the day and every whole item of a cut-off receipt, and never to guess a line that is cut through. A test with a stand-in for OpenRouter shows it",
       "The fake reader can answer with a cut-off receipt that has items, and with one that has none",
-      "With items, the sheet comes after the walk, over the photo. \"Yes\" shows the result at once and sends nothing again. \"No\" leads to the camera, or as \"No, pick another\" to the album when there is no camera",
+      "With items, the sheet comes after the walk, over the photo. \"Yes\" shows the result at once and sends nothing again. \"No, pick another\" goes straight on to choosing another photo, as in the feature add-receipt, and closing that without a photo leads to the opening screen with nothing added",
       "It earns one coin for each item, and its prices are on the server only for history",
       "When there are no prices to compare, the receipt says \"At least\" with the sum of its items, never \"You paid\"",
       "The whole receipt after it takes its place on the line and earns only the coins that were missing. The cut-off one again, or after the whole one, earns nothing. Another receipt from the same shop and day still counts as new",
-      "Without any item the camera says \"Oops, the end is cut off\", as before. Without a shop the sheet comes as usual"
+      "Without any item the basket says \"Oops, the end is cut off\", with \"Try again\". Without a shop the sheet comes as usual"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "logic-accept",
@@ -1026,5 +978,25 @@
       "It holds at 320 px, after dragging a shop, and with five long names at once"
     ],
     "status": "passing"
+  },
+  {
+    "id": "add-receipt",
+    "screen": "opening",
+    "description": "A tester chooses the camera or a photo in one step",
+    "checks": [
+      "On an iPhone or iPad \"Snap my receipt\" opens the picker of the phone in the same tap, with no menu of the app before it. The picker takes JPEG, PNG and WebP and does not force the camera, so the phone offers both",
+      "On Android it brings the small glass menu of `38-add-receipt.png`, word for word. \"Take a photo\" opens the back camera of the phone, and \"Pick from my photos\" opens the photos. A tap outside, Escape and the phone's own back close it",
+      "On a computer it opens the file picker",
+      "The app never asks for the camera: `getUserMedia` is nowhere in it, and the old camera screen for testers with its messages is gone",
+      "\"Snap a receipt\" in the plus menu, both dashed outlines and \"Try again\" do the same, each from its own screen. Closing without a photo leaves that screen as it was",
+      "The first time, the sheet of `39-before-first-photo.png` comes over the screen, and \"OK\" goes straight on, on an iPhone in the same tap. After \"OK\" it never comes again, also after a reload. Closed in another way it comes again",
+      "A photo starts the walk at once, and the list and the coins follow. The same receipt again earns nothing, and photo 21 says \"That's all for today\"",
+      "A 48-megapixel photo lying on its side arrives upright, at most 2000 px long, readable, and without its location",
+      "The same photo can be picked twice in a row. Leaving before the walk starts drops the photo, and it is never sent. A quick double tap opens one picker and sends one photo",
+      "A blurred photo brings the basket with \"This photo is blurry\", and a file that cannot be opened \"I can't open this photo\". \"Try again\" then asks for another photo, and the cross goes to the opening screen",
+      "Without an invite nothing changes: the sample camera opens as before, and no picker",
+      "At 320×568 nothing overlaps, and the menu and the sheet work with the keyboard, a screen reader and reduced motion"
+    ],
+    "status": "failing"
   }
 ]

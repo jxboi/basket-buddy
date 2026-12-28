@@ -10,9 +10,9 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 - **An old price:** the item is with the rest of the receipt, behind the arrow, with the price that was paid. Under its name is "5.60 at Giant on 3 Nov". It adds nothing to the saving. When a compared shop has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "Don Don Donki was your best pick".
 - **A cut-off photo:** the shopper decides. A sheet slides up over the photo, as in `31-cut-off.png`: "Your receipt is cut off", "Do you still want to use it?", with the buttons "Yes, use it" and "No, snap it again". There is no outline and no "Oops". The phone's own back does the same as "No".
   - **"Yes"** goes on as usual, with the items that could be read. In the samples only the total is missing, so the result is the normal one.
-  - **"No"** goes back to the camera, and nothing is earned. Without a camera the button says "No, pick another" and leads to the album.
+  - **"No"** goes back to the camera, and nothing is earned. For testers the button says "No, pick another" and leads straight to choosing another photo, see [backend.md](backend.md).
   - Testers with real receipts never get the question about an unclear item, see [logic.md](logic.md). How a cut-off one works for real receipts is in [backend.md](backend.md).
-- **A blurred photo:** the camera notices straight away and stays. The photo shows with a dashed outline round the part that cannot be read, and the words say what went wrong. The round button takes it again. A bad photo earns no coins and hangs no receipt.
+- **A blurred photo, on the samples:** the camera notices straight away and stays. The photo shows with a dashed outline round the part that cannot be read, and the words say what went wrong. The round button takes it again. A bad photo earns no coins and hangs no receipt.
 - **Trying a bad photo:** the test control has "Next photo": clear, blurred or cut off. It works with every receipt, for one photo, and then goes back to clear.
 
 ## Sample data

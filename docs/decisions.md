@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: "Snap my receipt" lets a tester choose the camera or a photo at once, and the app has no camera screen of its own for them. The owner mostly photographs a receipt first, so he had to refuse the camera and find the small album button every time. This takes back the choice of earlier today against a menu. It costs a tap or two for whoever snaps on the spot. In return nobody is asked for the camera, and the screens for a refused camera are gone.
+- 2026-12-28: An iPhone shows its own menu, also with "Choose File", because a web page cannot change it. The owner accepted that. Android gets a small menu from the app, because Chrome there can leave out the camera.
+- 2026-12-28: The features real-camera, photo-album and camera-again are replaced by add-receipt, which keeps their checks that still hold.
+- 2026-12-28: The public page keeps the sample camera. It reads no photos, so choosing one would be a lie.
 - 2026-12-28: The opening screen has no speech bubble, a smaller basket and one line less. The owner wanted more breathing space and chose this from three mock-ups. "Show me your last receipt" said the same as the button. The question and trouble screens keep their bubble.
 - 2026-12-28: Claude chose: shops that are dragged under each other stay a little further apart, so that a name on two lines always has room. The places of shops on the map stay as they were.
 - 2026-12-28: Claude chose: a long name of a shop first gets smaller letters and a second line before it is shortened. A screen reader still hears all of it, also the part in brackets, because two branches can have the same name without it. "More shops" writes the names in the same way as the map.
