@@ -7,7 +7,7 @@ import { invite, sendPhoto } from './tester';
 const PATIENCE = 29_000;
 
 export type Bad = 'blurred' | 'cut off';
-export type Trouble = 'failed' | 'not-a-receipt' | 'too-many';
+export type Trouble = 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
 export type Outcome = { answer: Answer } | { bad: Bad } | { trouble: Trouble } | { invite: 'unknown' };
 
 export const photo: { taken: Blob | null; bad: Bad | null; trouble: Trouble | null } = { taken: null, bad: null, trouble: null };
@@ -55,6 +55,8 @@ export function shrink(from: CanvasImageSource, width: number, height: number): 
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const pen = canvas.getContext('2d')!;
+  // Otherwise the small print of a large photo turns jagged
+  pen.imageSmoothingQuality = 'high';
   pen.fillStyle = '#FFFFFF';
   pen.fillRect(0, 0, canvas.width, canvas.height);
   pen.drawImage(from, 0, 0, canvas.width, canvas.height);

@@ -84,13 +84,13 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 
 ## In the app, for testers
 
-- **Camera:** the screen looks as it does now, with the phone's real camera behind the frame. When the camera is refused or missing, the round button opens the phone's own photo picker. The photo is made smaller, at most 2000 px on its long side, before it is sent.
+- **Camera:** the screen looks as it does now, with the phone's real camera behind the frame. A small picture beside the round button opens the phone's photo album, and a photo from there goes the same way as a snapped one. When the camera is refused or missing, the round button itself opens the album. The photo is made smaller, at most 2000 px on its long side, before it is sent.
 - **Before the first photo** a sheet says "Your photo is read by AI, and we don't keep it. We only keep the prices." The button is "OK". It comes once.
 - **Loading:** the walk goes on until the answer is there. After 30 seconds it counts as failed.
 - **The list, the arrow, the hearts, the coins and the best pick** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
 - **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "No other prices yet", with "Your receipt adds 6 new ones" under it, and the button "Done".
 - **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
-- **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". Out of photos for the day: "That's all for today".
+- **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". For a file the phone cannot open: "I can't open this photo". Out of photos for the day: "That's all for today".
 - **The line outside the phone** says "Prices were checked by hand or seen on receipts, and can be out of date" in place of the one about samples.
 
 ## Building it without the key

@@ -773,5 +773,23 @@
       "It works at 320×568 and with a screen reader"
     ],
     "status": "passing"
+  },
+  {
+    "id": "photo-album",
+    "screen": "camera",
+    "description": "Testers can pick a receipt from the photo album",
+    "checks": [
+      "Beside the round button a small picture opens the phone's photo picker. The round button stays in the middle and still takes the photo",
+      "The message about the photo comes first here too, and the album cannot be opened before \"OK\"",
+      "A picked photo goes the same way as a snapped one: walk, list, coins. The same receipt picked after it was snapped earns nothing, and photo 21 says \"That's all for today\"",
+      "A 48-megapixel photo lying on its side arrives upright, at most 2000 px long, readable, and without its location",
+      "Closing the picker without a photo leaves the camera working, and only one camera is ever on",
+      "A blurred or cut-off photo from the album shows itself with the outline, and both another photo and the camera are one tap away",
+      "With the camera refused or missing there is no second button: the round one opens the album",
+      "A file that the phone cannot open says \"I can't open this photo\", and \"Try again\" leads back to the camera",
+      "Without an invite the camera screen is as before, because the public page reads no photos",
+      "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
+    ],
+    "status": "failing"
   }
 ]

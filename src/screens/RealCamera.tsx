@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { CrossIcon } from '../art/Icons';
+import { AlbumIcon, CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
 import { calm } from '../motion';
 import { back, go, isAt } from '../router';
@@ -10,9 +10,12 @@ import { Screen } from './Screen';
 /** Room around it on the screen is in the photo too, so a receipt that fits the corners is always whole. */
 const WANTED: MediaStreamConstraints = { video: { facingMode: 'environment', width: { ideal: 2560 }, height: { ideal: 1440 } } };
 
+/** What the server takes. Named one by one, an iPhone turns its own HEIC photos into JPEG. */
+const PHOTOS = 'image/jpeg,image/png,image/webp';
+
 type View = 'starting' | 'live' | 'none';
 
-/** The phone's camera, for testers. Without one, the round button opens the phone's own photo picker. */
+/** The phone's camera, for testers, with the photo album beside the round button. Without a camera, the round button itself opens the album. */
 export function RealCamera() {
   const { told } = useApp();
   const [telling, setTelling] = useState(!told);
@@ -40,11 +43,15 @@ export function RealCamera() {
     if (!on) return;
     let left = false;
     let stream: MediaStream | undefined;
+    let latest = 0;
     const stop = () => stream?.getTracks().forEach(track => track.stop());
     const start = async () => {
       stop();
+      const turn = ++latest;
       try {
         const next = await navigator.mediaDevices.getUserMedia(WANTED);
+        // Started once more in the meantime
+        if (turn !== latest) return next.getTracks().forEach(track => track.stop());
         stream = next;
         if (left || document.hidden) return stop();
         const el = video.current!;
@@ -52,6 +59,7 @@ export function RealCamera() {
         await el.play();
         if (!left) setView('live');
       } catch {
+        if (turn !== latest) return;
         stop();
         if (!left) setView('none');
       }
@@ -64,10 +72,18 @@ export function RealCamera() {
         start();
       }
     };
+    // So may the album, which can take a photo too
+    const closed = () => {
+      const track = stream?.getTracks()[0];
+      if (track && (track.readyState === 'ended' || track.muted || video.current!.paused)) see();
+    };
+    const album = picker.current!;
     start();
+    album.addEventListener('cancel', closed);
     document.addEventListener('visibilitychange', see);
     return () => {
       left = true;
+      album.removeEventListener('cancel', closed);
       document.removeEventListener('visibilitychange', see);
       stop();
     };
@@ -82,8 +98,7 @@ export function RealCamera() {
     forgetPhoto();
     photo.taken = taken;
     if (taken) return go('loading');
-    // Not a picture that this phone can open
-    photo.trouble = 'not-a-receipt';
+    photo.trouble = 'unopened';
     go('trouble');
   };
   const press = () => {
@@ -101,7 +116,9 @@ export function RealCamera() {
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ''; // So that the same one can be picked again
-    if (file) send(() => shrinkFile(file));
+    if (!file) return;
+    video.current?.pause();
+    send(() => shrinkFile(file));
   };
 
   return (
@@ -127,8 +144,12 @@ export function RealCamera() {
       </svg>
       <div className="sheet" inert={!told}>
         <h1 aria-live="polite">{bad ? SAY[bad] : view === 'none' ? 'Pick a photo of your receipt' : SAY.clear}</h1>
-        <button ref={shutter} type="button" className="shutter" aria-label={bad ? 'Take it again' : view === 'none' ? 'Pick a photo' : 'Take photo'} onClick={press}><i /></button>
-        <input ref={picker} type="file" accept="image/*" hidden onChange={pick} />
+        <div className="take">
+          {/* Without a camera the round button does this */}
+          {(bad || view !== 'none') && <button type="button" className="album" aria-label="Pick a photo" onClick={() => picker.current!.click()}><AlbumIcon /></button>}
+          <button ref={shutter} type="button" className="shutter" aria-label={bad ? 'Take it again' : view === 'none' ? 'Pick a photo' : 'Take photo'} onClick={press}><i /></button>
+        </div>
+        <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
       </div>
       {telling && <Told leaving={told === true} onLeft={() => {
         setTelling(false);
