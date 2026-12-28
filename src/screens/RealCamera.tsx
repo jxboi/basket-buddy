@@ -13,6 +13,9 @@ const WANTED: MediaStreamConstraints = { video: { facingMode: 'environment', wid
 /** What the server takes. Named one by one, an iPhone turns its own HEIC photos into JPEG. */
 const PHOTOS = 'image/jpeg,image/png,image/webp';
 
+/** The last try found no camera, or was refused. Remembered for a bad photo, which shows before the camera is asked again. */
+let noCamera = false;
+
 type View = 'starting' | 'live' | 'none';
 
 /** The phone's camera, for testers, with the photo album beside the round button. Without a camera, the round button itself opens the album. */
@@ -23,9 +26,17 @@ export function RealCamera() {
   const video = useRef<HTMLVideoElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
+  const open = useRef(true);
+  useEffect(() => {
+    open.current = true;
+    return () => void (open.current = false);
+  }, []);
   const [view, setView] = useState<View>('starting');
   // The last photo, when it was a bad one
   const [bad, setBad] = useState(photo.bad);
+  // Then the round button is the album
+  const [album] = useState(() => noCamera && photo.bad !== null);
+  const onlyAlbum = bad ? album : view === 'none';
   const [taken] = useState(photo.bad && photo.taken);
   const [picture, setPicture] = useState('');
   useEffect(() => {
@@ -57,11 +68,14 @@ export function RealCamera() {
         const el = video.current!;
         el.srcObject = next;
         await el.play();
+        noCamera = false;
         if (!left) setView('live');
       } catch {
         if (turn !== latest) return;
         stop();
-        if (!left) setView('none');
+        if (left) return;
+        noCamera = true;
+        setView('none');
       }
     };
     // A phone may take the camera away while another app is open
@@ -94,7 +108,8 @@ export function RealCamera() {
     busy.current = true;
     const taken = await take().catch(() => null);
     busy.current = false;
-    if (!isAt('camera')) return;
+    // Whoever closed the camera dropped this photo, also when it is open again by now
+    if (!open.current || !isAt('camera')) return;
     forgetPhoto();
     photo.taken = taken;
     if (taken) return go('loading');
@@ -102,13 +117,13 @@ export function RealCamera() {
     go('trouble');
   };
   const press = () => {
+    if (onlyAlbum) return picker.current!.click();
     if (bad) {
       setView('starting');
       return setBad(null);
     }
     const el = video.current;
-    if (view === 'none') picker.current!.click();
-    else if (view === 'live' && el?.videoWidth) {
+    if (view === 'live' && el?.videoWidth) {
       el.pause();
       send(() => shrink(el, el.videoWidth, el.videoHeight));
     }
@@ -146,8 +161,8 @@ export function RealCamera() {
         <h1 aria-live="polite">{bad ? SAY[bad] : view === 'none' ? 'Pick a photo of your receipt' : SAY.clear}</h1>
         <div className="take">
           {/* Without a camera the round button does this */}
-          {(bad || view !== 'none') && <button type="button" className="album" aria-label="Pick a photo" onClick={() => picker.current!.click()}><AlbumIcon /></button>}
-          <button ref={shutter} type="button" className="shutter" aria-label={bad ? 'Take it again' : view === 'none' ? 'Pick a photo' : 'Take photo'} onClick={press}><i /></button>
+          {!onlyAlbum && <button type="button" className="album" aria-label="Pick a photo" onClick={() => picker.current!.click()}><AlbumIcon /></button>}
+          <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onClick={press}><i /></button>
         </div>
         <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
       </div>

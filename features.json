@@ -784,12 +784,13 @@
       "A picked photo goes the same way as a snapped one: walk, list, coins. The same receipt picked after it was snapped earns nothing, and photo 21 says \"That's all for today\"",
       "A 48-megapixel photo lying on its side arrives upright, at most 2000 px long, readable, and without its location",
       "Closing the picker without a photo leaves the camera working, and only one camera is ever on",
-      "A blurred or cut-off photo from the album shows itself with the outline, and both another photo and the camera are one tap away",
+      "A blurred or cut-off photo from the album shows itself with the outline, and both another photo and the camera are one tap away. With the camera refused or missing the round button opens the album at once, and there is no second button",
+      "Pick a large photo, close the camera before the walk starts and open it again at once: the photo is dropped and never sent",
       "With the camera refused or missing there is no second button: the round one opens the album",
       "A file that the phone cannot open says \"I can't open this photo\", and \"Try again\" leads back to the camera",
       "Without an invite the camera screen is as before, because the public page reads no photos",
       "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
     ],
-    "status": "passing"
+    "status": "failing"
   }
 ]
