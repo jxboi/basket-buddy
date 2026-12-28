@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Closing the camera drops a photo that is still being made smaller, and without a camera the round button under a bad photo opens the album. The verifier found both and the owner asked for them. A photo that somebody walked away from must never be sent.
 - 2026-12-27: The camera screen for testers has a small picture beside the round button, which opens the photo album. The owner asked for a way to use a receipt that was photographed before. It is an icon without words and smaller than the round button, so taking a photo stays the main thing. Without a camera it is not there, because the round button already opens the album.
 - 2026-12-27: Claude chose: the public page has no album button. It reads no photos, and showing a sample receipt after somebody picked their own would be a lie.
 - 2026-12-27: Claude chose: the album asks for JPEG, PNG and WebP by name. Safari then turns an iPhone's HEIC photos into JPEG by itself. Other browsers cannot open HEIC, and say "I can't open this photo" in place of "I can't find a receipt", which was not the reason.
