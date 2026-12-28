@@ -877,7 +877,7 @@
       "The message before the first photo has its new words",
       "It fits at 320×568 and works with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-names",
@@ -889,7 +889,7 @@
       "The guess comes with the reading of the photo, and there is no second request",
       "A price file from before works as it is, and the server never writes to it"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-prices",
@@ -928,7 +928,7 @@
       "The port of the app never answers with this page or its data. The page listens only on this computer, refuses a request with the header of Tailscale Funnel, and refuses a change that another website sends",
       "With nothing to check it says \"All checked\". A name of 40 letters fits at 320×568, and it works with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-page",

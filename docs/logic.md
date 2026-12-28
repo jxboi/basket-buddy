@@ -27,7 +27,7 @@ Purple is a question, green a good end, yellow a side exit. The examples are fol
 
 ## 1. The whole way of a receipt
 
-Status: Planned
+Status: Built
 
 The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait. Names that are approved already are used for their result.
 
@@ -73,7 +73,7 @@ flowchart TD
 
 ## 2. What does the short name mean?
 
-Status: Planned
+Status: Built
 
 ```mermaid
 flowchart TD
