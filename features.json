@@ -786,7 +786,7 @@
       "Closing the picker without a photo leaves the camera working, and only one camera is ever on",
       "A blurred or cut-off photo from the album shows itself with the outline, and both another photo and the camera are one tap away. With the camera refused or missing the round button opens the album at once, and there is no second button",
       "Pick a large photo, close the camera before the walk starts and open it again at once: the photo is dropped and never sent",
-      "With the camera refused or missing there is no second button: the round one opens the album",
+      "With the camera refused or missing there is no second album button: the round one opens the album",
       "A file that the phone cannot open says \"I can't open this photo\", and \"Try again\" leads back to the camera",
       "Without an invite the camera screen is as before, because the public page reads no photos",
       "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
@@ -805,5 +805,20 @@
       "A photo with no receipt still says \"I can't find a receipt\""
     ],
     "status": "passing"
+  },
+  {
+    "id": "camera-again",
+    "screen": "camera",
+    "description": "Testers who refused the camera can still use it",
+    "checks": [
+      "\"Snap my receipt\" opens the camera at once, with the album beside the round button, and no menu comes first",
+      "After a refusal the screen has no corners, the round button shows the album's picture and opens the album, and \"Use the camera\" is under it",
+      "\"Use the camera\" asks for the camera straight from the tap, and when it is allowed the camera shows and takes a photo",
+      "Refused again, it says \"The camera is still off\" and where to allow it: Safari's own menu on an iPhone, the browser's settings elsewhere. The album still works",
+      "The app never asks a second time by itself while the screen stays open, and two quick taps ask once",
+      "A phone without a camera does not offer \"Use the camera\"",
+      "At 320×568 nothing overlaps or is cut off, and it works with the keyboard and a screen reader"
+    ],
+    "status": "failing"
   }
 ]

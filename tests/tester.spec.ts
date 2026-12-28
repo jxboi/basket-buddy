@@ -376,6 +376,50 @@ test('album: not a second button without a camera, and not on the public page', 
   await expect(main(page, 'Pick a photo')).toHaveCount(0);
 });
 
+/** The camera is refused, and the message is answered. */
+async function refuse(page: Page) {
+  await page.context().clearPermissions();
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  await expect(page.locator('.promise')).toHaveCount(0);
+}
+
+test('camera: refused, and "Use the camera" asks again straight from the tap', async ({ page }) => {
+  // Safari shows its question again only when nothing comes between the tap and the asking
+  await page.evaluate(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = want => {
+      ((window as any).from ??= []).push(window.event?.type);
+      return ask(want);
+    };
+  });
+  await refuse(page);
+  await main(page, 'Use the camera').tap();
+  await heading(page, 'The camera is still off');
+  await expect(page.locator('.sheet p')).toHaveText("Allow it for this page in your browser's settings");
+  expect(await page.evaluate(() => (window as any).from.at(-1))).toBe('click');
+  // The album still works, and nothing is cut off
+  await expect(main(page, 'Pick a photo')).toBeInViewport({ ratio: 1 });
+  await expect(main(page, 'Use the camera')).toBeInViewport({ ratio: 1 });
+  await page.context().grantPermissions(['camera']);
+  await main(page, 'Use the camera').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await expect(main(page, 'Use the camera')).toHaveCount(0);
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.items')).toBeVisible();
+});
+
+test('camera: a phone without one does not offer it', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotFoundError'); };
+  });
+  await refuse(page);
+  await expect(main(page, 'Use the camera')).toHaveCount(0);
+});
+
 test('camera: a blurred and a cut-off photo come back, and can be taken again', async ({ page }) => {
   await send(page, 'blurred');
   await heading(page, 'Oops, this bit is blurry');
