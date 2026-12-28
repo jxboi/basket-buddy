@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: shops that are dragged under each other stay a little further apart, so that a name on two lines always has room. The places of shops on the map stay as they were.
+- 2026-12-28: Claude chose: a long name of a shop first gets smaller letters and a second line before it is shortened. A screen reader still hears all of it, also the part in brackets, because two branches can have the same name without it. "More shops" writes the names in the same way as the map.
 - 2026-12-28: Claude chose: with more than six receipts from a shop the lines hang a little closer, so that half of the third one shows above the shop. As far apart as in the picture, only the whole lines would fit.
 - 2026-12-28: Claude chose: the grass behind the receipts of a shop has the green of the map, not the slightly different one of the picture, because the map leads there and a colour that jumps would show.
 - 2026-12-28: Claude chose: the big shop hops when it is tapped, as shops react to a tap. While the minuses show, a tap on a shop still makes it hop, so that the tap is not dead.

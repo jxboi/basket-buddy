@@ -11,18 +11,23 @@ export type Spots = Partial<Record<ShopId, Place>>;
 type Point = [number, number];
 type Curve = [Point, Point, Point, Point];
 
-export const SHOP = { w: 112, h: 126 };
+/** With room for a name on two lines. */
+export const SHOP = { w: 112, h: 140 };
+/** Places are kept as a share of the map without a shop of this height, which was before names had two lines. So nobody's shops move. */
+const KEPT = 126;
 /** The corner at the bottom right that belongs to the plus button, with a little air. */
 const PLUS = 88;
 /** Closer than this in both directions and two shops would touch. */
-const APART = { x: 114, y: 128 };
+const APART = { x: 114, y: 142 };
 
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
-const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 56, bottom: h - SHOP.h - 4 });
+const room = ({ w, h }: Size) => ({ left: 8, right: w - SHOP.w - 8, top: 56, bottom: h - KEPT - 4 });
+/** A shop may stand in here, name and all. */
+const limits = (size: Size) => ({ ...room(size), bottom: size.h - SHOP.h - 4 });
 
 export function inside(p: Place, size: Size): Place {
-  const r = room(size);
+  const r = limits(size);
   return { x: clamp(p.x, r.left, r.right), y: clamp(p.y, r.top, r.bottom) };
 }
 
@@ -49,7 +54,7 @@ export const isFree = (p: Place, others: Place[], size: Size) =>
 
 /** The nearest place that covers nothing, or null when the map is full. */
 export function settle(p: Place, others: Place[], size: Size): Place | null {
-  const r = room(size);
+  const r = limits(size);
   const want = inside(p, size);
   // The nearest free place is always level with an edge of the map, of another shop or of the plus button
   const xs = [want.x, r.left, r.right, corner(size).x, ...others.flatMap(o => [o.x - APART.x, o.x + APART.x])];

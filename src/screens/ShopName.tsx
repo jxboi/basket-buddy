@@ -1,5 +1,5 @@
 import { shop, SHOPS, type ShopId } from '../data';
-import { start, twoLines, useLetters, widthOf } from '../names';
+import { fitName, placeName, start, useLetters, widthOf } from '../names';
 
 const isKnown = (id: ShopId) => SHOPS.some(s => s.id === id);
 
@@ -23,17 +23,31 @@ export function PaperName({ id }: { id: ShopId }) {
   useLetters();
   const { name } = shop(id);
   if (isKnown(id)) return <span className="from">{name}</span>;
-  const linesAt = (size: number) => {
-    const measure = widthOf(size, 600);
-    if (measure(name) <= PAPER) return [name];
-    const lines = twoLines(name, PAPER, PAPER, measure);
-    if (lines.join(' ') === name) return lines;
-    // The start of a shop's name says the most
-    const words = name.split(' ');
-    let count = 1;
-    while (measure(words.slice(0, count + 1).join(' ')) <= PAPER) count++;
-    return [words.slice(0, count), words.slice(count)].map(line => start(line.join(' '), PAPER, measure)).filter(Boolean);
-  };
-  const size = LETTERS.find(size => linesAt(size).join(' ') === name) ?? LETTERS.at(-1)!;
-  return <span className="from" style={{ fontSize: `calc(${size} * var(--u))` }}><span>{linesAt(size).map((line, i) => <span key={i}>{line} </span>)}</span></span>;
+  const { size, lines } = fitName(name, PAPER, LETTERS, size => widthOf(size, 600));
+  return <span className="from" style={{ fontSize: `calc(${size} * var(--u))` }}><Lines lines={lines} /></span>;
+}
+
+const Lines = ({ lines }: { lines: string[] }) => <span>{lines.map((line, i) => <span key={i}>{line} </span>)}</span>;
+
+/** How a name is written: its letters on one line, smaller ones for a name that needs more, and the room for a line. */
+const PLACES = {
+  map: { one: 17, more: [15, 14, 13, 12], weight: 600, room: 112 },
+  title: { one: 26, more: [22, 20, 18], weight: 700, room: 254 },
+};
+
+/** The shop on the map, and at the top of its receipts. A screen reader hears all of a name that is shortened. */
+export function PlaceName({ id, on }: { id: ShopId; on: keyof typeof PLACES }) {
+  useLetters();
+  const { name } = shop(id);
+  const { one, more, weight, room } = PLACES[on];
+  const short = placeName(name);
+  if (isKnown(id) || (short === name && widthOf(one, weight)(name) <= room)) return <span>{name}</span>;
+  const { size, lines } = widthOf(one, weight)(short) <= room ? { size: one, lines: [short] } : fitName(short, room, more, size => widthOf(size, weight));
+  const whole = lines.join(' ') === name;
+  return (
+    <>
+      <span className="place" aria-hidden={!whole || undefined} style={{ fontSize: `calc(${size} * var(--u))` }}><Lines lines={lines} /></span>
+      {!whole && <span className="spoken">{name}</span>}
+    </>
+  );
 }

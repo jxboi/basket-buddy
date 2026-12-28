@@ -4,6 +4,7 @@ import { DownIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
 import { ANIMAL_IDS, ANIMALS, type AnimalId, type ShopId } from '../data';
 import { back, returnTo } from '../router';
+import { PlaceName } from './ShopName';
 import { chooseAnimal, deleteAccount, getState, hasAnimal, moreShops, totalCoins, unlock, update, useApp } from '../store';
 
 // What comes up from the bottom over the profile
@@ -40,7 +41,7 @@ export function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
         {shops.map(({ id, name, colour }) => (
           <button key={id} type="button" aria-label={`${name}. Put it back on the map`} onClick={() => onPick(id)}>
             <MapShop colour={colour} wall="#FFFFFF" />
-            <span className={name.length > 13 ? 'long-name' : undefined}>{name}</span>
+            <PlaceName id={id} on="map" />
           </button>
         ))}
       </div>

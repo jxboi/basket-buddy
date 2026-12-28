@@ -3,7 +3,7 @@ import { keyOf, partOf, receiptFrom, type Answer } from './answer';
 import { CoinPile, COIN, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
-import { oneLine, start, twoLines } from './names';
+import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
@@ -620,5 +620,22 @@ describe('A name of any length', () => {
     expect(oneLine('Meiji Fresh Milk 2L', 19, long)).toBe('Meiji Fresh Milk 2L');
     expect(oneLine('Meiji Fresh Milk 2L', 15, long)).toBe('Meiji... 2L');
     expect(start('Mustafa Centre Shopping Mall', 18, long)).toBe('Mustafa Centre...');
+  });
+});
+
+describe('shop names', () => {
+  it('leaves out a part in brackets at the end only', () => {
+    for (const [name, short] of [
+      ['RACING WORLD (SINGAPORE)', 'RACING WORLD'], ['Giant (Tampines) (24h) ', 'Giant'], ['(OLD) TOWN', '(OLD) TOWN'], ['(SINGAPORE)', '(SINGAPORE)'],
+      ['Prime Supermarket (1996) Pte Ltd', 'Prime Supermarket (1996) Pte Ltd'], ['Corner Minimart', 'Corner Minimart'],
+    ] as const) expect(placeName(name)).toBe(short);
+  });
+
+  it('gets smaller before it is shortened, and between words', () => {
+    const fit = (name: string) => fitName(name, 10, [2, 1], size => text => text.length * size);
+    expect(fit('ABCDE')).toEqual({ size: 2, lines: ['ABCDE'] });
+    expect(fit('ABCDE FGHI')).toEqual({ size: 2, lines: ['ABCDE', 'FGHI'] });
+    expect(fit('ABCDE FGHIJKL')).toEqual({ size: 1, lines: ['ABCDE', 'FGHIJKL'] });
+    expect(fit('ABCD EFGH IJKLM NOP QRST')).toEqual({ size: 1, lines: ['ABCD EFGH', 'IJKLM...'] });
   });
 });
