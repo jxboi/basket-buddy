@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { keyOf, partOf, receiptFrom, type Answer } from './answer';
 import { ANIMAL_IDS, ANIMALS, isGrocery, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
+import type { Route } from './router';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 import { TESTER } from './tester';
 
@@ -188,6 +189,23 @@ export const shortDate = (date: string) => {
 
 /** There is a receipt from this shop. */
 export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.shop === id);
+
+/** The receipts from one shop, newest first. */
+export const receiptsFrom = (state: Belongings, id: ShopId) => state.receipts.filter(r => r.shop === id);
+
+const SHOP_ROUTE = 'profile/shop/';
+/** The address of the receipts of a shop, or of one of them that is open. The name of a shop can have any sign in it. */
+export const shopRoute = (id: ShopId, receipt?: string): Route => `${SHOP_ROUTE}${encodeURIComponent(id)}${receipt === undefined ? '' : `/${receipt}`}`;
+
+/** What such an address is about, or null when there is nothing to show. */
+export function readShopRoute(path: string, state: Belongings): { at: ShopId; receipt?: string } | null {
+  if (!path.startsWith(SHOP_ROUTE)) return null;
+  const from = path.slice(SHOP_ROUTE.length);
+  const r = state.receipts.find(r => r.shop !== NO_SHOP && [shopRoute(r.shop), shopRoute(r.shop, r.id)].includes(path as Route));
+  if (!r) return null;
+  if (from.includes('/')) return { at: r.shop, receipt: r.id };
+  return receiptsFrom(state, r.shop).length > 1 ? { at: r.shop } : null;
+}
 
 /** Every shop that can be on the map: the ones with a drawing, and then others from real receipts. */
 export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].filter(id => id !== NO_SHOP).map(shop);

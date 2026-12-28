@@ -1,16 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
 import { Animal } from '../art/Animal';
 import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
 import { NO_SHOP, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
-import { calm, useGlide } from '../motion';
-import { back, go, leaveScreen, returnTo } from '../router';
-import { allShops, bringBack, moreShops, seenArrivals, setPlaces, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { calm, hop, useGlide } from '../motion';
+import { back, go, isAt, leaveScreen, returnTo } from '../router';
+import { useSize } from '../size';
+import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
+import { OpenedReceipt } from './OpenedReceipt';
 import { Screen } from './Screen';
+import { ShopReceipts } from './ShopReceipts';
 import { TESTER } from '../tester';
 import { Animals, DeleteAccount, MoreShops } from './Sheets';
 
@@ -25,9 +28,17 @@ type Open = 'likes' | 'remove' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
 const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
 const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
 
-export function Profile({ open }: { open?: Open }) {
+interface ProfileProps {
+  open?: Open;
+  /** The shop whose receipts lie on top. The map stays as it is underneath. */
+  at?: ShopId;
+  /** The id of the receipt that lies open over those. */
+  receipt?: string;
+}
+
+export function Profile({ open, at: visiting, receipt }: ProfileProps) {
   const state = useApp();
-  const [map, size] = useMapSize();
+  const [map, size] = useSize<HTMLElement>();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
   const covered = ON_TOP.includes(open);
@@ -54,6 +65,11 @@ export function Profile({ open }: { open?: Open }) {
     const to = open === 'likes' ? toShops : open === 'remove' ? plus : open ? null : was === 'likes' ? toLikes : FROM_ANIMAL.includes(was) ? animal : plus;
     to?.current?.focus({ preventScroll: true });
   }, [open]);
+  const wasVisiting = useRef(visiting);
+  useEffect(() => {
+    if (wasVisiting.current && !visiting) map.current!.querySelector<HTMLElement>(`[data-shop="${CSS.escape(wasVisiting.current)}"]`)?.focus({ preventScroll: true });
+    wasVisiting.current = visiting;
+  }, [visiting]);
   useEffect(() => {
     if (!open) return;
     const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back('profile');
@@ -87,87 +103,77 @@ export function Profile({ open }: { open?: Open }) {
     back('profile');
   };
 
-  return (
-    <Screen name={`profile${open ? ` with-${open}` : ''}`} label="Your profile">
-      <header inert={covered}>
-        <button type="button" className="icon-button" aria-label="Back" onClick={() => leaveScreen('')}><BackIcon /></button>
-        <button ref={animal} type="button" className="portrait" aria-label={`Your ${state.animal}. Animals and account`} aria-expanded={open === 'me'} onClick={() => go('profile/me')}>
-          <Animal id={state.animal} />
-        </button>
-        <CoinTag coins={totalCoins(state)} />
-      </header>
-      <div className="layers" inert={covered}>
-        <section className="likes" aria-labelledby="likes-title">
-          <h2 id="likes-title">{likes ? 'Items I like' : <button ref={toLikes} type="button" aria-expanded={false} onClick={() => go('profile/likes')}>Items I like</button>}</h2>
-          <div className="behind" inert={!likes}><LikedItems key={openings} /></div>
-        </section>
-        <section ref={map} className="map" aria-labelledby="shops-title">
-          <div inert={likes}>
-            {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
-          </div>
-          <h1 id="shops-title">{likes ? <button ref={toShops} type="button" aria-expanded={false} onClick={() => back('profile')}>Shops I visited</button> : 'Shops I visited'}</h1>
-        </section>
-      </div>
-      {(open === 'menu' || open === 'me') && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
-      {!likes && (
-        <button
-          ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${open === 'remove' ? ' done' : ''}`} inert={covered && open !== 'menu'}
-          aria-label={open === 'menu' ? 'Close the menu' : open === 'remove' ? 'Done' : 'Options'} aria-expanded={open === 'remove' ? undefined : open === 'menu'}
-          onClick={() => (open ? back('profile') : go('profile/menu'))}
-        >
-          <PlusIcon />
-          <span aria-hidden="true">Done</span>
-        </button>
-      )}
-      {/* What a menu leads to takes its place, so that the way back leads to the map */}
-      {open === 'menu' && (
-        <div className="glass menu" role="group" aria-label="Options">
-          <button type="button" onClick={() => go('camera', { replace: true })}><ReceiptIcon />Snap a receipt</button>
-          {moreShops(state).length > 0 && (
-            <button type="button" onClick={() => go('profile/shops', { replace: true })}><ShopIcon />More shops</button>
-          )}
-          {state.map.length > 0 && (
-            <button type="button" onClick={() => go('profile/remove', { replace: true })}><ShopIcon minus />Remove a shop</button>
-          )}
-        </div>
-      )}
-      {open === 'me' && (
-        <div className="glass menu mine" role="group" aria-label="You">
-          <button type="button" onClick={() => go('profile/animals', { replace: true })}><PawIcon />Pick your animal</button>
-          {state.signedIn ? (
-            <>
-              <button type="button" onClick={() => returnTo('', () => update(signOut))}><SignOutIcon />Sign out</button>
-              <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
-            </>
-          ) : !TESTER && (
-            <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
-          )}
-        </div>
-      )}
-      {open === 'shops' && <MoreShops onPick={bring} />}
-      {open === 'animals' && <Animals />}
-      {open === 'delete' && <DeleteAccount />}
-      <p className="spoken" role="status">{news}</p>
-    </Screen>
-  );
-}
+  const from = visiting === undefined ? [] : receiptsFrom(state, visiting);
+  const opened = from.find(r => r.id === receipt);
 
-/** Size of the map in design pixels, and how big one of those is on this phone. Null until it is measured, before anything is painted. */
-function useMapSize() {
-  const map = useRef<HTMLElement>(null);
-  const [size, setSize] = useState<(Size & { unit: number }) | null>(null);
-  useLayoutEffect(() => {
-    const el = map.current!;
-    const measure = () => {
-      const unit = parseFloat(getComputedStyle(el).getPropertyValue('--u')) || 1;
-      setSize({ w: el.clientWidth / unit, h: el.clientHeight / unit, unit });
-    };
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, []);
-  return [map, size] as const;
+  return (
+    <>
+      <Screen name={`profile${open ? ` with-${open}` : ''}`} label="Your profile" covered={visiting !== undefined}>
+        <header inert={covered}>
+          <button type="button" className="icon-button" aria-label="Back" onClick={() => leaveScreen('')}><BackIcon /></button>
+          <button ref={animal} type="button" className="portrait" aria-label={`Your ${state.animal}. Animals and account`} aria-expanded={open === 'me'} onClick={() => go('profile/me')}>
+            <Animal id={state.animal} />
+          </button>
+          <CoinTag coins={totalCoins(state)} />
+        </header>
+        <div className="layers" inert={covered}>
+          <section className="likes" aria-labelledby="likes-title">
+            <h2 id="likes-title">{likes ? 'Items I like' : <button ref={toLikes} type="button" aria-expanded={false} onClick={() => go('profile/likes')}>Items I like</button>}</h2>
+            <div className="behind" inert={!likes}><LikedItems key={openings} /></div>
+          </section>
+          <section ref={map} className="map" aria-labelledby="shops-title">
+            <div inert={likes}>
+              {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
+            </div>
+            <h1 id="shops-title">{likes ? <button ref={toShops} type="button" aria-expanded={false} onClick={() => back('profile')}>Shops I visited</button> : 'Shops I visited'}</h1>
+          </section>
+        </div>
+        {(open === 'menu' || open === 'me') && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
+        {!likes && (
+          <button
+            ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${open === 'remove' ? ' done' : ''}`} inert={covered && open !== 'menu'}
+            aria-label={open === 'menu' ? 'Close the menu' : open === 'remove' ? 'Done' : 'Options'} aria-expanded={open === 'remove' ? undefined : open === 'menu'}
+            onClick={() => (open ? back('profile') : go('profile/menu'))}
+          >
+            <PlusIcon />
+            <span aria-hidden="true">Done</span>
+          </button>
+        )}
+        {/* What a menu leads to takes its place, so that the way back leads to the map */}
+        {open === 'menu' && (
+          <div className="glass menu" role="group" aria-label="Options">
+            <button type="button" onClick={() => go('camera', { replace: true })}><ReceiptIcon />Snap a receipt</button>
+            {moreShops(state).length > 0 && (
+              <button type="button" onClick={() => go('profile/shops', { replace: true })}><ShopIcon />More shops</button>
+            )}
+            {state.map.length > 0 && (
+              <button type="button" onClick={() => go('profile/remove', { replace: true })}><ShopIcon minus />Remove a shop</button>
+            )}
+          </div>
+        )}
+        {open === 'me' && (
+          <div className="glass menu mine" role="group" aria-label="You">
+            <button type="button" onClick={() => go('profile/animals', { replace: true })}><PawIcon />Pick your animal</button>
+            {state.signedIn ? (
+              <>
+                <button type="button" onClick={() => returnTo('', () => update(signOut))}><SignOutIcon />Sign out</button>
+                <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
+              </>
+            ) : !TESTER && (
+              <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
+            )}
+          </div>
+        )}
+        {open === 'shops' && <MoreShops onPick={bring} />}
+        {open === 'animals' && <Animals />}
+        {open === 'delete' && <DeleteAccount />}
+        <p className="spoken" role="status">{news}</p>
+      </Screen>
+      {/* With only one receipt there is no page to choose from */}
+      {visiting !== undefined && from.length > 1 && <ShopReceipts key={visiting} id={visiting} opened={opened?.id} />}
+      {opened && <OpenedReceipt key={opened.id} receipt={opened} home={from.length > 1 ? shopRoute(opened.shop) : 'profile'} />}
+    </>
+  );
 }
 
 const sharesOf = (spots: Spots, size: Size): Spots =>
@@ -187,10 +193,6 @@ interface MapProps {
   setLanded(id: ShopId | null): void;
   setNews(text: string): void;
 }
-
-/** Up and down again, also when it is tapped in the middle of a hop. */
-const hop = (el: Element) =>
-  calm() || el.querySelector('.lift')!.animate({ transform: ['none', 'translateY(-14px)', 'none', 'translateY(-5px)', 'none'], offset: [0, 0.35, 0.65, 0.82, 1] }, { duration: 600, easing: 'ease-out' });
 
 function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProps) {
   const state = useApp();
@@ -230,10 +232,14 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
 
   const others = (id: ShopId) => state.map.filter(other => other !== id).map(other => placed[other]!);
 
-  const tapShop = (el: Element) => {
+  const tapShop = (id: ShopId, el: Element) => {
     setGreeted(true);
     setLanded(null);
-    hop(el);
+    if (removing) return hop(el.querySelector('.lift')!);
+    // Only the first of two quick taps opens something
+    if (!isAt('profile')) return;
+    const [first, more] = receiptsFrom(state, id);
+    if (first) go(shopRoute(id, more ? undefined : first.id));
   };
 
   const dropShop = (id: ShopId, place: Place) => {
@@ -252,7 +258,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
         setLanded(null);
         setHeld({ id, place });
       },
-      onTap: () => tapShop(el),
+      onTap: () => tapShop(id, el),
       onEnd(tap) {
         setHeld(null);
         if (!tap) dropShop(id, settle(place, others(id), size) ?? from);
@@ -281,9 +287,9 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
         const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed ? '' : 'hello';
         return (
           <button
-            key={id} type="button" className={`shop ${mood}`} aria-describedby="shop-help"
+            key={id} type="button" className={`shop ${mood}`} data-shop={id} aria-describedby="shop-help"
             style={{ ...at(spot ?? plusSpot(size)), '--wait': `${0.3 + i * 0.12}s` } as CSSProperties}
-            onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(e.currentTarget)} onKeyDown={spot && pressKey(id)}
+            onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(id, e.currentTarget)} onKeyDown={spot && pressKey(id)}
           >
             <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} />
             <span className={name.length > 13 ? 'long-name' : undefined}>{name}</span>

@@ -114,6 +114,12 @@ h2 {
 .phone:has(.profile) + .outside {
   background: #bfe8cf;
 }
+.phone:has(.shop-receipts:not(.covered)) + .outside {
+  background: #a6ddb8;
+}
+.phone:has(.profile):has(.opened) + .outside {
+  background: var(--deep-pink);
+}
 .test-control {
   padding: 24px 0 12px;
 }
@@ -1453,11 +1459,12 @@ b.what > span {
     top 0.38s cubic-bezier(0.3, 1.3, 0.5, 1),
     transform 0.32s ease-in-out,
     opacity 0.3s ease-in-out,
-    visibility 0.38s;
+    visibility 0s;
 }
-/* In the plus button */
+/* In the plus button. Only this way takes time: coming back, a shop can have the focus at once. */
 .shop.away {
   visibility: hidden;
+  transition-delay: 0s, 0s, 0s, 0s, 0.38s;
   opacity: 0;
   transform: scale(0.3);
 }
@@ -1927,6 +1934,114 @@ b.what > span {
   50% {
     transform: rotate(2.5deg);
   }
+}
+
+/* ---- The receipts of one shop ---- */
+
+.shop-receipts {
+  /* How tall the shop is, and how far its feet are from the edge */
+  --shop: min(240 * var(--u), 163 * var(--u) + var(--spare) * 0.5);
+  --feet: calc(26 * var(--u) + var(--spare) * 0.286);
+  background: #bfe8cf;
+  animation: dim 0.1s ease-out;
+}
+.shop-receipts::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--feet) + var(--shop) * 0.142);
+  background: #a6ddb8;
+}
+.shop-receipts .title {
+  inset-inline: calc(60 * var(--u));
+  font-size: calc(26 * var(--u));
+  font-weight: 700;
+}
+.lines {
+  position: absolute;
+  inset: calc(66 * var(--u) + var(--spare) * 0.195) 0 calc(var(--feet) + var(--shop) + 14 * var(--u));
+  overflow: hidden;
+}
+.lines.long {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.lines::-webkit-scrollbar {
+  display: none;
+}
+/* The papers sway, and must not change how far it scrolls */
+.lines > div {
+  position: relative;
+  overflow: clip;
+}
+.lines .rope {
+  left: 0;
+  height: calc(24 * var(--u));
+}
+.hung {
+  position: absolute;
+  left: calc(50% + (118 * var(--column) - 51) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(102 * var(--u));
+  height: calc(var(--tall) * var(--u));
+  /* Tabbing to one shows its peg and its line too */
+  scroll-margin: calc(26 * var(--u));
+}
+.hanging {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  border-radius: calc(6 * var(--u)) calc(6 * var(--u)) 0 0;
+  background: #fff;
+  font-size: calc(19 * var(--u));
+  line-height: calc(24 * var(--u));
+  font-weight: 500;
+  transform-origin: 50% 0;
+  animation: sway 3.6s ease-in-out var(--sway) infinite;
+}
+.hanging .peg {
+  left: calc(50% - 6 * var(--u));
+  top: calc(-12 * var(--u));
+  width: calc(12 * var(--u));
+  height: calc(24 * var(--u));
+  border-radius: calc(4 * var(--u));
+}
+.hanging small {
+  display: block;
+  font-size: calc(16 * var(--u));
+  line-height: calc(20 * var(--u));
+}
+.hanging b {
+  display: block;
+  line-height: calc(28 * var(--u));
+  font-weight: 700;
+}
+/* The teeth lie a little under the paper, so that no line shows between them */
+.hanging svg {
+  position: absolute;
+  left: 0;
+  bottom: calc(-8 * var(--u));
+  width: 100%;
+}
+.at-shop {
+  position: absolute;
+  left: 50%;
+  bottom: var(--feet);
+  transform: translateX(-50%);
+}
+/* The drawing has some room above its roof and below its feet, which --shop leaves out */
+.at-shop svg {
+  height: calc(var(--shop) * 1.106);
+  margin-bottom: calc(var(--shop) * -0.021);
+}
+.at-shop svg > ellipse {
+  rx: 43px;
+  ry: 4px;
+  opacity: 0.12;
 }
 
 /* ---- Sign in ---- */

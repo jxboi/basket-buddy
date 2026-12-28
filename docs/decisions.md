@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: with more than six receipts from a shop the lines hang a little closer, so that half of the third one shows above the shop. As far apart as in the picture, only the whole lines would fit.
+- 2026-12-28: Claude chose: the grass behind the receipts of a shop has the green of the map, not the slightly different one of the picture, because the map leads there and a colour that jumps would show.
+- 2026-12-28: Claude chose: the big shop hops when it is tapped, as shops react to a tap. While the minuses show, a tap on a shop still makes it hop, so that the tap is not dead.
 - 2026-12-28: Tapping a shop on the map opens its receipts. The owner tapped one and nothing happened. With only one receipt it opens that one, to save a tap.
 - 2026-12-28: The part in brackets of a shop's name is left out, and a long name takes two lines. "RACING WORLD (..." was cut off on the owner's map.
 - 2026-12-28: Claude chose: every size on the line has to be in both names. A line with "6 x 330ml" that both call "330ml" is left out, because one can is not six.
