@@ -2008,7 +2008,17 @@ b.what > span {
   line-height: calc(24 * var(--u));
   font-weight: 500;
   transform-origin: 50% 0;
-  animation: sway 3.6s ease-in-out var(--sway) infinite;
+  animation: sway-little 3.6s ease-in-out var(--sway) infinite;
+}
+/* They hang closer than in the coin jar */
+@keyframes sway-little {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
 }
 .hanging .peg {
   left: calc(50% - 6 * var(--u));
