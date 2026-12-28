@@ -540,6 +540,22 @@ test('answer: no other prices yet', async ({ page }) => {
   await expect(coins(page)).toHaveText('8');
 });
 
+test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
+  await send(page, 'clothes');
+  await heading(page, 'No otherprices yet');
+  await expect(page.getByText(/best pick|new one/)).toHaveCount(0);
+  await expect(page.locator('.best-pick')).toContainText('102.60');
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('3');
+  await page.goto('/?test#/profile');
+  await expect(page.locator('.map').getByRole('button', { name: 'Uniqlo' })).toBeVisible();
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(500);
+  await page.locator('.slip[data-receipt]').tap();
+  await heading(page, 'No otherprices yet');
+  await expect(page.locator('.opened .title')).toHaveText(/^Uniqlo, /);
+});
+
 test('trouble: without the server, nothing is lost', async ({ page }) => {
   await page.route(`${SERVER}/receipts*`, route => route.abort());
   await snap(page);

@@ -26,15 +26,22 @@ const MIXED: Row[] = [
   ['PLASTIC BAG', '', 1, 10],
 ];
 
+/** Nothing here is in the price file, and never will be. */
+const CLOTHES: Row[] = [
+  ['U AIRISM COTTON T-SHIRT', '', 2, 3980],
+  ['W LINEN SHIRT L/S', '', 1, 4990],
+  ['SOCKS 3 PAIRS', '', 1, 1290],
+];
+
 function answerFor(fake: Fake, list: PriceList, today: string) {
   const number = (name: string) => list.products.findIndex(p => p.name === name) + 1;
   const receipt = (shop: string, rows: { line: string; product: number; sure?: boolean; quantity?: number; cents: number; by_weight?: boolean }[]) => ({
     kind: 'receipt', shop, day: today, total: rows.reduce((sum, row) => sum + row.cents, 0) / 100,
     items: rows.map(({ line, product, cents, sure = true, quantity = 1, by_weight = false }) => ({ line, product, sure, quantity, amount: cents / 100, by_weight })),
   });
-  if (fake === 'mixed') {
-    return receipt('Corner Minimart', MIXED.map(([line, name, quantity, cents, by_weight]) => ({ line, product: number(name), quantity, cents, by_weight })));
-  }
+  const fromRows = (rows: Row[]) => rows.map(([line, name, quantity, cents, by_weight]) => ({ line, product: number(name), quantity, cents, by_weight }));
+  if (fake === 'mixed') return receipt('Corner Minimart', fromRows(MIXED));
+  if (fake === 'clothes') return receipt('Uniqlo', fromRows(CLOTHES));
   if (fake === 'no-prices') {
     return receipt('Corner Minimart', NO_PRICES.map((product, i) => ({ line: product.replace(',', ' ').toUpperCase(), product: number(product.replace(',', ' ')), cents: 245 + i * 130 })));
   }

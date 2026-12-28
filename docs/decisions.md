@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Testers can send a receipt from any shop. The owner chose it, after a receipt from Uniqlo was turned away with "I can't find a receipt". The model had been told to expect a supermarket.
+- 2026-12-28: Claude chose: "any shop" includes places to eat, because the same wrong message would come there. Such receipts earn coins and join the map and the jar like all others, and end in "No other prices yet" when nothing can be compared. No new screen or wording.
 - 2026-12-28: Closing the camera drops a photo that is still being made smaller, and without a camera the round button under a bad photo opens the album. The verifier found both and the owner asked for them. A photo that somebody walked away from must never be sent.
 - 2026-12-27: The camera screen for testers has a small picture beside the round button, which opens the photo album. The owner asked for a way to use a receipt that was photographed before. It is an icon without words and smaller than the round button, so taking a photo stays the main thing. Without a camera it is not there, because the round button already opens the album.
 - 2026-12-27: Claude chose: the public page has no album button. It reads no photos, and showing a sample receipt after somebody picked their own would be a lie.

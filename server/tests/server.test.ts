@@ -94,6 +94,9 @@ describe('reading', () => {
     expect(first!.body.response_format).toMatchObject({ type: 'json_schema', json_schema: { strict: true, schema: { type: 'object', additionalProperties: false } } });
     const [words, image] = first!.body.messages[0].content;
     expect(words.text).toContain('4. Meiji Fresh Milk 2L (receipts may say: Meiji Milk 2L)');
+    // A receipt from Uniqlo was once turned away because only supermarkets were asked for
+    expect(words.text).toContain('any shop');
+    expect(words.text).not.toContain('supermarket receipt');
     expect(image.image_url.url).toBe(`data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`);
   });
 
@@ -362,6 +365,15 @@ describe('fake reader', () => {
       ['SongHe Thai Rice 5kg', 1, 1490], ['Koka Chicken Noodles 5s', 2, 310], ['Owl Kopi-O 30s', 1, 780], [null, 1, 480], [null, 1, 215], [null, 1, 10],
     ]);
   });
+});
+
+test('a receipt from a clothes shop is read, and none of its prices are kept', async () => {
+  const { send } = start();
+  const answer = await answerOf(await send('clothes'));
+  expect(answer).toMatchObject({ shop: 'Uniqlo', total: 10260, newPrices: 0, prices: {} });
+  expect(answer.items.map(i => [i.line, i.product, i.quantity, i.paid])).toEqual([
+    ['U AIRISM COTTON T-SHIRT', null, 2, 3980], ['W LINEN SHIRT L/S', null, 1, 4990], ['SOCKS 3 PAIRS', null, 1, 1290],
+  ]);
 });
 
 describe('on the Mac', () => {

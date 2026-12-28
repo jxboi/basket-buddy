@@ -792,5 +792,18 @@
       "At 320×568 nothing overlaps, and the button works with the keyboard and has a spoken label"
     ],
     "status": "passing"
+  },
+  {
+    "id": "any-shop",
+    "screen": "server",
+    "description": "A receipt from any shop is accepted",
+    "checks": [
+      "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
+      "With the fake reader on \"Clothes shop\", a photo leads to \"No other prices yet\" with the bill of $102.60, no line about new prices, and never \"I can't find a receipt\" or \"was your best pick\"",
+      "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
+      "None of its prices are kept on the server",
+      "A photo with no receipt still says \"I can't find a receipt\""
+    ],
+    "status": "passing"
   }
 ]
