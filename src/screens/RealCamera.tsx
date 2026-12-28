@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AlbumIcon, CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
-import { calm } from '../motion';
+import { calm, glideTo } from '../motion';
 import { back, go, isAt } from '../router';
 import { update, useApp } from '../store';
 import { SAY } from './Camera';
@@ -16,7 +16,19 @@ const PHOTOS = 'image/jpeg,image/png,image/webp';
 /** The last try found no camera, or was refused. Remembered for a bad photo, which shows before the camera is asked again. */
 let noCamera = false;
 
+/** The second half of a double tap comes within this many milliseconds. */
+const DOUBLE = 500;
+
 type View = 'starting' | 'live' | 'none';
+
+/** 'again' when "Use the camera" was refused too, so only the shopper can undo it, in the browser. */
+type Refused = 'no' | 'once' | 'again';
+
+/** Only Safari's own menu is known here. An iPad says that it is a Mac. The app on the Home Screen has no menu. */
+const SAFARI = /Version\/.*Safari\//.test(navigator.userAgent)
+  && (/iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+  && !matchMedia('(display-mode: standalone)').matches;
+const HOW = SAFARI ? 'Tap the menu beside the address, then More, then Camera' : "Allow it for this page in your browser's settings";
 
 /** The phone's camera, for testers, with the photo album beside the round button. Without a camera, the round button itself opens the album. */
 export function RealCamera() {
@@ -24,6 +36,7 @@ export function RealCamera() {
   const [telling, setTelling] = useState(!told);
   const shutter = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const open = useRef(true);
@@ -32,6 +45,10 @@ export function RealCamera() {
     return () => void (open.current = false);
   }, []);
   const [view, setView] = useState<View>('starting');
+  const [refused, setRefused] = useState<Refused>('no');
+  // When the camera came on in place of the album. The round button is then where another one was, so it waits a moment.
+  const cameOn = useRef(-Infinity);
+  const askAgain = useRef<() => void>(undefined);
   // The last photo, when it was a bad one
   const [bad, setBad] = useState(photo.bad);
   // Then the round button is the album
@@ -55,8 +72,31 @@ export function RealCamera() {
     let left = false;
     let stream: MediaStream | undefined;
     let latest = 0;
+    let asking = false;
+    let answeredAt = -Infinity;
+    let now: View = 'starting';
+    let no: Refused = 'no';
+    const show = (next: View, refusal: Refused, tapped = false) => {
+      const same = next === now && refusal === no;
+      if (next === 'live' && now === 'none') cameOn.current = performance.now();
+      now = next;
+      no = refusal;
+      const change = () => {
+        setRefused(refusal);
+        setView(next);
+      };
+      if (!same) {
+        const asked = document.activeElement;
+        glideTo(sheet.current!.parentElement!, '.sheet', ['.sheet h1', '.sheet p', '.take', '.ask-again'], '.view', change);
+        // The keyboard goes on from the round button when "Use the camera" is gone
+        if (asked && !asked.isConnected) shutter.current?.focus({ preventScroll: true });
+        return;
+      }
+      // Refused once more: the words answer the tap
+      if (tapped && !calm()) sheet.current!.querySelector('p')?.animate({ transform: ['none', 'scale(1.07)', 'none'] }, { duration: 300, easing: 'ease-out' });
+    };
     const stop = () => stream?.getTracks().forEach(track => track.stop());
-    const start = async () => {
+    const start = async (tapped = false) => {
       stop();
       const turn = ++latest;
       try {
@@ -69,27 +109,39 @@ export function RealCamera() {
         el.srcObject = next;
         await el.play();
         noCamera = false;
-        if (!left) setView('live');
-      } catch {
+        if (!left) show('live', 'no');
+      } catch (e) {
         if (turn !== latest) return;
         stop();
         if (left) return;
         noCamera = true;
-        setView('none');
+        const refusal = e instanceof DOMException && e.name === 'NotAllowedError';
+        show('none', !refusal ? 'no' : tapped || no === 'again' ? 'again' : 'once', tapped);
       }
     };
     // A phone may take the camera away while another app is open
     const see = () => {
-      if (document.hidden) stop();
-      else {
-        setView('starting');
-        start();
-      }
+      if (document.hidden) return stop();
+      // Whoever refused it is asked again only after a tap, but may have allowed it in the settings by now
+      if (no !== 'no') return void navigator.permissions?.query({ name: 'camera' }).then(({ state }) => {
+        if (state === 'granted' && no !== 'no' && !left && !document.hidden && !asking) start();
+      }, () => {});
+      // Without a camera nothing changes until there is one
+      if (now !== 'none') setView((now = 'starting'));
+      start();
     };
     // So may the album, which can take a photo too
     const closed = () => {
       const track = stream?.getTracks()[0];
       if (track && (track.readyState === 'ended' || track.muted || video.current!.paused)) see();
+    };
+    // Safari remembers a refusal, and shows its question again only when a tap asks directly. So nothing may come between the tap and `start`.
+    askAgain.current = async () => {
+      if (asking || performance.now() - answeredAt < DOUBLE) return;
+      asking = true;
+      await start(true);
+      asking = false;
+      answeredAt = performance.now();
     };
     const album = picker.current!;
     start();
@@ -97,6 +149,7 @@ export function RealCamera() {
     document.addEventListener('visibilitychange', see);
     return () => {
       left = true;
+      askAgain.current = undefined;
       album.removeEventListener('cancel', closed);
       document.removeEventListener('visibilitychange', see);
       stop();
@@ -117,6 +170,7 @@ export function RealCamera() {
     go('trouble');
   };
   const press = () => {
+    if (performance.now() - cameOn.current < DOUBLE) return;
     if (onlyAlbum) return picker.current!.click();
     if (bad) {
       setView('starting');
@@ -143,13 +197,14 @@ export function RealCamera() {
       {picture && view !== 'none' && <img className="behind-frame" src={picture} alt={bad ? 'Your photo' : ''} />}
       {!bad && <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
       <svg className="view" aria-hidden="true" viewBox="42 118 306 460" fill="none">
-        <path
+        {/* Corners are for aiming, and an album needs none */}
+        <path className="corners"
           d="M46 166V148A26 26 0 0 1 72 122H90M300 122H318A26 26 0 0 1 344 148V166M344 530V548A26 26 0 0 1 318 574H300M90 574H72A26 26 0 0 1 46 548V530"
           stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round"
         />
         {/* Where the receipt goes, when there is nothing to see */}
-        {!bad && view === 'none' && (
-          <path d="M100 178H290V518L274 506L258 518L242 506L226 518L210 506L195 518L180 506L164 518L148 506L132 518L116 506L100 518Z" stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" strokeLinejoin="round" />
+        {!bad && (
+          <path className="outline" d="M100 178H290V518L274 506L258 518L242 506L226 518L210 506L195 518L180 506L164 518L148 506L132 518L116 506L100 518Z" stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" strokeLinejoin="round" />
         )}
         <g className="missing" stroke="#FFFFFF" strokeWidth="4" strokeDasharray="9 9">
           {/* Nobody says which part is blurry, so it is round all of it */}
@@ -157,13 +212,15 @@ export function RealCamera() {
           {bad === 'cut off' && <path d="M66 470V538q0 16 16 16H308q16 0 16 -16V470" />}
         </g>
       </svg>
-      <div className="sheet" inert={!told}>
-        <h1 aria-live="polite">{bad ? SAY[bad] : view === 'none' ? 'Pick a photo of your receipt' : SAY.clear}</h1>
+      <div ref={sheet} className="sheet" inert={!told}>
+        <h1 aria-live="polite">{bad ? SAY[bad] : view !== 'none' ? SAY.clear : refused === 'again' ? 'The camera is still off' : 'Pick a photo of your receipt'}</h1>
+        {!bad && view === 'none' && refused === 'again' && <p role="status">{HOW}</p>}
         <div className="take">
           {/* Without a camera the round button does this */}
-          {!onlyAlbum && <button type="button" className="album" aria-label="Pick a photo" onClick={() => picker.current!.click()}><AlbumIcon /></button>}
-          <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onClick={press}><i /></button>
+          {!onlyAlbum && <button type="button" className="album" aria-label="Pick a photo" onClick={() => performance.now() - cameOn.current >= DOUBLE && picker.current!.click()}><AlbumIcon /></button>}
+          <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onKeyDown={e => e.repeat && e.preventDefault()} onClick={press}>{onlyAlbum ? <AlbumIcon /> : <i />}</button>
         </div>
+        {!bad && view === 'none' && refused !== 'no' && <button type="button" className="ask-again" onClick={() => askAgain.current?.()}>Use the camera</button>}
         <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
       </div>
       {telling && <Told leaving={told === true} onLeft={() => {

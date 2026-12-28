@@ -497,6 +497,64 @@ h2 {
 .shutter:active i {
   transform: scale(0.86);
 }
+/* Without a camera there is nothing to aim, only a place for the receipt */
+.real :is(.corners, .outline) {
+  transition: opacity 0.25s ease-out;
+}
+.real.none .corners,
+.real:not(.none) .outline {
+  opacity: 0;
+}
+/* Then the round button opens the album, and shows that */
+.shutter svg {
+  display: block;
+  width: 60%;
+  margin: auto;
+}
+.shutter svg path {
+  stroke: #fff;
+}
+.shutter:active svg {
+  transform: scale(0.9);
+}
+.sheet p {
+  margin: calc(-14 * var(--u)) calc(24 * var(--u)) calc(-4 * var(--u));
+  font-size: calc(17 * var(--u));
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+/* The tap area is taller than the letters, which are what the gap is measured to */
+.ask-again {
+  height: 48px;
+  margin-top: calc(6 * var(--u) - 24px);
+  padding: 0 calc(20 * var(--u));
+  color: #fff;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: scale 0.12s;
+}
+/* Clear of the round button, which is close above it */
+.sheet .ask-again:focus-visible {
+  outline-offset: -6px;
+}
+/* Not `transform`, which is what lets it glide */
+.ask-again:active {
+  scale: 0.94;
+  opacity: 0.75;
+}
+/* The words and the way back to the camera need more room than one line does */
+.sheet:has(.ask-again) {
+  height: auto;
+  padding: calc(24 * var(--u)) 0 calc(8 * var(--u) + var(--spare) * 0.195);
+  gap: calc(22 * var(--u));
+}
+/* While it glides down from a taller place, nothing shows under it */
+.real > .sheet {
+  box-shadow: 0 calc(160 * var(--u)) 0 var(--plum);
+}
 .sheet :focus-visible {
   outline-color: #fff;
 }

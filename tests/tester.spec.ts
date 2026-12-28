@@ -376,6 +376,117 @@ test('album: not a second button without a camera, and not on the public page', 
   await expect(main(page, 'Pick a photo')).toHaveCount(0);
 });
 
+/** The camera is refused, and the message is answered. */
+async function refuse(page: Page) {
+  await page.context().clearPermissions();
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  await expect(page.locator('.promise')).toHaveCount(0);
+}
+
+/** Another app was in front. */
+const comeBack = (page: Page) => page.evaluate(() => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+});
+
+test('camera: refused, then allowed in the settings, comes on without a tap', async ({ page }) => {
+  await refuse(page);
+  await page.context().grantPermissions(['camera']);
+  await comeBack(page);
+  await expect(page.locator('.camera.live')).toBeVisible();
+});
+
+test('camera: "Use the camera" with the keyboard leads on to the round button', async ({ page }) => {
+  await refuse(page);
+  await page.context().grantPermissions(['camera']);
+  await main(page, 'Use the camera').press('Enter');
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await expect(main(page, 'Take photo')).toBeFocused();
+});
+
+test('camera: a double tap on "Use the camera" takes no photo, and asks once', async ({ page }) => {
+  await refuse(page);
+  await page.evaluate(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = want => {
+      (window as any).asked = ((window as any).asked ?? 0) + 1;
+      return ask(want);
+    };
+  });
+  const { x, y, width, height } = (await main(page, 'Use the camera').boundingBox())!;
+  const at = [x + width / 2, y + height / 2] as const;
+  const twice = async (apart: number) => {
+    await page.touchscreen.tap(...at);
+    await page.waitForTimeout(apart);
+    await page.touchscreen.tap(...at);
+  };
+  // Refused at once, without a question
+  await twice(100);
+  await heading(page, 'The camera is still off');
+  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
+  await page.waitForTimeout(700);
+  await page.context().grantPermissions(['camera']);
+  // As the second tap finds the round button in the same place
+  await page.touchscreen.tap(...at);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await page.waitForTimeout(150);
+  const button = (await main(page, 'Take photo').boundingBox())!;
+  await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height / 2);
+  await page.waitForTimeout(700);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  expect(await photosOf(page)).toEqual([]);
+  // And it works after that
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.items')).toBeVisible();
+});
+
+test('camera: refused, and "Use the camera" asks again straight from the tap', async ({ page }) => {
+  // Safari shows its question again only when nothing comes between the tap and the asking
+  await page.evaluate(() => {
+    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = want => {
+      ((window as any).from ??= []).push(window.event?.type);
+      return ask(want);
+    };
+  });
+  await refuse(page);
+  await main(page, 'Use the camera').tap();
+  await heading(page, 'The camera is still off');
+  await expect(page.locator('.sheet p')).toHaveText("Allow it for this page in your browser's settings");
+  expect(await page.evaluate(() => (window as any).from.at(-1))).toBe('click');
+  // Coming back from another app asks nothing, and the screen stays as it is
+  const asked = await page.evaluate(() => (window as any).from.length);
+  await comeBack(page);
+  await page.waitForTimeout(600);
+  await heading(page, 'The camera is still off');
+  expect(await page.evaluate(() => (window as any).from.length)).toBe(asked);
+  // The album still works, and nothing is cut off
+  await expect(main(page, 'Pick a photo')).toBeInViewport({ ratio: 1 });
+  await expect(main(page, 'Use the camera')).toBeInViewport({ ratio: 1 });
+  await page.context().grantPermissions(['camera']);
+  await main(page, 'Use the camera').tap();
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await expect(main(page, 'Use the camera')).toHaveCount(0);
+  // The second half of a double tap would come before this
+  await page.waitForTimeout(600);
+  await main(page, 'Take photo').tap();
+  await expect(page.locator('.items')).toBeVisible();
+});
+
+test('camera: a phone without one does not offer it', async ({ page }) => {
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotFoundError'); };
+  });
+  await refuse(page);
+  await expect(main(page, 'Use the camera')).toHaveCount(0);
+});
+
 test('camera: a blurred and a cut-off photo come back, and can be taken again', async ({ page }) => {
   await send(page, 'blurred');
   await heading(page, 'Oops, this bit is blurry');

@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: "Snap my receipt" keeps opening the camera at once, with the album beside the round button, and no menu asks "camera or album" first. The owner asked Claude to look at other apps and decide. Google Lens and Expensify do it this way, and WhatsApp's menu is for sending many kinds of things. A menu would add a tap to every snap and save none for the album.
+- 2026-12-28: Claude chose, for the owner: after a refused camera the app does not ask again by itself. The album is the main button, and "Use the camera" asks again when it is tapped. Google and Nielsen Norman Group advise to respect a refusal, keep another way, and make changing it easy. The corners go away there and the round button shows the album's picture, because the screen looked like a camera that did not work.
+- 2026-12-28: Claude chose, after the judge: coming back to the page after a refusal does not ask for the camera again. The verifier found that it did. When the browser says that the camera was allowed in the meantime, it comes on by itself, because nothing is asked then.
+- 2026-12-28: Claude chose, after the verifier: when the camera comes on in place of the album, the buttons wait half a second. Otherwise the second half of a double tap on "Use the camera" takes a photo and sends it.
+- 2026-12-28: The check that says "no second button" without a camera now says "no second album button", to match "Use the camera".
 - 2026-12-28: Testers can send a receipt from any shop. The owner chose it, after a receipt from Uniqlo was turned away with "I can't find a receipt". The model had been told to expect a supermarket.
 - 2026-12-28: Claude chose: "any shop" includes places to eat, because the same wrong message would come there. Such receipts earn coins and join the map and the jar like all others, and end in "No other prices yet" when nothing can be compared. No new screen or wording.
 - 2026-12-28: Closing the camera drops a photo that is still being made smaller, and without a camera the round button under a bad photo opens the album. The verifier found both and the owner asked for them. A photo that somebody walked away from must never be sent.
