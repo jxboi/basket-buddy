@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyOf, receiptFrom, type Answer } from './answer';
+import { keyOf, partOf, receiptFrom, type Answer } from './answer';
 import { CoinPile, COIN, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
@@ -421,6 +421,46 @@ describe('a real receipt', () => {
     expect(compare(receiptFrom(nothing), []).unknown).toBe(true);
     expect(compare(receiptFrom({ ...answer, prices: { 'Rice 5kg': { Giant: now(1100) } } }), []).unknown).toBeUndefined();
     expect(compare(receiptFrom(answer), []).unknown).toBeUndefined();
+  });
+
+  // The same receipt without its last two items, and with nothing to check them against
+  const cut: Answer = { ...answer, cut: true, total: 1600, newPrices: 0, items: answer.items.slice(0, 2) };
+
+  it('is part of a whole one when every price is on it, at the same shop on the same day', () => {
+    const part = (now: Answer, before: Answer) => partOf(keyOf(now), keyOf(before), before.shop);
+    expect(part(answer, cut)).toBe('more');
+    expect(part(cut, answer)).toBe('same');
+    expect(part(cut, cut)).toBe('same');
+    expect(part({ ...cut, items: answer.items.slice(0, 3) }, cut)).toBe('more');
+    expect(part({ ...cut, items: answer.items.slice(1, 2) }, cut)).toBe('same');
+    expect(part(answer, answer)).toBeUndefined();
+    expect(part(answer, { ...cut, day: '2026-12-25' })).toBeUndefined();
+    // The day can be cut off too
+    expect(part(answer, { ...cut, day: null })).toBe('more');
+    expect(part(answer, { ...cut, shop: 'Corner' })).toBeUndefined();
+    const other = { ...answer, total: 700, items: answer.items.slice(2) };
+    expect(part(other, cut)).toBeUndefined();
+    // Two of the same price are not one of it
+    expect(part(answer, { ...cut, items: [answer.items[0]!, answer.items[0]!] })).toBeUndefined();
+  });
+
+  it('that is cut off earns its items, and the whole one after it only what was missing', () => {
+    const first = sent(newTester(), cut);
+    expect([totalCoins(first), earned(first), tripResult(first).cut]).toEqual([2, 2, true]);
+    const next = snapReal(first, new Date('2026-12-28T10:00:00'), answer);
+    expect(repeated(next)).toBeUndefined();
+    const whole = earn(next);
+    expect(whole.receipts).toHaveLength(1);
+    expect([totalCoins(whole), earned(whole), tripResult(whole).cut]).toEqual([10, 8, undefined]);
+    // It hangs where the cut-off one was
+    expect(whole.receipts[0]!.date).toBe(first.receipts[0]!.date);
+    expect(parse(JSON.stringify(whole), true)).toEqual(whole);
+    for (const again of [cut, answer]) {
+      const repeat = sent(whole, again);
+      expect([totalCoins(repeat), repeat.receipts.length, earned(repeat)]).toEqual([10, 1, undefined]);
+    }
+    expect(totalCoins(sent(first, cut))).toBe(2);
+    expect(sent(first, { ...answer, total: 700, items: answer.items.slice(2) }).receipts).toHaveLength(2);
   });
 
   it('is read back, and never as a sample', () => {

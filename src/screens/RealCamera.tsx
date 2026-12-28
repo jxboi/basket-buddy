@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AlbumIcon, CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
 import { calm, glideTo } from '../motion';
 import { back, go, isAt } from '../router';
-import { update, useApp } from '../store';
+import { getState, mustAsk, snapReal, update, useApp } from '../store';
 import { SAY } from './Camera';
+import { CameraSheet, CutOff } from './CameraSheet';
 import { Screen } from './Screen';
 
 /** Room around it on the screen is in the photo too, so a receipt that fits the corners is always whole. */
@@ -13,8 +14,8 @@ const WANTED: MediaStreamConstraints = { video: { facingMode: 'environment', wid
 /** What the server takes. Named one by one, an iPhone turns its own HEIC photos into JPEG. */
 const PHOTOS = 'image/jpeg,image/png,image/webp';
 
-/** The last try found no camera, or was refused. Remembered for a bad photo, which shows before the camera is asked again. */
-let noCamera = false;
+/** Why the last try found no camera: it was refused, or 'no' when there is none. Remembered for a bad photo, which shows before the camera is asked again. */
+let noCamera: Refused | null = null;
 
 /** The second half of a double tap comes within this many milliseconds. */
 const DOUBLE = 500;
@@ -31,7 +32,7 @@ const SAFARI = /Version\/.*Safari\//.test(navigator.userAgent)
 const HOW = SAFARI ? 'Tap the menu beside the address, then More, then Camera' : "Allow it for this page in your browser's settings";
 
 /** The phone's camera, for testers, with the photo album beside the round button. Without a camera, the round button itself opens the album. */
-export function RealCamera() {
+export function RealCamera({ cut = false }: { /** The sheet asks whether to use a photo that is cut off. */ cut?: boolean }) {
   const { told } = useApp();
   const [telling, setTelling] = useState(!told);
   const shutter = useRef<HTMLButtonElement>(null);
@@ -44,29 +45,36 @@ export function RealCamera() {
     open.current = true;
     return () => void (open.current = false);
   }, []);
-  const [view, setView] = useState<View>('starting');
-  const [refused, setRefused] = useState<Refused>('no');
+  // After "No, pick another" nobody asks for a camera that was refused before
+  const [quiet] = useState(() => (cut ? noCamera : null));
+  const [asking, setAsking] = useState(cut);
+  const [found, setView] = useState<View>(quiet ? 'none' : 'starting');
+  const view = cut ? 'starting' : found;
+  const [refused, setRefused] = useState<Refused>(quiet ?? 'no');
   // When the camera came on in place of the album. The round button is then where another one was, so it waits a moment.
   const cameOn = useRef(-Infinity);
   const askAgain = useRef<() => void>(undefined);
   // The last photo, when it was a bad one
   const [bad, setBad] = useState(photo.bad);
   // Then the round button is the album
-  const [album] = useState(() => noCamera && photo.bad !== null);
+  const [album] = useState(() => noCamera !== null && photo.bad !== null);
   const onlyAlbum = bad ? album : view === 'none';
-  const [taken] = useState(photo.bad && photo.taken);
+  const [taken] = useState((photo.bad || photo.cut) && photo.taken);
   const [picture, setPicture] = useState('');
   useEffect(() => {
     if (!taken) return;
-    // Seen here once. Whoever leaves and comes back starts with a fresh view.
-    forgetPhoto();
     const url = URL.createObjectURL(taken);
     setPicture(url);
     return () => URL.revokeObjectURL(url);
   }, []);
 
+  // Seen here once, and answered. Whoever leaves and comes back starts with a fresh view.
+  useEffect(() => {
+    if (!cut) forgetPhoto();
+  }, [cut]);
+
   // On only while this screen shows it, and never before the shopper knows what happens to a photo
-  const on = told === true && !bad;
+  const on = told === true && !bad && !cut;
   useEffect(() => {
     if (!on) return;
     let left = false;
@@ -74,8 +82,8 @@ export function RealCamera() {
     let latest = 0;
     let asking = false;
     let answeredAt = -Infinity;
-    let now: View = 'starting';
-    let no: Refused = 'no';
+    let now: View = found;
+    let no: Refused = refused;
     const show = (next: View, refusal: Refused, tapped = false) => {
       const same = next === now && refusal === no;
       if (next === 'live' && now === 'none') cameOn.current = performance.now();
@@ -108,15 +116,15 @@ export function RealCamera() {
         const el = video.current!;
         el.srcObject = next;
         await el.play();
-        noCamera = false;
+        noCamera = null;
         if (!left) show('live', 'no');
       } catch (e) {
         if (turn !== latest) return;
         stop();
         if (left) return;
-        noCamera = true;
         const refusal = e instanceof DOMException && e.name === 'NotAllowedError';
-        show('none', !refusal ? 'no' : tapped || no === 'again' ? 'again' : 'once', tapped);
+        noCamera = !refusal ? 'no' : tapped || no === 'again' ? 'again' : 'once';
+        show('none', noCamera, tapped);
       }
     };
     // A phone may take the camera away while another app is open
@@ -144,7 +152,7 @@ export function RealCamera() {
       answeredAt = performance.now();
     };
     const album = picker.current!;
-    start();
+    if (!quiet) start();
     album.addEventListener('cancel', closed);
     document.addEventListener('visibilitychange', see);
     return () => {
@@ -182,6 +190,19 @@ export function RealCamera() {
       send(() => shrink(el, el.videoWidth, el.videoHeight));
     }
   };
+  const useIt = () => {
+    if (!isAt('camera/cut-off') || !photo.cut) return;
+    const state = snapReal(getState(), new Date(), photo.cut);
+    go(mustAsk(state) ? 'question' : 'items', { replace: true, change: () => {
+      update(() => state);
+      forgetPhoto();
+    } });
+  };
+  const again = () => {
+    // The album opens only straight from the tap
+    if (quiet) picker.current!.click();
+    back('camera');
+  };
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = ''; // So that the same one can be picked again
@@ -191,11 +212,11 @@ export function RealCamera() {
   };
 
   return (
-    <Screen name={`camera real ${bad ? 'taken' : view}${bad || view === 'live' || (picture && view === 'starting') ? ' seen' : ''}${telling && !told ? ' telling' : ''}`} label="Camera">
-      <button type="button" className="icon-button" aria-label="Close camera" onClick={() => back('')}><CrossIcon /></button>
+    <Screen name={`camera real ${bad ? 'taken' : view}${bad || view === 'live' || (picture && view === 'starting') ? ' seen' : ''}${telling && !told ? ' telling' : ''}${cut ? ' cut' : ''}`} label="Camera">
+      <button type="button" className="icon-button" aria-label="Close camera" inert={cut} onClick={() => back('')}><CrossIcon /></button>
       {/* A bad photo stays until the camera shows over it again */}
-      {picture && view !== 'none' && <img className="behind-frame" src={picture} alt={bad ? 'Your photo' : ''} />}
-      {!bad && <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
+      {picture && <img className="behind-frame" src={picture} alt={bad ? 'Your photo' : ''} />}
+      {!bad && !cut && <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
       <svg className="view" aria-hidden="true" viewBox="42 118 306 460" fill="none">
         {/* Corners are for aiming, and an album needs none */}
         <path className="corners"
@@ -212,7 +233,7 @@ export function RealCamera() {
           {bad === 'cut off' && <path d="M66 470V538q0 16 16 16H308q16 0 16 -16V470" />}
         </g>
       </svg>
-      <div ref={sheet} className="sheet" inert={!told}>
+      <div ref={sheet} className="sheet" inert={!told || cut} aria-hidden={cut || undefined}>
         <h1 aria-live="polite">{bad ? SAY[bad] : view !== 'none' ? SAY.clear : refused === 'again' ? 'The camera is still off' : 'Pick a photo of your receipt'}</h1>
         {!bad && view === 'none' && refused === 'again' && <p role="status">{HOW}</p>}
         <div className="take">
@@ -221,8 +242,12 @@ export function RealCamera() {
           <button ref={shutter} type="button" className="shutter" aria-label={onlyAlbum ? 'Pick a photo' : bad ? 'Take it again' : 'Take photo'} onKeyDown={e => e.repeat && e.preventDefault()} onClick={press}>{onlyAlbum ? <AlbumIcon /> : <i />}</button>
         </div>
         {!bad && view === 'none' && refused !== 'no' && <button type="button" className="ask-again" onClick={() => askAgain.current?.()}>Use the camera</button>}
-        <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
       </div>
+      <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
+      {asking && <CutOff album={quiet !== null} leaving={!cut} onYes={useIt} onNo={again} onLeft={() => {
+        setAsking(false);
+        shutter.current?.focus({ preventScroll: true });
+      }} />}
       {telling && <Told leaving={told === true} onLeft={() => {
         setTelling(false);
         // The keyboard goes on from here
@@ -232,26 +257,10 @@ export function RealCamera() {
   );
 }
 
-/** As long as it takes to slide away. */
-const AWAY = 300;
-
-/** What happens to a photo. It comes once, before the first one. While it leaves it still catches taps, so that the second half of a double tap takes no photo. */
-function Told({ leaving, onLeft }: { leaving: boolean; onLeft(): void }) {
-  const sheet = useCallback((el: HTMLDivElement | null) => el?.focus({ preventScroll: true }), []);
-  const left = useRef(onLeft);
-  left.current = onLeft;
-  useEffect(() => {
-    if (!leaving) return;
-    const timer = setTimeout(() => left.current(), calm() ? 0 : AWAY);
-    return () => clearTimeout(timer);
-  }, [leaving]);
-  return (
-    <>
-      <div className={leaving ? 'cover dim leaving' : 'cover dim'} />
-      <div ref={sheet} className={leaving ? 'from-below promise leaving' : 'from-below promise'} role="dialog" aria-labelledby="promise" tabIndex={-1}>
-        <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices.</span></p>
-        <button type="button" className="main-button" onClick={() => update(s => ({ ...s, told: true }))}>OK</button>
-      </div>
-    </>
-  );
-}
+/** What happens to a photo. It comes once, before the first one. */
+const Told = (leaving: { leaving: boolean; onLeft(): void }) => (
+  <CameraSheet name="promise" {...leaving}>
+    <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices.</span></p>
+    <button type="button" className="main-button" onClick={() => update(s => ({ ...s, told: true }))}>OK</button>
+  </CameraSheet>
+);

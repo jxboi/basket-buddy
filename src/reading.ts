@@ -10,10 +10,11 @@ export type Bad = 'blurred' | 'cut off';
 export type Trouble = 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
 export type Outcome = { answer: Answer } | { bad: Bad } | { trouble: Trouble } | { invite: 'unknown' };
 
-export const photo: { taken: Blob | null; bad: Bad | null; trouble: Trouble | null } = { taken: null, bad: null, trouble: null };
+/** `cut` is what was read on a photo that is cut off, until the shopper has decided. */
+export const photo: { taken: Blob | null; bad: Bad | null; cut: Answer | null; trouble: Trouble | null } = { taken: null, bad: null, cut: null, trouble: null };
 
 export function forgetPhoto() {
-  photo.taken = photo.bad = photo.trouble = null;
+  photo.taken = photo.bad = photo.cut = photo.trouble = null;
 }
 
 const isAnswer = (v: any): v is Answer =>

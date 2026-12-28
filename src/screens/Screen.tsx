@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { back, type Route } from '../router';
 import { BackIcon } from '../art/Icons';
 
@@ -10,7 +10,8 @@ export function Screen({ name, label, covered = false, children }: { name: strin
   useEffect(() => {
     if (covered) return;
     document.title = `${label} · Basket Buddy`;
-    if (!first) page.current?.focus({ preventScroll: true });
+    // A sheet that comes with the page has it already
+    if (!first && !document.activeElement?.closest('[role=dialog]')) page.current?.focus({ preventScroll: true });
     first = false;
   }, [label, covered]);
   return (
@@ -26,6 +27,6 @@ export const BackArrow = ({ home }: { home: Route }) => (
   </button>
 );
 
-export const MainButton = ({ onClick, children }: { onClick(): void; children: ReactNode }) => (
+export const MainButton = ({ onClick, children }: { onClick(e: MouseEvent): void; children: ReactNode }) => (
   <button type="button" className="main-button" onClick={onClick}>{children}</button>
 );

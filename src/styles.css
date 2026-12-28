@@ -427,6 +427,7 @@ h2 {
   margin: calc(56 * var(--u) + var(--spare) * 0.4) 0 calc(18 * var(--u) + var(--spare) * 0.195);
 }
 .paper-photo {
+  transition: transform 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
   filter: drop-shadow(0 16px 15px rgb(74 16 48 / 0.28));
 }
 .blurry {
@@ -579,6 +580,12 @@ h2 {
   width: 100%;
   height: calc(100% - 178 * var(--u) - var(--spare) * 0.26 + 40 * var(--u));
   object-fit: cover;
+}/* Without a camera, the last photo is not what the button is about */
+img.behind-frame {
+  transition: opacity 0.3s ease-out;
+}
+.none > img.behind-frame {
+  opacity: 0;
 }
 video.behind-frame {
   opacity: 0;
@@ -612,6 +619,52 @@ video.behind-frame {
   background: rgb(74 16 48 / 0.35);
   animation: dim 0.25s ease-out;
 }
+/* A photo to decide about: only the photo and the sheet are there */
+.camera > .icon-button,
+.corners {
+  transition: opacity 0.25s ease-out;
+}
+.cut > .icon-button,
+.cut .corners,
+.real.cut .outline {
+  opacity: 0;
+}
+.cut-off {
+  padding: calc(32 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u) + var(--spare) * 0.078);
+  border-radius: calc(40 * var(--u)) calc(40 * var(--u)) 0 0;
+  text-align: center;
+  animation: rise 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.cut-off h2 {
+  font-size: calc(28 * var(--u));
+  line-height: calc(34 * var(--u));
+}
+.cut-off p {
+  margin: calc(6 * var(--u)) 0 calc(24 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: calc(28 * var(--u));
+  font-weight: 500;
+}
+.cut-off .main-button {
+  width: 100%;
+  height: max(48px, 64 * var(--u));
+  margin: 0;
+  font-size: max(18px, 21 * var(--u));
+}
+.no {
+  width: 100%;
+  height: max(44px, 56 * var(--u));
+  margin-top: calc(8 * var(--u));
+  border-radius: 40px;
+  font-size: max(17px, 20 * var(--u));
+  font-weight: 600;
+}
+.no:active {
+  opacity: 0.6;
+}
+.no:focus-visible {
+  outline-offset: -6px;
+}
 .promise {
   padding: calc(32 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u) + var(--spare) * 0.078);
   text-align: center;
@@ -631,7 +684,7 @@ video.behind-frame {
 .camera .leaving {
   animation: undim 0.3s ease-in forwards;
 }
-.camera .promise.leaving {
+.camera .from-below.leaving {
   animation: sink 0.3s ease-in forwards;
 }
 .promise .main-button {

@@ -9,7 +9,9 @@ export const FAKES = {
   mixed: 'Shop and items it does not know',
   'no-prices': 'No other prices',
   clothes: 'Clothes shop',
-  blurred: 'Blurred', 'cut-off': 'Cut off', 'not-a-receipt': 'Not a receipt',
+  blurred: 'Blurred',
+  'cut-items': 'Cut off', 'cut-no-prices': 'Cut off, no other prices', 'cut-off': 'Cut off, nothing to use',
+  'not-a-receipt': 'Not a receipt',
   'too-many': 'Too many photos', broken: 'Broken', slow: 'Slow', stuck: 'No answer',
 } satisfies Record<ReceiptId, string> & Record<string, string>;
 

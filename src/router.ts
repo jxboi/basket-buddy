@@ -4,7 +4,7 @@ import { calm } from './motion';
 
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
-  | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
+  | '' | 'camera' | 'camera/cut-off' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
   | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/me' | 'profile/animals' | 'profile/delete'
   | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `receipt/${string}`;

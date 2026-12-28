@@ -22,6 +22,10 @@ function passing(): ShopId[] {
 /** The next screen for what came back, and what changes with it. */
 function arrive(outcome: Outcome) {
   if ('answer' in outcome) {
+    if (outcome.answer.cut) {
+      photo.cut = outcome.answer;
+      return go('camera/cut-off', { replace: true });
+    }
     const state = snapReal(getState(), new Date(), outcome.answer);
     return go(mustAsk(state) ? 'question' : 'items', { replace: true, change: () => {
       update(() => state);

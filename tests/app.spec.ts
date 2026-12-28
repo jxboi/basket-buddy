@@ -79,7 +79,7 @@ async function putBack(page: Page, name: string) {
 }
 
 const ROUTES = [
-  '', 'camera', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/me', 'profile/animals', 'profile/delete',
+  '', 'camera', 'camera/cut-off', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/me', 'profile/animals', 'profile/delete',
   'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
 ];
 
@@ -1055,42 +1055,132 @@ test('unclear-item: no question when the answer changes nothing', async ({ page 
   expect(wide).toBe(true);
 });
 
-for (const [name, says] of [['Blurred', 'Oops, this bit is blurry'], ['Cut off', 'Oops, the end is cut off']] as const) {
-  test(`bad-photo: ${name}`, async ({ page }) => {
-    const shutter = page.getByRole('button', { name: 'Take photo' });
-    for (const receipt of ['Sheng Siong', 'Giant']) {
-      await choose(page, receipt);
-      await choose(page, name);
-      await heading(page, 'Fit the whole receipt');
-      await page.waitForTimeout(300);
-      await shutter.tap();
-      await shutter.tap(); // The second half of a double tap does not take the next photo
-      await heading(page, says);
-      await expect(page.locator('.blurry').first()).toBeVisible({ visible: name === 'Blurred' });
-      await expect(page.locator('.paper-photo').getByText('Total')).toHaveCount(name === 'Blurred' ? 1 : 0);
-      await page.waitForTimeout(600);
-      const inside = await page.locator('.view').evaluate(view => {
-        const corners = view.querySelector('path')!.getBoundingClientRect();
-        const box = view.querySelector('.missing > *')!.getBoundingClientRect();
-        return box.top > corners.top && box.bottom < corners.bottom && box.left > corners.left && box.right < corners.right;
-      });
-      expect(inside).toBe(true);
-    }
-    await page.getByRole('button', { name: 'Close camera' }).tap();
-    await expect(page.locator('.coin-tag')).toHaveText('120');
-    await choose(page, 'FairPrice');
-    await choose(page, name);
+test('bad-photo: Blurred', async ({ page }) => {
+  const shutter = page.getByRole('button', { name: 'Take photo' });
+  const says = 'Oops, this bit is blurry';
+  for (const receipt of ['Sheng Siong', 'Giant']) {
+    await choose(page, receipt);
+    await choose(page, 'Blurred');
+    await heading(page, 'Fit the whole receipt');
     await page.waitForTimeout(300);
     await shutter.tap();
+    await shutter.tap(); // The second half of a double tap does not take the next photo
     await heading(page, says);
+    await expect(page.locator('.blurry').first()).toBeVisible();
     await page.waitForTimeout(600);
-    await takePhoto(page);
-    await total(page, '1.95');
-    await choose(page, name);
-    await main(page, 'Start over').tap();
-    await expect(page.getByRole('group', { name: 'Next photo' }).locator('[aria-pressed=true]')).toHaveText('Clear');
-  });
+    const inside = await page.locator('.view').evaluate(view => {
+      const corners = view.querySelector('path')!.getBoundingClientRect();
+      const box = view.querySelector('.missing > *')!.getBoundingClientRect();
+      return box.top > corners.top && box.bottom < corners.bottom && box.left > corners.left && box.right < corners.right;
+    });
+    expect(inside).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Close camera' }).tap();
+  await expect(page.locator('.coin-tag')).toHaveText('120');
+  await choose(page, 'FairPrice');
+  await choose(page, 'Blurred');
+  await page.waitForTimeout(300);
+  await shutter.tap();
+  await heading(page, says);
+  await page.waitForTimeout(600);
+  await takePhoto(page);
+  await total(page, '1.95');
+  await choose(page, 'Blurred');
+  await main(page, 'Start over').tap();
+  await expect(page.getByRole('group', { name: 'Next photo' }).locator('[aria-pressed=true]')).toHaveText('Clear');
+});
+
+const cutSheet = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
+async function snapCutOff(page: Page, receipt = 'FairPrice') {
+  await choose(page, receipt);
+  await choose(page, 'Cut off');
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Take photo' }).tap();
+  await expect(cutSheet(page)).toBeVisible();
 }
+
+test('cut-off: "Yes, use it" gives the normal result, and its coins once', async ({ page }) => {
+  for (const [receipt, saving] of [['FairPrice', '1.95'], ['FairPrice', '1.95']] as const) {
+    await snapCutOff(page, receipt);
+    await expect(cutSheet(page).locator('h2, p, button')).toHaveText(['Your receipt is cut off', 'Do you still want to use it?', 'Yes, use it', 'No, snap it again']);
+    await expect(page.getByText('Oops')).toHaveCount(0);
+    await page.waitForTimeout(600);
+    await main(page, 'Yes, use it').tap();
+    await expect(page).toHaveURL(/loading/);
+    await page.waitForTimeout(300);
+    await page.getByRole('button', { name: 'Skip to the result' }).tap();
+    await total(page, saving);
+  }
+  await page.goto('/?test#/jar');
+  await heading(page, '143 coins');
+  await expect(page.locator('.slip')).toHaveCount(9);
+});
+
+test('cut-off: "No" and back lead to a camera that is ready', async ({ page }) => {
+  for (const leave of [() => main(page, 'No, snap it again').tap(), () => page.goBack()]) {
+    await snapCutOff(page, 'Giant');
+    await page.waitForTimeout(600);
+    await leave();
+    await expect(cutSheet(page)).toHaveCount(0);
+    await expect(page).toHaveURL(/camera$/);
+    await heading(page, 'Fit the whole receipt');
+    await expect(page.getByRole('button', { name: 'Take photo' })).toBeFocused();
+    await expect(page.locator('.coin-tag')).toHaveCount(0);
+  }
+  // Now the photo is clear
+  await takePhoto(page);
+  await expect(page.locator('.items')).toBeVisible();
+  await page.goto('/?test#/jar');
+  await expect(page.locator('.slip')).toHaveCount(9);
+});
+
+test('cut-off: a double tap on the round button answers nothing', async ({ page }) => {
+  await choose(page, 'Cut off');
+  await page.waitForTimeout(300);
+  const at = await middle(page.getByRole('button', { name: 'Take photo' }));
+  for (let i = 0; i < 3; i++) await page.touchscreen.tap(at.x, at.y);
+  await page.waitForTimeout(500);
+  await expect(cutSheet(page)).toBeVisible();
+  await expect(page).toHaveURL(/cut-off/);
+});
+
+test('cut-off: reading goes into the sheet, and nothing behind it can be reached', async ({ page }) => {
+  await snapCutOff(page);
+  await expect(cutSheet(page)).toBeFocused();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
+  await expect(page.locator('.camera > .icon-button, .camera > .sheet').and(page.locator(':not([inert])'))).toHaveCount(0);
+  await expect(page.locator('.view')).toHaveAttribute('aria-hidden', 'true');
+  for (const name of ['Yes, use it', 'No, snap it again']) {
+    await page.keyboard.press('Tab');
+    await expect(main(page, name)).toBeFocused();
+  }
+});
+
+test('cut-off: at once with reduced motion, and it fits a small phone', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [[320, 568], [390, 844]] as const) {
+    await page.setViewportSize({ width, height });
+    for (const receipt of ['Giant', 'Sheng Siong']) {
+      await snapCutOff(page, receipt);
+      await expect(main(page, 'No, snap it again')).toBeInViewport({ ratio: 1 });
+      const { still, items, sheet, wide } = await page.evaluate(() => {
+        const box = (css: string) => document.querySelector(css)!.getBoundingClientRect();
+        return {
+          still: document.querySelector('.camera')!.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && Number(a.effect!.getComputedTiming().duration) > 1).length,
+          items: [...document.querySelectorAll('.paper-photo > g:not(.missing)')].map(g => g.getBoundingClientRect().top),
+          sheet: box('.cut-off').top, wide: document.documentElement.scrollWidth <= innerWidth,
+        };
+      });
+      expect(still).toBe(0);
+      expect(wide).toBe(true);
+      // The first item shows, and the total lies under the sheet
+      expect(items[0]!).toBeLessThan(sheet);
+      expect(items.at(-1)!).toBeGreaterThan(sheet);
+      await page.goBack();
+      await expect(cutSheet(page)).toHaveCount(0);
+    }
+  }
+});
 
 // As in docs/same-receipt-twice.md
 async function sendAgain(page: Page, name: string) {

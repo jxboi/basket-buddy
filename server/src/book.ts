@@ -40,9 +40,9 @@ export class Book {
   }
 
   /** Keeps the prices of a receipt that can be trusted, and says how many of them are new. */
-  keep({ shop, day, total, items }: Read, list: PriceList, today: string): number {
+  keep({ shop, day, total, cut, items }: Read, list: PriceList, today: string): number {
     const sum = items.reduce((sum, item) => sum + item.paid, 0);
-    if (!day || Math.abs(sum - total) > CLOSE) return 0;
+    if (cut || !day || Math.abs(sum - total) > CLOSE) return 0;
     let fresh = 0;
     const done = new Set<string>();
     for (const item of items) {

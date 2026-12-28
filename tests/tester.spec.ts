@@ -507,6 +507,85 @@ test('camera: a blurred and a cut-off photo come back, and can be taken again', 
   await heading(page, 'Fit the whole receipt');
 });
 
+const cutOff = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
+const sentPhotos = (page: Page) => page.evaluate(() => (window as any).sent.length as number);
+
+test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns only the rest', async ({ page }) => {
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.camera img')).toBeVisible();
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.items .coin-tag')).toHaveText('+6');
+  expect(await sentPhotos(page)).toBe(1);
+  await page.reload();
+  await expect(page.locator('.items')).toBeVisible();
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('6');
+
+  await send(page, 'fairprice');
+  await expect(page.locator('.items .coin-tag')).toHaveText('+2');
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('8');
+
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.items .item').first()).toBeVisible();
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
+  await page.goto('/?test#/jar');
+  await heading(page, '8 coins');
+  await expect(page.locator('.slip[data-receipt]')).toHaveCount(1);
+});
+
+test('cut-off-real: "At least" when there is nothing to compare', async ({ page }) => {
+  await send(page, 'cut-no-prices');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'Yes, use it').tap();
+  await expect(page.locator('.best-pick')).toContainText('At least');
+  await expect(page.locator('.best-pick')).toContainText('$17.60');
+  await expect(page.getByText('You paid')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('4');
+});
+
+test('cut-off-real: "No" leads to the camera, and keeps nothing', async ({ page }) => {
+  await send(page, 'cut-items');
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await page.waitForTimeout(600);
+  await main(page, 'No, snap it again').tap();
+  await expect(cutOff(page)).toHaveCount(0);
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await heading(page, 'Fit the whole receipt');
+  // The answer is gone, also with the phone's own forward
+  await page.goForward().catch(() => null);
+  await expect(cutOff(page)).toHaveCount(0);
+  await page.goto('/?test#/');
+  await expect(coins(page)).toHaveText('0');
+});
+
+test('cut-off-real: without a camera "No" opens the album', async ({ page, context }) => {
+  await context.clearPermissions();
+  const photo = asFile(await lying(page, 1200, 900));
+  await pretend(page, 'cut-items');
+  await page.waitForTimeout(300);
+  await main(page, 'Snap my receipt').tap();
+  await page.waitForTimeout(500);
+  await main(page, 'OK').tap();
+  await heading(page, 'Pick a photo of your receipt');
+  await page.waitForTimeout(600);
+  const [first] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Pick a photo').tap()]);
+  await first.setFiles(photo);
+  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await pretend(page, 'fairprice');
+  await page.waitForTimeout(600);
+  const [second] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'No, pick another').tap()]);
+  await second.setFiles(photo);
+  await expect(page.locator('.items')).toBeVisible({ timeout: 10_000 });
+});
+
 test('answer: the whole way, and the same receipt again earns nothing', async ({ page }) => {
   await send(page, 'fairprice');
   await expect(page.locator('.items .item')).toHaveCount(5);

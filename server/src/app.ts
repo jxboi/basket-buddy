@@ -114,7 +114,7 @@ export function serverApp({ settings, file, book, reader, now = () => new Date()
       // Whoever has left sends the photo again, and its prices should be new then
       left.throwIfAborted();
       const newPrices = book.keep(read, list, today);
-      say(`A receipt with ${read.items.length} items, ${took()}`);
+      say(`A${read.cut ? ' cut-off' : ''} receipt with ${read.items.length} items, ${took()}`);
       const products = new Set(read.items.flatMap(item => item.product?.name ?? []));
       return c.json(answerFor(read, newPrices, Object.fromEntries([...products].map(name => [name, book.known(name, list, today)]))));
     } catch (error) {
@@ -137,8 +137,8 @@ function reason(error: unknown, left: AbortSignal) {
   return error instanceof Error ? error.name : 'unknown';
 }
 
-const answerFor = ({ shop, day, total, items }: Read, newPrices: number, prices: Answer['prices']): Answer => ({
-  shop, day, total, newPrices, prices,
+const answerFor = ({ shop, day, total, cut, items }: Read, newPrices: number, prices: Answer['prices']): Answer => ({
+  shop, day, total, ...(cut && { cut }), newPrices, prices,
   items: items.map(({ line, product, quantity, price, paid, sure }) => ({
     line, product: product?.name ?? null, picture: product?.picture ?? null, quantity, price, paid, sure: product !== undefined && sure,
   })),

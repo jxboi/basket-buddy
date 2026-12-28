@@ -66,6 +66,11 @@ export const fakeReader = (now: () => Date): Reader => async ({ list, signal, fa
   if (wanted === 'slow') await wait(8_000, signal);
   if (wanted === 'stuck') await wait(120_000, signal);
   const problem = PROBLEMS.find(p => p === wanted);
+  if (wanted === 'cut-items' || wanted === 'cut-no-prices') {
+    // The same receipts as the whole ones, without the last two items and the total
+    const whole = answerFor(wanted === 'cut-items' ? 'fairprice' : 'no-prices', list, dayOf(now()));
+    return { answer: { ...whole, kind: 'cut-off', total: 0, items: whole.items.slice(0, -2) }, dollars: 0 };
+  }
   const answer = problem ? { kind: problem, shop: '', day: '', total: 0, items: [] } : answerFor(wanted, list, dayOf(now()));
   return { answer, dollars: 0 };
 };
