@@ -146,6 +146,20 @@ test('names: when saving fails, the words stand beside the button and nothing mo
   await expect(words).toBeInViewport();
 });
 
+test('names: "Undo" again after its answer got lost takes back one step', async ({ page, server }) => {
+  await server.send('new-names');
+  await page.goto(server.page);
+  for (let i = 0; i < 2; i++) await tap(page, 'Skip');
+  await page.route('**/undo', async route => {
+    await route.fetch();
+    await route.abort();
+  }, { times: 1 });
+  await tap(page, 'Undo');
+  await expect(page.getByRole('alert')).toHaveCount(1);
+  await tap(page, 'Undo');
+  await expect(page.locator('#left')).toHaveText('4 to check');
+});
+
 test('names: 40 letters fit', async ({ page, server }) => {
   await page.route('**/names', route => route.fulfill({ json: { left: 1, undo: true, name: { shop: 'Prime Supermarket (1996) Pte Ltd', key: 'x', line: 'ABCDEFGHIJ KLMNOPQRST ABCDEFGHIJ KLMNOPQ', guess: 'Kang Kang Premium Thai Jasmine Rice 25kg', price: 12_345, near: ['Supercalifragilisticexpialidocious 1234kg'] } } }));
   await page.goto(server.page);

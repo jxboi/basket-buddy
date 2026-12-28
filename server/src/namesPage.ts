@@ -53,7 +53,7 @@ export function namesApp({ file, book, now = () => new Date() }: { file: Pick<Pr
     book.settle(file.now(), dayOf(now()));
     const waiting = book.waiting();
     const name = waiting[0];
-    return c.json({ left: waiting.length, undo: book.canUndo, name: name ? { ...name, near: nearest(name.guess || name.line, book.whole(file.now())) } : null });
+    return c.json({ left: waiting.length, undo: book.lastStep, name: name ? { ...name, near: nearest(name.guess || name.line, book.whole(file.now())) } : null });
   };
 
   app.get('/', async c => c.html(await Bun.file(join(import.meta.dir, 'names.html')).text()));
@@ -68,8 +68,10 @@ export function namesApp({ file, book, now = () => new Date() }: { file: Pick<Pr
     book.decide(shop, key, name, file.now(), dayOf(now()));
     return state(c);
   });
-  app.post('/undo', c => {
-    book.undo();
+  /** `step` is the one that the page showed. When the answer to an undo got lost, a second tap must not take back another. */
+  app.post('/undo', async c => {
+    const { step } = ((await c.req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
+    book.undo(step);
     return state(c);
   });
 

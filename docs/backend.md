@@ -37,7 +37,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
-| A branch: shop, postal code, its point on the map | The SQLite file | Until the owner deletes it |
+| A branch: shop, if the receipt names it, postal code, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
 | A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped |
 | A price for history: the same, with the reason why we doubt it and the day we got it | The SQLite file, apart from the others | Until the owner deletes it |

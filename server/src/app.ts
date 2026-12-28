@@ -114,7 +114,7 @@ export function serverApp({ settings, file, book, places, reader, now = () => ne
         return c.json({ problem: read });
       }
       const branch = book.needsPlace(read, whole) ? read.postal : null;
-      if (branch !== null) book.addBranch(read.shop!, branch);
+      if (branch !== null) book.addBranch(read.shop ?? '', branch);
       await places.find(branch, today);
       // Whoever has left sends the photo again, and its prices should be new then
       left.throwIfAborted();

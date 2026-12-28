@@ -60,6 +60,7 @@ export interface Waiting {
 
 /** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
 interface Step {
+  id: string;
   name: NameRow;
   waited: Seen[];
   /** What was written because of it, and what stood there before. */
@@ -163,19 +164,21 @@ export class Book {
       const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
       const waited = this.takeWaiting(shop, key);
       this.setName({ ...name, state: product === null ? 'skipped' : 'approved', product: known });
-      const step: Step = { name, waited, wrote: [] };
+      const step: Step = { id: crypto.randomUUID(), name, waited, wrote: [] };
       this.steps = [...this.steps, step].slice(-STEPS);
       if (product !== null) for (const price of waited) this.keep(known, price, list, today, step);
     })();
     return true;
   }
 
-  get canUndo() {
-    return this.steps.length > 0;
+  /** The step that can be taken back now. */
+  get lastStep(): string | null {
+    return this.steps.at(-1)?.id ?? null;
   }
 
-  /** Takes back the last step: the name waits again, and so do all prices that came in through it. */
-  undo() {
+  /** Takes back the last step, when it is still this one: the name waits again, and so do all prices that came in through it. */
+  undo(id: unknown) {
+    if (id !== this.lastStep) return;
     const step = this.steps.pop();
     if (!step) return;
     this.back = { shop: step.name.shop, key: step.name.key };
@@ -280,11 +283,15 @@ export class Book {
 
   // ---- Places and tips: section 4 of docs/logic.md
 
-  /** Is it worth to know where this shop is? Not when nothing from it can be compared, now or later, such as from a clinic. `list` is the whole one. */
+  /**
+   * Is it worth to know where this shop is? Yes when something on the receipt is compared now, whatever else is
+   * missing on it, or can be once its name is approved. A clinic leaves nothing. `list` is the whole one.
+   */
   needsPlace({ shop, groceries, foreign, items }: Read, list: PriceList): boolean {
-    return shop !== null && foreign === undefined && (groceries || items.some(({ line, byWeight }) => !byWeight && this.productFor(shop, line, list)));
+    return foreign === undefined && ((groceries && shop !== null) || items.some(({ line, byWeight }) => !byWeight && this.productFor(shop, line, list)));
   }
 
+  /** `shop` is empty when the receipt does not say it. */
   addBranch(shop: string, postal: string) {
     this.db.query("INSERT OR IGNORE INTO branches VALUES ($shop, $postal, NULL, NULL, '')").run({ shop, postal });
   }

@@ -189,8 +189,8 @@ const on = (id, act) => $(id).addEventListener('click', e => {
 on('yes', () => (now.name.guess ? decide(now.name.guess) : openForm()));
 on('fix', openForm);
 on('skip', () => decide(null));
-on('undo', () => ask('undo', {}));
-on('undo-last', () => ask('undo', {}));
+on('undo', () => ask('undo', { step: now.undo }));
+on('undo-last', () => ask('undo', { step: now.undo }));
 on('back', () => history.back());
 const save = () => $('text').value.trim() && decide($('text').value);
 on('save', save);

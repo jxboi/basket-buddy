@@ -280,9 +280,16 @@ describe('4. Do we give a tip?', () => {
     expect(tips).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
     expect(savingOf(result!)).toBe(0);
   });
-  test('E2 also from a shop without groceries', async () => {
-    expect((await tip([[SS, 105, '118000']], { shop: 'Guardian', groceries: false, postal_code: '238801' })).tips).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
-  });
+  // A postal code on the receipt is enough, whatever else is missing or wrong on it
+  for (const shop of ['', 'FairPrice', 'Giant', 'Guardian']) for (const groceries of [true, false]) {
+    test(`E2 paid at "${shop}", ${groceries ? 'with' : 'without'} groceries`, async () => {
+      for (const more of [{}, { day: '' }, { day: '2026-10-01' }, { kind: 'cut-off', total: 0 }, { total: 9 }, { address: '1 Orchard Road, Singapore 238801', postal_code: '' }]) {
+        const { tips, result } = await tip([[SS, 105, '118000']], { shop, groceries, postal_code: '238801', ...more });
+        expect(tips, JSON.stringify(more)).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
+        expect(savingOf(result!)).toBe(0);
+      }
+    });
+  }
   test('E3 a near one, and a cheaper one far away', async () => expect((await tip([[SS, 105, '100600'], [SS, 95, '118000']])).tips).toEqual(['−$0.11 at Sheng Siong, 600 m away']));
   test('E4 exactly 2 km away', async () => expect((await tip([[SS, 105, '102000']])).tips).toEqual(['−$0.11 at Sheng Siong, 2 km away']));
   test('E5 2.1 km away', async () => expect((await tip([[SS, 105, '102100']])).tips).toEqual(['−$0.11 at Sheng Siong, Far, 2.1 km']));

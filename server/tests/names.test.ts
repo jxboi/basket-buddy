@@ -12,7 +12,7 @@ async function five() {
   await server.send('new-names');
   const ask = (path: string, body?: object, headers: Record<string, string> = { Origin: ORIGIN }) =>
     Promise.resolve(server.names.request(`${ORIGIN}${path}`, body ? { method: 'POST', body: JSON.stringify(body), headers } : {}));
-  const now = async (response = ask('/names')) => (await (await response).json()) as { left: number; undo: boolean; name: null | { shop: string; key: string; line: string; guess: string; price: number; near: string[] } };
+  const now = async (response = ask('/names')) => (await (await response).json()) as { left: number; undo: string | null; name: null | { shop: string; key: string; line: string; guess: string; price: number; near: string[] } };
   /** `product` for the name that is first now. */
   const decide = async (product: string | null) => {
     const { name } = await now();
@@ -24,8 +24,8 @@ async function five() {
 
 test('"Yes", "Save", "Skip" and "Undo" count for the next receipt', async () => {
   const { book, now, decide, ask, itemsNow, file } = await five();
-  expect(await now()).toMatchObject({ left: 5, undo: false, name: { line: 'CHN OLD GARLIC200G', shop: 'FairPrice', guess: 'China Old Garlic 200g', price: 190 } });
-  expect(await decide('China Old Garlic 200g')).toMatchObject({ left: 4, undo: true, name: { line: 'MJ HELLO P/DA.MLK50G' } });
+  expect(await now()).toMatchObject({ left: 5, undo: null, name: { line: 'CHN OLD GARLIC200G', shop: 'FairPrice', guess: 'China Old Garlic 200g', price: 190 } });
+  expect(await decide('China Old Garlic 200g')).toMatchObject({ left: 4, undo: expect.any(String), name: { line: 'MJ HELLO P/DA.MLK50G' } });
   // Typed by hand, and the same as one on the list
   await decide('  meiji fresh  milk 2L ');
   expect(await decide(null)).toMatchObject({ left: 2, name: { line: 'T OKINAWA BRW SGR340', guess: '' } });
@@ -34,10 +34,13 @@ test('"Yes", "Save", "Skip" and "Undo" count for the next receipt', async () => 
   expect(book.whole(file.now()).products.map(p => p.name)).toContain('China Old Garlic 200g');
   expect(file.now().products.map(p => p.name)).not.toContain('China Old Garlic 200g');
 
-  const undo = () => now(ask('/undo', {}));
+  const undo = async () => now(ask('/undo', { step: (await now()).undo }));
+  const { undo: step } = await now();
   expect(await undo()).toMatchObject({ left: 3, name: { line: 'N PC TOM YAM SFD 70G', price: 162 } });
+  // The same step again, as after an answer that got lost, takes back nothing more
+  for (const again of [step, undefined, null]) expect(await now(ask('/undo', { step: again }))).toMatchObject({ left: 3 });
   await undo();
-  expect(await undo()).toMatchObject({ left: 5, undo: false });
+  expect(await undo()).toMatchObject({ left: 5, undo: null });
   // The prices from the receipt in between wait again too
   expect(await itemsNow()).toEqual(['SongHe Thai Rice 5kg', null, null, null, null, null]);
   for (const name of ['China Old Garlic 200g', 'Meiji Fresh Milk 2L']) expect(book.others(name, { shop: null, postal: null }, { ...file.now(), products: [] }, TODAY, 2).prices).toEqual({});
@@ -49,7 +52,7 @@ test('"Undo" brings back a price that was replaced', async () => {
   const price = () => book.others('China Old Garlic 200g', { shop: null, postal: null }, file.now(), TODAY, 2).prices.FairPrice?.price;
   await decide('China Old Garlic 200g');
   expect(price()).toBe(190);
-  await ask('/undo', {});
+  await ask('/undo', { step: book.lastStep });
   expect(price()).toBe(200);
 });
 

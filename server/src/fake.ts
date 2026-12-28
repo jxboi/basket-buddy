@@ -111,7 +111,7 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
     // The total is right, and one line is not there
     case 'unread-line': return minimart({ items: minimart().items.map((item, i) => (i === 3 ? { ...item, line: '', name: '', amount: 0 } : item)) });
     case 'odd-price': return minimart({}, [{ ...MIXED[0]!, cents: 500 }, MIXED[2]!]);
-    case 'no-shop': return minimart({ shop: '', address: '', postal_code: '' });
+    case 'no-shop': return minimart({ shop: '' });
     case 'ringgit': return receipt('Lotus’s', MIXED, { currency: 'RM', abroad: true, address: 'Jalan Sample, 80000 Johor Bahru' });
     case 'map-slow': return minimart({ shop: 'Slow Map Mart', postal_code: SLOW });
     case 'map-broken': return minimart({ shop: 'Broken Map Mart', postal_code: BROKEN });
