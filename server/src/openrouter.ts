@@ -6,12 +6,12 @@ const URL = 'https://openrouter.ai/api/v1/chat/completions';
 const productLine = (list: PriceList) =>
   list.products.map(({ name, others }, i) => `${i + 1}. ${name}${others ? ` (receipts may say: ${others})` : ''}`).join('\n') || '(the list is empty)';
 
-const words = (list: PriceList) => `This should be a photo of a supermarket receipt from Singapore. Read it.
+const words = (list: PriceList) => `This should be a photo of a receipt from Singapore. It can be from any shop or place to eat, such as a supermarket, a clothes shop, a pharmacy or a cafe. Read it.
 
 What the photo is:
 - "blurred" when prices or names cannot be read.
 - "cut-off" when a part of the receipt is missing, such as the total.
-- "not-a-receipt" for anything else.
+- "not-a-receipt" only when the photo shows no receipt that lists what was bought. What kind of shop it is from, or that nothing on it is in the list of products, is never a reason.
 - "receipt" when it can be read whole. Only then fill in the shop, the day, the total and the items. Otherwise leave them empty.
 
 The shop: use one of these names when it is that shop, and else the name as printed: ${shopNames(list).join(', ')}.
@@ -19,7 +19,7 @@ The day: receipts here print the day before the month.
 The items: every item that was bought, in the order of the receipt. Leave out the lines for subtotal, tax, rounding, payment, change and points. A discount belongs to its item, so take it off the amount of that item and give it no line of its own.
 The same item on a line such as "2 x 3.10" has the quantity 2 and the amount 6.20.
 
-The product: pick one from the list below only when brand, kind and size all fit. If brand and kind fit but the size is not printed, or you hesitate between two of them, pick the likeliest and say that you are not sure. When nothing fits, the product is 0.
+The product: pick one from the list below only when brand, kind and size all fit. If brand and kind fit but the size is not printed, or you hesitate between two of them, pick the likeliest and say that you are not sure. When nothing fits, the product is 0. On a receipt from another kind of shop that can be every item.
 
 Never repeat names of people, card or member numbers, phone numbers or addresses.
 

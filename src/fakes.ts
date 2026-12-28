@@ -8,6 +8,7 @@ export const FAKES = {
   fairprice: 'FairPrice', shengsiong: 'Sheng Siong', giant: 'Giant', coldstorage: 'Cold Storage', ustars: 'U Stars', donki: 'Don Don Donki',
   mixed: 'Shop and items it does not know',
   'no-prices': 'No other prices',
+  clothes: 'Clothes shop',
   blurred: 'Blurred', 'cut-off': 'Cut off', 'not-a-receipt': 'Not a receipt',
   'too-many': 'Too many photos', broken: 'Broken', slow: 'Slow', stuck: 'No answer',
 } satisfies Record<ReceiptId, string> & Record<string, string>;
