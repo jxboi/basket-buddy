@@ -8,6 +8,7 @@ import { amount, howFar, less, savingOf } from '../../src/savings';
 import { earn, earned, newTester, snapReal, tripReceipt, tripResult, type State } from '../../src/store';
 import { addDays } from '../src/days';
 import type { Point } from '../src/map';
+import type { Second } from '../src/second';
 import { HOME } from '../src/settings';
 import { answerOf, cleanUp, HEAD, NOON, start, TODAY } from './start';
 
@@ -32,10 +33,24 @@ const receipt = (more: object = {}, items = [item(LINE, 1.16)]) => ({
 /** Two products at no price, with a name that counts everywhere, so that a row is about one thing only. */
 const FILE = `${HEAD}Meiji Hello Panda Milk,50g,,${LINE},,,,\n`;
 
-/** A server, and the app of one shopper. */
+/** A server, and the app of one shopper. The second AI does not know a name until a test says what it says. */
 function shopper({ text = FILE, map = true, slow = 0 } = {}) {
   let said: object = receipt();
-  const server = start({ text, reader: async () => ({ answer: said, dollars: 0 }), locate: map ? async postal => (await Bun.sleep(slow), POINTS[postal] ?? null) : async () => { throw new Error('down'); } });
+  /** What the second AI says for a line, and which names are one product for it. `down` breaks it, and `late` is how long it takes. */
+  const other = { names: {} as Record<string, string>, same: [] as string[], down: false, late: 0, asked: [] as string[][], compared: 0 };
+  const second: Second = {
+    async names({ lines }) {
+      other.asked.push(lines);
+      await Bun.sleep(other.late);
+      if (other.down) throw new Error('down');
+      return { names: lines.map(line => other.names[line] ?? ''), dollars: 0 };
+    },
+    async same({ questions }) {
+      other.compared++;
+      return { answers: questions.map(({ names, known }) => ({ same: names.every(name => other.same.includes(name)), known: known.find(name => other.same.includes(name)) ?? null })), dollars: 0 };
+    },
+  };
+  const server = start({ text, second, reader: async () => ({ answer: said, dollars: 0 }), locate: map ? async postal => (await Bun.sleep(slow), POINTS[postal] ?? null) : async () => { throw new Error('down'); } });
   let state: State = newTester();
   let time = NOON.getTime();
   const snap = async (answer: object) => {
@@ -62,7 +77,7 @@ function shopper({ text = FILE, map = true, slow = 0 } = {}) {
     expect(name, `${line} waits`).toBeDefined();
     server.book.decide(shop, name!.key, product, server.file.now(), TODAY);
   };
-  return { ...server, snap, db, decide, jar: () => state.receipts.length, map: () => state.map };
+  return { ...server, other, snap, db, decide, jar: () => state.receipts.length, map: () => state.map };
 }
 
 describe('1. The whole way of a receipt', () => {
@@ -119,48 +134,134 @@ describe('1. The whole way of a receipt', () => {
 describe('2. What does the short name mean?', () => {
   const NEW = { text: HEAD };
   const waiting = (it: ReturnType<typeof shopper>) => it.book.waiting().map(n => [n.shop, n.line, n.guess]);
-  test('B1 approved before at this shop', async () => {
+  const CHOCO = 'Meiji Hello Panda Choco 50g';
+  const says = (name: string, line = LINE) => receipt({}, [item(line, 1.16, { name })]);
+  const state = (it: ReturnType<typeof shopper>) => it.db('SELECT line, state, product FROM names ORDER BY line');
+
+  test('B1 known at this shop', async () => {
     const it = shopper(NEW);
-    await it.snap(receipt());
-    it.decide(LINE, PANDA);
-    // Its spaces do not matter, and neither does the guess
+    it.other.names[LINE] = PANDA;
+    await it.snap(says(PANDA));
+    // Its spaces do not matter, and neither does what the first one says now
     expect((await it.snap(receipt({ day: '2026-12-27' }, [item('MJ HELLO P/DA.MLK 50G', 1.16, { name: 'Milk Tea 50g' })]))).lines).toEqual([PANDA]);
+    expect(it.other.asked).toEqual([[LINE]]);
     expect(waiting(it)).toEqual([]);
   });
-  test('B2 approved before, but at another shop', async () => {
+  test('B2 known, but only at another shop', async () => {
     const it = shopper(NEW);
-    await it.snap(receipt());
-    it.decide(LINE, PANDA);
+    it.other.names[LINE] = PANDA;
+    await it.snap(says(PANDA));
+    it.other.names = {};
     expect((await it.snap(receipt({ shop: 'Giant' }))).lines).toEqual([LINE]);
-    expect(waiting(it)).toEqual([['Giant', LINE, '']]);
+    expect(it.other.asked).toHaveLength(2);
+    expect(it.db('SELECT shop, state FROM names ORDER BY shop')).toEqual([{ shop: 'FairPrice', state: 'automatic' }, { shop: 'Giant', state: 'left' }]);
   });
-  test('B3 new', async () => {
+  test('B3 new, and both say the same', async () => {
     const it = shopper(NEW);
-    expect((await it.snap(receipt({}, [item(LINE, 1.16, { name: PANDA })]))).lines).toEqual([LINE]);
-    expect(waiting(it)).toEqual([['FairPrice', LINE, PANDA]]);
-    expect(it.asked).toHaveLength(1);
-    await it.snap(receipt());
-    expect(it.db('SELECT line, seen, state FROM names')).toEqual([{ line: LINE, seen: 2, state: 'waiting' }]);
-    // The one that was seen most often is the first
-    await it.snap(receipt({}, [item('A FIRST', 1)]));
-    expect(waiting(it).map(([, line]) => line)).toEqual([LINE, 'A FIRST']);
-    // Nothing from a shop without groceries
+    it.other.names[LINE] = 'MEIJI Hello-Panda Milk 50 g';
+    const seen = await it.snap(says(PANDA));
+    expect(seen).toMatchObject({ lines: [PANDA], answer: { newPrices: 1 } });
+    expect(state(it)).toEqual([{ line: LINE, state: 'automatic', product: PANDA }]);
+    // The same words, so there was nothing more to ask
+    expect(it.other.compared).toBe(0);
+    // In other words, and the second one says that they mean the same
+    it.other.names['KOKA CK 5S'] = 'Koka Noodles Chicken 5s';
+    it.other.same = ['Koka Noodles Chicken 5s', 'Koka Chicken Noodles 5s'];
+    expect((await it.snap(says('Koka Chicken Noodles 5s', 'KOKA CK 5S'))).lines).toEqual(['Koka Chicken Noodles 5s']);
+    // Nothing from a shop without groceries, and nothing by weight
+    const asked = it.other.asked.length;
     await it.snap(receipt({ shop: 'Uniqlo', groceries: false }, [item('SOCKS', 5)]));
-    expect(waiting(it)).toHaveLength(2);
+    await it.snap(receipt({}, [item('CARROTS 0.62KG', 2, { by_weight: true })]));
+    expect(it.other.asked).toHaveLength(asked);
+    expect(state(it)).toHaveLength(2);
     expect(it.db("SELECT * FROM branches WHERE shop = 'Uniqlo'")).toEqual([]);
   });
-  test('B4 skipped before', async () => {
+  test('B4 new, and one says Milk, the other Choco', async () => {
+    const it = shopper(NEW);
+    it.other.names[LINE] = CHOCO;
+    expect((await it.snap(says(PANDA))).lines).toEqual([LINE]);
+    expect(state(it)).toEqual([{ line: LINE, state: 'left', product: '' }]);
+    expect(waiting(it)).toEqual([['FairPrice', LINE, PANDA]]);
+  });
+  test('B5 new, and the size is not printed', async () => {
+    const it = shopper(NEW);
+    // A number without a unit does not say what it is
+    for (const line of ['T OKINAWA BRW SGR340', 'T OKINAWA BRW SGR']) {
+      it.other.names[line] = 'Taikoo Okinawa Brown Sugar 340g';
+      expect((await it.snap(says('Taikoo Okinawa Brown Sugar 340g', line))).lines).toEqual([line]);
+    }
+    expect(state(it).map(row => row.state)).toEqual(['left', 'left']);
+  });
+  test('B6 new, and one of them does not know', async () => {
+    const it = shopper(NEW);
+    expect((await it.snap(says(PANDA))).lines).toEqual([LINE]);
+    it.other.names['X 50G'] = PANDA;
+    expect((await it.snap(says('', 'X 50G'))).lines).toEqual(['X 50G']);
+    expect(state(it).map(row => row.state)).toEqual(['left', 'left']);
+  });
+  test('B7 new, and both agree on a product that we know under another short name', async () => {
+    const it = shopper(NEW);
+    it.other.names = { [LINE]: PANDA, 'MEIJI H.PANDA 50G': 'Meiji Hello Panda Biscuits Milk 50g' };
+    await it.snap(says(PANDA));
+    it.other.same = [PANDA, 'Meiji Hello Panda Biscuits Milk 50g'];
+    expect((await it.snap(says('Meiji Hello Panda Biscuits Milk 50g', 'MEIJI H.PANDA 50G'))).lines).toEqual([PANDA]);
+    expect(it.db("SELECT DISTINCT product FROM names")).toEqual([{ product: PANDA }]);
+  });
+  test('B8 new, and the second AI does not answer in time', async () => {
+    const it = shopper(NEW);
+    Object.assign(it.other, { names: { [LINE]: PANDA }, down: true });
+    expect((await it.snap(says(PANDA))).lines).toEqual([LINE]);
+    expect(state(it)).toEqual([{ line: LINE, state: 'waiting', product: '' }]);
+    it.other.down = false;
+    expect((await it.snap(says(PANDA))).lines).toEqual([PANDA]);
+    // It answers after the phone got its result, so the name counts the next time
+    Object.assign(it.other, { names: { 'X 50G': 'X Tea 50g' }, late: 4_500 });
+    expect((await it.snap(says('X Tea 50g', 'X 50G'))).lines).toEqual(['X 50G']);
+    await Bun.sleep(1_000);
+    expect((await it.snap(says('X Tea 50g', 'X 50G'))).lines).toEqual(['X Tea 50g']);
+    expect(it.other.asked).toHaveLength(3);
+  }, 10_000);
+  test('B9 the owner undid or fixed it', async () => {
+    const it = shopper(NEW);
+    it.other.names = { [LINE]: CHOCO, 'X 50G': PANDA };
+    await it.snap(says(CHOCO));
+    it.book.undoAutomatic('FairPrice', it.book.automatic()[0]!.key);
+    expect((await it.snap(says(CHOCO))).lines).toEqual([LINE]);
+    expect(waiting(it)).toEqual([['FairPrice', LINE, CHOCO]]);
+    it.decide(LINE, PANDA);
+    expect((await it.snap(says(CHOCO))).lines).toEqual([PANDA]);
+    expect(it.other.asked).toHaveLength(1);
+    // An answer that comes after his word changes nothing either
+    it.book.setNamed('FairPrice', { key: it.db('SELECT key FROM names')[0]!.key as string, line: LINE, guess: CHOCO }, CHOCO, it.file.now(), TODAY);
+    expect(state(it)).toEqual([{ line: LINE, state: 'approved', product: PANDA }]);
+  });
+  test('B10 skipped by the owner', async () => {
     const it = shopper(NEW);
     await it.snap(receipt());
     it.decide(LINE, null);
-    expect((await it.snap(receipt())).lines).toEqual([LINE]);
+    it.other.names[LINE] = PANDA;
+    expect((await it.snap(says(PANDA))).lines).toEqual([LINE]);
     expect(waiting(it)).toEqual([]);
+    expect(it.other.asked).toHaveLength(1);
   });
-  test('B5 the owner fixed the guess', async () => {
+  test('B11 left out before, and seen again', async () => {
     const it = shopper(NEW);
-    await it.snap(receipt({}, [item(LINE, 1.16, { name: 'Meiji Hello Panda Choco 50g' })]));
+    await it.snap(says(PANDA));
+    it.other.names[LINE] = PANDA;
+    expect((await it.snap(says(PANDA))).lines).toEqual([LINE]);
+    expect(it.other.asked).toHaveLength(1);
+    expect(it.db('SELECT state, seen FROM names')).toEqual([{ state: 'left', seen: 2 }]);
     it.decide(LINE, PANDA);
-    expect((await it.snap(receipt())).lines).toEqual([PANDA]);
+    expect((await it.snap(says(''))).lines).toEqual([PANDA]);
+  });
+  test('B12 a known line, but read a little differently this time', async () => {
+    const it = shopper(NEW);
+    const [agreed, not] = ['M) MELO P/DA.MLK50G', 'MJ HELLQ P/DA.MLK50G'];
+    it.other.names = { [LINE]: PANDA, [agreed]: PANDA, [not]: CHOCO };
+    await it.snap(says(PANDA));
+    expect((await it.snap(says(PANDA, agreed))).lines).toEqual([PANDA]);
+    expect((await it.snap(says(PANDA, not))).lines).toEqual([not]);
+    expect(it.other.asked).toEqual([[LINE], [agreed], [not]]);
   });
 
   /** One item at Giant, and the other at FairPrice for less. Both names are known. */

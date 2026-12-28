@@ -28,11 +28,11 @@ For the owner. The builder keeps this page true and tries every command that doe
    bun run try ~/receipts
    ```
 
-   It prints what it found, the seconds and the cost for each photo, and keeps nothing. If it says that no provider takes the model with these privacy settings, set `ZDR=off` in `.env`.
+   It prints what it found, the seconds and the cost for each photo, and keeps nothing. Under each new line it also prints what the second AI makes of the name, and whether both agree. If it says that no provider takes `MODEL` or `NAMES_MODEL` with these privacy settings, set `ZDR=off` in `.env`.
 
-   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and look at the names on your page, step 14. One code can send 20 photos a day.
+   This only tests the reading. To fill the table of short names, send the same receipts through the app with a code of your own, and look at the names on your page, step 14, if you like. One code can send 20 photos a day.
 
-   Look at the names, sizes and prices. If they are often wrong, try another `MODEL` in `.env` before going on.
+   Look at the names, sizes and prices. If they are often wrong, try another `MODEL` or `NAMES_MODEL` in `.env` before going on. The two have to come from different companies. An `.env` from before does not have `NAMES_MODEL` and works without it: the server then uses the usual one.
 5. **Fill in `data/prices.csv`:** about 50 things people buy often, at three or four shops. It starts with 20 products and no prices. Leave a price empty when you did not check it, and write the day you checked as `2026-12-28` or `28/12/2026`. You can add, rename and remove products and shops. `prices.example.csv` is only for tests: its prices are invented, and the server ignores every line that says `example` in place of a day.
 6. **Start it, and let it start by itself:**
 

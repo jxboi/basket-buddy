@@ -42,7 +42,11 @@ interface NameRow {
   shop: string;
   key: string;
   line: string;
-  state: 'waiting' | 'approved' | 'skipped';
+  /**
+   * `automatic` when both AIs agreed, and `left` when they did not or the owner took it back. `waiting` is one that
+   * they have not answered yet, also from before there were two. `approved` and `skipped` are the word of the owner.
+   */
+  state: 'waiting' | 'left' | 'automatic' | 'approved' | 'skipped';
   guess: string;
   product: string;
   seen: number;
@@ -56,6 +60,23 @@ export interface Waiting {
   guess: string;
   /** The newest price that waits with it, in cents. */
   price: number | null;
+}
+
+/** A name that both AIs agreed on. */
+export interface Automatic {
+  shop: string;
+  key: string;
+  line: string;
+  product: string;
+  /** The newest price that came in through it, in cents. */
+  price: number | null;
+}
+
+/** A line whose name nobody has looked at yet, with what the first AI said. */
+export interface NewLine {
+  key: string;
+  line: string;
+  guess: string;
 }
 
 /** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
@@ -79,6 +100,8 @@ export class Book {
   private steps: Step[] = [];
   /** The name that came back with the last undo. It is the first one again. */
   private back: Pick<NameRow, 'shop' | 'key'> = { shop: '', key: '' };
+  /** The automatic names since the start, the newest last. On the disk is only the day, so that nothing shows what was on one receipt. */
+  private lately = new Set<string>();
 
   constructor(path: string) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
@@ -91,6 +114,8 @@ export class Book {
     table('placed', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT', 'product, shop, postal, day');
     table('doubted', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'product, shop, postal, day, price, got, why');
     table('names', 'shop TEXT, key TEXT, line TEXT, state TEXT, guess TEXT, product TEXT, seen INTEGER', 'shop, key');
+    table('automatic', 'shop TEXT, key TEXT, day TEXT', 'shop, key');
+    // Also the prices of automatic names, so that they can be taken back with their name
     table('waiting', 'shop TEXT, key TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'shop, key, postal, day, price, got, why');
     table('branches', 'shop TEXT, postal TEXT, lat REAL, lon REAL, tried TEXT', 'shop, postal');
     table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
@@ -98,10 +123,10 @@ export class Book {
 
   // ---- Names: section 2 of docs/logic.md
 
-  /** The price file with the products that the owner approved on his page. */
+  /** The price file with the products that both AIs agreed on, or that the owner approved on his page. */
   whole(list: PriceList): PriceList {
     const known = new Set(list.products.map(p => typed(p.name)));
-    const approved = this.db.query("SELECT DISTINCT product FROM names WHERE state = 'approved' ORDER BY product").all() as { product: string }[];
+    const approved = this.db.query("SELECT DISTINCT product FROM names WHERE state IN ('approved', 'automatic') ORDER BY product").all() as { product: string }[];
     const added = approved.filter(({ product }) => !known.has(typed(product))).map(({ product }): Product => ({ name: product, others: '', checked: '', prices: {} }));
     return { ...list, products: [...list.products, ...added] };
   }
@@ -110,30 +135,95 @@ export class Book {
     return this.db.query('SELECT * FROM names WHERE shop = $shop AND key = $key').get({ shop, key }) as NameRow | null;
   }
 
-  /** The product that a line stands for, when its name is approved. `list` is the whole one. */
+  /** The product that a line stands for, when we know its name. What the owner says comes first. `list` is the whole one. */
   productFor(shop: string | null, line: string, list: PriceList): Product | undefined {
     const key = keyOf(line);
     const row = shop === null ? null : this.nameRow(shop, key);
     if (row?.state === 'skipped') return undefined;
     if (row?.state === 'approved') return list.products.find(p => typed(p.name) === typed(row.product));
     // "Other names" in the price file are approved for every shop
-    return list.products.find(({ others }) => others && [others, ...others.split(/[,;]/)].some(other => keyOf(other) === key));
+    return list.products.find(({ others }) => others && [others, ...others.split(/[,;]/)].some(other => keyOf(other) === key))
+      ?? (row?.state === 'automatic' ? list.products.find(p => typed(p.name) === typed(row.product)) : undefined);
   }
 
-  /** The names for the owner, the ones that were seen most often first. */
+  /** The lines that the two AIs should name: from a shop with groceries, never by weight, and not looked at before. `list` is the whole one. */
+  unnamed({ shop, groceries, foreign, items }: Read, list: PriceList): NewLine[] {
+    if (shop === null || !groceries || foreign !== undefined) return [];
+    const lines = new Map<string, NewLine>();
+    for (const { line, guess, byWeight } of items) {
+      const key = keyOf(line);
+      if (byWeight || lines.has(key) || this.productFor(shop, line, list)) continue;
+      if ((this.nameRow(shop, key)?.state ?? 'waiting') === 'waiting') lines.set(key, { key, line, guess });
+    }
+    return [...lines.values()];
+  }
+
+  /** What came of a new line: a product that both AIs mean, or null when it is left out. Whatever the owner said meanwhile stays. */
+  setNamed(shop: string, { key, line, guess }: NewLine, product: string | null, list: PriceList, today: string) {
+    this.db.transaction(() => {
+      const row = this.nameRow(shop, key) ?? { shop, key, line, state: 'waiting', guess, product: '', seen: 0 };
+      const all = this.whole(list);
+      if (row.state !== 'waiting' || this.productFor(shop, line, all)) return;
+      if (product === null) return this.setName({ ...row, guess: row.guess || guess, state: 'left' });
+      const known = all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
+      const waited = this.takeWaiting(shop, key);
+      this.setName({ ...row, guess, state: 'automatic', product: known });
+      this.db.query('INSERT OR REPLACE INTO automatic VALUES ($shop, $key, $today)').run({ shop, key, today });
+      this.lately.add(`${shop} ${key}`);
+      for (const price of waited) this.keepAutomatic(known, key, price, list, today);
+    })();
+  }
+
+  /** The automatic names for the owner, the newest first. */
+  automatic(): Automatic[] {
+    const rows = this.db.query(`SELECT n.shop, n.key, n.line, n.product, (SELECT price FROM waiting w WHERE w.shop = n.shop AND w.key = n.key ORDER BY got DESC, day DESC LIMIT 1) AS price
+      FROM names n LEFT JOIN automatic a ON a.shop = n.shop AND a.key = n.key WHERE state = 'automatic' ORDER BY a.day DESC, n.shop, n.key`).all() as Automatic[];
+    const order = [...this.lately];
+    const at = new Map(order.map((name, i) => [name, i]));
+    const when = ({ shop, key }: Automatic) => at.get(`${shop} ${key}`) ?? -1;
+    return rows.sort((a, b) => when(b) - when(a));
+  }
+
+  get automatics(): number {
+    return (this.db.query("SELECT count(*) AS n FROM names WHERE state = 'automatic'").get() as { n: number }).n;
+  }
+
+  /** The owner takes back an automatic name. Its prices wait with it again, and it is the first one to check. */
+  undoAutomatic(shop: string, key: string) {
+    const name = this.nameRow(shop, key);
+    if (name?.state !== 'automatic') return;
+    this.db.transaction(() => {
+      this.dropAutomatic(shop, key);
+      // It is compared again when the name is right
+      this.db.query("UPDATE OR REPLACE waiting SET why = '' WHERE shop = $shop AND key = $key AND why = 'odd price'").run({ shop, key });
+      this.setName({ ...name, guess: name.product, state: 'left', product: '' });
+    })();
+    this.back = { shop, key };
+    this.steps = [];
+  }
+
+  private dropAutomatic(shop: string, key: string) {
+    this.db.query('DELETE FROM automatic WHERE shop = $shop AND key = $key').run({ shop, key });
+    this.lately.delete(`${shop} ${key}`);
+  }
+
+  /** The names that the owner can check: all that are not known. The ones that were seen most often come first. */
   waiting(): Waiting[] {
     return this.db.query(`SELECT shop, key, line, guess, (SELECT price FROM waiting w WHERE w.shop = n.shop AND w.key = n.key ORDER BY got DESC, day DESC LIMIT 1) AS price
-      FROM names n WHERE state = 'waiting' ORDER BY shop = $shop AND key = $key DESC, seen DESC, shop, key`).all({ ...this.back }) as Waiting[];
+      FROM names n WHERE state IN ('waiting', 'left') ORDER BY shop = $shop AND key = $key DESC, seen DESC, shop, key`).all({ ...this.back }) as Waiting[];
   }
 
-  /** Names that wait although the owner has written them into the price file since: they are approved, and so are their prices. */
+  /** Names that the owner has written into the price file since: they are approved, and so are their prices. */
   settle(list: PriceList, today: string) {
     this.db.transaction(() => {
       const all = this.whole(list);
-      for (const { shop, key, line } of this.waiting()) {
-        const product = this.productFor(shop, line, all);
+      const inFile = new Set(list.products.flatMap(({ others }) => (others ? [others, ...others.split(/[,;]/)].map(keyOf) : [])));
+      const names = this.db.query("SELECT * FROM names WHERE state IN ('waiting', 'left', 'automatic')").all() as NameRow[];
+      for (const { shop, key, line } of names) {
+        const product = inFile.has(key) && this.productFor(shop, line, all);
         if (!product) continue;
-        const waited = this.takeWaiting(shop, key);
+        const waited = this.takeWaiting(shop, key).map(price => ({ ...price, why: price.why === 'odd price' ? '' as const : price.why }));
+        this.dropAutomatic(shop, key);
         this.db.query('DELETE FROM names WHERE shop = $shop AND key = $key').run({ shop, key });
         for (const price of waited) this.keep(product.name, price, list, today);
       }
@@ -158,7 +248,7 @@ export class Book {
   /** The owner approves a name, or skips it when `product` is null. Its prices go on their way, or are gone. */
   decide(shop: string, key: string, product: string | null, list: PriceList, today: string): boolean {
     const name = this.nameRow(shop, key);
-    if (name?.state !== 'waiting') return false;
+    if (name?.state !== 'waiting' && name?.state !== 'left') return false;
     this.db.transaction(() => {
       const all = this.whole(list);
       const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
@@ -203,7 +293,8 @@ export class Book {
     const inFile = list.products.find(p => p.name === product);
     return [
       ...Object.entries(inFile?.prices ?? {}).map(([shop, price]) => ({ shop, postal: '', price, day: inFile!.checked })),
-      ...(this.db.query("SELECT shop, '' AS postal, price, day FROM prices WHERE product = $product UNION ALL SELECT shop, postal, price, day FROM placed WHERE product = $product ORDER BY day").all({ product }) as Trusted[]),
+      ...(this.db.query(`SELECT shop, '' AS postal, price, day FROM prices WHERE product = $product UNION ALL SELECT shop, postal, price, day FROM placed WHERE product = $product
+        UNION ALL SELECT w.shop, iif(w.shop = $everywhere, '', w.postal), w.price, w.day FROM names n JOIN waiting w ON w.shop = n.shop AND w.key = n.key WHERE n.state = 'automatic' AND n.product = $product AND w.why = '' ORDER BY day`).all({ product, everywhere: SAME_EVERYWHERE }) as Trusted[]),
     ];
   }
 
@@ -251,6 +342,16 @@ export class Book {
     return fresh;
   }
 
+  /** Keeps the price of a product with an automatic name. It stays with its name, so that both can be taken back. Says whether it is new for its shop. */
+  private keepAutomatic(product: string, key: string, seen: Seen, list: PriceList, today: string): boolean {
+    const why = this.doubt(product, seen, list, today);
+    const fresh = !why && !this.trusted(product, list).some(one => one.shop === seen.shop && !isOld(one.day, today));
+    // As everywhere, the last one of a day counts
+    if (!why) this.db.query("DELETE FROM waiting WHERE shop = $shop AND key = $key AND postal = $postal AND day = $day AND why = ''").run({ shop: seen.shop, key, postal: seen.postal, day: seen.day });
+    this.wait(key, { ...seen, why });
+    return fresh;
+  }
+
   /** Learns the names and prices of a receipt, and says how many prices are new. */
   learn({ shop, groceries, postal, foreign, day, total, cut, items }: Read, list: PriceList, today: string): number {
     if (shop === null || foreign !== undefined) return 0;
@@ -265,13 +366,18 @@ export class Book {
         const key = keyOf(line);
         const seen: Seen = { shop, postal: postal ?? '', price, day: day ?? '', got: today, why: wrong || (deal ? 'deal' : '') };
         const product = this.productFor(shop, line, all);
+        const row = this.nameRow(shop, key);
+        if (product && row?.state === 'automatic') {
+          this.setName({ ...row, seen: row.seen + 1 });
+          if (this.keepAutomatic(product.name, key, seen, list, today)) fresh++;
+          continue;
+        }
         const step = this.steps.find(({ name }) => name.shop === shop && name.key === key);
         if (product) {
           step?.waited.push(seen);
           if (this.keep(product.name, seen, list, today, step)) fresh++;
           continue;
         }
-        const row = this.nameRow(shop, key);
         if (!groceries || row?.state === 'skipped') continue;
         this.setName(row ? { ...row, guess: row.guess || guess, seen: row.seen + 1 } : { shop, key, line, state: 'waiting', guess, product: '', seen: 1 });
         this.wait(key, seen);

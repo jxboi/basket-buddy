@@ -9,7 +9,7 @@ export type Problem = (typeof PROBLEMS)[number];
 export interface ReadItem {
   /** As printed. */
   line: string;
-  /** What the reader thinks the product is, with brand, kind and size. Empty when it has no idea. Only the owner can approve it. */
+  /** What the reader thinks the product is, with brand, kind and size. Empty when it has no idea. It is only the first of two opinions. */
   guess: string;
   byWeight: boolean;
   /** The price is only for several together, as in "2 for 5.00". */
@@ -51,7 +51,7 @@ export interface Ask {
 /** Looks at a photo and answers in the shape of `SHAPE`. What comes back is never trusted: `check` looks at it first. */
 export type Reader = (ask: Ask) => Promise<{ answer: unknown; dollars: number }>;
 
-const object = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
+export const object = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 
 /** The fixed shape of an answer. */
 export const SHAPE = object({
@@ -85,7 +85,7 @@ export const shopNames = (list: PriceList) => [...new Set([...list.shops, ...SHO
 export class BadAnswer extends Error {}
 
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
-const LONGEST = 60;
+export const LONGEST = 60;
 
 /** Singapore dollars, or nothing that says otherwise. */
 const HERE = ['', '$', 'SGD', 'S$', 'SG$'];

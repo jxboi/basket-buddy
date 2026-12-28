@@ -22,7 +22,7 @@ function need<T>(get: () => T, words = (error: Error) => error.message): T {
 
 const settings: Settings = need(() => settingsFrom(process.env));
 
-const { reader, file, locate } = partsFor(settings, say);
+const { reader, second, file, locate } = partsFor(settings, say);
 const book = need(() => new Book(join(settings.data, 'prices.db')), error => `The prices cannot be kept in ${settings.data}, which is DATA in .env: ${error.message}`);
 if (settings.reader === 'fake') addSeen(book, dayOf(new Date()));
 file.now();
@@ -39,7 +39,7 @@ const server = need(() => Bun.serve({
   idleTimeout: 60,
   // A little more than a photo may be, so that one just over it still gets an answer
   maxRequestBodySize: BIGGEST + 1024 * 1024,
-  fetch: serverApp({ settings, file, book, places: new Places(book, locate, say), reader, say }).fetch,
+  fetch: serverApp({ settings, file, book, places: new Places(book, locate, say), reader, second, say }).fetch,
 }), error => ((error as NodeJS.ErrnoException).code === 'EADDRINUSE'
   ? `Port ${settings.port} is in use, maybe by this server already. Stop the other one, or change PORT in .env`
   : `The server cannot listen on port ${settings.port}, which is PORT in .env: ${error.message}`));

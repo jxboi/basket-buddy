@@ -6,11 +6,12 @@ import type { Answer } from '../../src/answer';
 import { serverApp } from '../src/app';
 import { Book } from '../src/book';
 import { dayOf } from '../src/days';
-import { fakeMap, fakePrices, fakeReader } from '../src/fake';
+import { fakeMap, fakePrices, fakeReader, fakeSecond } from '../src/fake';
 import { Places, type Locate } from '../src/map';
 import { namesApp } from '../src/namesPage';
 import { readPrices } from '../src/priceFile';
 import type { Reader } from '../src/receipt';
+import type { Second } from '../src/second';
 import { HOME } from '../src/settings';
 
 // A server with a database of its own for each test
@@ -31,8 +32,8 @@ export function newFolder() {
   return folder;
 }
 
-export function start({ reader, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, locate = fakeMap, kind = 'fake' as 'fake' | 'openrouter' }: {
-  reader?: Reader; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; locate?: Locate | null; kind?: 'fake' | 'openrouter';
+export function start({ reader, second = fakeSecond, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, locate = fakeMap, kind = 'fake' as 'fake' | 'openrouter' }: {
+  reader?: Reader; second?: Second | null; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; locate?: Locate | null; kind?: 'fake' | 'openrouter';
 } = {}) {
   const log: string[] = [];
   const clock = { now };
@@ -47,7 +48,7 @@ export function start({ reader, now = NOON, text = fakePrices(EXAMPLE, TODAY), p
   const names = namesApp({ file, book, now: () => clock.now });
   const app = serverApp({
     settings: { codes: ['mei-1', 'ben-2'], perCode, perDay, app: 'https://jxboi.github.io', reader: kind, nearKm: 2 },
-    file, book, places, now: () => clock.now, say, patience,
+    file, book, places, second, now: () => clock.now, say, patience,
     reader: ask => {
       asked.push(ask.fake ?? '');
       return inner(ask);

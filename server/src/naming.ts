@@ -1,0 +1,76 @@
+import type { PriceList } from './priceFile';
+import { isSame, nearest, sizesIn, wordsIn } from './product';
+import type { Second } from './second';
+
+// What does a new short name mean? Section 2 of docs/logic.md. Change that page in the same commit.
+
+/** At most so many products are shown to the second AI for one line. */
+const LIKELY = 20;
+
+/** The two names for a line, and what comes of them. */
+export interface Named {
+  first: string;
+  /** Undefined when the second AI gave no answer. */
+  second?: string;
+  /** Null for one that is left out. Undefined when there is no answer yet, so it is asked again. */
+  product?: string | null;
+  why: string;
+}
+
+interface Ask {
+  shop: string;
+  /** The new lines, each with what the first AI said. */
+  lines: { line: string; guess: string }[];
+  second: Second;
+  /** All products that are known now. */
+  list: PriceList;
+  signal: AbortSignal;
+  fake?: string;
+}
+
+/** Asks the second AI, and says for each line whether both mean the same product. When it breaks, `trouble` says why. */
+export async function agree({ shop, lines, second, list, signal, fake }: Ask): Promise<{ named: Named[]; dollars: number; trouble?: unknown }> {
+  let dollars = 0;
+  let trouble: unknown;
+  /** Its answers, or none when it breaks. */
+  const answersOf = async <T>(asked: Promise<{ dollars: number } & T>): Promise<T | null> => {
+    try {
+      const got = await asked;
+      dollars += got.dollars;
+      return got;
+    } catch (error) {
+      trouble = error;
+      return null;
+    }
+  };
+
+  const seconds = (await answersOf(second.names({ shop, lines: lines.map(({ line }) => line), signal, fake })))?.names;
+  const open: { named: Named; names: [string, string]; known: string[] }[] = [];
+  const named = lines.map(({ line, guess }, i): Named => {
+    const other = seconds?.[i];
+    if (other === undefined) return { first: guess, why: 'no answer' };
+    const both = { first: guess, second: other };
+    if (!guess || !other) return { ...both, product: null, why: guess || other ? 'one does not know' : 'neither knows' };
+    const size = sizesIn(guess);
+    if (size !== sizesIn(other)) return { ...both, product: null, why: 'not the same size' };
+    if (!size || size !== sizesIn(line)) return { ...both, product: null, why: 'the size is not printed like that' };
+    const known = list.products.find(p => isSame(p.name, guess) || isSame(p.name, other))?.name;
+    if (known && wordsIn(guess) === wordsIn(other)) return { ...both, product: known, why: 'the same' };
+    const likely = known ? [] : nearest(guess, { products: list.products.filter(p => sizesIn(p.name) === size) }, LIKELY);
+    if (wordsIn(guess) === wordsIn(other) && !likely.length) return { ...both, product: guess, why: 'the same' };
+    // In other words, or maybe a product that we know under another name: only the second AI can tell
+    const result: Named = { ...both, product: known ?? guess, why: '' };
+    open.push({ named: result, names: [guess, other], known: likely });
+    return result;
+  });
+  if (!open.length) return { named, dollars, trouble };
+
+  const answers = (await answersOf(second.same({ questions: open.map(({ names, known }) => ({ names, known })), signal, fake })))?.answers;
+  open.forEach(({ named: one, names: [a, b] }, i) => {
+    const answer = answers?.[i];
+    if (!answer) Object.assign(one, { product: undefined, why: 'no answer' });
+    else if (wordsIn(a) !== wordsIn(b) && !answer.same) Object.assign(one, { product: null, why: 'not the same product' });
+    else Object.assign(one, { product: answer.known ?? one.product, why: 'the same' });
+  });
+  return { named, dollars, trouble };
+}
