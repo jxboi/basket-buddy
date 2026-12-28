@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { keyOf, partOf, receiptFrom, type Answer } from './answer';
-import { ANIMAL_IDS, ANIMALS, isGrocery, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
+import { ANIMAL_IDS, ANIMALS, isGrocery, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 import { TESTER } from './tester';
 
@@ -190,7 +190,7 @@ export const shortDate = (date: string) => {
 export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.shop === id);
 
 /** Every shop that can be on the map: the ones with a drawing, and then others from real receipts. */
-export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].map(shop);
+export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].filter(id => id !== NO_SHOP).map(shop);
 
 /** Visited shops that are not on the map: taken off, or there was no room. */
 export const moreShops = (state: State) => allShops(state).filter(s => visited(state, s.id) && !state.map.includes(s.id));
@@ -278,8 +278,8 @@ function putOnMap(state: State, id: ShopId): State & { madeRoom?: ShopId } {
   return { ...state, map: [...state.map.filter(stays), id], arrived: state.arrived.filter(stays), madeRoom };
 }
 
-/** The current trip has not earned its coins yet. */
-const willEarn = (state: State) => state.trip !== null && !state.receipts.some(r => r.id === state.trip!.id) && !repeated(state);
+/** The current trip has not earned its coins yet. One from abroad never does, and is not kept. */
+const willEarn = (state: State) => state.trip !== null && state.trip.real?.real?.foreign === undefined && !state.receipts.some(r => r.id === state.trip!.id) && !repeated(state);
 
 /** What the photo being looked at earned, or will in a moment. A repeat earned nothing. */
 export function earned(state: State): number | undefined {
@@ -308,7 +308,7 @@ export function earn(state: State): State {
     return { ...state, receipts: state.receipts.map(r => (r === was ? whole : r)) };
   }
   const receipts = [mine, ...state.receipts];
-  return visited(state, shop) ? { ...state, receipts } : arrive({ ...state, receipts }, shop);
+  return shop === NO_SHOP || visited(state, shop) ? { ...state, receipts } : arrive({ ...state, receipts }, shop);
 }
 
 /** A shop comes to the map by itself. */
@@ -417,7 +417,7 @@ const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.te
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
 const isAbout = (v: any): boolean =>
   (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)) && (v.printed === undefined || isWord(v.printed)));
-const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
+const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price) && (v.away === undefined || Number.isFinite(v.away));
 const isOther = (v: any): v is Other =>
   isAbout(v) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));
 const isResult = (v: any): v is Result =>
@@ -430,11 +430,12 @@ const isEarned = (r: any): r is Earned =>
 
 const isPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every(Number.isFinite);
 const isOldPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every((o: any) => Number.isFinite(o?.price) && isDate(o.seen));
+const isFar = (v: any) => v === undefined || (typeof v === 'object' && v !== null && Object.values(v).every((o: any) => Number.isFinite(o?.price) && Number.isFinite(o.away)));
 /** What the server read, as it was made by `receiptFrom`. */
 const isRealReceipt = (v: any): v is Receipt =>
-  real && isShop(v?.shop) && Array.isArray(v.items) && v.items.every((i: any) => isAbout(i) && isWord(i.printed) && Number.isFinite(i.paid) && isPrices(i.prices) && isOldPrices(i.old)) &&
+  real && isShop(v?.shop) && Array.isArray(v.items) && v.items.every((i: any) => isAbout(i) && isWord(i.printed) && Number.isFinite(i.paid) && isPrices(i.prices) && isOldPrices(i.old) && (i.away === undefined || isPrices(i.away)) && isFar(i.far)) &&
   (v.unclear === undefined || (isWord(v.unclear?.id) && isWord(v.unclear.printed) && isWord(v.unclear.ask))) &&
-  Number.isFinite(v.real?.total) && Number.isFinite(v.real.newPrices);
+  Number.isFinite(v.real?.total) && Number.isFinite(v.real.newPrices) && (v.real.foreign === undefined || typeof v.real.foreign === 'string');
 
 const near = (a: any, b: Place) => isPlace(a) && Math.hypot(a.x - b.x, a.y - b.y) < 0.001;
 

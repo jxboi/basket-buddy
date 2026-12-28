@@ -56,10 +56,11 @@ async function main() {
       else {
         const sum = read.items.reduce((sum, item) => sum + item.paid, 0);
         lines = [
-          `  ${read.shop}, ${read.day ?? 'no day'}, ${read.cut ? 'cut off, at least' : 'total'} ${money(read.total)}`,
-          ...read.items.map(({ line, product, quantity, price, paid, sure }) =>
-            `  ${money(paid).padStart(8)}  ${line}${quantity > 1 ? `, ${quantity} at ${money(price)}` : ''}  →  ${product ? `${product.name}${sure ? '' : ' (not sure)'}` : 'no product'}`),
-          ...(Math.abs(sum - read.total) > 5 ? [`  The items add up to ${money(sum)}, not to the total. Its prices would not be kept`] : []),
+          `  ${read.shop ?? 'no shop'}${read.postal ? ` (${read.postal})` : ''}, ${read.day ?? 'no day'}, ${read.cut ? 'cut off, at least' : 'total'} ${money(read.total)}`,
+          ...read.items.map(({ line, guess, quantity, price, paid, deal, byWeight }) =>
+            `  ${money(paid).padStart(8)}  ${line}${quantity > 1 ? `, ${quantity} at ${money(price)}` : ''}  →  ${guess || 'no idea'}${deal ? ' (deal)' : ''}${byWeight ? ' (by weight)' : ''}`),
+          ...(Math.abs(sum - read.total) > 5 ? [`  The items add up to ${money(sum)}, not to the total. Its prices would only be kept for history`] : []),
+          ...(read.foreign === undefined ? [] : ['  Not from Singapore, so nothing would be kept']),
         ];
       }
     } catch (error) {

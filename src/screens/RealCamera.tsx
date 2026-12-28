@@ -260,7 +260,7 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
 /** What happens to a photo. It comes once, before the first one. */
 const Told = (leaving: { leaving: boolean; onLeft(): void }) => (
   <CameraSheet name="promise" {...leaving}>
-    <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices.</span></p>
+    <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices</span> <span>and the shop.</span></p>
     <button type="button" className="main-button" onClick={() => update(s => ({ ...s, told: true }))}>OK</button>
   </CameraSheet>
 );

@@ -18,7 +18,7 @@ export function forgetPhoto() {
 }
 
 const isAnswer = (v: any): v is Answer =>
-  typeof v?.shop === 'string' && Number.isFinite(v.total) && Number.isFinite(v.newPrices) && typeof v.prices === 'object' && Array.isArray(v.items) &&
+  (v?.shop === null || typeof v?.shop === 'string') && Number.isFinite(v.total) && Number.isFinite(v.newPrices) && typeof v.prices === 'object' && Array.isArray(v.items) &&
   v.items.every((i: any) => typeof i?.line === 'string' && Number.isFinite(i.paid) && Number.isFinite(i.quantity));
 
 /** Sends the photo. Whatever goes wrong becomes an outcome, except when `left` is aborted: then nobody waits for one. */

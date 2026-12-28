@@ -4,13 +4,12 @@ import { CoinPile, COIN, STILL } from './coinPhysics';
 import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { oneLine, start, twoLines } from './names';
-import { coinsFor, compare, dollars, less, question, savingOf, type Result } from './savings';
+import { coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
-const reply = answer;
 const ALL = SHOPS.map(s => s.id);
 const names = (result: Result) => result.items.map(i => i.id).join(' ');
 
@@ -389,15 +388,41 @@ describe('a real receipt', () => {
     expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
   });
 
-  it('asks about one item that is not sure, and "No" leaves it out', () => {
+  it('never asks: an item that is not sure is shown as printed', () => {
     const state = snapReal(newTester(), later, answer);
-    expect(mustAsk(state)).toBe(true);
-    expect(tripResult(reply(state, true)).items.map(i => i.name)).toEqual(['Milk 2L', 'Noodles 5s', 'Rice 5kg']);
-    expect(tripResult(reply(state, false)).items).toHaveLength(2);
-    const two = { ...answer, items: [...answer.items, item('RICE?', 'Rice 5kg', 990, { sure: false })] };
-    const receipt = receiptFrom(two);
-    expect(receipt.unclear!.printed).toBe('MILK');
-    expect(compare(receipt, [], true).rest.map(r => r.name)).toEqual(['JAM', 'RICE?']);
+    expect(mustAsk(state)).toBe(false);
+    expect(tripResult(state).rest.map(i => i.name)).toEqual(['MILK', 'JAM']);
+  });
+
+  it('takes the cheapest that is not far, and a far one only without another', () => {
+    const away = (price: number, away: number) => ({ ...now(price), away });
+    const rice = (prices: Answer['prices'][string], far: Answer['prices'][string]) => {
+      const { items } = compare(receiptFrom({ ...answer, prices: { 'Rice 5kg': prices }, far: { 'Rice 5kg': far } }), ['fairprice']);
+      return items.map(({ shop, price, away, far }) => [shop, price, away, far]);
+    };
+    expect(rice({ Giant: away(950, 600), 'Other Shop': now(960) }, { 'Sheng Siong': away(800, 18_000) })).toEqual([['giant', 950, 600, undefined]]);
+    expect(rice({ Giant: away(1100, 600) }, { 'Sheng Siong': away(800, 18_000), Giant: away(790, 2100) })).toEqual([['giant', 790, 2100, true]]);
+    // Not at a shop that is off the map
+    expect(rice({}, { FairPrice: away(700, 3000) })).toEqual([]);
+    expect(howFar({ away: 600 })).toBe('600 m away');
+    expect(howFar({ away: 1000 })).toBe('1 km away');
+    expect([2100, 9900, 18_400].map(away => howFar({ away, far: true }))).toEqual(['Far, 2.1 km', 'Far, 9.9 km', 'Far, 18 km']);
+  });
+
+  it('keeps how far a shop was, and a receipt without a shop stays off the map', () => {
+    const state = sent(newTester(), { ...answer, shop: null, prices: {}, far: { 'Rice 5kg': { Giant: { ...now(900), away: 3000 } } } });
+    expect(state.receipts[0]).toMatchObject({ shop: 'Shop?', result: { items: [{ shop: 'giant', away: 3000, far: true }] } });
+    expect([state.map, state.arrived, moreShops(state)]).toEqual([[], [], []]);
+    expect(parse(JSON.stringify(state), true)).toEqual(state);
+  });
+
+  it('from abroad earns nothing and is not kept, also after a reload', () => {
+    const abroad = { ...answer, foreign: 'RM', prices: {}, newPrices: 0 };
+    const state = sent(newTester(), abroad);
+    expect([state.receipts, earned(state), tripResult(state).foreign]).toEqual([[], undefined, 'RM']);
+    expect(parse(JSON.stringify(state), true)).toEqual(state);
+    expect(money(4560, 'RM')).toBe('RM 45.60');
+    expect(money(4560, '')).toBe('45.60');
   });
 
   it('earns a coin for each item and 3 for each new price, once, also from another photo', () => {
@@ -427,7 +452,7 @@ describe('a real receipt', () => {
   const cut: Answer = { ...answer, cut: true, total: 1600, newPrices: 0, items: answer.items.slice(0, 2) };
 
   it('is part of a whole one when every price is on it, at the same shop on the same day', () => {
-    const part = (now: Answer, before: Answer) => partOf(keyOf(now), keyOf(before), before.shop);
+    const part = (now: Answer, before: Answer) => partOf(keyOf(now), keyOf(before), before.shop!);
     expect(part(answer, cut)).toBe('more');
     expect(part(cut, answer)).toBe('same');
     expect(part(cut, cut)).toBe('same');

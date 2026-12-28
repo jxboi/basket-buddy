@@ -1,11 +1,11 @@
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
-import type { Answer } from '../../src/answer';
 import type { Book } from './book';
 import { dayOf } from './days';
+import type { Places } from './map';
 import type { PriceFile } from './priceFile';
 import { ReaderError } from './openrouter';
-import { BadAnswer, check, type Read, type Reader } from './receipt';
+import { BadAnswer, check, type Reader } from './receipt';
 import type { Settings } from './settings';
 
 export const BIGGEST = 8 * 1024 * 1024;
@@ -13,9 +13,10 @@ export const BIGGEST = 8 * 1024 * 1024;
 const PATIENCE = 30_000;
 
 interface Parts {
-  settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'app' | 'reader'>;
+  settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'app' | 'reader' | 'nearKm'>;
   file: Pick<PriceFile, 'now'>;
   book: Book;
+  places: Pick<Places, 'find'>;
   reader: Reader;
   now?: () => Date;
   /** Only ever gets what happened and how long it took: no photo, no code, and nothing from the receipt. */
@@ -38,7 +39,7 @@ const HOUR = 3_600_000;
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
-export function serverApp({ settings, file, book, reader, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
+export function serverApp({ settings, file, book, places, reader, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
   const app = new Hono();
   const mayUse = (origin: string) => origin === settings.app || isLocal(origin);
 
@@ -105,18 +106,21 @@ export function serverApp({ settings, file, book, reader, now = () => new Date()
     const left = c.req.raw.signal;
     try {
       const list = file.now();
-      const { answer } = await reader({ photo: { bytes, type }, list, fake, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
-      const read = check(answer, list, today);
+      book.settle(list, today);
+      const whole = book.whole(list);
+      const { answer } = await reader({ photo: { bytes, type }, list: whole, fake, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
+      const read = check(answer, whole, today);
       if (typeof read === 'string') {
         say(`A photo was ${read}, ${took()}`);
         return c.json({ problem: read });
       }
+      if (read.postal !== null && book.needsPlace(read, whole)) book.addBranch(read.shop ?? '', read.postal);
+      await places.find(book.placesFor(read, list, today), today);
       // Whoever has left sends the photo again, and its prices should be new then
       left.throwIfAborted();
-      const newPrices = book.keep(read, list, today);
+      const newPrices = book.learn(read, list, today);
       say(`A${read.cut ? ' cut-off' : ''} receipt with ${read.items.length} items, ${took()}`);
-      const products = new Set(read.items.flatMap(item => item.product?.name ?? []));
-      return c.json(answerFor(read, newPrices, Object.fromEntries([...products].map(name => [name, book.known(name, list, today)]))));
+      return c.json(book.answer(read, newPrices, list, today, settings.nearKm));
     } catch (error) {
       say(`A photo could not be read, ${took()}: ${reason(error, left)}`);
       return c.json({ problem: 'failed' }, 502);
@@ -136,10 +140,3 @@ function reason(error: unknown, left: AbortSignal) {
   if (error instanceof Error && error.name === 'TimeoutError') return 'no answer in time';
   return error instanceof Error ? error.name : 'unknown';
 }
-
-const answerFor = ({ shop, day, total, cut, items }: Read, newPrices: number, prices: Answer['prices']): Answer => ({
-  shop, day, total, ...(cut && { cut }), newPrices, prices,
-  items: items.map(({ line, product, quantity, price, paid, sure }) => ({
-    line, product: product?.name ?? null, picture: product?.picture ?? null, quantity, price, paid, sure: product !== undefined && sure,
-  })),
-});

@@ -1,52 +1,23 @@
 import { Database } from 'bun:sqlite';
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { beforeEach, describe, expect, test } from 'bun:test';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { nameOf, PRODUCTS, SHOPS, type GroceryId } from '../../src/data';
-import type { Answer } from '../../src/answer';
-import { BIGGEST, serverApp } from '../src/app';
+import { BIGGEST } from '../src/app';
 import { Book } from '../src/book';
-import { addDays, dayOf } from '../src/days';
-import { addOldPrice, fakePrices, fakeReader } from '../src/fake';
+import { addDays } from '../src/days';
+import { addSeen, fakeReader } from '../src/fake';
 import { openRouter } from '../src/openrouter';
 import { PriceFile, readPrices } from '../src/priceFile';
-import { check, type Read, type Reader } from '../src/receipt';
+import { check, type Read } from '../src/receipt';
 import { lasting, plist } from '../src/service';
 import { HOME, settingsFrom } from '../src/settings';
+import { answerOf, cleanUp, EXAMPLE, HEAD, JPEG, newFolder, NOON, start, TODAY } from './start';
 
-const TODAY = '2026-12-28';
-const NOON = new Date('2026-12-28T12:00:00+08:00');
-const EXAMPLE = readFileSync(join(HOME, 'prices.example.csv'), 'utf8');
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...new TextEncoder().encode('SECRET PHOTO')]);
-const HEAD = 'product,size,picture,other names,checked,FairPrice,Sheng Siong,Giant\n';
+cleanUp();
 
 let folder: string;
-beforeEach(() => void (folder = mkdtempSync(join(tmpdir(), 'basket-server-'))));
-afterEach(() => rmSync(folder, { recursive: true, force: true }));
-
-function start({ reader, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, kind = 'fake' as 'fake' | 'openrouter' }: {
-  reader?: Reader; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; kind?: 'fake' | 'openrouter';
-} = {}) {
-  const log: string[] = [];
-  const clock = { now };
-  const asked: string[] = [];
-  const inner = reader ?? fakeReader(() => clock.now);
-  const path = join(folder, 'prices.db');
-  const book = new Book(path);
-  const app = serverApp({
-    settings: { codes: ['mei-1', 'ben-2'], perCode, perDay, app: 'https://jxboi.github.io', reader: kind },
-    file: { now: () => readPrices(text, dayOf(clock.now)) }, book, now: () => clock.now, say: line => void log.push(line), patience,
-    reader: ask => {
-      asked.push(ask.fake ?? '');
-      return inner(ask);
-    },
-  });
-  const send = (fake = '', { code = 'mei-1', body = JPEG as string | Uint8Array<ArrayBuffer>, headers = {}, signal }: { code?: string; body?: string | Uint8Array<ArrayBuffer>; headers?: Record<string, string>; signal?: AbortSignal } = {}) =>
-    Promise.resolve(app.request(`/receipts${fake && `?fake=${fake}`}`, { method: 'POST', body, signal, headers: { ...(code && { Authorization: `Bearer ${code}` }), ...headers } }));
-  return { app, book, log, clock, asked, send, path };
-}
-const answerOf = async (response: Response) => (await response.json()) as Answer;
+beforeEach(() => void (folder = newFolder()));
 
 describe('reading', () => {
   test('answers without a key, with the FairPrice sample', async () => {
@@ -86,7 +57,10 @@ describe('reading', () => {
     expect(asked).toEqual(['']);
   });
 
-  const receipt = { kind: 'receipt', shop: 'NTUC', day: '2026-12-28', total: 3, items: [{ line: 'X', product: 0, sure: true, quantity: 1, amount: 3, by_weight: false }] };
+  const receipt = {
+    kind: 'receipt', shop: 'NTUC', groceries: true, address: '1 Sample Street, Singapore 570101', postal_code: '', currency: '', abroad: false, day: '2026-12-28', total: 3,
+    items: [{ line: 'X', name: 'X 1kg', product: 0, sure: true, quantity: 1, amount: 3, deal: false, by_weight: false }],
+  };
 
   test('sends OpenRouter the photo, the products, the shape, the model and the privacy settings', async () => {
     const got: { body: any; key: string | null }[] = [];
@@ -111,6 +85,8 @@ describe('reading', () => {
     expect(first!.body.response_format).toMatchObject({ type: 'json_schema', json_schema: { strict: true, schema: { type: 'object', additionalProperties: false } } });
     const [words, image] = first!.body.messages[0].content;
     expect(words.text).toContain('4. Meiji Fresh Milk 2L (receipts may say: Meiji Milk 2L)');
+    for (const asked of ['The address and the postal code are those of the shop', 'The currency: only what is printed', 'Never one for a delivery']) expect(words.text).toContain(asked);
+    expect(Object.keys(first!.body.response_format.json_schema.schema.properties)).toEqual(expect.arrayContaining(['currency', 'abroad', 'address', 'postal_code', 'groceries']));
     // A receipt from Uniqlo was once turned away because only supermarkets were asked for
     expect(words.text).toContain('any shop');
     expect(words.text).not.toContain('supermarket receipt');
@@ -149,17 +125,22 @@ describe('reading', () => {
     const list = readPrices(EXAMPLE, TODAY);
     const item = receipt.items[0]!;
     const ok = check(receipt, list, TODAY) as Read;
-    expect(ok).toMatchObject({ shop: 'NTUC', total: 300 });
+    expect(ok).toMatchObject({ shop: 'NTUC', total: 300, postal: '570101', groceries: true, items: [{ guess: 'X 1kg' }] });
+    expect((check({ ...receipt, postal_code: 'S 5701', address: 'Tel 91234567' }, list, TODAY) as Read).postal).toBeNull();
     expect((check({ ...receipt, shop: 'SHENG  SIONG' }, list, TODAY) as Read).shop).toBe('Sheng Siong');
     expect((check({ ...receipt, day: '2027-01-01' }, list, TODAY) as Read).day).toBeNull();
     expect((check({ ...receipt, day: '2026-02-31' }, list, TODAY) as Read).day).toBeNull();
-    expect((check({ ...receipt, items: [{ ...item, product: 99 }] }, list, TODAY) as Read).items[0]!.product).toBeUndefined();
-    expect((check({ ...receipt, items: [{ ...item, product: 1, by_weight: true }] }, list, TODAY) as Read).items[0]!.product).toBeUndefined();
+    expect((check({ ...receipt, items: [{ ...item, product: 99 }] }, list, TODAY) as Read).items[0]!.guess).toBe('X 1kg');
+    expect((check({ ...receipt, items: [{ ...item, product: 4 }] }, list, TODAY) as Read).items[0]!.guess).toBe('Meiji Fresh Milk 2L');
+    expect((check({ ...receipt, items: [{ ...item, product: 4, sure: false }] }, list, TODAY) as Read).items[0]!.guess).toBe('X 1kg');
     expect(check({ ...receipt, items: [] }, list, TODAY)).toBe('not-a-receipt');
     const cut = { ...receipt, kind: 'cut-off', total: 0 };
     expect(check({ ...cut, items: [item, { ...item, line: '' }, { ...item, amount: 0 }] }, list, TODAY)).toMatchObject({ total: 300, cut: true, items: [{ line: 'X' }] });
-    for (const less of [{ shop: '' }, { items: [] }, { items: [{ ...item, line: ' ' }] }]) expect(check({ ...cut, ...less }, list, TODAY)).toBe('cut-off');
-    const bad = [null, 'x', {}, { ...receipt, items: 1 }, { ...receipt, items: [null] }, { ...receipt, total: '3' }, { ...receipt, shop: '' }, { ...receipt, items: [{ ...item, amount: -1 }] }, { ...receipt, items: [{ ...item, quantity: 0.5 }] }];
+    expect(check({ ...cut, shop: '' }, list, TODAY)).toMatchObject({ shop: null, cut: true });
+    expect(check({ ...receipt, items: [item, { ...item, line: '' }, { ...item, amount: -1 }] }, list, TODAY)).toMatchObject({ items: [{ line: 'X' }] });
+    expect(check({ ...receipt, kind: 'blurred' }, list, TODAY)).toMatchObject({ items: [{ line: 'X' }] });
+    for (const less of [{ items: [] }, { items: [{ ...item, line: ' ' }] }]) expect(check({ ...cut, ...less }, list, TODAY)).toBe('cut-off');
+    const bad = [null, 'x', {}, { ...receipt, items: 1 }, { ...receipt, items: [null] }, { ...receipt, total: '3' }, { ...receipt, currency: 1 }, { ...receipt, abroad: 'no' }, { ...receipt, items: [{ ...item, quantity: 0.5 }] }];
     for (const answer of bad) expect(() => check(answer, list, TODAY)).toThrow();
   });
 });
@@ -224,53 +205,43 @@ describe('prices', () => {
     expect(products.every(p => p.picture && !Object.keys(p.prices).length)).toBe(true);
   });
 
-  const list = readPrices(`${HEAD}Rice,5kg,,,2026-12-10,10.00,9.00,\nMilk,2L,,,2026-11-29,5.00,,\nJam,,,,,,,`, TODAY);
-  const [rice, milk, jam] = list.products;
-  const item = (product: typeof rice, price: number, more = {}) => ({ line: 'X', product, sure: true, byWeight: false, quantity: 1, price, paid: price, ...more });
-  const read = (items: Read['items'], more: Partial<Read> = {}): Read => ({ shop: 'Giant', day: TODAY, total: items.reduce((sum, i) => sum + i.paid, 0), items, ...more });
-  const rows = (book: Book) => ['Rice 5kg', 'Milk 2L', 'Jam'].map(name => Object.keys(book.known(name, { ...list, products: [] }, TODAY)).length);
+  const list = readPrices(`${HEAD}Rice,5kg,,,2026-12-10,10.00,9.00,\nMilk,2L,,,2026-11-29,5.00,,\n`, TODAY);
+  const at = (shop: string, price: number, day: string, postal = '') => ({ shop, postal, price, day });
+  const pricesOf = (book: Book, name: string, today = TODAY) => book.others(name, { shop: null, postal: null }, list, today, 2).prices;
 
   test('the newest price counts, from the file or a receipt, and an old one is marked', () => {
     const book = new Book(':memory:');
-    book.put('Rice 5kg', 'FairPrice', 1100, '2026-12-09');
-    expect(book.known('Rice 5kg', list, TODAY).FairPrice).toEqual({ price: 1000, day: '2026-12-10' });
-    book.put('Rice 5kg', 'FairPrice', 1050, '2026-12-11');
-    expect(book.known('Rice 5kg', list, TODAY).FairPrice).toEqual({ price: 1050, day: '2026-12-11' });
-    expect(book.known('Milk 2L', list, addDays('2026-11-29', 28)).FairPrice!.old).toBeUndefined();
-    expect(book.known('Milk 2L', list, addDays('2026-11-29', 29)).FairPrice!.old).toBe(true);
+    book.put('Rice 5kg', at('FairPrice', 1100, '2026-12-09'));
+    expect(pricesOf(book, 'Rice 5kg').FairPrice).toEqual({ price: 1000, day: '2026-12-10' });
+    book.put('Rice 5kg', at('FairPrice', 1050, '2026-12-11'));
+    expect(pricesOf(book, 'Rice 5kg').FairPrice).toEqual({ price: 1050, day: '2026-12-11' });
+    expect(pricesOf(book, 'Milk 2L', addDays('2026-11-29', 28)).FairPrice!.old).toBeUndefined();
+    expect(pricesOf(book, 'Milk 2L', addDays('2026-11-29', 29)).FairPrice!.old).toBe(true);
   });
 
-  test('counts a price as new when that shop had none in the last 28 days', () => {
-    const book = new Book(':memory:');
-    expect(book.keep(read([item(rice, 950), item(milk, 500), item(jam, 300)]), list, TODAY)).toBe(3);
-    expect(book.keep(read([item(rice, 950), item(jam, 300)]), list, TODAY)).toBe(0);
-    expect(book.keep(read([item(rice, 1000)], { shop: 'FairPrice' }), list, TODAY)).toBe(0);
-    expect(book.keep(read([item(milk, 500)], { shop: 'FairPrice' }), list, '2026-12-28')).toBe(1);
-    expect(book.keep(read([item(jam, 300)], { shop: 'Other', day: '2026-10-01' }), list, TODAY)).toBe(0);
+  test('counts a price as new when that shop had none in the last 28 days', async () => {
+    const { send, clock } = start();
+    const fresh = async (fake: string) => (await answerOf(await send(fake))).newPrices;
+    expect(await fresh('no-prices')).toBe(6);
+    expect(await fresh('no-prices')).toBe(0);
+    expect(await fresh('fairprice')).toBe(0);
+    clock.now = new Date(NOON.getTime() + 29 * 86_400_000);
+    expect(await fresh('no-prices')).toBe(6);
   });
 
-  test('keeps nothing that is doubtful', () => {
-    const book = new Book(':memory:');
-    const nothing = (receipt: Read) => {
-      expect(book.keep(receipt, list, TODAY)).toBe(0);
-      expect(rows(book)).toEqual([0, 0, 0]);
-    };
-    nothing(read([item(rice, 950)], { total: 956 }));
-    nothing(read([item(rice, 950)], { day: null }));
-    nothing(read([item(rice, 499, {})], { shop: 'FairPrice' }));
-    nothing(read([item(rice, 2001)], { shop: 'FairPrice' }));
-    nothing(read([item(milk, 1001)]));
-    nothing(read([item(rice, 950, { byWeight: true })]));
-    nothing(read([item(rice, 950, { sure: false })]));
-    nothing(read([item(undefined, 950)]));
-    expect(book.keep(read([item(rice, 950)], { total: 955 }), list, TODAY)).toBe(1);
-  });
-
-  test('keeps "2 for 5.00" as 2.50, and only product, shop, price and day', () => {
-    const answer = { kind: 'receipt', shop: 'Giant', day: TODAY, total: 5, items: [{ line: 'JAM 2 FOR 5.00', product: 3, sure: true, quantity: 2, amount: 5, by_weight: false }] };
-    const book = new Book(':memory:');
-    book.keep(check(answer, list, TODAY) as Read, list, TODAY);
-    expect((book as any).db.query('SELECT * FROM prices').all()).toEqual([{ product: 'Jam', shop: 'Giant', price: 250, day: TODAY }]);
+  test('a database from before keeps its prices, without a place', () => {
+    const path = join(folder, 'old.db');
+    const before = new Database(path, { create: true });
+    before.run('CREATE TABLE prices (product TEXT, shop TEXT, price INTEGER, day TEXT, PRIMARY KEY (product, shop, day)) WITHOUT ROWID');
+    before.run("INSERT INTO prices VALUES ('Rice 5kg', 'Giant', 950, '2026-12-20')");
+    before.close();
+    const book = new Book(path);
+    expect(book.others('Rice 5kg', { shop: 'FairPrice', postal: '570101' }, list, TODAY, 2)).toEqual({ prices: { 'Sheng Siong': { price: 900, day: '2026-12-10' }, Giant: { price: 950, day: '2026-12-20' } }, far: {} });
+    book.close();
+    // The server from before still finds its table as it was
+    const after = new Database(path);
+    after.run("INSERT OR REPLACE INTO prices VALUES ('Rice 5kg', 'Giant', 940, '2026-12-21')");
+    after.close();
   });
 });
 
@@ -345,15 +316,18 @@ describe('guards', () => {
   });
 
   test('leaves no photo, no receipt and no code beside a price behind', async () => {
-    const { send, log, book, path } = start({ text: `${HEAD}Koka Chicken Noodles,5s,,,2026-12-10,3.05,,\n` });
+    const { send, log, book, path, folder } = start({ text: `${HEAD}Koka Chicken Noodles,5s,,Koka Noodles 5s,2026-12-10,3.05,,\n` });
     await send('mixed');
+    await send('delivery');
     await send('broken');
     book.close();
     const disk = readdirSync(folder).map(name => readFileSync(join(folder, name), 'latin1')).join();
     expect(path).toContain(folder);
     expect(disk).toContain('Koka Chicken Noodles 5s');
-    for (const left of [disk, log.join('\n')]) for (const secret of ['SECRET PHOTO', 'JAM', 'KOKA NDL', 'PLASTIC']) expect(left).not.toContain(secret);
-    expect(log.join('\n')).not.toMatch(/mei-1|Koka|Minimart|\d\.\d\d\b/);
+    for (const left of [disk, log.join('\n')]) for (const secret of ['SECRET PHOTO', 'BANANAS']) expect(left).not.toContain(secret);
+    // The address of the customer, a phone number and a name
+    for (const secret of ['460012', 'Bedok', 'BEDOK', '9123', 'Mei Ling', 'MEI LING']) expect(disk + log.join()).not.toContain(secret);
+    expect(log.join('\n')).not.toMatch(/mei-1|Koka|Minimart|ROSELLE|570101|\d\.\d\d\b/);
   });
 
   test('when the app stops waiting, its prices stay new for the next try', async () => {
@@ -375,11 +349,11 @@ describe('guards', () => {
 });
 
 describe('fake reader', () => {
-  test('has a receipt with a question, an old price and things it does not know', async () => {
+  test('has a receipt with a name that waits, an old price and things it does not know', async () => {
     const { send, book } = start();
-    addOldPrice(book, TODAY);
+    addSeen(book, TODAY);
     const donki = await answerOf(await send('donki'));
-    expect(donki.items.filter(i => !i.sure).map(i => i.line)).toEqual(['Meiji Milk']);
+    expect(donki.items.filter(i => !i.product).map(i => i.line)).toEqual(['Meiji Milk']);
     expect(donki.prices['Lipton Green Tea 20s']!.Giant).toEqual({ price: 560, day: '2026-11-04', old: true });
     const mixed = await answerOf(await send('mixed'));
     expect(mixed.shop).toBe('Corner Minimart');
@@ -406,6 +380,11 @@ describe('on the Mac', () => {
     expect(() => settingsFrom({ READER: 'fake', PORT: 'x' })).toThrow('PORT');
     for (const APP of ['nonsense', 'jxboi.github.io', 'ftp://x.y']) expect(() => settingsFrom({ READER: 'fake', APP })).toThrow('APP in .env');
     expect(() => settingsFrom({ READER: 'fake', PORT: '70000' })).toThrow('PORT in .env');
+    expect(settingsFrom({ READER: 'fake' })).toMatchObject({ namesPort: 3001, nearKm: 2, map: null });
+    expect(settingsFrom({ OPENROUTER_API_KEY: 'k', ONEMAP_EMAIL: 'a@b.c', ONEMAP_PASSWORD: 'p', NEAR_KM: '1.5' })).toMatchObject({ nearKm: 1.5, map: { email: 'a@b.c', password: 'p' } });
+    expect(() => settingsFrom({ READER: 'fake', PORT: '3001' })).toThrow('NAMES_PORT');
+    expect(() => settingsFrom({ READER: 'fake', NEAR_KM: '0' })).toThrow('NEAR_KM');
+    expect(() => settingsFrom({ READER: 'fake', ONEMAP_EMAIL: 'a@b.c' })).toThrow('ONEMAP_PASSWORD');
   });
 
   test('a server that cannot start says why, and a wrong line is named when the file is saved', async () => {
@@ -440,7 +419,7 @@ describe('on the Mac', () => {
     const names = lines.flatMap(line => /^([A-Z_]+)=/.exec(line)?.[1] ?? []);
     const used = [...readFileSync(join(HOME, 'src/settings.ts'), 'utf8').matchAll(/(?:text|whole)\('([A-Z_]+)'/g)].map(m => m[1]!);
     expect(names.sort()).toEqual([...new Set(used)].sort());
-    for (const name of ['OPENROUTER_API_KEY', 'CODES']) expect(lines).toContain(`${name}=`);
+    for (const name of ['OPENROUTER_API_KEY', 'CODES', 'ONEMAP_EMAIL', 'ONEMAP_PASSWORD']) expect(lines).toContain(`${name}=`);
   });
 
   test('invented prices never get into the price database of the real reader, also with DATA set', async () => {

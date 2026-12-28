@@ -1140,6 +1140,27 @@ b.what > span {
   font-weight: 400;
   color: var(--brown);
 }
+/* How far the shop is */
+.way {
+  display: block;
+  font-size: calc(16 * var(--u));
+  line-height: 1.3;
+  font-weight: 400;
+  color: var(--brown);
+}
+.far .way {
+  width: fit-content;
+  margin: calc(1 * var(--u)) 0 0 auto;
+  padding: 0 calc(10 * var(--u));
+  border-radius: 40px;
+  background: #fff1b8;
+  font-size: calc(15 * var(--u));
+  line-height: 1.6;
+  font-weight: 600;
+}
+.money.far b {
+  color: #8a5a2b;
+}
 /* The rest of the receipt: smaller, with only what was paid */
 .other {
   animation: dim 0.3s ease-out;

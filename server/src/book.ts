@@ -1,62 +1,376 @@
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Known } from '../../src/answer';
+import type { Answer, Known } from '../../src/answer';
 import { isOld } from './days';
-import type { PriceList } from './priceFile';
-import type { Read, ReadItem } from './receipt';
+import { inSteps, metres, type Point } from './map';
+import type { PriceList, Product } from './priceFile';
+import type { Read } from './receipt';
+
+// The rules in here are drawn in docs/logic.md. Change that page in the same commit.
 
 /** The items may miss the total by this much, in cents. Shops round to 5 cents. */
 const CLOSE = 5;
 
-/** What receipts taught, and how many photos came today. Nothing in it says who paid a price. */
+/** It charges the same at every branch, so its prices are kept without a place. */
+const SAME_EVERYWHERE = 'FairPrice';
+
+/** Why a price is only for history. */
+type Doubt = 'no day' | 'too old' | 'cut off' | 'wrong total' | 'deal' | 'odd price';
+
+/** A price as it was on a receipt. `day` is empty when the receipt had none, and `postal` when it had no address. */
+interface Seen {
+  shop: string;
+  postal: string;
+  price: number;
+  day: string;
+  /** The day we got it. */
+  got: string;
+  /** What was wrong with the receipt or the line, if anything. */
+  why: Doubt | '';
+}
+
+/** A price that can be recommended, wherever it comes from. */
+interface Trusted {
+  shop: string;
+  postal: string;
+  price: number;
+  day: string;
+}
+
+interface NameRow {
+  shop: string;
+  key: string;
+  line: string;
+  state: 'waiting' | 'approved' | 'skipped';
+  guess: string;
+  product: string;
+  seen: number;
+}
+
+/** A name that the owner has to look at. */
+export interface Waiting {
+  shop: string;
+  key: string;
+  line: string;
+  guess: string;
+  /** The newest price that waits with it, in cents. */
+  price: number | null;
+}
+
+/** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
+interface Step {
+  id: string;
+  name: NameRow;
+  waited: Seen[];
+  /** What was written because of it, and what stood there before. */
+  wrote: { product: string; price: Seen; doubted: boolean; was: number | null }[];
+}
+const STEPS = 100;
+
+/** The text of a line without its spaces. */
+const keyOf = (line: string) => line.replace(/\s+/g, '').toLowerCase();
+/** The same product, however it was typed. A space between two digits stays, because it can part a number from a size. */
+const typed = (name: string) => name.replace(/(?<!\d)\s+|\s+(?!\d)/g, '').toLowerCase();
+
+/** What receipts and the owner taught, and how many photos came today. Nothing in it says who paid a price, or what was bought together. */
 export class Book {
   private db: Database;
+  private steps: Step[] = [];
+  /** The name that came back with the last undo. It is the first one again. */
+  private back: Pick<NameRow, 'shop' | 'key'> = { shop: '', key: '' };
 
   constructor(path: string) {
     if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
     this.db = new Database(path, { create: true, strict: true });
     // A price that is replaced leaves no trace in the file. Without a row number, not even the order they came in is kept.
     this.db.run('PRAGMA secure_delete = ON');
-    this.db.run('CREATE TABLE IF NOT EXISTS prices (product TEXT, shop TEXT, price INTEGER, day TEXT, PRIMARY KEY (product, shop, day)) WITHOUT ROWID');
-    this.db.run('CREATE TABLE IF NOT EXISTS photos (code TEXT, day TEXT, sent INTEGER, PRIMARY KEY (code, day)) WITHOUT ROWID');
+    const table = (name: string, columns: string, key: string) => this.db.run(`CREATE TABLE IF NOT EXISTS ${name} (${columns}, PRIMARY KEY (${key})) WITHOUT ROWID`);
+    // Prices without a place, also all from before places were kept
+    table('prices', 'product TEXT, shop TEXT, price INTEGER, day TEXT', 'product, shop, day');
+    table('placed', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT', 'product, shop, postal, day');
+    table('doubted', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'product, shop, postal, day, price, got, why');
+    table('names', 'shop TEXT, key TEXT, line TEXT, state TEXT, guess TEXT, product TEXT, seen INTEGER', 'shop, key');
+    table('waiting', 'shop TEXT, key TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'shop, key, postal, day, price, got, why');
+    table('branches', 'shop TEXT, postal TEXT, lat REAL, lon REAL, tried TEXT', 'shop, postal');
+    table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
   }
 
-  /** The newest price of a product at every shop, from the file or from a receipt. */
-  known(product: string, list: PriceList, today: string): Record<string, Known> {
-    const found: Record<string, Known> = {};
-    const add = (shop: string, price: number, day: string) => {
-      if (!found[shop] || day >= found[shop].day) found[shop] = { price, day, ...(isOld(day, today) && { old: true as const }) };
-    };
+  // ---- Names: section 2 of docs/logic.md
+
+  /** The price file with the products that the owner approved on his page. */
+  whole(list: PriceList): PriceList {
+    const known = new Set(list.products.map(p => typed(p.name)));
+    const approved = this.db.query("SELECT DISTINCT product FROM names WHERE state = 'approved' ORDER BY product").all() as { product: string }[];
+    const added = approved.filter(({ product }) => !known.has(typed(product))).map(({ product }): Product => ({ name: product, others: '', checked: '', prices: {} }));
+    return { ...list, products: [...list.products, ...added] };
+  }
+
+  private nameRow(shop: string, key: string) {
+    return this.db.query('SELECT * FROM names WHERE shop = $shop AND key = $key').get({ shop, key }) as NameRow | null;
+  }
+
+  /** The product that a line stands for, when its name is approved. `list` is the whole one. */
+  productFor(shop: string | null, line: string, list: PriceList): Product | undefined {
+    const key = keyOf(line);
+    const row = shop === null ? null : this.nameRow(shop, key);
+    if (row?.state === 'skipped') return undefined;
+    if (row?.state === 'approved') return list.products.find(p => typed(p.name) === typed(row.product));
+    // "Other names" in the price file are approved for every shop
+    return list.products.find(({ others }) => others && [others, ...others.split(/[,;]/)].some(other => keyOf(other) === key));
+  }
+
+  /** The names for the owner, the ones that were seen most often first. */
+  waiting(): Waiting[] {
+    return this.db.query(`SELECT shop, key, line, guess, (SELECT price FROM waiting w WHERE w.shop = n.shop AND w.key = n.key ORDER BY got DESC, day DESC LIMIT 1) AS price
+      FROM names n WHERE state = 'waiting' ORDER BY shop = $shop AND key = $key DESC, seen DESC, shop, key`).all({ ...this.back }) as Waiting[];
+  }
+
+  /** Names that wait although the owner has written them into the price file since: they are approved, and so are their prices. */
+  settle(list: PriceList, today: string) {
+    this.db.transaction(() => {
+      const all = this.whole(list);
+      for (const { shop, key, line } of this.waiting()) {
+        const product = this.productFor(shop, line, all);
+        if (!product) continue;
+        const waited = this.takeWaiting(shop, key);
+        this.db.query('DELETE FROM names WHERE shop = $shop AND key = $key').run({ shop, key });
+        for (const price of waited) this.keep(product.name, price, list, today);
+      }
+    })();
+  }
+
+  /** The prices that wait with a name, which wait no longer. */
+  private takeWaiting(shop: string, key: string): Seen[] {
+    const waited = this.db.query('SELECT shop, postal, price, day, got, why FROM waiting WHERE shop = $shop AND key = $key ORDER BY day').all({ shop, key }) as Seen[];
+    this.db.query('DELETE FROM waiting WHERE shop = $shop AND key = $key').run({ shop, key });
+    return waited;
+  }
+
+  private setName(row: NameRow) {
+    this.db.query('INSERT OR REPLACE INTO names VALUES ($shop, $key, $line, $state, $guess, $product, $seen)').run({ ...row });
+  }
+
+  private wait(key: string, { shop, postal, price, day, got, why }: Seen) {
+    this.db.query('INSERT OR REPLACE INTO waiting VALUES ($shop, $key, $postal, $price, $day, $got, $why)').run({ shop, key, postal, price, day, got, why });
+  }
+
+  /** The owner approves a name, or skips it when `product` is null. Its prices go on their way, or are gone. */
+  decide(shop: string, key: string, product: string | null, list: PriceList, today: string): boolean {
+    const name = this.nameRow(shop, key);
+    if (name?.state !== 'waiting') return false;
+    this.db.transaction(() => {
+      const all = this.whole(list);
+      const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
+      const waited = this.takeWaiting(shop, key);
+      this.setName({ ...name, state: product === null ? 'skipped' : 'approved', product: known });
+      const step: Step = { id: crypto.randomUUID(), name, waited, wrote: [] };
+      this.steps = [...this.steps, step].slice(-STEPS);
+      if (product !== null) for (const price of waited) this.keep(known, price, list, today, step);
+    })();
+    return true;
+  }
+
+  /** The step that can be taken back now. */
+  get lastStep(): string | null {
+    return this.steps.at(-1)?.id ?? null;
+  }
+
+  /** Takes back the last step, when it is still this one: the name waits again, and so do all prices that came in through it. */
+  undo(id: unknown) {
+    if (id !== this.lastStep) return;
+    const step = this.steps.pop();
+    if (!step) return;
+    this.back = { shop: step.name.shop, key: step.name.key };
+    this.db.transaction(() => {
+      for (const { product, price, doubted, was } of step.wrote.reverse()) {
+        const { shop, postal, day, got, why } = price;
+        if (doubted) {
+          if (was === null) this.db.query('DELETE FROM doubted WHERE product = $product AND shop = $shop AND postal = $postal AND day = $day AND price = $price AND got = $got AND why = $why').run({ product, shop, postal, day, price: price.price, got, why });
+        } else if (this.priceOn(product, price) === price.price) {
+          if (was !== null) this.put(product, { ...price, price: was });
+          else this.remove(product, price);
+        }
+      }
+      this.setName(step.name);
+      for (const price of step.waited) this.wait(step.name.key, price);
+    })();
+  }
+
+  // ---- Prices: section 3 of docs/logic.md
+
+  private trusted(product: string, list: PriceList): Trusted[] {
     const inFile = list.products.find(p => p.name === product);
-    if (inFile) for (const [shop, price] of Object.entries(inFile.prices)) add(shop, price, inFile.checked);
-    const rows = this.db.query('SELECT shop, price, day FROM prices WHERE product = $product ORDER BY day').all({ product }) as { shop: string; price: number; day: string }[];
-    for (const { shop, price, day } of rows) add(shop, price, day);
-    return found;
+    return [
+      ...Object.entries(inFile?.prices ?? {}).map(([shop, price]) => ({ shop, postal: '', price, day: inFile!.checked })),
+      ...(this.db.query("SELECT shop, '' AS postal, price, day FROM prices WHERE product = $product UNION ALL SELECT shop, postal, price, day FROM placed WHERE product = $product ORDER BY day").all({ product }) as Trusted[]),
+    ];
   }
 
-  put(product: string, shop: string, price: number, day: string) {
-    this.db.query('INSERT OR REPLACE INTO prices VALUES ($product, $shop, $price, $day)').run({ product, shop, price, day });
+  private tableFor = (postal: string) => (postal ? { table: 'placed', at: ' AND postal = $postal' } : { table: 'prices', at: '' });
+
+  private priceOn(product: string, { shop, postal, day }: Trusted): number | null {
+    const { table, at } = this.tableFor(postal);
+    const row = this.db.query(`SELECT price FROM ${table} WHERE product = $product AND shop = $shop AND day = $day${at}`).get({ product, shop, day, ...(postal && { postal }) }) as { price: number } | null;
+    return row?.price ?? null;
   }
 
-  /** Keeps the prices of a receipt that can be trusted, and says how many of them are new. */
-  keep({ shop, day, total, cut, items }: Read, list: PriceList, today: string): number {
-    const sum = items.reduce((sum, item) => sum + item.paid, 0);
-    if (cut || !day || Math.abs(sum - total) > CLOSE) return 0;
-    let fresh = 0;
-    const done = new Set<string>();
-    for (const item of items) {
-      if (!canKeep(item) || done.has(item.product!.name)) continue;
-      const { name } = item.product!;
-      const known = this.known(name, list, today);
-      // At a shop that is new for this product, another shop says what is likely
-      const like = known[shop] ?? Object.values(known).sort((a, b) => (a.day < b.day ? 1 : -1))[0];
-      if (like && (item.price * 2 < like.price || item.price > like.price * 2)) continue;
-      if ((!known[shop] || known[shop].old) && !isOld(day, today)) fresh++;
-      this.put(name, shop, item.price, day);
-      done.add(name);
+  private remove(product: string, { shop, postal, day }: Trusted) {
+    const { table, at } = this.tableFor(postal);
+    this.db.query(`DELETE FROM ${table} WHERE product = $product AND shop = $shop AND day = $day${at}`).run({ product, shop, day, ...(postal && { postal }) });
+  }
+
+  /** Keeps a price that can be recommended. */
+  put(product: string, { shop, postal, price, day }: Trusted) {
+    if (postal) this.db.query('INSERT OR REPLACE INTO placed VALUES ($product, $shop, $postal, $price, $day)').run({ product, shop, postal, price, day });
+    else this.db.query('INSERT OR REPLACE INTO prices VALUES ($product, $shop, $price, $day)').run({ product, shop, price, day });
+  }
+
+  /** Why a price cannot be recommended, or nothing when it can. */
+  private doubt(product: string, { day, why, price }: Seen, list: PriceList, today: string): Doubt | '' {
+    if (!day) return 'no day';
+    if (isOld(day, today)) return 'too old';
+    if (why) return why;
+    const like = this.trusted(product, list).filter(one => !isOld(one.day, today)).reduce<Trusted | null>((newest, one) => (!newest || one.day >= newest.day ? one : newest), null);
+    return like && (price * 2 < like.price || price > like.price * 2) ? 'odd price' : '';
+  }
+
+  /** Keeps the price of a product with an approved name, to recommend it or only for history. Says whether it is new for its shop. */
+  private keep(product: string, seen: Seen, list: PriceList, today: string, step?: Step): boolean {
+    const why = this.doubt(product, seen, list, today);
+    if (why) {
+      const price = { ...seen, why };
+      const { changes } = this.db.query('INSERT OR IGNORE INTO doubted VALUES ($product, $shop, $postal, $price, $day, $got, $why)').run({ product, ...price });
+      step?.wrote.push({ product, price, doubted: true, was: changes ? null : price.price });
+      return false;
     }
+    const price = { ...seen, postal: seen.shop === SAME_EVERYWHERE ? '' : seen.postal };
+    const fresh = !this.trusted(product, list).some(one => one.shop === seen.shop && !isOld(one.day, today));
+    step?.wrote.push({ product, price, doubted: false, was: this.priceOn(product, price) });
+    this.put(product, price);
     return fresh;
+  }
+
+  /** Learns the names and prices of a receipt, and says how many prices are new. */
+  learn({ shop, groceries, postal, foreign, day, total, cut, items }: Read, list: PriceList, today: string): number {
+    if (shop === null || foreign !== undefined) return 0;
+    const sum = items.reduce((sum, item) => sum + item.paid, 0);
+    const wrong = cut ? 'cut off' : Math.abs(sum - total) > CLOSE ? 'wrong total' : '';
+    return this.db.transaction(() => {
+      const all = this.whole(list);
+      let fresh = 0;
+      for (const { line, guess, byWeight, deal, price } of items) {
+        // Loose goods are never compared, and their line is another one each time
+        if (byWeight) continue;
+        const key = keyOf(line);
+        const seen: Seen = { shop, postal: postal ?? '', price, day: day ?? '', got: today, why: wrong || (deal ? 'deal' : '') };
+        const product = this.productFor(shop, line, all);
+        const step = this.steps.find(({ name }) => name.shop === shop && name.key === key);
+        if (product) {
+          step?.waited.push(seen);
+          if (this.keep(product.name, seen, list, today, step)) fresh++;
+          continue;
+        }
+        const row = this.nameRow(shop, key);
+        if (!groceries || row?.state === 'skipped') continue;
+        this.setName(row ? { ...row, guess: row.guess || guess, seen: row.seen + 1 } : { shop, key, line, state: 'waiting', guess, product: '', seen: 1 });
+        this.wait(key, seen);
+      }
+      return fresh;
+    })();
+  }
+
+  // ---- Places and tips: section 4 of docs/logic.md
+
+  /**
+   * Is it worth to know where this shop is? Yes when something on the receipt is compared now, whatever else is
+   * missing on it, or can be once its name is approved. A clinic leaves nothing. `list` is the whole one.
+   */
+  needsPlace({ shop, groceries, foreign, items }: Read, list: PriceList): boolean {
+    return foreign === undefined && ((groceries && shop !== null) || items.some(({ line, byWeight }) => !byWeight && this.productFor(shop, line, list)));
+  }
+
+  /** `shop` is empty when the receipt does not say it. */
+  addBranch(shop: string, postal: string) {
+    this.db.query("INSERT OR IGNORE INTO branches VALUES ($shop, $postal, NULL, NULL, '')").run({ shop, postal });
+  }
+
+  private point(postal: string): Point | null {
+    return postal ? (this.db.query('SELECT lat, lon FROM branches WHERE postal = $postal AND lat IS NOT NULL').get({ postal }) as Point | null) : null;
+  }
+
+  /** The postal codes that say how far the shops on a receipt's result are: its own, and those where its products can be compared. */
+  placesFor(read: Read, list: PriceList, today: string): string[] {
+    const { shop, postal, foreign, items } = read;
+    if (postal === null || foreign !== undefined) return [];
+    const all = this.whole(list);
+    const products = items.flatMap(({ line, byWeight }) => (byWeight ? [] : this.productFor(shop, line, all)?.name ?? []));
+    const others = products.flatMap(product => this.newest(product, shop, list).filter(one => !isOld(one.day, today)).map(one => one.postal));
+    return [...new Set([postal, ...others])].filter(Boolean);
+  }
+
+  unplaced(today: string): string[] {
+    const rows = this.db.query('SELECT postal FROM branches GROUP BY postal HAVING max(lat) IS NULL AND max(tried) < $today').all({ today }) as { postal: string }[];
+    return rows.map(({ postal }) => postal);
+  }
+
+  setTried(postal: string, today: string) {
+    this.db.query('UPDATE branches SET tried = $today WHERE postal = $postal').run({ postal, today });
+  }
+
+  setPoint(postal: string, { lat, lon }: Point) {
+    this.db.query('UPDATE branches SET lat = $lat, lon = $lon WHERE postal = $postal').run({ postal, lat, lon });
+  }
+
+  /** The newest price of each other shop with its place, and of each other chain without one. */
+  private newest(product: string, not: string | null, list: PriceList): Trusted[] {
+    const newest = new Map<string, Trusted>();
+    for (const one of this.trusted(product, list)) {
+      const at = `${one.postal} ${one.shop}`;
+      if (one.shop !== not && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
+    }
+    return [...newest.values()];
+  }
+
+  /**
+   * What other shops ask for a product. Each shop with its place has one price, the newest, and each chain is
+   * in `prices` with its cheapest that is not far, and in `far` with its cheapest that is.
+   */
+  others(product: string, from: Pick<Read, 'shop' | 'postal'>, list: PriceList, today: string, nearKm: number): { prices: Record<string, Known>; far: Record<string, Known> } {
+    const here = this.point(from.postal ?? '');
+    const prices: Record<string, Known> = {};
+    const far: Record<string, Known> = {};
+    const old: Record<string, Known> = {};
+    for (const { shop, postal, price, day } of this.newest(product, from.shop, list)) {
+      if (isOld(day, today)) {
+        if (!old[shop] || day > old[shop].day) old[shop] = { price, day, old: true };
+        continue;
+      }
+      const there = here && this.point(postal);
+      const away = there ? inSteps(metres(here, there)) : undefined;
+      const into = away !== undefined && away > nearKm * 1000 ? far : prices;
+      const best = into[shop];
+      if (!best || price < best.price || (price === best.price && (away ?? Infinity) < (best.away ?? Infinity))) into[shop] = { price, day, ...(away !== undefined && { away }) };
+    }
+    return { prices: { ...old, ...prices }, far };
+  }
+
+  /** What the app gets for a receipt. */
+  answer(read: Read, newPrices: number, list: PriceList, today: string, nearKm: number): Answer {
+    const { shop, day, total, cut, foreign } = read;
+    const all = this.whole(list);
+    const prices: Answer['prices'] = {};
+    const far: NonNullable<Answer['far']> = {};
+    const items = read.items.map(({ line, byWeight, quantity, price, paid }) => {
+      const product = byWeight || foreign !== undefined ? undefined : this.productFor(shop, line, all);
+      if (product && !prices[product.name]) {
+        const others = this.others(product.name, read, list, today, nearKm);
+        prices[product.name] = others.prices;
+        if (Object.keys(others.far).length) far[product.name] = others.far;
+      }
+      return { line, product: product?.name ?? null, picture: product?.picture ?? null, quantity, price, paid, sure: product !== undefined };
+    });
+    return { shop, day, total, ...(cut && { cut }), ...(foreign !== undefined && { foreign }), newPrices, prices, far, items };
   }
 
   /** Counts a photo, or says no when this code or everybody together had enough for today. */
@@ -73,6 +387,3 @@ export class Book {
     this.db.close();
   }
 }
-
-/** Not when it was sold by weight, matches no product, or matches one that the reader was not sure of. */
-const canKeep = (item: ReadItem) => item.product !== undefined && item.sure && !item.byWeight && item.price > 0;

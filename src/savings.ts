@@ -5,6 +5,10 @@ export interface Found extends Bought {
   shop: ShopId;
   paid: number;
   price: number;
+  /** How far the shop is from the one on the receipt, in metres, where that is known. */
+  away?: number;
+  /** Further than most people go for it, so it is only a hint and not counted. */
+  far?: true;
 }
 
 /** Any other item on the receipt. */
@@ -18,7 +22,7 @@ export interface Other extends Bought {
 export interface Result {
   /** The whole bill, also what is not cheaper anywhere. */
   paid: number;
-  /** Grouped by shop, biggest saving first within a shop. */
+  /** Grouped by shop, biggest saving first within a shop. Far ones are last. */
   items: Found[];
   /** Everything else that was bought, in the order of the receipt. */
   rest: Other[];
@@ -26,9 +30,18 @@ export interface Result {
   unknown?: true;
   /** The end of the receipt was not on the photo, so `paid` is only what its items add up to. */
   cut?: true;
+  /** The receipt is not from Singapore, so nothing can be compared. This is its currency, as printed. */
+  foreign?: string;
 }
 
-export const savingOf = ({ items }: Result) => items.reduce((sum, i) => sum + i.paid - i.price, 0);
+/** Without what is far away. */
+export const savingOf = ({ items }: Result) => items.reduce((sum, i) => (i.far ? sum : sum + i.paid - i.price), 0);
+
+/** 600 is "600 m", and 1400 is "1.4 km". */
+const distance = (metres: number) => (metres < 1000 ? `${metres} m` : `${Number((metres / 1000).toFixed(metres < 10_000 ? 1 : 0))} km`);
+
+/** "600 m away", or "Far, 18 km". Empty when nobody knows. */
+export const howFar = ({ away, far }: Pick<Found, 'away' | 'far'>) => (away === undefined ? '' : far ? `Far, ${distance(away)}` : `${distance(away)} away`);
 
 export const paidTotal = (receipt: Receipt) => receipt.real?.total || receipt.items.reduce((sum, i) => sum + i.paid, 0);
 
@@ -43,13 +56,13 @@ const aboutOf = ({ id, name, picture, quantity, printed }: ReceiptItem): Bought 
  * An unclear item is with the rest until the shopper has made it `sure`.
  */
 export function compare(receipt: Receipt, off: readonly ShopId[], sure = false): Result {
-  const everywhere: ShopId[] = [...new Set([...SHOPS.map(s => s.id), ...receipt.items.flatMap(i => [...Object.keys(i.prices), ...Object.keys(i.old)])])];
+  const everywhere: ShopId[] = [...new Set([...SHOPS.map(s => s.id), ...receipt.items.flatMap(i => [...Object.keys(i.prices), ...Object.keys(i.old), ...Object.keys(i.far ?? {})])])];
   const shops = everywhere.filter(id => id !== receipt.shop && !off.includes(id));
   const items: Found[] = [];
   const rest: Other[] = [];
   let known = false;
   for (const item of receipt.items) {
-    const { id, paid, prices, old: oldPrices } = item;
+    const { id, paid, prices, old: oldPrices, away, far } = item;
     if (id === receipt.unclear?.id && !sure) {
       // Nobody knows what a real one is, so it keeps the words of the receipt
       rest.push(item.name === undefined ? { id, paid } : { id, name: item.printed, paid });
@@ -59,8 +72,14 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
     let best: Found | null = null;
     for (const shop of shops) {
       const price = prices[shop];
-      known ||= price !== undefined;
-      if (price !== undefined && price < (best?.price ?? paid)) best = { ...about, shop, paid, price };
+      known ||= price !== undefined || far?.[shop] !== undefined;
+      if (price !== undefined && price < (best?.price ?? paid)) best = { ...about, shop, paid, price, ...(away?.[shop] !== undefined && { away: away[shop] }) };
+    }
+    if (!best) {
+      for (const shop of shops) {
+        const there = far?.[shop];
+        if (there && there.price < (best?.price ?? paid)) best = { ...about, shop, paid, ...there, far: true };
+      }
     }
     if (best) {
       items.push(best);
@@ -74,8 +93,8 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
     rest.push({ ...about, paid, ...(old && { old }) });
   }
   const order = (id: ShopId) => shops.indexOf(id);
-  items.sort((a, b) => order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const }), ...(receipt.real?.cut && { cut: true as const }) };
+  items.sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
+  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const }), ...(receipt.real?.cut && { cut: true as const }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
 }
 
 /** The item to ask about, when the answer would change the saving. */
@@ -85,4 +104,6 @@ export const question = (receipt: Receipt, off: readonly ShopId[]) =>
 /** 640 becomes "6.40". */
 export const amount = (cents: number) => (cents / 100).toFixed(2);
 export const dollars = (cents: number) => `$${amount(cents)}`;
+/** In the currency of the receipt. Without one it is only the number. */
+export const money = (cents: number, foreign?: string) => (foreign === undefined ? dollars(cents) : `${foreign} ${amount(cents)}`.trim());
 export const less = (cents: number) => `−$${amount(cents)}`;

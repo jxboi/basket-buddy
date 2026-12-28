@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { Animal } from '../art/Animal';
 import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
-import { shop, type ShopId } from '../data';
+import { NO_SHOP, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, useGlide } from '../motion';
@@ -293,7 +293,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
       {removing && shops.map(({ id, name }) => spots[id] && held?.id !== id && (
         <button key={id} type="button" className="minus" style={at(spots[id])} aria-label={`Remove ${name}`} onClick={() => onRemove(id)} />
       ))}
-      {!state.receipts.length && (
+      {state.receipts.every(receipt => receipt.shop === NO_SHOP) && (
         <button type="button" className="shop first" style={at(fromShare(SLOTS[0], size))} aria-label="Your first shop will stand here. Snap a receipt" onClick={() => go('camera')}>
           <ShopOutline />
           <b>+?</b>

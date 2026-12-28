@@ -2,6 +2,15 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude chose: the map service is asked about a shop without groceries only when something on its receipt can be compared. So a pharmacy receipt gets "Far" too, and a clinic leaves nothing.
+- 2026-12-28: Claude chose: goods by weight do not wait for the owner. Their line has the weight in it, so it is another one each time, and they are never compared.
+- 2026-12-28: Claude chose: the address of a shop is asked for but not kept, only its postal code. Nothing uses the rest, and what is not kept cannot leak.
+- 2026-12-28: Claude chose: a FairPrice price is kept without its branch, because it is the same everywhere. So no tip can say how far a FairPrice is.
+- 2026-12-28: Claude chose: how far a shop is, is rounded to 100 m before it is compared with the 2 km. Otherwise one at 2,040 m would say "Far, 2 km".
+- 2026-12-28: Claude chose: a receipt from abroad earns nothing, so it does not go into the coin jar or on the map. It shows its own currency, because "$" would be wrong.
+- 2026-12-28: Claude chose: when all cheaper shops are far, the list still shows them, with only what was paid under "All together". "Your best pick" would hide the tip.
+- 2026-12-28: Claude chose: "Undo" on the page for the names also takes back prices that came in through the name since. Otherwise a wrong name would go on giving tips. It is kept in memory only, so that a skipped price is really gone from the disk.
+- 2026-12-28: OneMap needs an account since this month, as two projects that use it found. The server has the way to sign in, tested with a stand-in, and works without it.
 - 2026-12-28: The logic is cut down to four questions, because the owner asked for its simplest form. Left out for now: automatic approval, deals, the closest FairPrice, branches by name, and picking a missing shop. The names approved by hand will show later whether automatic approval would be right. This takes the place of the entries below about those.
 - 2026-12-28: A shop that is far is shown with a small tag, "Far, 18 km", and not hidden. The owner's idea: the shopper decides whether it is worth the way. It is not counted in "All together", so that the big number stays honest.
 - 2026-12-28: Prices that we doubt are kept for history and never recommended. The owner asked for it: an old price is still true for its day. Claude chose which ones: no day, too old, cut off, a wrong total or a price that looks odd. Without a shop or from abroad a price is of no use, so it is not kept.

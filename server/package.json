@@ -8,9 +8,10 @@
     "install-service": "bun src/service.ts install",
     "uninstall-service": "bun src/service.ts uninstall",
     "restart": "bun src/service.ts restart",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests"
   },
   "dependencies": {
+    "@fontsource-variable/fredoka": "^6.0.0",
     "hono": "^5.0.6"
   },
   "devDependencies": {

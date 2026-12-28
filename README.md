@@ -25,6 +25,8 @@ bun install
 READER=fake bun start
 ```
 
+The page where the owner approves short names is at http://localhost:3001. It fills up when receipts with new names are sent.
+
 Then, from the main folder in another window, start an app that knows where the server is:
 
 ```sh
@@ -49,7 +51,7 @@ npm run e2e                       # every feature, by touch, at 390×844 and 320
 npm run build                     # type check, and build into dist/
 ```
 
-`npm run e2e` builds the app and serves it on port 4173, with the server and its fake reader on port 4174. If something is already running there, it tests that instead.
+`npm run e2e` builds the app and serves it on port 4173, with the server and its fake reader on ports 4174 and 4175. If something is already running there, it tests that instead.
 
 When you script taps yourself, wait a quarter of a second after a new screen appears. The app ignores quicker ones, because they are usually the second half of a double tap.
 
