@@ -64,11 +64,19 @@ For the owner. The builder keeps this page true and tries every command that doe
 11. **Restart the Mac once** and open `/health` again without touching the Mac. If it does not answer, look at step 7.
 12. **Send each tester their link:** `https://jxboi.github.io/basket-buddy/?try=THEIR-CODE`
 
+13. **Open your page for the short names.** Install the Tailscale app on your phone and sign in with the same account. Then, on the Mac Mini:
+
+    ```sh
+    sudo tailscale serve --bg --https=8444 3001
+    ```
+
+    It prints an address that ends in `:8444`. Open it on your phone and add it to the home screen. Only devices in your own Tailscale account can open it. Never use `funnel` for this one: that would show it to everybody. Check it once with Tailscale switched off on the phone: it must not open.
+
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 
 **When Claude does that:** the owner lets Claude reach this Mac. After a change in `server/` is verified and on `main`, Claude may run the line above and then check that `/health` answers, on the Mac and at its public address. If it does not answer, go back to the commit that ran before, restart, and tell the owner. Nothing else on the Mac is part of this:
 
-- Never open, print, copy or change `.env` or anything in `data/`, apart from the last lines of `data/server.log`.
+- Never open, print, copy or change `.env` or anything in `data/`, apart from the last lines of `data/server.log`. The owner's page for the names is his alone: never open it or approve a name.
 - If the folder has changes of its own, leave them and ask the owner.
 - Do not send photos to the real reader or run `bun run try`: that costs credit.
 - Do not change Tailscale or the settings of the Mac, and delete nothing.
@@ -77,6 +85,7 @@ For the owner. The builder keeps this page true and tries every command that doe
 
 ```sh
 sudo tailscale funnel reset
+sudo tailscale serve --https=8444 off
 bun run uninstall-service
 ```
 

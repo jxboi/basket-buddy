@@ -21,6 +21,8 @@ The ninth item on the roadmap. The owner chose it on 2026-12-27: the smallest se
 
 The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and sends its requests to 3.5 Flash-Lite, which has the same price.
 
+How the server decides is drawn in [logic.md](logic.md), for the owner to check. That page owns the logic: which receipts are used, how a short name becomes a product, which prices are saved and which one is compared. This page owns everything around it.
+
 ## Who gets it
 
 - **Testers** open the app with an invite link, `?try=CODE`. The app remembers the code and takes it out of the address. From then on it reads real receipts.
@@ -34,12 +36,16 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 |---|---|---|
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
-| A price: product, shop, price, day | The SQLite file | Until the owner deletes it |
+| A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
+| A branch: shop, address and postal code of the shop, name or number | The SQLite file | Until the owner deletes it |
+| A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
+| A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped, at most 28 days |
 | Addresses that sent a wrong code | In the memory of the server | An hour |
 | How many photos a code sent today | The SQLite file | One day |
 
-- A kept price says nothing about who paid it: no code, no time of day, no receipt number.
-- The model is asked only for the shop, the day, the total and the items. Names, card digits, member numbers and addresses are never asked for, sent back, kept or logged.
+- A kept price says nothing about who paid it: no code, no time of day, no receipt number. Nothing kept shows that two items were on the same receipt.
+- The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
+- Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
 - When real accounts come, the tester's own history moves to the server. Not now.
 
@@ -54,13 +60,27 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 - whether the receipt is cut off
 - or one of: `blurred`, `cut-off`, `not-a-receipt`
 
-**Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. It picks a product only when brand, kind and size fit. When it hesitates between two sizes, the match is not sure, and the app asks its one question. When nothing fits, the item has no product.
+**Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. For every line it gives the full name with brand, kind and size, the number of the product in the list when all three fit, and whether it is sure.
 
-**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products in the price file are compared or kept, so a receipt with none of them ends in "No other prices yet". Only a photo without a receipt that lists what was bought is `not-a-receipt`.
+**Short names** then go the way that is drawn in [logic.md](logic.md):
+
+- The name table is looked at first, by shop and by the text of the line without its spaces. The column "other names" in the price file counts as approved for every shop.
+- The second opinion on a new name sends only the lines and the shop as text, without the photo and without the first answer. It uses `NAMES_MODEL`, which is `MODEL` when it is empty. It is asked before the answer goes to the phone only when automatic is on, else afterwards. If it fails or takes too long, the names wait.
+- A new product that the owner approves joins the list. The price file stays his own, and the server never writes to it.
+- An unsure match brings no question for testers. It waits for the owner. The question stays in the samples.
+
+**The owner's page** shows the names that wait, see `33-check-names.png`, `34-fix-name.png` and `35-automatic-names.png`, and play with `33-check-names.html`.
+
+- The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step. Approving also saves the prices that were kept aside.
+- Undoing an automatic name also takes away the prices that came in through it, and puts the name back under "to check".
+- **Automatic starts off.** Meanwhile the server notes for every name whether the checks would have passed, and compares that with what the owner says. In place of the list, the second tab says "Automatic is off", with "It would have been right 18 of 20 times" and the button "Turn it on". Under the list of automatic names there is "Turn it off".
+- It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself.
+
+**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with an approved name are compared or kept, so a receipt with none of them ends in "No other prices yet". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
 **The price of an item** is what one costs after its own discount: "2 for 5.00" is 2.50 each. Loose goods sold by weight are listed, but never compared or kept.
 
-**A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when the shop or all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
+**A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
 
 **Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown but not kept. A price less than half or more than double the known one is not kept either.
 
@@ -90,12 +110,13 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 ## In the app, for testers
 
 - **Camera:** the screen looks as it does now, with the phone's real camera behind the frame. A small picture beside the round button opens the phone's photo album, and a photo from there goes the same way as a snapped one. When the camera is refused or missing, the round button shows that small picture and opens the album itself. When it was refused, "Use the camera" under it asks again straight from the tap, because Safari shows its question again only then. Refused once more, the screen says where to allow it. After a refusal the app asks only when somebody taps "Snap my receipt" or "Use the camera", never by itself, also not when they come back from another app. Only when the browser says that it is allowed by then, the camera comes on. The photo is made smaller, at most 2000 px on its long side, before it is sent.
-- **Before the first photo** a sheet says "Your photo is read by AI, and we don't keep it. We only keep the prices." The button is "OK". It comes once.
+- **Before the first photo** a sheet says "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." The button is "OK". It comes once.
 - **Loading:** the walk goes on until the answer is there. After 30 seconds it counts as failed.
 - **The list, the arrow, the hearts, the coins and the best pick** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
 - **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "No other prices yet", with "Your receipt adds 6 new ones" under it, and the button "Done". When it adds none, such as one from a clothes shop, the second line is not there.
+- **No shop on the receipt:** it is never a reason to stop and never a question. The receipt is called "Shop?" and has the plain shop. In the coin jar, "Shop?" at the top of the opened receipt can be tapped to pick the shop from a list. Until then it is not on the map.
 - **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
-- **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the happy receipt says "At least", with what the items add up to. When the shop or all items are missing there is nothing to use, so the camera says "Oops, the end is cut off", as before.
+- **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the happy receipt says "At least", with what the items add up to. When all items are missing there is nothing to use, so the camera says "Oops, the end is cut off", as before.
 - **The whole one after a cut-off one:** it is the same receipt when the shop is the same, the day is the same or missing on one of them, and every price on the cut-off one is also on the other. The whole one then takes its place on the line, and earns only the coins that the first did not. The other way round, or the same cut-off one again, earns nothing.
 - **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". For a file the phone cannot open: "I can't open this photo". Out of photos for the day: "That's all for today".
 - **The line outside the phone** says "Prices were checked by hand or seen on receipts, and can be out of date" in place of the one about samples.
@@ -108,4 +129,4 @@ The build never has the key, a real receipt or the owner's prices. A fake reader
 
 ## Not part of this
 
-Real accounts, storing photos, a page to manage prices, scraping, several photos of one long receipt, reading without internet, and the iPhone app. The iPhone app can use the same server later. Its codes then need to be replaced by something like Apple's App Attest, and the server moves from the Mac Mini to a real host.
+Real accounts, storing photos, a page to manage prices (the owner's page is only for names), showing the branch in the app, scraping, several photos of one long receipt, reading without internet, and the iPhone app. The iPhone app can use the same server later. Its codes then need to be replaced by something like Apple's App Attest, and the server moves from the Mac Mini to a real host.

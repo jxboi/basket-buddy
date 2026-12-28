@@ -1,0 +1,196 @@
+# How the server decides
+
+The owner does not read code. He checks the logic here, in drawings and examples, so this page has to be true. It covers real receipts from invited testers. The rules for everything around it are in [backend.md](backend.md).
+
+**For whoever changes the server:**
+
+- Change this page in the same commit as the logic, in words that somebody who does not program understands. No names of files, functions or tables.
+- Every row in a table marked **Tested** has an automatic test with the same number, such as `A3`. When a row and the code disagree, the row is right until the owner says otherwise.
+- "Planned" under a heading becomes "Built" only when the verifier has compared the drawing with the running server, arrow by arrow.
+- Purple is a question, green a good end, yellow a side exit.
+
+## 1. The whole way of a receipt
+
+Status: Planned
+
+The shopper only meets the upper box. Nothing in the lower box asks them anything or makes them wait.
+
+```mermaid
+flowchart TD
+  subgraph S[The shopper]
+    snap[Snap a receipt] --> read{Can we read it?}
+    read -- No --> again[New photo]
+    read -- Yes --> result[See the result]
+  end
+  subgraph B[Behind the scenes]
+    name{Sure of the name?}
+    name -- No --> wait[Waits for the owner]
+    name -- Yes --> trust{Can we trust the price?}
+    trust -- No --> drop[Not saved]
+    trust -- Yes --> save[Saved for everyone]
+  end
+  result --> name
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class read,name,trust ask
+  class result,save good
+  class again,wait,drop side
+```
+
+## 2. Can we read it?
+
+Status: Planned
+
+We ask for a new photo only when there is nothing to show. **Tested:**
+
+| | What is on the photo | What the shopper sees | Coins |
+|---|---|---|---|
+| A1 | A receipt that can be read whole | The normal result | Yes |
+| A2 | No address, branch or day | The normal result | Yes |
+| A3 | No shop | The normal result, with "Shop?" as its name | Yes |
+| A4 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
+| A5 | Up to half of the item lines cannot be read | The result with the other lines | Yes |
+| A6 | More than half of the item lines cannot be read | New photo: "Oops, this bit is blurry" | No |
+| A7 | Prices in another currency, such as ringgit | The items, and "I only know Singapore prices" | No |
+| A8 | The same receipt again | The result again | No |
+| A9 | No receipt, or no item with a name and a price | New photo | No |
+
+## 3. Which product is it?
+
+Status: Planned
+
+Receipts use short names. This is the way of one line:
+
+```mermaid
+flowchart TD
+  line["MJ HELLO P/DA.MLK50G<br>FairPrice, $1.16 each"] --> table{1. In the name table?<br>Same shop, same text}
+  table -- Yes --> match[Matched<br>Compare prices]
+  table -- No --> ai[2. The AI works out<br>brand, kind and size]
+  ai --> checks{3. Passes all checks<br>and automatic is on?}
+  checks -- Yes --> match
+  checks -- No --> wait[Waits for the owner<br>Shown as printed]
+  wait -- "The owner says yes or fixes it" --> table
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class table,checks ask
+  class match good
+  class wait side
+```
+
+The name table, with invented examples:
+
+| Shop | As printed | Product | State |
+|---|---|---|---|
+| FairPrice | MJ HELLO P/DA.MLK50G | Meiji Hello Panda Milk 50g | Approved |
+| FairPrice | L PEPERO-ALMOND 32G | Lotte Pepero Almond 32g | Automatic |
+| FairPrice | T OKINAWA BRW SGR340 | | Waiting |
+| FairPrice | PLASTIC BAG | | Skipped |
+
+**The checks for an automatic yes.** All of them have to pass. **Tested:**
+
+| | Check | Passes | Does not pass |
+|---|---|---|---|
+| B1 | The AI is asked twice, on its own each time, and gives the same brand, kind and size | Hello Panda Milk 50g, twice | Milk once and Choco once |
+| B2 | The size is printed, and is the size of the product | "MLK50G" and 50g | "S/F+RF&KT" has no size |
+| B3 | The price is not less than half and not more than double of what we know. With no known price it passes | $1.16, known $1.25 | $6.15, known $1.25 |
+| B4 | The AI says itself that it is sure, both times | Sure, sure | Sure, not sure |
+| B5 | Automatic is switched on. It starts off | On | Off: everything new waits |
+
+**The same product** means the same brand, kind and size. Something similar never counts, because it would promise a saving that is not real. **Tested,** with the name already known:
+
+| | Bought | At the other shop | Compared? |
+|---|---|---|---|
+| C1 | Hello Panda Milk 50g | Hello Panda Milk 50g | Yes |
+| C2 | Hello Panda Milk 50g | Hello Panda Choco 50g | No, another kind |
+| C3 | Hello Panda Milk 50g | Hello Panda Milk 10 × 21g | No, another size |
+| C4 | Garlic 200g of one brand | Garlic 200g of another brand | No, another brand |
+| C5 | Carrots by weight | Carrots by weight | No, not yet |
+
+## 4. Can we trust the price?
+
+Status: Planned
+
+A price is saved for everyone only when every answer is yes. The shopper has the result already.
+
+```mermaid
+flowchart TD
+  p[One item with its price] --> shop{Shop known, and<br>Singapore dollars?}
+  shop -- Yes --> day{Day on the receipt,<br>at most 28 days ago?}
+  day -- Yes --> sum{Do the items add up to<br>the total, within 5 cents?}
+  sum -- Yes --> known{Is the name approved?}
+  known -- Yes --> range{Not under half and not over<br>double of what we know?}
+  range -- Yes --> save[Saved for everyone]
+  shop -- No --> no[Not saved]
+  day -- No --> no
+  sum -- No --> no
+  range -- No --> no
+  known -- Not yet --> hold[Kept aside, and saved<br>when the owner approves]
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class shop,day,sum,known,range ask
+  class save good
+  class no,hold side
+```
+
+**Tested:**
+
+| | The receipt | Saved? |
+|---|---|---|
+| D1 | Everything is there, and the items add up | Yes |
+| D2 | No branch | Yes, for the chain, with the branch empty |
+| D3 | No shop name, but a postal code that we know | Yes, for that branch |
+| D4 | No shop at all | No |
+| D5 | No day | No |
+| D6 | From 29 days ago | No |
+| D7 | Cut off, so there is no total | No |
+| D8 | The items miss the total by 6 cents | No |
+| D9 | One line could not be read, so the rest misses the total | No |
+| D10 | $1.16, and we know $2.50 | Not this item |
+| D11 | Not in Singapore dollars | No |
+| D12 | "2 for 5.00" | Yes, as 2.50 for one |
+
+## 5. Which price do we compare with?
+
+Status: Planned
+
+- What somebody paid is what one costs after its discount: five for $5.80 is $1.16 each.
+- For every other shop we take the newest price that we have. Prices whose branch we know come before those without one, when both are from the last 28 days.
+- An older price is marked as old and counts nowhere.
+- If another shop is cheaper, the item is on the list of savings, with the cheapest shop.
+
+**Tested:** today is 28 Dec, and somebody paid $1.16 at FairPrice.
+
+| | What we know | What the shopper sees |
+|---|---|---|
+| E1 | Sheng Siong $1.05 on 20 Dec | $0.11 less at Sheng Siong |
+| E2 | Sheng Siong $1.05 on 10 Dec, $1.20 on 20 Dec | Nothing, because the newest is not cheaper |
+| E3 | Sheng Siong $1.05 on 1 Nov | Nothing that counts, because it is old |
+| E4 | Sheng Siong $1.05 and Giant $1.00, both on 20 Dec | $0.16 less at Giant |
+| E5 | Sheng Siong $1.10 at a known branch on 18 Dec, $1.00 without a branch on 20 Dec | $0.06 less at Sheng Siong |
+| E6 | No other shop | "No other prices yet", when it is so for every item |
+
+## 6. Which branch is it?
+
+Status: Planned
+
+One place can have two branches of the same chain, so the postal code decides.
+
+```mermaid
+flowchart TD
+  a[Top of the receipt] --> post{Postal code of the shop?}
+  post -- Yes --> b[That branch]
+  post -- No --> nr{Name or number<br>of the branch?}
+  nr -- Yes --> c[The branch with that name]
+  nr -- No --> none[Branch stays empty<br>Never guessed]
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class post,nr ask
+  class b,c good
+  class none side
+```
+
+A receipt can print the address of the head office instead. The owner looks for that among his first 20 receipts: then every branch would seem to be the same place.

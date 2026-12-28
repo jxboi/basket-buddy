@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: The logic of the server is drawn in logic.md, with numbered examples that are also tests. The owner does not read code and depends on them.
+- 2026-12-28: Shoppers get the least friction: snap, then the result. The only stop is a photo with nothing to read. An unclear item, a missing shop, day or branch never brings a question.
+- 2026-12-28: A table of short names for each shop, and a private page where the owner approves them. A price file alone does not know what "MJ HELLO P/DA.MLK50G" is, and unknown items were forgotten.
+- 2026-12-28: Names can be approved automatically, as the owner asked, but not by the AI's own score alone, because models are often sure and wrong. It has to give the same answer twice, the size has to be printed and the price has to fit. It starts switched off.
+- 2026-12-28: The branch is kept with its postal code. The owner pointed out that one town can have several branches of a chain, and Sheng Siong is said to price by outlet.
+- 2026-12-28: Claude chose, and the owner has not reviewed: short names only from shops that sell groceries, prices of waiting names kept aside for up to 28 days, and the switch for automatic on the owner's page.
 - 2026-12-28: Claude chose, after the verifier: the outline round what has the focus shows only while the keyboard is used. The browser also drew it round a receipt after the phone's own back, where nobody had asked for it.
 - 2026-12-28: Claude chose: a second cut-off photo that shows more of the same receipt also takes the place of the first and earns the missing coins, as the whole receipt does. The receipt keeps its place and its first day on the line, because it is still the same shopping trip.
 - 2026-12-28: Claude chose: a line on a cut-off receipt without a name or without a price is dropped by the server too, not only by the model. A half line would be a guess.

@@ -10,6 +10,7 @@ A phone web app for people who do the weekly shop in Singapore. Snap a supermark
 - `docs/design.md`: look, wording and motion. Read before touching anything a user sees.
 - `docs/first-slice.md`: scope, behaviour and sample data for the current build. Read before building or testing.
 - `docs/backend.md`: the small server that reads real receipts for invited testers. Read before touching `server/`, the camera or anything a tester sees.
+- `docs/logic.md`: how the server decides, in drawings and examples. The owner does not read code and checks the logic there. Read before touching `server/`, and change it in the same commit as the logic.
 - `docs/mockups/`: pictures of the approved screens. Match them.
 - `docs/mockups/play/`: the same screens, working. Open `1-open.html` in a browser and play with them, because dragging, swiping and coins do not show in a picture. Take shapes, colours and timing from these files, but build the app properly: they are fixed at 390×844 and hold no real state.
 - `features.json`: what is done and what is next.

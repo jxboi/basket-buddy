@@ -11,7 +11,7 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 - **A cut-off photo:** the shopper decides. A sheet slides up over the photo, as in `31-cut-off.png`: "Your receipt is cut off", "Do you still want to use it?", with the buttons "Yes, use it" and "No, snap it again". There is no outline and no "Oops". The phone's own back does the same as "No".
   - **"Yes"** goes on as usual, with the items that could be read. In the samples only the total is missing, so the result is the normal one.
   - **"No"** goes back to the camera, and nothing is earned. Without a camera the button says "No, pick another" and leads to the album.
-  - How this works for real receipts is in [backend.md](backend.md).
+  - Testers with real receipts never get the question about an unclear item, see [logic.md](logic.md). How a cut-off one works for real receipts is in [backend.md](backend.md).
 - **A blurred photo:** the camera notices straight away and stays. The photo shows with a dashed outline round the part that cannot be read, and the words say what went wrong. The round button takes it again. A bad photo earns no coins and hangs no receipt.
 - **Trying a bad photo:** the test control has "Next photo": clear, blurred or cut off. It works with every receipt, for one photo, and then goes back to clear.
 
