@@ -790,7 +790,7 @@ video.behind-frame {
 }
 .best-pick {
   /* How far an open receipt can grow over the headline */
-  --growth: calc(171 * var(--u) - var(--spare) * 0.098);
+  --growth: calc(171 * var(--u) + var(--spare) * 0.006);
 }
 .happy {
   /* One pixel of its drawing. On a small phone it gets smaller. */
@@ -805,10 +805,10 @@ video.behind-frame {
 .bill > * {
   position: absolute;
 }
-.happy :is(.bill, .edge, .arm, .face, .scribble, .unfold, .unfold svg, ul),
+.happy :is(.bill, .unfold svg, li),
 .best-pick > :is(.praise, .adds) {
   transition: 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
-  transition-property: width, height, top, left, right, bottom, background-size, opacity, transform, scale, visibility;
+  transition-property: height, opacity, transform, scale;
 }
 .best-pick:has(.covers) > :is(.praise, .adds) {
   opacity: 0;
@@ -818,36 +818,19 @@ video.behind-frame {
   top: calc(408 * var(--s));
   width: calc(390 * var(--s));
 }
-.arm {
-  left: calc(50% - 126 * var(--s));
-  top: calc(143 * var(--s));
-  width: calc(60 * var(--s));
-}
-.arm.right {
-  left: calc(50% + 66 * var(--s));
-}
-/* Behind the receipt */
-.open > .arm {
-  transform: translateX(calc(80 * var(--s)));
-}
-.open > .arm.right {
-  transform: translateX(calc(-80 * var(--s)));
-}
 /* It stands on its feet, so it grows upwards */
 .bill {
-  --edge: calc(75 * var(--s));
-  left: calc(50% - var(--edge));
-  right: calc(50% - var(--edge));
-  bottom: calc(48 * var(--s));
-  height: calc(430 * var(--s));
+  left: calc(50% - 165 * var(--u));
+  right: calc(50% - 165 * var(--u));
+  bottom: calc(58 * var(--s));
+  height: calc(420 * var(--s));
   border-radius: calc(10 * var(--s)) calc(10 * var(--s)) 0 0;
   background: #fff;
+}
+.more > .bill {
   cursor: pointer;
 }
-.open > .bill {
-  --edge: calc(165 * var(--u));
-}
-.bill:active {
+.more > .bill:active {
   scale: 0.985;
 }
 .bill > p {
@@ -862,37 +845,55 @@ video.behind-frame {
   display: block;
   line-height: calc(44 * var(--s));
 }
-.face {
-  left: calc(50% - 30 * var(--s));
-  top: calc(128 * var(--s));
-  width: calc(60 * var(--s));
+.rule,
+.unfold::before,
+.unfold::after {
+  border-top: calc(3 * var(--s)) dashed #f3b7c9;
 }
-.scribble {
-  left: calc(50% - 55 * var(--s));
-  top: calc(276 * var(--s));
-  width: calc(110 * var(--s));
+.rule {
+  inset: calc(116 * var(--s)) calc(20 * var(--u)) auto;
 }
-.open :is(.face, .scribble) {
-  opacity: 0;
+.bill ul {
+  inset: calc(130 * var(--s)) calc(20 * var(--u)) calc(20 * var(--s));
+  overflow: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  list-style: none;
 }
+.more ul {
+  bottom: calc(48 * var(--s));
+}
+.bill ul.long {
+  overflow-y: auto;
+}
+.bill ul::-webkit-scrollbar {
+  display: none;
+}
+.bill ul:focus-visible {
+  outline-offset: 0;
+}
+.bill li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+}
+/* In the middle of the free paper under the items. A finger may also hit a little beside it. */
 .unfold {
   --high: max(44px, 44 * var(--s));
-  inset: calc(234 * var(--s) - var(--high) / 2) calc(20 * var(--s)) auto;
+  inset: auto calc(20 * var(--u)) calc(26 * var(--s) - var(--high) / 2);
   height: var(--high);
   display: flex;
   align-items: center;
   gap: calc(10 * var(--s));
 }
-.open .unfold {
-  top: calc(130 * var(--s) - var(--high) / 2);
-  left: calc(20 * var(--u));
-  right: calc(20 * var(--u));
-}
 .unfold::before,
 .unfold::after {
   content: '';
   flex: 1;
-  border-top: calc(3 * var(--s)) dashed #f3b7c9;
 }
 .unfold svg {
   flex: none;
@@ -901,51 +902,12 @@ video.behind-frame {
 .open .unfold svg {
   transform: rotate(180deg);
 }
-.bill ul {
-  inset: calc(262 * var(--s)) calc(20 * var(--s)) 0;
-  opacity: 0;
-  visibility: hidden;
-  overflow: hidden;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  list-style: none;
-}
-.bill ul::-webkit-scrollbar {
-  display: none;
-}
-.open .bill ul {
-  top: calc(158 * var(--s));
-  left: calc(20 * var(--u));
-  right: calc(20 * var(--u));
-  opacity: 1;
-  visibility: visible;
-}
-.open .bill ul.long {
-  overflow-y: auto;
-}
-.bill ul:focus-visible {
-  outline-offset: 0;
-}
-/* As wide as on the open receipt from the start, so that nothing moves sideways */
-.bill li {
-  position: relative;
-  width: calc(290 * var(--u));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  white-space: nowrap;
-  font-size: calc(18 * var(--u));
-  font-weight: 500;
-}
-/* The torn end: five teeth, and eleven when it is open. It lies a little under the paper, so that no line shows between them.
+/* The torn end. It lies a little under the paper, so that no line shows between them.
    The row above the teeth is empty, because at some sizes the first row also shows faintly under the last one. */
 .edge {
   inset: calc(100% - 3px) 0 auto;
   height: calc(10 * var(--s) + 3px);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 30 13' preserveAspectRatio='none'%3E%3Cpath d='M0 -1H30V1L15 11L0 1Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 20% 100%;
-}
-.open .edge {
-  background-size: 9.0909% 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -2 30 13' preserveAspectRatio='none'%3E%3Cpath d='M0 -1H30V1L15 11L0 1Z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 9.0909% 100%;
 }
 /* Takes no room, so that the receipt stands where it always does */
 .adds {
