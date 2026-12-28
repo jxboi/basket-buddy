@@ -834,7 +834,7 @@
       "It works with the keyboard and a screen reader, which hears whether it is open, and with reduced motion it changes at once",
       "At 320×568 nothing overlaps, open and closed, with 1 item and with 20"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off",
