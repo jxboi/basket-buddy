@@ -106,6 +106,18 @@ for (const count of [7, 20]) test(`shop-receipts: ${count} scroll under the titl
     const cut = (await papers(page).nth(6).boundingBox())!;
     expect((box.y + box.height - cut.y) / cut.height, `${size.width}`).toBeCloseTo(0.5, 1);
   }
+  // The shop hops under the papers, not over them
+  const edge = (await lines(page).boundingBox())!;
+  await page.locator('.at-shop').tap();
+  const roof = await page.locator('.at-shop .lift').evaluate(lift => {
+    const [hop] = lift.getAnimations();
+    hop!.pause();
+    hop!.currentTime = 600 * 0.35;
+    const y = lift.getBoundingClientRect().y;
+    hop!.finish();
+    return y;
+  });
+  expect(roof).toBeGreaterThan(edge.y + edge.height);
   await page.setViewportSize(sizes[0]!);
   await page.waitForTimeout(150);
   const still = () => page.locator('.title, .at-shop').evaluateAll(all => all.map(e => e.getBoundingClientRect().y));
