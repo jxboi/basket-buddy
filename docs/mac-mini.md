@@ -66,6 +66,13 @@ For the owner. The builder keeps this page true and tries every command that doe
 
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 
+**When Claude does that:** the owner lets Claude reach this Mac. After a change in `server/` is verified and on `main`, Claude may run the line above and then check that `/health` answers, on the Mac and at its public address. If it does not answer, go back to the commit that ran before, restart, and tell the owner. Nothing else on the Mac is part of this:
+
+- Never open, print, copy or change `.env` or anything in `data/`, apart from the last lines of `data/server.log`.
+- If the folder has changes of its own, leave them and ask the owner.
+- Do not send photos to the real reader or run `bun run try`: that costs credit.
+- Do not change Tailscale or the settings of the Mac, and delete nothing.
+
 **To stop one tester:** take their code out of `.env` and run `bun run restart`. **To stop everything,** run both. The first closes the public address, and the second stops the server and keeps it from starting again:
 
 ```sh

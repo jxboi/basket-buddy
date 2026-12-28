@@ -46,5 +46,6 @@ A decision belongs to the owner only when a wrong guess would change what the pr
 ## Keep the repo true
 
 - This repo is public. Never commit secrets, real receipts, collected prices or personal data. The build works without the key and never asks for it.
+- When `server/` changed and is verified on `main`, update the owner's Mac Mini if you can reach it, only as `docs/mac-mini.md` says.
 - `README.md` always has the commands to run and test the app.
 - When the owner corrects something, change the doc that owns that rule, so it is written in one place.
