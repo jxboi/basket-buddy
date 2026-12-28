@@ -309,7 +309,7 @@
       "A finger swipe moves the line, a mouse can drag it, and the last receipt can be reached",
       "A receipt is cut off at the right edge, so it is clear there is more",
       "Swiping never picks a receipt",
-      "At 320×568 \"120 coins\" and \"+19 coins\" with \"Giant, 17 Dec\" touch neither the arrow nor the receipts, and leaping coins do not cover them"
+      "At 320×568 \"120 coins\" touches neither the arrow nor the receipts"
     ],
     "status": "passing"
   },
@@ -535,7 +535,7 @@
     "checks": [
       "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and \"+23\", and then the sign-in page. Its cross leads to the opening screen, which shows 23",
       "The coin jar shows 23 coins with coins in the jar, and one receipt, FairPrice +23 with today's date, where the outline was",
-      "Tapping that receipt makes its coins leap, and the top says \"+23 coins\" with the shop and the day",
+      "Tapping that receipt opens it at once, with the shop and the day at the top",
       "The other sample receipts save the same as in docs/more-receipts.md, docs/shops-i-visited.md and docs/when-unsure.md",
       "The same receipt again is a repeat and leaves 23 coins",
       "FairPrice is then the one shop on the map, in place of the outline"
@@ -575,26 +575,26 @@
     "screen": "coin-jar",
     "description": "Tapping a receipt opens its result",
     "checks": [
-      "Tap Giant: its coins leap first, and about a second later its receipt opens with \"Giant, 17 Dec\" at the top",
+      "Tap Giant: its receipt is on the screen within a tenth of a second, with \"Giant, 17 Dec\" at the top, and has unrolled in under a third. No coin leaps, and the top of the coin jar does not change first",
       "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong, and \"All together\" −$1.55, 57.25 → 55.70",
       "It hangs from one red peg and unrolls from there, like the mock-up",
       "There is no button at the bottom, and the back arrow has no background",
       "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
-      "Swiping the line never opens a receipt, and leaving the coin jar during the leap opens nothing"
+      "Swiping the line never opens a receipt"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "tap-receipt",
     "screen": "coin-jar",
-    "description": "Tapping a receipt shows its coins",
+    "description": "Tapping receipts never leaves the jar in disorder",
     "checks": [
-      "Tap Giant: coins leap out and drop back in, and the top says \"+19 coins\" and \"Giant, 17 Dec\"",
-      "After the receipt has opened and been closed again, the top shows the total",
-      "Tapping a receipt that is cut off slides it fully into view",
-      "After ten quick taps on different receipts only the last one opens, and back in the coin jar no coin is left outside the jar"
+      "Two quick taps on different receipts open one receipt, and one step back leads to the coin jar",
+      "Back in the coin jar the top shows the total, and the coins lie as before",
+      "A receipt that is half hidden is whole on the way back",
+      "Nothing of the leap is left in the code: no timer, no picked receipt, no yellow paper on the line"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "shake-jar",
@@ -605,7 +605,7 @@
       "Hold the jar and move the finger: the jar follows a little way, and the coins are thrown about by it",
       "After 60 quick taps and hard shakes every coin is inside the jar, none lies in another by more than 1 px, and their number is the same. A unit test shows it",
       "Left alone the coins do not tremble, and nothing runs in the background once they lie still",
-      "Tapping a receipt still makes its coins leap out and drop back in, also right after a shake",
+      "Tapping a receipt right after a shake opens it at once, and the coins go on by themselves",
       "Swiping the line never shakes the jar. With the keyboard the jar can be shaken, and it has a spoken label",
       "With reduced motion the jar and the coins stand still"
     ],

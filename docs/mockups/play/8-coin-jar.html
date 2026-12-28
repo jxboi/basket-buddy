@@ -23,7 +23,7 @@ a{color:#4A1030}a:hover{color:#2A0519}
 @media (prefers-reduced-motion:reduce){.slip{animation:none}}
 @keyframes unroll{from{transform:scale(.24);opacity:.6}65%{transform:scale(1.015);opacity:1}}
 @keyframes show{from{opacity:0}}
-.page{animation:show .2s ease-out}.unroll{animation:unroll .45s ease-out}
+.page{animation:show .1s ease-out}.unroll{animation:unroll .28s ease-out}
 @media (prefers-reduced-motion:reduce){.page,.unroll{animation:none}}
 .inside{transition:height .4s cubic-bezier(.3,.1,.2,1);scrollbar-width:none;overscroll-behavior:contain}.inside::-webkit-scrollbar{display:none}
 @media (prefers-reduced-motion:reduce){.inside{transition:none}}
@@ -145,7 +145,7 @@ return Math.max(j.hold ? 999 : 0, Math.abs(j.vx), Math.abs(j.x) * 9, Math.abs(j.
 pose() { const j = this.jar; return `translate(${j.x.toFixed(2)}px,${j.y.toFixed(2)}px) rotate(${j.a.toFixed(4)}rad)`; }
 view() { const r = this.r; return this.list.map(c => ({ d: r * 2 + 'px', t: `translate(${(c.x - r).toFixed(1)}px,${(c.y - r).toFixed(1)}px) rotate(${c.a.toFixed(0)}deg)` })); }
 }
-// Newest first; the last number is how many coins leap out
+// Newest first
 const SLIPS = [['FairPrice', 28, '22 Dec', 6], ['Giant', 19, '17 Dec', 4], ['Sheng Siong', 23, '12 Dec', 5], ['FairPrice', 11, '6 Dec', 2], ['Cold Storage', 8, '29 Nov', 2], ['Sheng Siong', 14, '22 Nov', 3], ['Giant', 6, '15 Nov', 1], ['FairPrice', 11, '8 Nov', 2]];
 const GAP = 100, WIDE = 22 + SLIPS.length * GAP;
 const sag = x => 25 - 7 * Math.cos((x - 10) / 200 * Math.PI);
@@ -177,7 +177,7 @@ requestAnimationFrame(go);
 }
 coins = new Coins({ x: 33, y: 70, w: 198, h: 214, R: 49, open: true }, 24, 16);
 still = 0;
-componentWillUnmount() { cancelAnimationFrame(this.raf); clearTimeout(this.timer); clearTimeout(this.opening); if (this.stop) this.stop(); if (this.letGo) this.letGo(); }
+componentWillUnmount() { cancelAnimationFrame(this.raf); if (this.stop) this.stop(); if (this.letGo) this.letGo(); }
 run() { this.still = 0; if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(t => this.frame(t)); } }
 frame(t) {
 const v = this.coins.step(this.last ? Math.min(.034, (t - this.last) / 1000) : 1 / 60);
@@ -199,21 +199,13 @@ this.letGo = () => { window.removeEventListener('pointermove', move); window.rem
 window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 try { el.setPointerCapture(id); } catch (err) {}
 }
-// The coins this receipt earned leap out of the jar and drop back in
+// The receipt opens at once
 tap(i, e) {
 if (this.moved) return;
-// The coins leap first, then the receipt opens
-clearTimeout(this.opening);
-this.opening = setTimeout(() => this.setState({ open: i, on: null, all: false }), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1000);
-clearTimeout(this.timer);
-// Slide a half-hidden receipt fully into view
+// Bring a half-hidden receipt into view, so that it is there on the way back
 const line = e.currentTarget.closest('.line'), x = 22 + i * GAP;
-const to = x < line.scrollLeft + 12 ? x - 22 : x + 78 > line.scrollLeft + 378 ? x + 78 - 368 : line.scrollLeft;
-if (to !== line.scrollLeft) line.scrollTo({ left: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-this.setState({ on: i });
-[...this.coins.list].sort((a, b) => a.y - b.y).slice(0, SLIPS[i][3]).forEach((c, k) => { c.leap = true; c.vx = (k % 2 ? 1 : -1) * (30 + k * 12); c.vy = -(960 + (k % 4) * 55); });
-this.run();
-this.timer = setTimeout(() => this.setState({ on: null }), 2600);
+line.scrollLeft = x < line.scrollLeft + 12 ? x - 22 : x + 78 > line.scrollLeft + 378 ? x + 78 - 368 : line.scrollLeft;
+this.setState({ open: i, all: false });
 }
 // Fingers swipe the line by themselves; this lets a mouse pull it too
 pull(e) {

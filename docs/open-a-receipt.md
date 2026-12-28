@@ -6,11 +6,11 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 
 ## Behaviour
 
-- **Tapping a receipt:** its coins leap and the top shows how many, as before. About a second later the receipt opens. With reduced motion it opens at once.
+- **Tapping a receipt:** it opens at once. No coin moves and the top does not change first. The page is there within a tenth of a second and the receipt unrolls in under a third, and it can be used meanwhile.
 - **What opens:** a page of its own, with the yellow receipt hanging from one red peg on the line. It unrolls from the peg. The list looks and is ordered like the items screen, with "All together" at the end.
 - **At the top:** a plain back arrow, and the shop and day beside it, such as "Giant, 17 Dec". There is no button at the bottom.
 - **Going back:** the arrow and the phone's own back both close it. The coin jar is as it was, with the line at the same place and the total at the top.
-- **A tap during the leap:** tapping another receipt before the first one opens means only the last one opens. Leaving the coin jar in that second opens nothing.
+- **A half-hidden receipt:** the line moves so that it is whole, without a slide, and it is there on the way back.
 - **It keeps its result:** an opened receipt shows what the shopper saw the day it was first sent. Taking a shop off the map, bringing one back or sending the same receipt again does not change it. An item answered "No" stays out, and an old price still shows its day.
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
 - **The whole receipt:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.

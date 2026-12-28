@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: A receipt in the coin jar opens at once. The owner found the second of leaping coins too long to wait for. The coins of each receipt are written on it, and the jar still moves when it is tapped or shaken.
 - 2026-12-28: The happy receipt opens when it is tapped and shows its items. The owner could not see what had been read. Its face goes away while it is open: the owner removed it, and the items get the space. Without pictures, because a real receipt would be a column of the same grey packet.
 - 2026-12-28: A cut-off receipt can be used. A sheet asks "Do you still want to use it?" The owner chose it over going straight to the result with a note, and over a small link on the camera. The largest shops have the longest receipts, and turning them away would lose the people who save most.
 - 2026-12-28: Claude chose, and the owner has not reviewed: "At least" in place of "You paid" on a cut-off receipt, because the real total is not known, and how the whole receipt takes the place of a cut-off one.
