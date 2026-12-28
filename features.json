@@ -1023,6 +1023,6 @@
       "The names of the shops with a drawing stay as they are",
       "It holds at 320 px, after dragging a shop, and with five long names at once"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
