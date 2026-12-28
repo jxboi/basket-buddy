@@ -1,30 +1,25 @@
 import { useEffect, useState } from 'react';
 import { shop, type ShopId } from '../data';
 import { go } from '../router';
-import type { Result } from '../savings';
-import { askOnce, earn, earned, getState, seen, shouldAsk, tripReceipt, tripResult, update, useApp } from '../store';
+import { askOnce, earn, earned, getState, repeated, seen, shouldAsk, tripReceipt, tripResult, update, useApp } from '../store';
 import { EarnedTag } from './CoinTag';
 import { HappyReceipt } from './HappyReceipt';
 import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
 /** The shop has a line of its own, so that long names fit. */
-const BestPick = ({ id }: { id: ShopId }) => <h1 className={shop(id).name.length > 15 ? 'praise long-name' : 'praise'}>{shop(id).name}<br />was your best pick</h1>;
+export const BestPick = ({ id }: { id: ShopId }) => <h1 className={shop(id).name.length > 15 ? 'praise long-name' : 'praise'}>{shop(id).name}<br />was your best pick</h1>;
 
 /** Nothing is known about other shops, so nothing is said about this one either. */
-const NoPrices = ({ adds = 0 }: { adds?: number }) => (
+const Added = ({ again, adds }: { again: boolean; adds: number }) => (
   <>
-    <h1 className="praise">No other<br />prices yet</h1>
-    <p className="adds">{adds > 0 && `Your receipt adds ${adds} new ${adds === 1 ? 'one' : 'ones'}`}</p>
+    <h1 className="praise added">{again ? 'Already added' : 'Receipt added!'}</h1>
+    <p className="adds">{adds > 0 && !again ? `Your receipt adds ${adds} new ${adds === 1 ? 'price' : 'prices'}` : 'Nothing to compare yet'}</p>
   </>
 );
 
 /** From another country. */
 const Abroad = () => <h1 className="praise">I only know<br />Singapore prices</h1>;
-
-/** What is said above the happy receipt, when nothing was cheaper. */
-export const Praise = ({ result, id, adds }: { result: Result; id: ShopId; adds?: number }) =>
-  result.foreign !== undefined ? <Abroad /> : result.unknown ? <NoPrices adds={adds} /> : <BestPick id={id} />;
 
 /** Back to the opening screen. Someone new is offered to keep the receipts first, once. */
 function leave() {
@@ -43,9 +38,12 @@ export function Items() {
   const coins = earned(state);
   const done = <MainButton onClick={leave}>Done</MainButton>;
   if (!result.items.length) {
+    const { shop: id, real } = tripReceipt(state);
+    const abroad = result.foreign !== undefined;
+    const again = repeated(state) !== undefined;
     return (
-      <Screen name="best-pick floor" label={result.foreign !== undefined ? 'I only know Singapore prices' : result.unknown ? 'No other prices yet' : 'Your best pick'}>
-        <Praise result={result} id={tripReceipt(state).shop} adds={coins === undefined ? 0 : tripReceipt(state).real?.newPrices} />
+      <Screen name="best-pick floor" label={abroad ? 'I only know Singapore prices' : !result.unknown ? 'Your best pick' : again ? 'Already added' : 'Receipt added'}>
+        {abroad ? <Abroad /> : result.unknown ? <Added again={again} adds={real?.newPrices ?? 0} /> : <BestPick id={id} />}
         <HappyReceipt result={result} />
         {done}
       </Screen>

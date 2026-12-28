@@ -23,7 +23,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Camera | `2-camera.png` | Take the photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
-| Best pick | `10-best-pick.png` | Say that nothing was cheaper |
+| Best pick | `10-best-pick.png` for the words, `29-receipt-open.png` for the receipt | Say that nothing was cheaper |
+| Receipt added | `29-receipt-open.png`, `32-long-receipt.png`, `30-receipt-open-long.png` | Say that it counts, and show what was bought |
 | Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
@@ -94,7 +95,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Receipt added!" with "Your receipt adds 6 new prices" or "Nothing to compare yet", and "Already added" for the same one again. "I can't read it right now", "I can't find a receipt", "That's all for today".
-- **For testers, chosen by Claude:** "Pick a photo of your receipt" when there is no camera, with "Use the camera" when it was refused, and after another refusal "The camera is still off" with "Tap the menu beside the address, then More, then Camera" in Safari and "Allow it for this page in your browser's settings" elsewhere, "I can't open this photo", "Your receipt adds 6 new ones", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
+- **For testers, chosen by Claude:** "Pick a photo of your receipt" when there is no camera, with "Use the camera" when it was refused, and after another refusal "The camera is still off" with "Tap the menu beside the address, then More, then Camera" in Safari and "Allow it for this page in your browser's settings" elsewhere, "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. Before the first receipt: "0 coins", and "+?" in its dashed outline.
 - **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
