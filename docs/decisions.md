@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Claude may update the server on the Mac Mini by itself, because the owner said that it can reach it. Claude chose the limits in mac-mini.md, so that the key, the prices and the credit stay with the owner.
 - 2026-12-28: A receipt in the coin jar opens at once. The owner found the second of leaping coins too long to wait for. The coins of each receipt are written on it, and the jar still moves when it is tapped or shaken.
 - 2026-12-28: The happy receipt opens when it is tapped and shows its items. The owner could not see what had been read. Its face goes away while it is open: the owner removed it, and the items get the space. Without pictures, because a real receipt would be a column of the same grey packet.
 - 2026-12-28: A cut-off receipt can be used. A sheet asks "Do you still want to use it?" The owner chose it over going straight to the result with a note, and over a small link on the camera. The largest shops have the longest receipts, and turning them away would lose the people who save most.
