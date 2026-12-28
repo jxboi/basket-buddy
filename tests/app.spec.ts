@@ -80,7 +80,7 @@ async function putBack(page: Page, name: string) {
 
 const ROUTES = [
   '', 'camera', 'camera/cut-off', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/me', 'profile/animals', 'profile/delete',
-  'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
+  'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
 ];
 
 let problems: string[] = [];
@@ -1434,8 +1434,6 @@ async function newShopper(page: Page) {
 test('take-off: a minus on every shop, and Done', async ({ page }) => {
   await page.goto('/?test#/profile');
   await page.waitForTimeout(300);
-  await shopButton(page, 'Giant').tap(); // Only a hop
-  await expect(onMap(page)).toHaveCount(4);
   await startRemoving(page);
   await expect(page.locator('.minus')).toHaveCount(4);
   await expect(page.locator('.plus')).toHaveAccessibleName('Done');

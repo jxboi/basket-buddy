@@ -3,6 +3,10 @@ import { flushSync } from 'react-dom';
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** Up and down again, also when it is tapped in the middle of a hop. */
+export const hop = (el: Element) =>
+  void (calm() || el.animate({ transform: ['none', 'translateY(-14px)', 'none', 'translateY(-5px)', 'none'], offset: [0, 0.35, 0.65, 0.82, 1] }, { duration: 600, easing: 'ease-out' }));
+
 /** Glides a list of numbers to its new values. With `still` set it follows at once. */
 export function useGlide(target: number[], ms: number, still: boolean): number[] {
   const [shown, setShown] = useState(target);

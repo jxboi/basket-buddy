@@ -43,7 +43,7 @@ export function CoinJar({ opened }: { opened?: string }) {
         <WashingLine />
         <Jar key={total} total={total} />
       </Screen>
-      {open && <OpenedReceipt key={open.id} receipt={open} />}
+      {open && <OpenedReceipt key={open.id} receipt={open} home="jar" />}
     </div>
   );
 }

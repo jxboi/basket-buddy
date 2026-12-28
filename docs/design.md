@@ -29,6 +29,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
 | Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
@@ -57,7 +58,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | White | #FFFFFF | Speech bubble, receipts, jar |
 | Sky and street | #BFE6F5, #8CCBE3 | Loading screen only |
 | Table | #D9A47C | Camera screen only |
-| Grass and path | #BFE8CF, #F6E2B0 | Profile map only |
+| Grass and path | #BFE8CF, #F6E2B0 | Profile map, and the grass behind the receipts of a shop |
+| Dark grass | #A6DDB8 | The ground a shop stands on with its receipts |
 
 Each shop keeps one colour everywhere: FairPrice #6FA8F5, Sheng Siong #FFD34E, Giant #8FDDB4, Cold Storage #FF9D6B, Don Don Donki #B79CF0, U Stars #5FC4C0.
 
@@ -91,6 +93,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
+- **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". "at least" above the amount of a cut-off one.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".

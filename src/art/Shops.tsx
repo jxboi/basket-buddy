@@ -27,10 +27,10 @@ export function ShopFront({ id, x }: { id: ShopId; x: number }) {
   );
 }
 
-/** A little smiling shop, or a surprised one while it is picked up. The `minus` is part of it, so that they move together. */
-export function MapShop({ colour, held = false, minus = false, wall = '#FFF6E6' }: { colour: string; held?: boolean; minus?: boolean; wall?: string }) {
+/** A little smiling shop, or a surprised one while it is picked up. The `minus` is part of it, so that they move together. One with a `label` is a character of its own on the page. */
+export function MapShop({ colour, held = false, minus = false, wall = '#FFF6E6', label }: { colour: string; held?: boolean; minus?: boolean; wall?: string; label?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 96 104" fill="none">
+    <svg {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} viewBox="0 0 96 104" fill="none">
       <ellipse cx="48" cy="102" rx="30" ry="6" fill="#4A1030" opacity={held ? 0.18 : 0} />
       <g className="lift">
         <rect x="9" y="22" width="78" height="80" rx="8" fill={wall} />

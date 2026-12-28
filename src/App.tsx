@@ -13,7 +13,7 @@ import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { firstState, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
@@ -62,10 +62,12 @@ function allowed(path: string, state: State): Route {
       return mustAsk(state) ? 'question' : 'items';
   }
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
-  return '';
+  return path.startsWith('profile/shop/') ? (readShopRoute(path, state) ? (path as Route) : 'profile') : '';
 }
 
-function Current({ route }: { route: Route }) {
+function Current({ route, state }: { route: Route; state: State }) {
+  const shop = readShopRoute(route, state);
+  if (shop) return <Profile {...shop} />;
   switch (route) {
     case '': return <Opening />;
     case 'camera': return TESTER ? <RealCamera /> : <Camera />;
@@ -120,7 +122,7 @@ export function App() {
           if (isStrayClick(e.nativeEvent)) e.stopPropagation();
         }}
       >
-        <Current key={fresh} route={route} />
+        <Current key={fresh} route={route} state={state} />
       </div>
       <div className="outside">
         <p>{TESTER ? 'Prices were checked by hand or seen on receipts, and can be out of date' : route.startsWith('sign-in') ? TRY_OUT : 'Every price, coin and date here is made up'}</p>
