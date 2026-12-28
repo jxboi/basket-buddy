@@ -832,18 +832,34 @@ test('trouble: no answer ends within 30 seconds', async ({ page }) => {
 });
 
 test('open-happy-receipt: the headline goes only when the receipt comes near it', async ({ page }) => {
-  // Six items need only a little more paper on a phone of the usual size
-  for (const [height, stays] of [[844, true], [568, false]] as const) {
-    await page.setViewportSize({ width: height === 844 ? 390 : 320, height });
-    await send(page, 'no-prices');
-    await heading(page, 'No otherprices yet');
-    await page.waitForTimeout(300);
-    await page.locator('.unfold').tap();
-    await expect(page.locator('.praise')).toHaveCSS('opacity', stays ? '1' : '0');
-    await page.waitForTimeout(500);
-    const [headline, paper] = [await page.locator('.praise').boundingBox(), await page.locator('.bill').boundingBox()];
-    await expect(page.locator('.praise')).toHaveCSS('opacity', stays ? '1' : '0');
-    if (stays) expect(headline!.y + headline!.height).toBeLessThan(paper!.y);
-    await main(page, 'Done').tap();
+  // Six items need only a little more paper than the folded receipt has, and phones differ in how much room is above it
+  const items = Array.from({ length: 6 }, (_, i) => ({ line: `ITEM ${i}`, product: `Item ${i}`, picture: null, quantity: 1, price: 250, paid: 250, sure: true }));
+  await say(page, { shop: 'FairPrice', day: '2026-12-26', total: 1500, newPrices: 0, prices: { 'Item 0': { Giant: { price: 300, day: '2026-12-20' } } }, items } satisfies Answer);
+  await snap(page);
+  await heading(page, 'FairPricewas your best pick');
+  await page.waitForTimeout(300);
+  await page.locator('.unfold').tap();
+  // Everything is in its place at once
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const seen = new Set<boolean>();
+  for (const width of [320, 360, 390, 412, 430]) {
+    for (let height = 568; height <= 940; height += 31) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(50);
+      const { gone, air } = await page.evaluate(() => {
+        const words = document.createRange();
+        words.selectNodeContents(document.querySelector('.praise')!);
+        const u = parseFloat(getComputedStyle(document.querySelector('.happy')!).getPropertyValue('--u'));
+        const { top } = document.querySelector('.bill')!.getBoundingClientRect();
+        return { gone: !!document.querySelector('.covers'), air: (top - words.getBoundingClientRect().bottom) / u };
+      });
+      expect(gone, `${width}×${height}, ${air} above the paper`).toBe(air < 8.2);
+      seen.add(gone);
+    }
   }
+  expect(seen.size).toBe(2);
+  await page.setViewportSize({ width: 412, height: 823 });
+  await expect(page.locator('.praise')).toHaveCSS('opacity', '1');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.praise')).toHaveCSS('opacity', '0');
 });

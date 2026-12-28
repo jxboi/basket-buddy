@@ -18,11 +18,6 @@
   inherits: true;
   initial-value: 0px;
 }
-@property --clear {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
 
 :root {
   --pink: #ffc2d4;
@@ -794,9 +789,8 @@ video.behind-frame {
   line-height: 1.08;
 }
 .best-pick {
-  /* How far an open receipt can grow over the headline, and what it can grow while the words above it still have air */
+  /* How far an open receipt can grow over the headline */
   --growth: calc(171 * var(--u) - var(--spare) * 0.098);
-  --clear: calc(20 * var(--u));
 }
 .happy {
   /* One pixel of its drawing. On a small phone it gets smaller. */
@@ -1298,7 +1292,6 @@ b.what > span {
 /* An open one stays under the shop and day */
 .opened.best-pick {
   --growth: calc(123 * var(--u) + var(--spare) * 0.048);
-  --clear: calc(18 * var(--u));
 }
 
 /* ---- Profile ---- */

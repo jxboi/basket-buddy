@@ -13,16 +13,28 @@ const FREE = 24;
 const LEAST = 44;
 const WIDE = 290;
 const GAP = 12;
+/** The least air between the words above and the open receipt, for each pixel of their letters. */
+const AIR = 0.2;
+
+/** Whether paper that reaches up to `top` comes too near the words above it. */
+function reaches(top: number, page: Element) {
+  const text = document.createRange();
+  return [...page.querySelectorAll('.praise, .adds')].some(words => {
+    text.selectNodeContents(words);
+    const { bottom, height } = text.getBoundingClientRect();
+    return height > 0 && top < bottom + AIR * parseFloat(getComputedStyle(words).fontSize);
+  });
+}
 
 /** How tall the open receipt and each item are, so that few items spread out and many scroll. */
-function useSizes(count: number) {
+function useSizes(count: number, open: boolean) {
   const figure = useRef<HTMLDivElement>(null);
   const [sizes, setSizes] = useState({ paper: 0, row: 0, long: false, covers: false });
   useLayoutEffect(() => {
     const el = figure.current!;
     const measure = () => {
       const style = getComputedStyle(el);
-      const [u, growth, clear] = ['--u', '--growth', '--clear'].map(name => parseFloat(style.getPropertyValue(name))) as [number, number, number];
+      const [u, growth] = ['--u', '--growth'].map(name => parseFloat(style.getPropertyValue(name))) as [number, number];
       // On a small phone the figure is smaller than the rest of the page, but its items stay readable
       const s = el.clientHeight / TALL;
       const least = LEAST * u;
@@ -32,13 +44,14 @@ function useSizes(count: number) {
       const long = count * least + FREE * s > room + 0.5;
       // With too many, half an item stands at the edge, so the cut one says there is more
       const row = long ? room / (Math.max(1, Math.floor(room / least - 0.5)) + 0.5) : (room - FREE * s) / count;
-      setSizes({ paper, row, long, covers: paper - PAPER * s > clear });
+      const top = el.getBoundingClientRect().top + PAPER * s - paper;
+      setSizes({ paper, row, long, covers: paper > PAPER * s && reaches(top, el.parentElement!) });
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [count]);
+  }, [count, open]);
   return [figure, sizes] as const;
 }
 
@@ -61,7 +74,7 @@ export function HappyReceipt({ result }: { result: Result }) {
   const { paid, items, rest, cut } = result;
   const bought: Other[] = [...items, ...rest];
   const [open, setOpen] = useState(false);
-  const [figure, { paper, row, long, covers }] = useSizes(bought.length);
+  const [figure, { paper, row, long, covers }] = useSizes(bought.length, open);
   const list = useRef<HTMLUListElement>(null);
   const turn = () => {
     if (!open) list.current!.scrollTop = 0;
