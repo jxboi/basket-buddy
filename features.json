@@ -819,6 +819,6 @@
       "A phone without a camera does not offer \"Use the camera\"",
       "At 320×568 nothing overlaps or is cut off, and it works with the keyboard and a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
