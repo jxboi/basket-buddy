@@ -45,7 +45,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | How many photos a code sent today | The SQLite file | One day |
 
 - A kept price says nothing about who paid it: no code, no time of day, no receipt number. Nothing kept shows that two items were on the same receipt.
-- The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
+- The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Other numbers can stand beside it, such as the one of the outlet, so the one after "S" or "Singapore" counts, and when it is not clear, there is none. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
 - Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none, and its branch is looked up and kept only when something on it has an approved name.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
 - When real accounts come, the tester's own history moves to the server. Not now.

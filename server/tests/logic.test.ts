@@ -310,6 +310,11 @@ describe('4. Do we give a tip?', () => {
       expect((await it.snap(receipt({ postal_code: here }))).tips, here).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
     }
   });
+  test('E2 the number of the outlet is not taken for the postal code', async () => {
+    const from = async (address: string) => (await tip([[SS, 105, '118000']], { postal_code: '', address })).tips;
+    expect(await from('Outlet 118000, 1 Bishan Road S(570101)')).toEqual(['−$0.11 at Sheng Siong, Far, 18 km']);
+    expect(await from('Outlet 570101, 1 Jurong West S(118000)')).toEqual(['−$0.11 at Sheng Siong, 100 m away']);
+  });
   test('E2 the day after the map service was down', async () => {
     let works = false;
     let said = receipt({ shop: SS, postal_code: '118000' }, [item(LINE, 1.05)]);

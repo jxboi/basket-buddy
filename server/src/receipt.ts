@@ -1,6 +1,7 @@
 import { SHOPS } from '../../src/data';
 import { isDay } from './days';
 import type { PriceList } from './priceFile';
+import { postalOf } from './postal';
 
 export const PROBLEMS = ['blurred', 'cut-off', 'not-a-receipt'] as const;
 export type Problem = (typeof PROBLEMS)[number];
@@ -124,16 +125,12 @@ export function check(answer: unknown, list: PriceList, today: string): Read | P
   const day = text(a.day, 'day');
   const currency = text(a.currency, 'currency', 4);
   const foreign = flag(a.abroad, 'abroad') || !HERE.includes(currency.toUpperCase());
-  // Also "S570101", "S(570101)" and "Singapore 570 101", as receipts print it
-  const code = text(a.postal_code, 'postal_code');
-  const digits = code.replace(/\D/g, '');
-  const sixIn = (words: string) => /(?<!\d)\d{6}(?!\d)/.exec(words)?.[0];
-  const postal = sixIn(code) ?? (digits.length === 6 ? digits : sixIn(text(a.address, 'address', 200)));
+  const postal = postalOf(text(a.postal_code, 'postal_code'), text(a.address, 'address', 200));
   const total = cut ? 0 : money(a.total, 'total');
   return {
     shop: printed ? shopNames(list).find(name => plain(name) === plain(printed)) ?? printed : null,
     groceries: flag(a.groceries, 'groceries'),
-    postal: postal ?? null,
+    postal,
     ...(foreign && { foreign: currency }),
     day: isDay(day) && day <= today ? day : null,
     total: cut ? items.reduce((sum, item) => sum + item.paid, 0) : Math.max(0, total),
