@@ -5,6 +5,7 @@ import { BIGGEST, kindOf } from './app';
 import { dayOf } from './days';
 import { agree } from './naming';
 import { partsFor } from './parts';
+import { byOtherName } from './product';
 import { check, type ReadItem } from './receipt';
 import { settingsFrom } from './settings';
 
@@ -56,12 +57,14 @@ async function main() {
       const read = check(answer, list, dayOf(new Date()));
       if (typeof read === 'string') lines = [`  ${read}`];
       else {
-        // As the server does it, so nothing by weight, and nothing from a shop without groceries
-        const asked = second && read.groceries && read.foreign === undefined ? read.items.filter(item => !item.byWeight) : [];
+        // Nothing by weight, nothing from a shop without groceries, and nothing that the price file knows. The name table is not looked at.
+        const asked = second && read.groceries && read.foreign === undefined ? read.items.filter(item => !item.byWeight && !byOtherName(item.line, list)) : [];
         const both = asked.length ? await agree({ shop: read.shop ?? '', lines: asked, second: second!, list, signal: AbortSignal.timeout(30_000) }) : null;
         forNames = both?.dollars ?? 0;
         /** What the second AI said, and what comes of it. */
         const named = (item: ReadItem) => {
+          const known = !item.byWeight && read.foreign === undefined && byOtherName(item.line, list);
+          if (known) return [`            known from your price file: ${known.name}`];
           const one = both?.named[asked.indexOf(item)];
           if (!one) return [];
           const said = one.second || (one.second === undefined ? 'no answer' : 'no idea');

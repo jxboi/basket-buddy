@@ -1,8 +1,15 @@
-import type { PriceList } from './priceFile';
+import type { PriceList, Product } from './priceFile';
 
 // When are two names one product? Section 2 of docs/logic.md
 
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** The text of a line without its spaces. */
+export const keyOf = (line: string) => line.replace(/\s+/g, '').toLowerCase();
+
+/** The product that has the line among its "other names" in the price file. They are approved for every shop. */
+export const byOtherName = (line: string, list: PriceList): Product | undefined =>
+  list.products.find(({ others }) => others && [others, ...others.split(/[,;]/)].some(other => keyOf(other) === keyOf(line)));
 
 /** Each way to print a unit, and how many of the smallest one it is. */
 const UNITS: [RegExp, number, string][] = [

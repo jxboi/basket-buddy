@@ -156,11 +156,12 @@ test('`bun run try` prints both names, whether they agree and the cost, and keep
   const [folder, photos] = [newFolder(), newFolder()];
   writeFileSync(join(photos, 'a.jpg'), JPEG);
   mkdirSync(join(folder, 'fake'));
-  writeFileSync(join(folder, 'fake/prices.csv'), HEAD);
+  writeFileSync(join(folder, 'fake/prices.csv'), `${HEAD}SongHe Thai Rice,5kg,,SONGHE RICE 5KG,,,,\n`);
   const run = Bun.spawnSync([process.execPath, 'src/try.ts', photos], { cwd: HOME, env: { ...process.env, READER: 'fake', DATA: folder } });
   const said = run.stdout.toString();
   expect(run.exitCode).toBe(0);
   expect(said).toMatch(/second AI: no idea {2}→ {2}left out, (one does not know|neither knows)/);
+  expect(said.match(/known from your price file: SongHe Thai Rice 5kg/g)).toHaveLength(1);
   expect(said).toMatch(/\$0\.0000 and \$0\.0000 for the names/);
   expect(readdirSync(join(folder, 'fake'))).toEqual(['prices.csv']);
   expect(readFileSync(join(HOME, 'src/try.ts'), 'utf8')).not.toContain('Book');

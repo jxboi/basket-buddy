@@ -5,6 +5,7 @@ import type { Answer, Known } from '../../src/answer';
 import { isOld } from './days';
 import { inSteps, metres, type Point } from './map';
 import type { PriceList, Product } from './priceFile';
+import { byOtherName, keyOf } from './product';
 import type { Read } from './receipt';
 
 // The rules in here are drawn in docs/logic.md. Change that page in the same commit.
@@ -89,8 +90,6 @@ interface Step {
 }
 const STEPS = 100;
 
-/** The text of a line without its spaces. */
-const keyOf = (line: string) => line.replace(/\s+/g, '').toLowerCase();
 /** The same product, however it was typed. A space between two digits stays, because it can part a number from a size. */
 const typed = (name: string) => name.replace(/(?<!\d)\s+|\s+(?!\d)/g, '').toLowerCase();
 
@@ -141,8 +140,7 @@ export class Book {
     const row = shop === null ? null : this.nameRow(shop, key);
     if (row?.state === 'skipped') return undefined;
     if (row?.state === 'approved') return list.products.find(p => typed(p.name) === typed(row.product));
-    // "Other names" in the price file are approved for every shop
-    return list.products.find(({ others }) => others && [others, ...others.split(/[,;]/)].some(other => keyOf(other) === key))
+    return byOtherName(line, list)
       ?? (row?.state === 'automatic' ? list.products.find(p => typed(p.name) === typed(row.product)) : undefined);
   }
 
@@ -217,10 +215,9 @@ export class Book {
   settle(list: PriceList, today: string) {
     this.db.transaction(() => {
       const all = this.whole(list);
-      const inFile = new Set(list.products.flatMap(({ others }) => (others ? [others, ...others.split(/[,;]/)].map(keyOf) : [])));
       const names = this.db.query("SELECT * FROM names WHERE state IN ('waiting', 'left', 'automatic')").all() as NameRow[];
       for (const { shop, key, line } of names) {
-        const product = inFile.has(key) && this.productFor(shop, line, all);
+        const product = byOtherName(line, all);
         if (!product) continue;
         const waited = this.takeWaiting(shop, key).map(price => ({ ...price, why: price.why === 'odd price' ? '' as const : price.why }));
         this.dropAutomatic(shop, key);
