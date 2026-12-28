@@ -51,6 +51,7 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 - each item: the line as printed, the product or nothing, the quantity, the price for one, and whether the match is sure
 - for each product, the newest known price at every shop, with its day
 - how many prices are new
+- whether the receipt is cut off
 - or one of: `blurred`, `cut-off`, `not-a-receipt`
 
 **Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. It picks a product only when brand, kind and size fit. When it hesitates between two sizes, the match is not sure, and the app asks its one question. When nothing fits, the item has no product.
@@ -58,6 +59,8 @@ The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and
 **Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products in the price file are compared or kept, so a receipt with none of them ends in "No other prices yet". Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
 **The price of an item** is what one costs after its own discount: "2 for 5.00" is 2.50 each. Loose goods sold by weight are listed, but never compared or kept.
+
+**A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when the shop or all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
 
 **Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown but not kept. A price less than half or more than double the known one is not kept either.
 
@@ -92,6 +95,8 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 - **The list, the arrow, the hearts, the coins and the best pick** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
 - **No prices known for anything on the receipt:** "FairPrice was your best pick" would be a lie. Say "No other prices yet", with "Your receipt adds 6 new ones" under it, and the button "Done". When it adds none, such as one from a clothes shop, the second line is not there.
 - **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
+- **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the happy receipt says "At least", with what the items add up to. When the shop or all items are missing there is nothing to use, so the camera says "Oops, the end is cut off", as before.
+- **The whole one after a cut-off one:** it is the same receipt when the shop is the same, the day is the same or missing on one of them, and every price on the cut-off one is also on the other. The whole one then takes its place on the line, and earns only the coins that the first did not. The other way round, or the same cut-off one again, earns nothing.
 - **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". For a file the phone cannot open: "I can't open this photo". Out of photos for the day: "That's all for today".
 - **The line outside the phone** says "Prices were checked by hand or seen on receipts, and can be out of date" in place of the one about samples.
 

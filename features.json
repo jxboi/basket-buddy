@@ -446,11 +446,11 @@
   {
     "id": "bad-photo",
     "screen": "camera",
-    "description": "A blurred or cut-off photo brings the camera again, showing the missing part",
+    "description": "A blurred photo brings the camera again, showing the blurred part",
     "checks": [
       "With \"Blurred\" chosen in the test control, the round button keeps the camera open, a band of the receipt is blurred inside a dashed outline, and the words say it is blurry",
-      "With \"Cut off\" chosen, the end of the receipt with its total is gone, a dashed outline shows where it belongs, and the words say the end is cut off",
-      "The round button then takes a clear photo and goes on to the loading screen",
+      "With \"Cut off\" chosen, the end of the receipt with its total is gone, and the sheet of the feature cut-off comes up in place of an outline",
+      "After a blurred one the round button takes a clear photo and goes on to the loading screen",
       "A bad photo adds no coins and no receipt to the washing line, and the cross still goes back to the opening screen",
       "It works with the shortest and the longest receipt, and the outline stays inside the white corners",
       "The next photo after a bad one is clear again, and \"Start over\" also goes back to clear"
@@ -742,7 +742,7 @@
       "When the camera is refused or missing, the round button opens the phone's photo picker, and the rest works the same",
       "The photo that is sent is at most 2000 px on its long side, upright, and has no location in it",
       "Leaving the screen turns the camera off",
-      "A blurred or cut-off photo brings the screens that are already there"
+      "A blurred photo brings the screen that is already there. A cut-off one follows the feature cut-off-real"
     ],
     "status": "passing"
   },
@@ -784,7 +784,7 @@
       "A picked photo goes the same way as a snapped one: walk, list, coins. The same receipt picked after it was snapped earns nothing, and photo 21 says \"That's all for today\"",
       "A 48-megapixel photo lying on its side arrives upright, at most 2000 px long, readable, and without its location",
       "Closing the picker without a photo leaves the camera working, and only one camera is ever on",
-      "A blurred or cut-off photo from the album shows itself with the outline, and both another photo and the camera are one tap away. With the camera refused or missing the round button opens the album at once, and there is no second button",
+      "A blurred photo from the album shows itself with the outline, and both another photo and the camera are one tap away. With the camera refused or missing the round button opens the album at once, and there is no second button",
       "Pick a large photo, close the camera before the walk starts and open it again at once: the photo is dropped and never sent",
       "With the camera refused or missing there is no second album button: the round one opens the album",
       "A file that the phone cannot open says \"I can't open this photo\", and \"Try again\" leads back to the camera",
@@ -820,5 +820,48 @@
       "At 320×568 nothing overlaps or is cut off, and it works with the keyboard and a screen reader"
     ],
     "status": "passing"
+  },
+  {
+    "id": "open-happy-receipt",
+    "screen": "savings",
+    "description": "The happy receipt opens and shows its items",
+    "checks": [
+      "With FairPrice, and Sheng Siong and Giant off the map, the best pick screen looks like `10-best-pick.png` with the dotted line and arrow of `32-receipt-closed.png` on the receipt",
+      "A tap anywhere on the receipt opens it like `29-receipt-open.png`: wider, no face and no arms, and all 8 items with what was paid, adding up to the bill. Another tap folds it. Scrolling the items never folds it",
+      "It opens on \"No other prices yet\" too, and in both cases also from the coin jar",
+      "A long receipt grows over the headline like `30-receipt-open-long.png`, and its items scroll by finger and by keyboard with half of one at the edge. \"Done\" never moves",
+      "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
+      "It works with the keyboard and a screen reader, which hears whether it is open, and with reduced motion it changes at once",
+      "At 320×568 nothing overlaps, open and closed, with 1 item and with 20"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "cut-off",
+    "screen": "camera",
+    "description": "A cut-off receipt can still be used",
+    "checks": [
+      "With \"Cut off\" chosen in the test control, the photo brings the sheet of `31-cut-off.png`, word for word, with no outline and no \"Oops\"",
+      "\"Yes, use it\" goes on to the loading screen and the normal result, and earns its coins once",
+      "\"No, snap it again\" and the phone's own back lead to the camera, ready for a clear photo, with no coins and no receipt added",
+      "Reading goes into the sheet with a screen reader, and nothing behind it can be reached. With reduced motion it is there at once",
+      "It fits at 320×568"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "cut-off-real",
+    "screen": "server",
+    "description": "A real receipt that is cut off is read as far as it goes",
+    "checks": [
+      "The words sent to the real reader ask for the shop, the day and every whole item of a cut-off receipt, and never to guess a line that is cut through. A test with a stand-in for OpenRouter shows it",
+      "The fake reader can answer with a cut-off receipt that has items, and with one that has none",
+      "With items, the sheet comes after the walk, over the photo. \"Yes\" shows the result at once and sends nothing again. \"No\" leads to the camera, or as \"No, pick another\" to the album when there is no camera",
+      "It earns one coin for each item, and none of its prices are on the server afterwards",
+      "When there are no prices to compare, the receipt says \"At least\" with the sum of its items, never \"You paid\"",
+      "The whole receipt after it takes its place on the line and earns only the coins that were missing. The cut-off one again, or after the whole one, earns nothing. Another receipt from the same shop and day still counts as new",
+      "Without a shop or without any item the camera says \"Oops, the end is cut off\", as before"
+    ],
+    "status": "failing"
   }
 ]

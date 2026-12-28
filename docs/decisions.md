@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: The happy receipt opens when it is tapped and shows its items. The owner could not see what had been read. Its face goes away while it is open: the owner removed it, and the items get the space. Without pictures, because a real receipt would be a column of the same grey packet.
+- 2026-12-28: A cut-off receipt can be used. A sheet asks "Do you still want to use it?" The owner chose it over going straight to the result with a note, and over a small link on the camera. The largest shops have the longest receipts, and turning them away would lose the people who save most.
+- 2026-12-28: Claude chose, and the owner has not reviewed: "At least" in place of "You paid" on a cut-off receipt, because the real total is not known, and how the whole receipt takes the place of a cut-off one.
 - 2026-12-28: "Snap my receipt" keeps opening the camera at once, with the album beside the round button, and no menu asks "camera or album" first. The owner asked Claude to look at other apps and decide. Google Lens and Expensify do it this way, and WhatsApp's menu is for sending many kinds of things. A menu would add a tap to every snap and save none for the album.
 - 2026-12-28: Claude chose, for the owner: after a refused camera the app does not ask again by itself. The album is the main button, and "Use the camera" asks again when it is tapped. Google and Nielsen Norman Group advise to respect a refusal, keep another way, and make changing it easy. The corners go away there and the round button shows the album's picture, because the screen looked like a camera that did not work.
 - 2026-12-28: Claude chose, after the judge: coming back to the page after a refusal does not ask for the camera again. The verifier found that it did. When the browser says that the camera was allowed in the meantime, it comes on by itself, because nothing is asked then.

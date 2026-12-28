@@ -15,6 +15,12 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
 - **The whole receipt:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
 - **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
+- **The happy receipt opens too:** wherever it stands, after a photo and from the coin jar, under "No other prices yet" and under "... was your best pick". See `32-receipt-closed.png`, `29-receipt-open.png` and `30-receipt-open-long.png`, and play with `29-receipt-open.html`.
+  - Closed, it has a dotted line with the same down arrow under its face, and the pink lines below it. A tap anywhere on the receipt opens it, and another tap folds it.
+  - Opening, it gets wider and its arms go behind it. The face fades out, the dotted line moves up into its place, and the pink lines turn into the items. The feet, "You paid" and the button stay where they are.
+  - Each item has its name and what was paid, with no picture. Real items are written as printed, the samples with their full name. More than one is "2 × ...". Nothing here can be liked.
+  - A few items spread out, so that the opened receipt is never lower than the closed one. With many it grows upwards over the headline, which fades out, and then the items scroll, with half of one at the edge.
+  - It starts closed each time. With reduced motion it changes at once.
 - **Nothing was cheaper:** it opens too, with the happy receipt and "FairPrice was your best pick" as in `10-best-pick.png`, the shop and day at the top, no coin tag and no button. There is no approved picture of the two together. Add it to `docs/for-owner.md`.
 - **The dashed "+?" outline** for a new shopper still opens the camera.
 - **Receipts kept by the version before this one** have no saved result. Work it out once, with the shops that are compared then, and keep it. Nobody loses coins or receipts.

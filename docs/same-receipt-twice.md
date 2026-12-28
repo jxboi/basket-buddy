@@ -9,4 +9,4 @@ The third item on the roadmap. A receipt earns coins once. Sending it again is f
 - **What changes:** only that nothing was earned. There is no jar and no "+23", and the list moves up into that space, as in `14-sent-again.png`. No second receipt on the washing line.
 - **An unclear item:** the basket does not ask again, and uses the first answer.
 - **Trying it again as new:** "Start over" in the test control.
-- **Not decided here:** how a real receipt is recognised. That needs its shop, date, time and number, and belongs with reading real receipts.
+- **Not decided here:** how a real receipt is recognised. See [backend.md](backend.md).

@@ -86,7 +86,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
-- **Bad photo:** "Oops, this bit is blurry", "Oops, the end is cut off".
+- **Bad photo:** "Oops, this bit is blurry". For one that is cut off: "Your receipt is cut off", "Do you still want to use it?", "Yes, use it" and "No, snap it again", or "No, pick another" without a camera. "Oops, the end is cut off" only when there is nothing to use.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
@@ -108,7 +108,8 @@ Doubtful items stay out of the total. How each case works is in [when-unsure.md]
 | Item read, but product or size unclear | The basket asks: "Is this the 2 litre milk?" |
 | No other price known | The item stays out of the result |
 | The other price is old | The price with the day it was last seen |
-| Photo blurred or cut off | The camera again, showing which part is missing |
+| Photo blurred | The camera again, showing which part |
+| Photo cut off | A sheet asks whether to use it anyway |
 | Nothing was cheaper | "FairPrice was your best pick" |
 
 ## Access
