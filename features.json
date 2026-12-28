@@ -28,12 +28,14 @@
     "screen": "opening",
     "description": "The opening screen says what the app does",
     "checks": [
-      "On first load, with no input, it looks like `1-open.png`: \"I'll find where it's cheaper\" and \"Show me your last receipt\", with a receipt in the basket",
+      "On first load, with no input, it looks like `1-open.png`: \"I'll find where it's cheaper\" in the middle, straight on the pink, with a receipt in a basket that has clear space around it. There is no speech bubble and no \"Show me your last receipt\"",
       "Nothing asks for a permission, a sign-up or a photo",
       "\"Snap my receipt\" is in view at 390×844 and at 320×568",
-      "The gaps above and below the speech bubble are equal"
+      "A tip has its second line under the words, such as \"Seng Choon 30s at Giant\". The basket does not move when it comes or goes, and the words never touch the grocery, also at 320×568",
+      "A screen reader still hears each new tip after a poke",
+      "The question and trouble screens look the same as before, with their bubble. A tester sees the same opening screen, and poking brings no tips"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "poke",
