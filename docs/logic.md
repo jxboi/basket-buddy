@@ -173,7 +173,7 @@ flowchart TD
 
 ## 4. Do we give a tip?
 
-Status: Planned
+Status: Built
 
 ```mermaid
 flowchart TD

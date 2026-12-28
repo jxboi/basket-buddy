@@ -916,7 +916,7 @@
       "A long shop name with a distance still fits at 320 px, and the samples stay as they are",
       "The app never asks for the location of the phone and never says \"nearby\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "names-page",
@@ -941,6 +941,6 @@
       "The short version at the top still says the same as the drawings and rows below it",
       "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
