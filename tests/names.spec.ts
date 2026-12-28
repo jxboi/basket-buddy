@@ -213,10 +213,14 @@ test('names-automatic: "Undo" puts a name under "to check", and no AI approves i
 
 test('names-automatic: none yet, no server, and the tabs by keyboard', async ({ page, server }) => {
   await page.goto(server.page);
+  const height = async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.y;
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
+  const before = await height();
   await tab(page, '0 to check').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, '0 automatic')).toBeFocused();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing yet');
+  expect(await height()).toBeCloseTo(before, 0);
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('All checked');
   await page.route('**/automatic', route => route.abort());
