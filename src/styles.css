@@ -871,7 +871,7 @@ video.behind-frame {
   display: none;
 }
 .bill ul:focus-visible {
-  outline-offset: 0;
+  outline-offset: 3px;
 }
 .bill li {
   position: relative;
@@ -899,6 +899,18 @@ video.behind-frame {
 .unfold svg {
   flex: none;
   width: calc(24 * var(--s));
+}
+/* The button is bigger than the free paper, so only its arrow gets the frame. */
+.unfold:focus-visible {
+  outline: none;
+}
+.unfold:focus-visible svg {
+  outline: 3px solid var(--plum);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+.by-hand .unfold:focus-visible svg {
+  outline: none;
 }
 .open .unfold svg {
   transform: rotate(180deg);

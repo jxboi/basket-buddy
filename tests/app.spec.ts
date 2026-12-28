@@ -1003,6 +1003,26 @@ test('whole-receipt: the keyboard frame is whole, and the rest has smaller drawi
   }
 });
 
+test('open-happy-receipt: the keyboard frame of the arrow lies on free paper', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await takeOff(page, 'Sheng Siong', 'Giant');
+  await toList(page);
+  for (const open of [false, true]) {
+    await page.locator('.unfold').focus();
+    if (open) await page.keyboard.press('Enter');
+    else await page.keyboard.press('Shift');
+    await expect(page.locator('.unfold')).toHaveAttribute('aria-expanded', String(open));
+    const room = await page.locator('.unfold svg').evaluate(svg => {
+      const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(svg);
+      const frame = parseFloat(outlineWidth) + parseFloat(outlineOffset);
+      const [arrow, list, paper] = [svg, document.querySelector('.bill ul')!, document.querySelector('.bill')!].map(e => e.getBoundingClientRect());
+      return { outlineStyle, above: arrow!.top - frame - list!.bottom, below: paper!.bottom - arrow!.bottom - frame };
+    });
+    expect(room.outlineStyle).toBe('solid');
+    expect(Math.min(room.above, room.below)).toBeGreaterThanOrEqual(0);
+  }
+});
+
 test('whole-receipt: the longest one, also hanging from its peg', async ({ page }) => {
   await send(page, 'Giant');
   await page.goto('/?test#/jar');
