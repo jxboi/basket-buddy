@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: A cheaper price is only recommended when it is close enough. The owner asked how a recommendation can work without distance, and it cannot when prices differ by branch. It is measured from the shop on the receipt, so that the app never asks for a location, and worked out by simple maths, because an AI would only guess.
+- 2026-12-28: Claude chose, and the owner has not reviewed: 2 km as the limit, and a price without a known place is still shown, with only the name of the shop. Otherwise the prices collected by hand would never show.
 - 2026-12-28: The logic of the server is drawn in logic.md, with numbered examples that are also tests. The owner does not read code and depends on them.
 - 2026-12-28: Shoppers get the least friction: snap, then the result. The only stop is a photo with nothing to read. An unclear item, a missing shop, day or branch never brings a question.
 - 2026-12-28: A table of short names for each shop, and a private page where the owner approves them. A price file alone does not know what "MJ HELLO P/DA.MLK50G" is, and unknown items were forgotten.

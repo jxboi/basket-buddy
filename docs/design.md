@@ -97,7 +97,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **For testers, chosen by Claude:** "Pick a photo of your receipt" when there is no camera, with "Use the camera" when it was refused, and after another refusal "The camera is still off" with "Tap the menu beside the address, then More, then Camera" in Safari and "Allow it for this page in your browser's settings" elsewhere, "I can't open this photo", "Your receipt adds 6 new ones", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. Before the first receipt: "0 coins", and "+?" in its dashed outline.
-- **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby": the app does not know what is nearby.
+- **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", see [logic.md](logic.md).
 
 ## When the app is unsure
 

@@ -26,7 +26,10 @@ Things only the owner can settle. None of them stops the first slice.
 - Should coins ever be worth something outside the app, such as vouchers, and who pays for it? Until this is settled the app promises nothing.
 - Is 1 coin for each item and 3 for each new price the right balance?
 - Should a receipt that was already sent earn nothing? Recommended: yes, nothing. The app works this way until you say otherwise.
-- Should the app ever say how far a shop is? It would need the shopper's location. For now it does not know, and never says "nearby".
+- **How far is too far?** The app starts with 2 km from the shop on the receipt, in a straight line. Say another number and it changes.
+- **The map service.** Recommended: OneMap, the government's own. Before a public launch, check its terms: sources disagree on whether commercial use is free. If it needs an account, only you can make it.
+- **A list of all FairPrice branches** would let the app say how far the closest one is. Without it the app only knows the branches that it has seen on receipts. It needs a proper source, never scraping.
+- **There is no approved picture** for how far a shop is on the list of savings. The app uses its own until you say otherwise.
 - Does a different brand of the same item count as cheaper, or only an exact match? Recommended: only an exact match at first, because one wrong match loses trust.
 - Which household comes first: families, couples or people living alone?
 - What is the final name? Basket Buddy is a working name and has not been checked against other apps.

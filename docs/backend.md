@@ -37,7 +37,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
 | Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
-| A branch: shop, address and postal code of the shop, name or number | The SQLite file | Until the owner deletes it |
+| A branch: shop, address and postal code of the shop, name or number, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen | The SQLite file | Until the owner deletes it |
 | A price whose name waits for the owner | The SQLite file | Until the name is approved or skipped, at most 28 days |
 | Addresses that sent a wrong code | In the memory of the server | An hour |
@@ -83,6 +83,14 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 **A receipt that is cut off** is still read: the shop, the day if it is there, and every item whose name and price are both whole. A line that is cut through is left out, never guessed. Only when all items are missing is the answer `cut-off`. There is no total to check the items against, so none of its prices are kept, and none count as new.
 
 **Never trust the answer blindly.** The server checks the shape. The items must add up to the total within 5 cents, or the prices of that receipt are shown but not kept. A price less than half or more than double the known one is not kept either.
+
+**How far a shop is** is drawn in [logic.md](logic.md), section 7.
+
+- A map service turns the postal code of a branch into a point, once for each branch, and the point is kept with it. The recommended one is OneMap of the Singapore Land Authority. Only the postal code of a shop is sent there, nothing about a receipt or a tester.
+- It is asked after the answer has gone to the phone, or before when it takes less than a second, so nobody waits for it. A branch without a point is tried again the next day.
+- The limit is a setting, `NEAR_KM=2`, and so are the chains with one price everywhere, `ONE_PRICE=FairPrice`.
+- If the service needs a key or an account, the build uses a stand-in, and the owner decides.
+- Up to 1 km the app says "600 m away", in steps of 100 m. From there it says "1.4 km away". It never says "nearby".
 
 **Guards,** because the address is public and each photo costs a little:
 

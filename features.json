@@ -917,6 +917,20 @@
     "status": "failing"
   },
   {
+    "id": "logic-distance",
+    "screen": "server",
+    "description": "Only shops that are close enough are recommended, as drawn in section 7 of docs/logic.md",
+    "checks": [
+      "Rows F1 to F10 are each a test with their number, and pass",
+      "The distance between two known postal codes is right within 50 m, worked out without the AI",
+      "Each branch is looked up once. Only the postal code of a shop leaves the server, and a slow or broken map service never delays a result",
+      "The limit and the chains with one price everywhere are settings, explained in `.env.example`",
+      "The list of savings and an opened receipt say \"600 m away\" or \"1.4 km away\" with the shop, and nothing where the distance is not known. Long shop names still fit at 320 px, and the samples stay as they are",
+      "The app never asks for the location of the phone and never says \"nearby\""
+    ],
+    "status": "failing"
+  },
+  {
     "id": "names-page",
     "screen": "names",
     "description": "The owner approves short names on a private page",
