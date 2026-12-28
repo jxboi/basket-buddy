@@ -384,7 +384,7 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
 const isAbout = (v: any): boolean =>
-  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)));
+  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)) && (v.printed === undefined || isWord(v.printed)));
 const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price);
 const isOther = (v: any): v is Other =>
   isAbout(v) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));

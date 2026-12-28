@@ -24,6 +24,8 @@ export interface Result {
   rest: Other[];
   /** No price of another shop was known for anything on it, so nothing can be said about the shop. Only on a real one. */
   unknown?: true;
+  /** The end of the receipt was not on the photo, so `paid` is only what its items add up to. */
+  cut?: true;
 }
 
 export const savingOf = ({ items }: Result) => items.reduce((sum, i) => sum + i.paid - i.price, 0);
@@ -33,8 +35,8 @@ export const paidTotal = (receipt: Receipt) => receipt.real?.total || receipt.it
 /** 1 coin for each item and 3 for each price the app has not seen. */
 export const coinsFor = ({ items, real }: Receipt) => items.length + 3 * (real?.newPrices ?? items.filter(i => i.newPrice).length);
 
-const aboutOf = ({ id, name, picture, quantity }: ReceiptItem): Bought =>
-  ({ id, ...(name !== undefined && { name }), ...(picture && { picture }), ...(quantity && { quantity }) });
+const aboutOf = ({ id, name, picture, quantity, printed }: ReceiptItem): Bought =>
+  ({ id, ...(name !== undefined && { name, ...(printed !== name && { printed }) }), ...(picture && { picture }), ...(quantity && { quantity }) });
 
 /**
  * Compares a receipt with every shop except the ones in `off`, which the shopper took off the map.
@@ -73,7 +75,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
   }
   const order = (id: ShopId) => shops.indexOf(id);
   items.sort((a, b) => order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const }) };
+  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const }), ...(receipt.real?.cut && { cut: true as const }) };
 }
 
 /** The item to ask about, when the answer would change the saving. */

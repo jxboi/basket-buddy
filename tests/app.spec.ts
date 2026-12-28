@@ -511,10 +511,126 @@ test('nothing-cheaper, opened-nothing-cheaper: a kind answer', async ({ page }) 
   await page.locator('.slip').first().tap();
   await heading(page, 'FairPricewas your best pick');
   await expect(page.locator('.title')).toHaveText(`FairPrice, ${await today(page)}`);
-  await expect(page.locator('.phone').getByRole('button')).toHaveCount(1);
+  await expect(page.locator('.phone').getByRole('button')).toHaveCount(2); // Back, and the arrow on the receipt
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Back' }).tap();
   await heading(page, '143 coins');
+});
+
+/** Where the parts of the happy receipt are, and what lies on what. */
+const billOf = (page: Page) => page.locator('.bill').evaluate(bill => {
+  const box = (el: Element) => el.getBoundingClientRect();
+  const text = (el: Element) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect();
+  };
+  const paper = box(bill);
+  const rows = [...bill.querySelectorAll('li')];
+  const praise = document.querySelector('.praise')!;
+  return {
+    top: paper.top, bottom: paper.bottom, width: paper.width,
+    face: getComputedStyle(bill.querySelector('.face')!).opacity,
+    said: getComputedStyle(praise).opacity === '1' ? text(praise).bottom : 0,
+    title: Math.max(0, ...[...document.querySelectorAll('.title')].map(t => text(t).bottom)),
+    touching: rows.filter(row => {
+      const [name, price] = [text(row.querySelector('span:not(.spoken)')!), text(row.lastElementChild!)];
+      return name.right + 4 > price.left || price.right > paper.right || name.left < paper.left;
+    }).map(row => row.textContent),
+    paid: rows.reduce((sum, row) => sum + Math.round(Number(row.lastElementChild!.textContent) * 100), 0),
+  };
+});
+
+test('open-happy-receipt: a tap shows every item, and another one folds it', async ({ page }) => {
+  await takeOff(page, 'Sheng Siong', 'Giant');
+  await toList(page);
+  const bill = page.locator('.bill');
+  const arrow = main(page, 'Show the whole receipt');
+  const done = await middle(main(page, 'Done'));
+  await page.waitForTimeout(300);
+  const closed = await billOf(page);
+  expect(closed.said).toBeLessThan(closed.top);
+  await expect(page.getByRole('list')).toHaveCount(0);
+  await bill.tap({ position: { x: 12, y: 12 } });
+  await expect(main(page, 'Fold the receipt')).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(500);
+  const open = await billOf(page);
+  expect(open).toMatchObject({ face: '0', touching: [], paid: 5195 });
+  expect(open.width).toBeGreaterThan(closed.width * 2);
+  expect(open.bottom).toBeCloseTo(closed.bottom, 0);
+  expect(open.said).toBeLessThan(open.top);
+  await expect(page.getByRole('listitem')).toHaveCount(8);
+  await expect(page.getByRole('listitem').first()).toHaveText('SongHe Thai Rice 5kg 14.90');
+  expect(await middle(main(page, 'Done'))).toEqual(done);
+  await page.getByRole('listitem').nth(2).tap();
+  await expect(arrow).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(500);
+  expect(await billOf(page)).toEqual(closed);
+  // The keyboard does the same
+  await arrow.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('listitem')).toHaveCount(8);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('listitem')).toHaveCount(0);
+  await main(page, 'Done').tap();
+  // Also from the coin jar, where it starts closed again
+  await page.goto('/?test#/jar');
+  await page.waitForTimeout(300);
+  await page.locator('.slip').first().tap();
+  await expect(arrow).toBeVisible();
+  await page.waitForTimeout(300);
+  await bill.tap();
+  await page.waitForTimeout(500);
+  const later = await billOf(page);
+  expect(later).toMatchObject({ face: '0', touching: [], paid: 5195 });
+  expect(later.top).toBeGreaterThan(later.title);
+});
+
+test('open-happy-receipt: a long one grows over the headline and scrolls', async ({ page }) => {
+  await takeOff(page, 'FairPrice', 'Sheng Siong', 'Cold Storage');
+  // The two shops that are not on her map
+  await page.evaluate(() => {
+    const state = JSON.parse(localStorage.getItem('basket-buddy/v1')!);
+    state.off.push('donki', 'ustars');
+    localStorage.setItem('basket-buddy/v1', JSON.stringify(state));
+  });
+  await page.reload();
+  await send(page, 'Giant');
+  await heading(page, 'Giantwas your best pick');
+  const bill = page.locator('.bill');
+  const list = page.locator('.bill ul');
+  const done = await middle(main(page, 'Done'));
+  await page.waitForTimeout(300);
+  await bill.tap();
+  await page.waitForTimeout(500);
+  const open = await billOf(page);
+  expect(open).toMatchObject({ said: 0, touching: [], paid: 10795 });
+  expect(open.top).toBeGreaterThan(0);
+  const showing = () => list.evaluate(ul => {
+    const row = ul.querySelector('li')!.getBoundingClientRect().height;
+    return { rows: ul.clientHeight / row, at: ul.scrollTop, end: ul.scrollHeight - ul.clientHeight };
+  });
+  expect((await showing()).rows % 1).toBeCloseTo(0.5, 1);
+  const at = await middle(list);
+  await swipe(page, at, { x: at.x, y: at.y - 120 });
+  await page.waitForTimeout(400);
+  expect((await showing()).at).toBeGreaterThan(50);
+  await expect(main(page, 'Fold the receipt')).toBeVisible(); // Scrolling never folds it
+  await list.focus();
+  await page.keyboard.press('End');
+  await expect.poll(async () => {
+    const { at, end } = await showing();
+    return end - at;
+  }).toBeLessThan(2);
+  await expect(page.locator('.bill li').last()).toBeInViewport({ ratio: 0.99 });
+  expect(await middle(main(page, 'Done'))).toEqual(done);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const still = await bill.evaluate(async el => {
+    (el as HTMLElement).click();
+    await new Promise(requestAnimationFrame);
+    return [document.getAnimations().length, getComputedStyle(el.querySelector('.face')!).opacity];
+  });
+  expect(still).toEqual([0, '1']);
 });
 
 test('washing-line: the words clear the arrow and the receipts', async ({ page }) => {

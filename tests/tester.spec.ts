@@ -666,6 +666,41 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await expect(page.locator('.opened .title')).toHaveText(/^Uniqlo, /);
 });
 
+test('open-happy-receipt: real items as they are printed, few and many, long and short', async ({ page }) => {
+  const names = ['KANG KANG PREMIUM FRAGRANT THAI JASMINE RICE 5KG', 'OAT DRINK 1L', 'SUPERCALIFRAGILISTICEXPIALIDOCIOUSLYLONG'];
+  for (const count of [1, 20]) {
+    await page.unrouteAll();
+    const items = Array.from({ length: count }, (_, i) => ({ line: names[i % 3]!, product: i % 3 === 1 ? 'Oatly Oat Drink 1L' : null, picture: null, quantity: 1 + (i % 2), price: 12345, paid: 12345 * (1 + (i % 2)), sure: true }));
+    await say(page, { shop: 'Corner Minimart', day: '2026-12-26', total: items.reduce((sum, i) => sum + i.paid, 0), newPrices: 0, prices: {}, items } satisfies Answer);
+    await snap(page);
+    await heading(page, 'No otherprices yet');
+    await page.waitForTimeout(300);
+    await page.locator('.bill').tap();
+    await page.waitForTimeout(500);
+    const rows = page.getByRole('listitem');
+    await expect(rows).toHaveCount(count);
+    await expect(rows.first().locator('span').first()).toHaveText(/^KANG KANG.*\.\.\. 5KG$/);
+    await expect(rows.first().locator('.spoken')).toHaveText(names[0]!);
+    if (count > 1) await expect(rows.nth(1)).toHaveText('2 × OAT DRINK 1L 246.90');
+    const wrong = await page.locator('.bill').evaluate(bill => {
+      const paper = bill.getBoundingClientRect();
+      const text = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const sum = text(bill.querySelector('b')!);
+      return [
+        paper.top < 0 || paper.bottom > document.querySelector('.main-button')!.getBoundingClientRect().top,
+        sum.left < paper.left || sum.right > paper.right,
+        ...[...bill.querySelectorAll('li')].map(row => text(row.firstElementChild!).right + 4 > text(row.lastElementChild!).left),
+      ];
+    });
+    expect(wrong).not.toContain(true);
+    await main(page, 'Done').tap();
+  }
+});
+
 test('trouble: without the server, nothing is lost', async ({ page }) => {
   await page.route(`${SERVER}/receipts*`, route => route.abort());
   await snap(page);

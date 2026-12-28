@@ -382,8 +382,8 @@ describe('a real receipt', () => {
     const { paid, items, rest } = compare(receiptFrom(answer), []);
     expect(paid).toBe(2500);
     expect(items).toEqual([
-      { id: 'Noodles 5s', name: 'Noodles 5s', quantity: 2, shop: 'shengsiong', paid: 600, price: 560 },
-      { id: 'Rice 5kg', name: 'Rice 5kg', picture: 'rice', shop: 'giant', paid: 1000, price: 900 },
+      { id: 'Noodles 5s', name: 'Noodles 5s', printed: 'NOODLES 2X', quantity: 2, shop: 'shengsiong', paid: 600, price: 560 },
+      { id: 'Rice 5kg', name: 'Rice 5kg', printed: 'RICE', picture: 'rice', shop: 'giant', paid: 1000, price: 900 },
     ]);
     expect(rest.map(r => r.name)).toEqual(['MILK', 'JAM']);
     expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
