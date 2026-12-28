@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AlbumIcon, CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
-import { calm } from '../motion';
+import { calm, glideTo } from '../motion';
 import { back, go, isAt } from '../router';
 import { update, useApp } from '../store';
 import { SAY } from './Camera';
@@ -33,6 +33,7 @@ export function RealCamera() {
   const [telling, setTelling] = useState(!told);
   const shutter = useRef<HTMLButtonElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const open = useRef(true);
@@ -67,6 +68,26 @@ export function RealCamera() {
     let stream: MediaStream | undefined;
     let latest = 0;
     let asking = false;
+    let now: View = 'starting';
+    let no: Refused = 'no';
+    const show = (next: View, refusal: Refused, tapped = false) => {
+      const same = next === now && refusal === no;
+      now = next;
+      no = refusal;
+      const change = () => {
+        setRefused(refusal);
+        setView(next);
+      };
+      if (!same) {
+        const asked = document.activeElement;
+        glideTo(sheet.current!.parentElement!, '.sheet', ['.sheet h1', '.sheet p', '.take', '.ask-again'], '.view', change);
+        // The keyboard goes on from the round button when "Use the camera" is gone
+        if (asked && !asked.isConnected) shutter.current?.focus({ preventScroll: true });
+        return;
+      }
+      // Refused once more: the words answer the tap
+      if (tapped && !calm()) sheet.current!.querySelector('p')?.animate({ transform: ['none', 'scale(1.07)', 'none'] }, { duration: 300, easing: 'ease-out' });
+    };
     const stop = () => stream?.getTracks().forEach(track => track.stop());
     const start = async (tapped = false) => {
       stop();
@@ -81,27 +102,26 @@ export function RealCamera() {
         el.srcObject = next;
         await el.play();
         noCamera = false;
-        if (!left) {
-          setRefused('no');
-          setView('live');
-        }
+        if (!left) show('live', 'no');
       } catch (e) {
         if (turn !== latest) return;
         stop();
         if (left) return;
         noCamera = true;
-        const no = e instanceof DOMException && e.name === 'NotAllowedError';
-        setRefused(was => (!no ? 'no' : tapped || was === 'again' ? 'again' : 'once'));
-        setView('none');
+        const refusal = e instanceof DOMException && e.name === 'NotAllowedError';
+        show('none', !refusal ? 'no' : tapped || no === 'again' ? 'again' : 'once', tapped);
       }
     };
     // A phone may take the camera away while another app is open
     const see = () => {
-      if (document.hidden) stop();
-      else {
-        setView('starting');
-        start();
-      }
+      if (document.hidden) return stop();
+      // Whoever refused it is asked again only after a tap, but may have allowed it in the settings by now
+      if (no !== 'no') return void navigator.permissions?.query({ name: 'camera' }).then(({ state }) => {
+        if (state === 'granted' && no !== 'no' && !left && !document.hidden && !asking) start();
+      }, () => {});
+      // Without a camera nothing changes until there is one
+      if (now !== 'none') setView((now = 'starting'));
+      start();
     };
     // So may the album, which can take a photo too
     const closed = () => {
@@ -169,13 +189,13 @@ export function RealCamera() {
       {!bad && <video ref={video} className="behind-frame" playsInline muted aria-label="What the camera sees" />}
       <svg className="view" aria-hidden="true" viewBox="42 118 306 460" fill="none">
         {/* Corners are for aiming, and an album needs none */}
-        {!(view === 'none' && !bad) && <path
+        <path className="corners"
           d="M46 166V148A26 26 0 0 1 72 122H90M300 122H318A26 26 0 0 1 344 148V166M344 530V548A26 26 0 0 1 318 574H300M90 574H72A26 26 0 0 1 46 548V530"
           stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round"
-        />}
+        />
         {/* Where the receipt goes, when there is nothing to see */}
-        {!bad && view === 'none' && (
-          <path d="M100 178H290V518L274 506L258 518L242 506L226 518L210 506L195 518L180 506L164 518L148 506L132 518L116 506L100 518Z" stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" strokeLinejoin="round" />
+        {!bad && (
+          <path className="outline" d="M100 178H290V518L274 506L258 518L242 506L226 518L210 506L195 518L180 506L164 518L148 506L132 518L116 506L100 518Z" stroke="#4A1030" strokeWidth="3" strokeDasharray="7 7" strokeLinejoin="round" />
         )}
         <g className="missing" stroke="#FFFFFF" strokeWidth="4" strokeDasharray="9 9">
           {/* Nobody says which part is blurry, so it is round all of it */}
@@ -183,7 +203,7 @@ export function RealCamera() {
           {bad === 'cut off' && <path d="M66 470V538q0 16 16 16H308q16 0 16 -16V470" />}
         </g>
       </svg>
-      <div className="sheet" inert={!told}>
+      <div ref={sheet} className="sheet" inert={!told}>
         <h1 aria-live="polite">{bad ? SAY[bad] : view !== 'none' ? SAY.clear : refused === 'again' ? 'The camera is still off' : 'Pick a photo of your receipt'}</h1>
         {!bad && view === 'none' && refused === 'again' && <p role="status">{HOW}</p>}
         <div className="take">

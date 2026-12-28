@@ -387,6 +387,29 @@ async function refuse(page: Page) {
   await expect(page.locator('.promise')).toHaveCount(0);
 }
 
+/** Another app was in front. */
+const comeBack = (page: Page) => page.evaluate(() => {
+  for (const hidden of [true, false]) {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }
+});
+
+test('camera: refused, then allowed in the settings, comes on without a tap', async ({ page }) => {
+  await refuse(page);
+  await page.context().grantPermissions(['camera']);
+  await comeBack(page);
+  await expect(page.locator('.camera.live')).toBeVisible();
+});
+
+test('camera: "Use the camera" with the keyboard leads on to the round button', async ({ page }) => {
+  await refuse(page);
+  await page.context().grantPermissions(['camera']);
+  await main(page, 'Use the camera').press('Enter');
+  await expect(page.locator('.camera.live')).toBeVisible();
+  await expect(main(page, 'Take photo')).toBeFocused();
+});
+
 test('camera: refused, and "Use the camera" asks again straight from the tap', async ({ page }) => {
   // Safari shows its question again only when nothing comes between the tap and the asking
   await page.evaluate(() => {
@@ -401,6 +424,12 @@ test('camera: refused, and "Use the camera" asks again straight from the tap', a
   await heading(page, 'The camera is still off');
   await expect(page.locator('.sheet p')).toHaveText("Allow it for this page in your browser's settings");
   expect(await page.evaluate(() => (window as any).from.at(-1))).toBe('click');
+  // Coming back from another app asks nothing, and the screen stays as it is
+  const asked = await page.evaluate(() => (window as any).from.length);
+  await comeBack(page);
+  await page.waitForTimeout(300);
+  await heading(page, 'The camera is still off');
+  expect(await page.evaluate(() => (window as any).from.length)).toBe(asked);
   // The album still works, and nothing is cut off
   await expect(main(page, 'Pick a photo')).toBeInViewport({ ratio: 1 });
   await expect(main(page, 'Use the camera')).toBeInViewport({ ratio: 1 });
