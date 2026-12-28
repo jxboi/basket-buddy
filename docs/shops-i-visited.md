@@ -25,12 +25,26 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 - **One row at the top:** the back arrow and the shopper's animal at the left, see [account-and-animals.md](account-and-animals.md), and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
 - **Words:** "Shops I visited". No sleeping shops, no shutters, no bushes and no dog on the map. The animal in the row above it opens a small menu.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
-- **Tap a shop:** it only hops. Nothing opens, and it stays on the map.
+- **Tap a shop:** its receipts open, see "The receipts of one shop" below. It does not hop first, and nobody waits.
 - **Remove a shop:** the option in the plus menu. Each shop gets a red circle with a white minus on its top left corner, as on an iPhone. All shops shake twice, each minus together with its shop, and then stand still. Tap a minus: that shop shrinks into the plus button, and the path closes up. The plus button says "Done" meanwhile, so several shops can go at once. "Done", Escape and the phone's own back end it, and it ends by itself when the last shop is gone. Tapping the shop itself removes nothing, and shops can still be dragged.
 - **Drag a shop** to move it, as before. A drag never takes it off, and it never covers another shop.
 - **Five shops at most.** When a sixth comes in, the shop with the fewest receipts makes room. If two have as few, the one with the older last receipt goes. The shop that just came in stays.
 - **A shop the shopper took off stays off**, also when a new receipt comes from it. Only the shopper brings it back.
 - **With no shop on the map** there is the path and the plus button.
+
+## The receipts of one shop
+
+See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
+
+- **What it shows:** the name of the shop at the top with the back arrow, every receipt from it on a line, three in a row, and the shop itself standing below. Each paper has its day and what was paid. The newest comes first.
+- **Tap a receipt:** it opens as from the coin jar, see [open-a-receipt.md](open-a-receipt.md). Going back leads to this page, at the same place, and then to the map.
+- **Only one receipt:** this page is skipped. The receipt opens at once, and going back leads to the map.
+- **More than six:** the lines scroll under the title. The shop stays where it is, and half a paper shows that there is more.
+- **A cut-off receipt** has "at least" above its amount, because its real total is not known.
+- **Dragging a shop** and the minuses work as before. Neither ever opens this page.
+- It has no totals, no coins and no button. What was earned is in the coin jar.
+
+**Long names of shops,** on the map and at the top of this page: a part in brackets at the end is left out, and a long name takes two lines. Only what still does not fit is shortened. "RACING WORLD (SINGAPORE)" is "RACING WORLD".
 
 ## The plus button
 

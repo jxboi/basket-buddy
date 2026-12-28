@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-28: Tapping a shop on the map opens its receipts. The owner tapped one and nothing happened. With only one receipt it opens that one, to save a tap.
+- 2026-12-28: The part in brackets of a shop's name is left out, and a long name takes two lines. "RACING WORLD (..." was cut off on the owner's map.
 - 2026-12-28: Claude chose: every size on the line has to be in both names. A line with "6 x 330ml" that both call "330ml" is left out, because one can is not six.
 - 2026-12-28: Claude chose: the prices of an automatic name stay beside their name in the file. So "Undo" takes back all of them, also after a restart, without a list of what came from where.
 - 2026-12-28: Claude chose: names that the second AI has not answered yet also stand under "to check", so the owner can name them when it fails for longer.

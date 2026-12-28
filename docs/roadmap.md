@@ -12,5 +12,6 @@ What to build after the first slice, in order, all on sample data. The order was
 8. **Signing in, and your animal.** Chosen by the owner: a sign-in page as a try-out, a menu from the animal on the profile, animals to unlock with coins, and a coin jar that can be shaken. Details in [account-and-animals.md](account-and-animals.md) and [first-slice.md](first-slice.md).
 9. **Reading real receipts, for invited testers.** Chosen by the owner: a small server on the owner's Mac Mini, a vision model, and prices collected by hand. The public page stays on samples. Details in [backend.md](backend.md), [logic.md](logic.md) and [mac-mini.md](mac-mini.md).
 10. **Short names and branches.** Chosen by the owner after his first real receipts: a table of what the short names mean, two AIs that have to agree on them, a private page to correct them, the branch of a shop and how far it is, and as few questions to shoppers as possible. Details in [logic.md](logic.md) and [backend.md](backend.md).
+11. **The receipts of one shop.** Chosen by the owner after trying the app: tapping a shop on the map opens its receipts. Details in [shops-i-visited.md](shops-i-visited.md).
 
 Not without the owner: real receipts or prices for anyone but invited testers, vouchers, real accounts, the location of the phone, notifications, publishing anywhere but GitHub Pages.
