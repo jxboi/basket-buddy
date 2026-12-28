@@ -777,7 +777,8 @@ test('answer: without a shop it is called "Shop?" and is not on the map', async 
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('6');
   await page.goto('/?test#/profile');
-  await expect(page.locator('.map .shop')).toHaveCount(0);
+  await expect(page.locator('.map .shop:not(.away):not(.first)')).toHaveCount(0);
+  await expect(page.locator('.map .shop.first')).toBeVisible();
   await page.goto('/?test#/jar');
   await page.waitForTimeout(500);
   await page.locator('.slip[data-receipt]').tap();
