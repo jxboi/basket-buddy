@@ -23,6 +23,8 @@ const ACROSS = 3;
 const SAG = 6;
 /** Under the last paper, with its teeth. */
 const END = 18;
+/** As high as on the map, so that the roof stays under the papers. In units of the drawing, which is larger here. */
+const HOP = 5;
 /** More than two lines scroll. */
 const STILL = 2 * ACROSS;
 const AMOUNT = 23;
@@ -94,7 +96,7 @@ export function ShopReceipts({ id, opened }: { id: ShopId; opened?: string }) {
         )}
       </div>
       {/* Only for fun, so there is nothing to press for the keyboard */}
-      <div className="at-shop" onClick={e => hop(e.currentTarget.querySelector('.lift')!)}><MapShop colour={colour} label={name} /></div>
+      <div className="at-shop" onClick={e => hop(e.currentTarget.querySelector('.lift')!, HOP)}><MapShop colour={colour} label={name} /></div>
     </Screen>
   );
 }
