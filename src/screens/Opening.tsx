@@ -9,7 +9,7 @@ import { CoinTag } from './CoinTag';
 import { MainButton, Screen } from './Screen';
 
 /** What the app does. It says this first, every time the screen opens. */
-const HELLO = { grocery: 'receipt', say: "I'll find where it's cheaper", sub: 'Show me your last receipt' } as const;
+const HELLO = { grocery: 'receipt', say: "I'll find where it's cheaper", sub: '' } as const;
 
 export function Opening() {
   const state = useApp();
@@ -26,17 +26,13 @@ export function Opening() {
           <Animal id={state.animal} />
         </button>
       </header>
-      <i className="gap" />
-      <div className="bubble" aria-live="polite">
+      <div className="opening-message" aria-live="polite" aria-atomic="true">
         <h1>{tip.say}</h1>
-        <p>{tip.sub}</p>
-        <svg aria-hidden="true" viewBox="0 0 54 40"><path d="M4 0H46Q34 14 44 38Q12 28 4 0Z" fill="#FFFFFF" /></svg>
+        {tip.sub && <p>{tip.sub}</p>}
       </div>
-      <i className="gap" />
       <button type="button" className="poke" aria-label={tips.length ? 'The basket. Poke for a price tip' : 'The basket'} onClick={() => setPokes(n => n + 1)}>
         <Basket holds={tip.grocery} pokes={pokes} />
       </button>
-      <i className="gap last" />
       <MainButton onClick={() => go('camera')}>Snap my receipt</MainButton>
     </Screen>
   );

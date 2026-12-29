@@ -101,14 +101,24 @@ test('app-shell: no sideways scroll on any screen', async ({ page }) => {
   }
 });
 
-test('tip-now: a tip straight away, evenly spaced', async ({ page }) => {
+test('tip-now: the greeting and each spoken tip leave space for the basket', async ({ page }) => {
   await heading(page, HELLO);
-  await expect(page.getByText('Show me your last receipt')).toBeVisible();
+  await expect(page.locator('.bubble')).toHaveCount(0);
+  await expect(page.getByText('Show me your last receipt')).toHaveCount(0);
   await expect(main(page, 'Snap my receipt')).toBeInViewport({ ratio: 1 });
-  await page.waitForTimeout(700);
-  const box = async (css: string) => (await page.locator(css).boundingBox())!;
-  const [tag, bubble, egg] = [await box('.coin-tag'), await box('.bubble'), await box('.jump > g > path >> nth=0')];
-  expect(Math.abs(bubble.y - tag.y - tag.height - (egg.y - bubble.y - bubble.height))).toBeLessThan(1);
+  const message = page.locator('[aria-live="polite"]', { has: page.getByRole('heading', { level: 1 }) });
+  await expect(message).toHaveAttribute('aria-atomic', 'true');
+  await page.evaluate(() => document.fonts.ready);
+  const basket = page.locator('.poke');
+  const start = (await basket.boundingBox())!;
+  for (const line of ['Seng Choon 30s at Giant', 'SongHe 5kg at Sheng Siong', '25¢ less at Sheng Siong']) {
+    await basket.tap();
+    const detail = message.getByText(line);
+    await expect(detail).toBeVisible();
+    const words = (await detail.boundingBox())!;
+    expect(words.y + words.height + 14).toBeLessThan(start.y); // clear even at the top of the hop
+    expect(await basket.boundingBox()).toEqual(start);
+  }
 });
 
 test('poke: grocery and words always match, however quick', async ({ page }) => {

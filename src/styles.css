@@ -258,6 +258,28 @@ h2 {
   align-items: flex-end;
   padding: calc(12 * var(--u) + var(--spare) * 0.091) calc(22 * var(--u)) 0;
 }
+/* Reserve both lines of the heading and the tip, even with just the greeting. */
+.opening-message {
+  flex: 0 0 calc(122 * var(--u));
+  margin: calc(20 * var(--u) + var(--spare) * 0.208) calc(30 * var(--u)) 0;
+  text-align: center;
+}
+.opening-message h1 {
+  text-wrap: balance;
+  font-size: calc(40 * var(--u));
+  line-height: 1.08;
+}
+.opening-message p {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(20 * var(--u));
+  line-height: 1.25;
+  font-weight: 500;
+}
+.opening .poke {
+  flex: none;
+  width: calc(310 * var(--u));
+  margin: auto 0 calc(10 * var(--u));
+}
 .coin-tag {
   height: max(46px, 58 * var(--u));
   padding: 0 calc(20 * var(--u)) 0 calc(8 * var(--u));
