@@ -73,12 +73,16 @@ export const PRODUCTS = {
 
 export type GroceryId = keyof typeof PRODUCTS;
 
-/** What the drawings are called in the price file of the server. */
-export const PICTURES: Record<string, GroceryId> = {
-  Rice: 'rice', Eggs: 'eggs', Kopi: 'kopi', Milk: 'milk', 'Kitchen towel': 'towel', Bread: 'bread', Bananas: 'bananas', Tofu: 'tofu',
-  'Cooking oil': 'oil', Noodles: 'noodles', Chicken: 'chicken', Apples: 'apples', Carrots: 'carrots', 'Soy sauce': 'soy',
-  'Toilet rolls': 'rolls', Detergent: 'detergent', Yogurt: 'yogurt', Cheese: 'cheese', 'Green tea': 'tea', Mochi: 'mochi',
-};
+/** The names in the approved picture sheet. Keep the original drawing IDs for saved receipts. */
+export const PICTURES = {
+  Rice: 'rice', Eggs: 'eggs', Milk: 'milk', Bread: 'bread', Noodles: 'noodles', Meat: 'chicken', Fish: 'fish', Tofu: 'tofu',
+  Greens: 'greens', Vegetables: 'carrots', Fruit: 'apples', Bananas: 'bananas', Cheese: 'cheese', Yogurt: 'yogurt', Oil: 'oil', Sauce: 'soy',
+  Cans: 'cans', Jam: 'jam', Snacks: 'snacks', Biscuits: 'biscuits', Sweets: 'mochi', 'Ice cream': 'icecream', Drinks: 'drinks', Coffee: 'kopi',
+  Tea: 'tea', Paper: 'towel', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Shampoo: 'shampoo', Medicine: 'medicine', Clothes: 'clothes', Meals: 'meals',
+} as const;
+
+export type PictureId = (typeof PICTURES)[keyof typeof PICTURES];
+export const isPicture = (v: unknown): v is PictureId => Object.values(PICTURES).some(id => id === v);
 
 export const isGrocery = (v: unknown): v is GroceryId => typeof v === 'string' && Object.hasOwn(PRODUCTS, v);
 /** The exact product, such as "Meiji Fresh Milk 2L". */
@@ -91,7 +95,7 @@ export interface About {
   /** Only real ones have it. */
   name?: string;
   /** The drawing of a real one. Without it, it is a plain packet. */
-  picture?: GroceryId;
+  picture?: PictureId;
 }
 
 /** The same with how many were bought, when that is more than one. */
@@ -103,7 +107,7 @@ export interface Bought extends About {
 
 export const nameFor = ({ id, name }: About): string => name ?? nameOf(id as GroceryId);
 export const titleFor = (item: Bought): string => (item.quantity ? `${item.quantity} × ` : '') + nameFor(item);
-export const pictureFor = ({ id, name, picture }: About): GroceryId | undefined => (name === undefined ? (id as GroceryId) : picture);
+export const pictureFor = ({ id, name, picture }: About): PictureId | undefined => (name === undefined ? (id as GroceryId) : picture);
 
 export interface ReceiptItem extends Bought {
   /** As printed on the receipt. */

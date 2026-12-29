@@ -2,7 +2,7 @@ import { Database } from 'bun:sqlite';
 import { beforeEach, describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { nameOf, PRODUCTS, SHOPS, type GroceryId } from '../../src/data';
+import { nameOf, PICTURES, PRODUCTS, SHOPS, type GroceryId } from '../../src/data';
 import { BIGGEST } from '../src/app';
 import { Book } from '../src/book';
 import { addDays } from '../src/days';
@@ -75,6 +75,11 @@ describe('reading', () => {
     const list = readPrices(EXAMPLE, TODAY);
     const ask = { photo: { bytes: JPEG, type: 'image/jpeg' }, list, signal: AbortSignal.timeout(5000) };
     expect(await openRouter({ key: 'k', model: 'some/model', zdr: true, url })(ask)).toEqual({ answer: receipt, dollars: 0.0012 });
+    expect(got).toHaveLength(1);
+    const line = got[0]!.body.response_format.json_schema.schema.properties.items.items;
+    expect(line.required).toContain('picture');
+    expect(line.properties.picture.enum).toEqual([...Object.keys(PICTURES), 'none']);
+    expect(new Set(Object.values(PICTURES)).size).toBe(32);
     await openRouter({ key: 'k', model: 'some/model', zdr: false, url })(ask);
     stand.stop(true);
     const [first, second] = got;
@@ -93,6 +98,28 @@ describe('reading', () => {
     expect(words.text).toContain('Still fill in the shop, the day if it is there, and every item whose name and price are both whole');
     expect(words.text).toContain('Leave out a line that is cut through, and never guess');
     expect(image.image_url.url).toBe(`data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`);
+  });
+
+  test('A10: pictures never decide a product, a price or a tip', async () => {
+    const text = HEAD + 'Brand,1kg,Ice cream,X,' + TODAY + ',1.99,,\n';
+    const read = async (picture?: unknown) => {
+      const items = [receipt.items[0]!, { ...receipt.items[0]!, line: 'UNKNOWN', sure: false, name: '' }]
+        .map(item => ({ ...item, picture }));
+      const { send } = start({ text, reader: async () => ({ answer: { ...receipt, items, total: 6 }, dollars: 0 }) });
+      return answerOf(await send());
+    };
+    const plain = await read();
+    expect(plain.items.map(i => i.picture)).toEqual(['icecream', null]);
+    expect(plain.prices['Brand 1kg']!.FairPrice!.price).toBe(199);
+    for (const bad of ['none', 'unknown', 'constructor', null, 1]) expect(await read(bad)).toEqual(plain);
+    const drawn = await read('Fish');
+    expect(drawn.items[1]).toMatchObject({ picture: 'fish', product: null, sure: false });
+    expect(drawn).toEqual({ ...plain, items: [plain.items[0]!, { ...plain.items[1]!, picture: 'fish' }] });
+  });
+
+  test('the fake reader gives pictures even without a match and leaves the plastic bag plain', async () => {
+    const { send } = start();
+    expect((await answerOf(await send('mixed'))).items.map(i => i.picture)).toEqual(['rice', 'noodles', 'kopi', 'jam', 'bananas', null]);
   });
 
   test('turns every kind of failure into a clear one', async () => {

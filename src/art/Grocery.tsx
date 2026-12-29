@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { GroceryId } from '../data';
+import type { PictureId } from '../data';
 
 // Each grocery has its own shape in a 120 by 140 box, so it is recognised without a label
 
@@ -13,7 +13,7 @@ const Face = ({ y }: { y: number }) => (
   </g>
 );
 
-const SMALL: Record<GroceryId, ReactNode> = {
+const SMALL: Record<PictureId, ReactNode> = {
   rice: (
     <>
       <path d="M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z" fill="#FFF4DA" />
@@ -186,6 +186,118 @@ const SMALL: Record<GroceryId, ReactNode> = {
       <Face y={82} />
     </>
   ),
+  fish: (
+    <>
+      <path d="M88 80L116 52Q110 80 116 108Z" fill="#4C7DE0" />
+      <path d="M50 42Q66 20 84 28Q82 42 76 52Z" fill="#4C7DE0" />
+      <path d="M4 80C20 40 74 36 100 80C74 124 20 120 4 80Z" fill="#8FB9F2" />
+      <path d="M22 104Q50 92 86 98C62 120 34 116 22 104Z" fill="#DCE9FB" />
+      <g transform="translate(-14 0)">
+        <Face y={76} />
+      </g>
+    </>
+  ),
+  greens: (
+    <>
+      <path d="M60 84C20 84 6 52 22 34C24 14 48 8 60 22C72 8 96 14 98 34C114 52 100 84 60 84Z" fill="#2F9E6A" />
+      <path d="M40 72Q60 82 80 72L74 126Q60 138 46 126Z" fill="#EAF5D8" />
+      <path d="M60 30V60M38 40L50 60M82 40L70 60" stroke="#8CC78A" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <Face y={94} />
+    </>
+  ),
+  cans: (
+    <>
+      <path d="M18 28H102V122Q60 142 18 122Z" fill="#D3DCEE" />
+      <ellipse cx="60" cy="28" rx="42" ry="13" fill="#F3F6FC" />
+      <ellipse cx="60" cy="28" rx="30" ry="8" fill="#D3DCEE" />
+      <path d="M18 48Q60 66 102 48V106Q60 124 18 106Z" fill="#E8533F" />
+      <Face y={82} />
+    </>
+  ),
+  jam: (
+    <>
+      <path d="M22 40H98Q106 48 106 60V122Q106 136 92 136H28Q14 136 14 122V60Q14 48 22 40Z" fill="#D6345A" />
+      <path d="M20 14H100Q106 14 106 20V40H14V20Q14 14 20 14Z" fill="#FFF4DA" />
+      <path d="M14 32H106V40H14Z" fill="#E8B95B" />
+      <path d="M14 66H106V114H14Z" fill="#FFF4DA" />
+      <Face y={84} />
+    </>
+  ),
+  snacks: (
+    <>
+      <path d="M20 16L28 24L36 16L44 24L52 16L60 24L68 16L76 24L84 16L92 24L100 16C94 54 94 92 100 134L92 126L84 134L76 126L68 134L60 126L52 134L44 126L36 134L28 126L20 134C26 92 26 54 20 16Z" fill="#6FA8F5" />
+      <path d="M25 48H95V96H25Z" fill="#FFF4DA" />
+      <path d="M78 100Q92 100 90 114Q76 118 72 108Z" fill="#F6B042" />
+      <path d="M34 104Q48 100 50 112Q40 120 32 114Z" fill="#F6B042" />
+      <Face y={66} />
+    </>
+  ),
+  biscuits: (
+    <>
+      <circle cx="60" cy="78" r="50" fill="#C97B45" />
+      <circle cx="60" cy="78" r="41" fill="#E8B95B" />
+      <circle cx="36" cy="58" r="5" fill="#8A4B2A" />
+      <circle cx="60" cy="48" r="5" fill="#8A4B2A" />
+      <circle cx="86" cy="60" r="5" fill="#8A4B2A" />
+      <circle cx="32" cy="92" r="5" fill="#8A4B2A" />
+      <circle cx="88" cy="96" r="5" fill="#8A4B2A" />
+      <circle cx="60" cy="110" r="5" fill="#8A4B2A" />
+      <Face y={76} />
+    </>
+  ),
+  icecream: (
+    <>
+      <path d="M30 72H90L64 134Q60 140 56 134Z" fill="#E8B95B" />
+      <path d="M44 78L66 124M76 78L54 124" stroke="#C98F12" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 66C14 28 40 10 60 10C80 10 106 28 100 66Q94 82 82 72Q72 86 60 74Q48 86 38 72Q26 82 20 66Z" fill="#FFC2D4" />
+      <path d="M36 38Q42 26 54 23" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <Face y={50} />
+    </>
+  ),
+  drinks: (
+    <>
+      <path d="M26 22Q28 12 38 12H82Q92 12 94 22L98 32V122L92 132Q90 136 84 136H36Q30 136 28 132L22 122V32Z" fill="#2F9E6A" />
+      <path d="M22 32L27 20H93L98 32Z" fill="#D3DCEE" />
+      <path d="M22 122H98L92 132Q90 136 84 136H36Q30 136 28 132Z" fill="#D3DCEE" />
+      <path d="M22 58Q60 44 98 58V102Q60 116 22 102Z" fill="#FFF4DA" />
+      <Face y={76} />
+    </>
+  ),
+  shampoo: (
+    <>
+      <path d="M54 26H66V42H54Z" fill="#D3DCEE" />
+      <path d="M36 12H76Q84 12 84 20V28H48Q36 26 36 12Z" fill="#FFFFFF" />
+      <path d="M34 42H86Q100 42 100 58V124Q100 136 88 136H32Q20 136 20 124V58Q20 42 34 42Z" fill="#5CC0B8" />
+      <path d="M20 62H100V108H20Z" fill="#FFFFFF" />
+      <Face y={80} />
+    </>
+  ),
+  medicine: (
+    <>
+      <path d="M12 34H108V130Q108 136 102 136H18Q12 136 12 130Z" fill="#FFFFFF" />
+      <path d="M12 34L22 20H98L108 34Z" fill="#D3DCEE" />
+      <path d="M54 40H66V48H74V60H66V68H54V60H46V48H54Z" fill="#F2455B" />
+      <path d="M12 114H108V130Q108 136 102 136H18Q12 136 12 130Z" fill="#8CC78A" />
+      <Face y={86} />
+    </>
+  ),
+  clothes: (
+    <>
+      <path d="M40 18Q60 36 80 18L114 40L100 66L90 60V132H30V60L20 66L6 40Z" fill="#6FA8F5" />
+      <path d="M40 18Q60 38 80 18" stroke="#4C7DE0" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <Face y={82} />
+    </>
+  ),
+  meals: (
+    <>
+      <path d="M44 40Q36 30 44 20M62 40Q54 30 62 20M80 40Q72 30 80 20" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="60" cy="62" rx="52" ry="14" fill="#E8B95B" />
+      <circle cx="42" cy="60" r="8" fill="#F07F2E" />
+      <circle cx="78" cy="61" r="8" fill="#2F9E6A" />
+      <path d="M8 62Q60 88 112 62Q112 112 82 128V136H38V128Q8 112 8 62Z" fill="#E8533F" />
+      <Face y={98} />
+    </>
+  ),
 };
 
 /** For a product without a drawing of its own. A list can have ten of them, so it has no face there. */
@@ -196,7 +308,7 @@ const PACKET = (
   </>
 );
 
-export const Grocery = ({ id }: { id: GroceryId | undefined }) => (
+export const Grocery = ({ id }: { id: PictureId | undefined }) => (
   <svg aria-hidden="true" viewBox="0 0 120 140" fill="none">{id ? SMALL[id] : PACKET}</svg>
 );
 
@@ -224,7 +336,7 @@ export type SeatedId = keyof typeof SEATED;
 const isSeated = (id: string | undefined): id is SeatedId => id !== undefined && Object.hasOwn(SEATED, id);
 
 /** With `asking` it looks up at the grocery and wonders. */
-export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | GroceryId | undefined; pokes: number; asking?: boolean }) {
+export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | PictureId | undefined; pokes: number; asking?: boolean }) {
   const g = SEATED[isSeated(holds) ? holds : 'receipt'];
   return (
     // The box starts at the top of the grocery and ends under the shadow

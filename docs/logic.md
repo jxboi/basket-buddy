@@ -55,7 +55,7 @@ flowchart TD
 ```
 
 <details>
-<summary>Examples A1 to A9, tested</summary>
+<summary>Examples A1 to A10, tested</summary>
 
 | | What is on the photo | What the shopper sees | Coins |
 |---|---|---|---|
@@ -68,6 +68,7 @@ flowchart TD
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
 | A8 | The same receipt again | The result again. With no coins this time | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
+| A10 | Any item, even with an unsure name | A picture to recognise it. The price file wins, then the AI’s pick, then a plain packet. It decides nothing | Unchanged |
 
 </details>
 

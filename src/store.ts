@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { keyOf, partOf, receiptFrom, type Answer } from './answer';
-import { ANIMAL_IDS, ANIMALS, isGrocery, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
+import { ANIMAL_IDS, ANIMALS, isGrocery, isPicture, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import type { Route } from './router';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
 import { TESTER } from './tester';
@@ -434,7 +434,7 @@ const isReceipt = (v: unknown): v is ReceiptId => RECEIPT_IDS.some(id => id === 
 const isDate = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const isShopList = (v: unknown): v is ShopId[] => Array.isArray(v) && v.every(isShop) && new Set(v).size === v.length;
 const isAbout = (v: any): boolean =>
-  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isGrocery(v.picture)) && (v.printed === undefined || isWord(v.printed)));
+  (isGrocery(v?.id) && v.name === undefined) || (real && isWord(v?.id) && isWord(v.name) && (v.picture === undefined || isPicture(v.picture)) && (v.printed === undefined || isWord(v.printed)));
 const isFound = (v: any): v is Found => isAbout(v) && isShop(v.shop) && Number.isFinite(v.paid) && Number.isFinite(v.price) && (v.away === undefined || Number.isFinite(v.away));
 const isOther = (v: any): v is Other =>
   isAbout(v) && Number.isFinite(v.paid) && (v.old === undefined || (isShop(v.old?.shop) && Number.isFinite(v.old.price) && isDate(v.old.seen)));

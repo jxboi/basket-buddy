@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { keyOf, partOf, receiptFrom, type Answer } from './answer';
 import { CoinPile, COIN, STILL } from './coinPhysics';
-import { RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
+import { pictureFor, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
@@ -386,6 +386,16 @@ describe('a real receipt', () => {
     ]);
     expect(rest.map(r => r.name)).toEqual(['MILK', 'JAM']);
     expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
+  });
+
+  it('keeps a picture for an unsure line, and opens older lines as plain packets', () => {
+    const reload = (what: Answer) => tripResult(parse(JSON.stringify(sent(newTester(), what)), true));
+    const drawn = reload({ ...answer, items: [...answer.items.slice(0, 3), item('JAM', null, 200, { picture: 'jam' })] });
+    expect(drawn.rest.map(pictureFor)).toEqual(['milk', 'jam']);
+    const older = reload({ ...answer, items: answer.items.map(i => ({ ...i, picture: null })) });
+    expect(older.rest.map(pictureFor)).toEqual([undefined, undefined]);
+    expect(older.rest.map(i => i.name)).toEqual(['MILK', 'JAM']);
+    expect(savingOf(older)).toBe(savingOf(drawn));
   });
 
   it('never asks: an item that is not sure is shown as printed', () => {

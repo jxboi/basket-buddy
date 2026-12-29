@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: The reader uses the 32 labels on the picture sheet. The price file also accepts the earlier names, such as Kopi for Coffee, so nobody needs to change an existing file.
+
 - 2026-12-29: Browser tests wait for the receipt to finish folding, the shop timing to be recorded and the last swipe to settle before checking the keyboard. The server timeout test uses a map that never answers, so a late reply cannot reach a deleted test database. A separate map test still checks late answers.
 - 2026-12-29: The rules are in `AGENTS.md`, and `CLAUDE.md` is gone. The owner uses Claude and Codex in turns, and both read this one file. Claude Code does so since 2.1.277, as long as there is no `CLAUDE.md`. The skills are in `.agents/skills/`, where Codex looks, and `.claude/skills/` links to them, because Claude looks only there.
 - 2026-12-29: Every receipt gets the yellow list with a picture for each item, and the white receipt with "Receipt added!" is gone. The owner asked for the pictures everywhere. This replaces the choice of earlier today, which was never built.

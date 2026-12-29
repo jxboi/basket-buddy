@@ -1,4 +1,4 @@
-import { NO_SHOP, SHOPS, type GroceryId, type Receipt, type ReceiptItem, type ShopId } from './data';
+import { NO_SHOP, SHOPS, type PictureId, type Receipt, type ReceiptItem, type ShopId } from './data';
 
 /** A price that somebody saw, in cents. */
 export interface Known {
@@ -26,7 +26,7 @@ export interface Answer {
     /** As printed. */
     line: string;
     product: string | null;
-    picture: GroceryId | null;
+    picture: PictureId | null;
     quantity: number;
     /** For one, after its own discount. */
     price: number;
@@ -83,8 +83,8 @@ export function partOf(now: string, before: string, shop: string): 'more' | 'sam
 /** Turns an answer into a receipt like the samples, so that all the rest works the same. */
 export function receiptFrom({ shop, total, cut, foreign, items, prices, far, newPrices }: Answer): Receipt {
   const list = items.map(({ line, product, picture, quantity, paid, sure }, i): ReceiptItem => {
-    const many = quantity > 1 && { quantity };
-    if (!product || !sure) return { id: `line ${i + 1}`, name: line, ...many, printed: line, paid, newPrice: false, prices: {}, old: {} };
+    const details = { ...(picture && { picture }), ...(quantity > 1 && { quantity }), printed: line, paid, newPrice: false };
+    if (!product || !sure) return { id: `line ${i + 1}`, name: line, ...details, prices: {}, old: {} };
     const now: ReceiptItem['prices'] = {};
     const old: ReceiptItem['old'] = {};
     const away: NonNullable<ReceiptItem['away']> = {};
@@ -95,7 +95,7 @@ export function receiptFrom({ shop, total, cut, foreign, items, prices, far, new
     }
     const distant = Object.entries(far?.[product] ?? {}).map(([name, { price, away = 0 }]) => [shopId(name), { price: price * quantity, away }]);
     return {
-      id: product, name: product, ...(picture && { picture }), ...many, printed: line, paid, newPrice: false, prices: now, old,
+      id: product, name: product, ...details, prices: now, old,
       ...(Object.keys(away).length && { away }), ...(distant.length && { far: Object.fromEntries(distant) }),
     };
   });

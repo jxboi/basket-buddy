@@ -1,4 +1,4 @@
-import { SHOPS } from '../../src/data';
+import { PICTURES, SHOPS, type PictureId } from '../../src/data';
 import { isDay } from './days';
 import type { PriceList } from './priceFile';
 import { postalOf } from './postal';
@@ -11,6 +11,7 @@ export interface ReadItem {
   line: string;
   /** What the reader thinks the product is, with brand, kind and size. Empty when it has no idea. It is only the first of two opinions. */
   guess: string;
+  picture?: PictureId;
   byWeight: boolean;
   /** The price is only for several together, as in "2 for 5.00". */
   deal: boolean;
@@ -71,6 +72,7 @@ export const SHAPE = object({
       name: { type: 'string', description: 'What the short name most likely stands for: brand, kind and size, such as "Meiji Hello Panda Milk 50g". Empty when you cannot tell' },
       product: { type: 'integer', description: 'The number of the product in the list, or 0 when none fits' },
       sure: { type: 'boolean', description: 'False when you hesitate, for example between two sizes' },
+      picture: { type: 'string', enum: [...Object.keys(PICTURES), 'none'], description: 'One drawing for this item even when its name is unsure, or none when nothing fits' },
       quantity: { type: 'integer', description: 'How many were bought. 1 for goods sold by weight' },
       amount: { type: 'number', description: 'What was paid for all of them together, after the discount of this item. 0 when it cannot be read' },
       deal: { type: 'boolean', description: 'True when the price needs more than one, as in "2 for 5.00"' },
@@ -114,7 +116,9 @@ export function check(answer: unknown, list: PriceList, today: string): Read | P
     const name = text(item!.name, 'name');
     const inList = list.products[product - 1]?.name;
     const guess = (flag(item!.sure, 'sure') && inList) || name || inList || '';
-    const more = { byWeight: flag(item!.by_weight, 'by_weight'), deal: flag(item!.deal, 'deal') };
+    const choice = item!.picture;
+    const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
+    const more = { ...(picture && { picture }), byWeight: flag(item!.by_weight, 'by_weight'), deal: flag(item!.deal, 'deal') };
     // Without a name or a price there is nothing to show, and the other lines still count
     return line && paid > 0 ? [{ line, guess, ...more, quantity, price: Math.round(paid / quantity), paid }] : [];
   });

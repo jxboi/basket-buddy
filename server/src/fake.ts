@@ -1,4 +1,4 @@
-import { nameFor, RECEIPTS, shop, type ReceiptId } from '../../src/data';
+import { nameFor, PICTURES, RECEIPTS, shop, type ReceiptId } from '../../src/data';
 import { isFake, type Fake } from '../../src/fakes';
 import { paidTotal } from '../../src/savings';
 import type { Book } from './book';
@@ -11,7 +11,10 @@ import type { Second } from './second';
 // Everything here is invented, so that all of docs/logic.md can be tried without a key, a map service or a real receipt.
 
 /** Products that no shop has a price for yet. Only the fake reader knows them. */
-const NO_PRICES = ['Ayam Brand Sardines,230g', 'Prima Taste Laksa,225g', 'Khong Guan Biscuits,300g', 'F&N Orange,1.5L', 'Yeos Chrysanthemum Tea,6s', 'Darlie Toothpaste,225g'];
+const NO_PRICES: [string, keyof typeof PICTURES][] = [
+  ['Ayam Brand Sardines,230g', 'Cans'], ['Prima Taste Laksa,225g', 'Noodles'], ['Khong Guan Biscuits,300g', 'Biscuits'],
+  ['F&N Orange,1.5L', 'Drinks'], ['Yeos Chrysanthemum Tea,6s', 'Tea'], ['Darlie Toothpaste,225g', 'Cleaning'],
+];
 const nameOf = (product: string) => product.replace(',', ' ');
 
 /** Where the shop on the receipt stands, and three branches of Sheng Siong: 600 m, 1.4 km and 18 km from it. */
@@ -43,7 +46,7 @@ export const fakePrices = (example: string, today: string) => {
     if (AT_BRANCHES.some(([name]) => name === `${cells[0]} ${cells[1]}`)) cells[6] = '';
     return cells.join(',');
   });
-  return `${[...lines, ...NO_PRICES.map(product => `${product},,${nameOf(product).toUpperCase()},`)].join('\n')}\n`;
+  return `${[...lines, ...NO_PRICES.map(([product]) => `${product},,${nameOf(product).toUpperCase()},`)].join('\n')}\n`;
 };
 
 /** What the samples know from receipts: three branches, and one old price, see docs/when-unsure.md. On 27 December 2026 that one was seen on 3 November. */
@@ -58,6 +61,7 @@ export function addSeen(book: Book, today: string) {
 
 interface Row {
   line: string;
+  picture?: keyof typeof PICTURES;
   /** What the reader makes of the line. It is a product of the list, or a guess. */
   name?: string;
   sure?: boolean;
@@ -68,32 +72,32 @@ interface Row {
 }
 
 const MIXED: Row[] = [
-  { line: 'SONGHE RICE 5KG', name: 'SongHe Thai Rice 5kg', cents: 1490 },
-  { line: 'KOKA NOODLES 5S', name: 'Koka Chicken Noodles 5s', quantity: 2, cents: 620, deal: true },
-  { line: 'OWL KOPI-O 30S', name: 'Owl Kopi-O 30s', cents: 780 },
-  { line: 'HL ROSELLE JAM 340G', name: 'HL Roselle Jam 340g', cents: 480 },
-  { line: 'BANANAS 0.62KG', name: 'Bananas', cents: 215, by_weight: true },
+  { picture: 'Rice', line: 'SONGHE RICE 5KG', name: 'SongHe Thai Rice 5kg', cents: 1490 },
+  { picture: 'Noodles', line: 'KOKA NOODLES 5S', name: 'Koka Chicken Noodles 5s', quantity: 2, cents: 620, deal: true },
+  { picture: 'Coffee', line: 'OWL KOPI-O 30S', name: 'Owl Kopi-O 30s', cents: 780 },
+  { picture: 'Jam', line: 'HL ROSELLE JAM 340G', name: 'HL Roselle Jam 340g', cents: 480 },
+  { picture: 'Bananas', line: 'BANANAS 0.62KG', name: 'Bananas', cents: 215, by_weight: true },
   { line: 'PLASTIC BAG', cents: 10 },
 ];
 
 /** The names in the mock-up of the owner's page, after one that is known. */
 const NEW_NAMES: Row[] = [
   MIXED[0]!,
-  { line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
+  { picture: 'Biscuits', line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
   { line: 'T OKINAWA BRW SGR340', cents: 212 },
-  { line: 'N PC TOM YAM SFD 70G', name: 'Nissin Cup Tom Yam Seafood 70g', cents: 162 },
-  { line: 'UIC N/P DW S/F+RF&KT', cents: 615 },
-  { line: 'CHN OLD GARLIC200G', name: 'China Old Garlic 200g', cents: 190 },
+  { picture: 'Noodles', line: 'N PC TOM YAM SFD 70G', name: 'Nissin Cup Tom Yam Seafood 70g', cents: 162 },
+  { picture: 'Cleaning', line: 'UIC N/P DW S/F+RF&KT', cents: 615 },
+  { picture: 'Vegetables', line: 'CHN OLD GARLIC200G', name: 'China Old Garlic 200g', cents: 190 },
 ];
 
 /** Lines that both AIs name. The second one uses other words for some, and one of these is a product that we know already. */
 const AGREED: Row[] = [
   MIXED[0]!,
-  { line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
-  { line: 'L PEPERO-ALMOND 32G', name: 'Lotte Pepero Almond 32g', cents: 135 },
-  { line: 'GARDENIA WHT BRD 400G', name: 'Gardenia White Bread 400g', cents: 295 },
-  { line: 'KOKA CHIC NDL 5S', name: 'Koka Noodles Chicken Flavour 5s', cents: 310 },
-  { line: 'POKKA GRN TEA 1000ML', name: 'Pokka Green Tea 1000ml', cents: 220 },
+  { picture: 'Biscuits', line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
+  { picture: 'Snacks', line: 'L PEPERO-ALMOND 32G', name: 'Lotte Pepero Almond 32g', cents: 135 },
+  { picture: 'Bread', line: 'GARDENIA WHT BRD 400G', name: 'Gardenia White Bread 400g', cents: 295 },
+  { picture: 'Noodles', line: 'KOKA CHIC NDL 5S', name: 'Koka Noodles Chicken Flavour 5s', cents: 310 },
+  { picture: 'Drinks', line: 'POKKA GRN TEA 1000ML', name: 'Pokka Green Tea 1000ml', cents: 220 },
 ];
 
 /** What the second AI says. Every other line it does not know. */
@@ -129,9 +133,9 @@ export const fakeSecond: Second = {
 
 /** Nothing here is in the price file, and never will be. */
 const CLOTHES: Row[] = [
-  { line: 'U AIRISM COTTON T-SHIRT', name: 'Uniqlo U Airism Cotton T-Shirt', quantity: 2, cents: 3980 },
-  { line: 'W LINEN SHIRT L/S', cents: 4990 },
-  { line: 'SOCKS 3 PAIRS', cents: 1290 },
+  { picture: 'Clothes', line: 'U AIRISM COTTON T-SHIRT', name: 'Uniqlo U Airism Cotton T-Shirt', quantity: 2, cents: 3980 },
+  { picture: 'Clothes', line: 'W LINEN SHIRT L/S', cents: 4990 },
+  { picture: 'Clothes', line: 'SOCKS 3 PAIRS', cents: 1290 },
 ];
 
 function answerFor(fake: Fake, list: PriceList, today: string) {
@@ -139,8 +143,8 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
   const receipt = (shop: string, rows: Row[], more: object = {}) => ({
     kind: 'receipt', shop, groceries: true, address: '', postal_code: '', currency: '', abroad: false, day: today,
     total: rows.reduce((sum, row) => sum + row.cents, 0) / 100,
-    items: rows.map(({ line, name = '', cents, sure = true, quantity = 1, deal = false, by_weight = false }) =>
-      ({ line, name, product: number(name), sure, quantity, amount: cents / 100, deal, by_weight })),
+    items: rows.map(({ line, name = '', picture = 'none', cents, sure = true, quantity = 1, deal = false, by_weight = false }) =>
+      ({ line, name, picture, product: number(name), sure, quantity, amount: cents / 100, deal, by_weight })),
     ...more,
   });
   const minimart = (more: object = {}, rows = MIXED) => receipt('Corner Minimart', rows, { address: `1 Sample Street, Singapore ${HERE}`, postal_code: HERE, ...more });
@@ -171,10 +175,14 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
     case 'names-agree-giant': return receipt('Giant', AGREED.map(row => ({ ...row, cents: row.cents - 10 })), { postal_code: WALK });
     case 'names-misread': return receipt('FairPrice', AGREED.slice(0, 2).map((row, i) => (i ? { ...row, line: 'M) MELO P/DA.MLK50G' } : row)), { postal_code: HERE });
     case 'clothes': return receipt('Uniqlo', CLOTHES, { groceries: false, postal_code: HERE });
-    case 'no-prices': return minimart({}, NO_PRICES.map((product, i) => ({ line: nameOf(product).toUpperCase(), name: nameOf(product), cents: 245 + i * 130 })));
+    case 'no-prices': return minimart({}, NO_PRICES.map(([product, picture], i) => ({ picture, line: nameOf(product).toUpperCase(), name: nameOf(product), cents: 245 + i * 130 })));
   }
   const sample = RECEIPTS[(Object.hasOwn(RECEIPTS, fake) ? fake : 'fairprice') as ReceiptId];
-  const rows = sample.items.map(item => ({ line: item.printed, name: nameFor(item), sure: item.id !== sample.unclear?.id, cents: item.paid }));
+  const pictures = Object.keys(PICTURES) as (keyof typeof PICTURES)[];
+  const rows = sample.items.map(item => ({
+    line: item.printed, name: nameFor(item), sure: item.id !== sample.unclear?.id, cents: item.paid,
+    picture: pictures.find(key => PICTURES[key] === item.id),
+  }));
   return receipt(shop(sample.shop).name, rows, { total: paidTotal(sample) / 100, ...(sample.shop === 'shengsiong' && { postal_code: FAR }) });
 }
 

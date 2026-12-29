@@ -464,14 +464,14 @@ export class Book {
     const all = this.whole(list);
     const prices: Answer['prices'] = {};
     const far: NonNullable<Answer['far']> = {};
-    const items = read.items.map(({ line, byWeight, quantity, price, paid }) => {
+    const items = read.items.map(({ line, picture, byWeight, quantity, price, paid }) => {
       const product = byWeight || foreign !== undefined ? undefined : this.productFor(shop, line, all);
       if (product && !prices[product.name]) {
         const others = this.others(product.name, read, list, today, nearKm);
         prices[product.name] = others.prices;
         if (Object.keys(others.far).length) far[product.name] = others.far;
       }
-      return { line, product: product?.name ?? null, picture: product?.picture ?? null, quantity, price, paid, sure: product !== undefined };
+      return { line, product: product?.name ?? null, picture: product?.picture ?? picture ?? null, quantity, price, paid, sure: product !== undefined };
     });
     return { shop, day, total, ...(cut && { cut }), ...(foreign !== undefined && { foreign }), newPrices, prices, far, items };
   }

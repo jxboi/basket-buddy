@@ -1,11 +1,18 @@
 import { statSync, readFileSync } from 'node:fs';
-import { PICTURES, type GroceryId } from '../../src/data';
+import { PICTURES, type PictureId } from '../../src/data';
 import { isDay } from './days';
+
+// Earlier price files use the names of the sample groceries.
+const FILE_PICTURES = {
+  ...PICTURES, Kopi: PICTURES.Coffee, 'Kitchen towel': PICTURES.Paper, 'Cooking oil': PICTURES.Oil,
+  Chicken: PICTURES.Meat, Apples: PICTURES.Fruit, Carrots: PICTURES.Vegetables, 'Soy sauce': PICTURES.Sauce,
+  Detergent: PICTURES.Cleaning, 'Green tea': PICTURES.Tea, Mochi: PICTURES.Sweets,
+};
 
 export interface Product {
   /** With its size, such as "SongHe Thai Rice 5kg". */
   name: string;
-  picture?: GroceryId;
+  picture?: PictureId;
   /** How receipts may print it. */
   others: string;
   /** The day its prices were checked. */
@@ -112,7 +119,7 @@ export function readPrices(text: string, today: string): PriceList {
       else if (price === null) bad ||= `"${text}" at ${shop} is not a price`;
       else prices[shop] ??= price;
     });
-    const drawing = Object.entries(PICTURES).find(([name]) => name.toLowerCase() === picture.toLowerCase())?.[1];
+    const drawing = Object.entries(FILE_PICTURES).find(([name]) => name.toLowerCase() === picture.toLowerCase())?.[1];
     const known = { name, others, ...(drawing && { picture: drawing }) };
     if (checked.toLowerCase() === INVENTED) {
       invented++;
@@ -128,7 +135,7 @@ export function readPrices(text: string, today: string): PriceList {
       wrong(bad);
       continue;
     }
-    if (picture && !drawing) wrong(`there is no picture "${picture}", so it gets a plain packet`);
+    if (picture && !drawing) wrong(`there is no picture "${picture}", so the reader can pick one`);
     used.add(name.toLowerCase());
     products.push({ ...known, checked: seen ?? '', prices });
   }
