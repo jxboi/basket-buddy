@@ -302,7 +302,7 @@
       "`docs/logic.md` says in one row what the picture is for, and that it decides nothing",
       "A receipt that was kept before this version still opens, with plain packets"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "every-item",
