@@ -779,6 +779,9 @@ h2 {
   overflow: hidden;
   overscroll-behavior: contain;
   scrollbar-width: none;
+}
+/* Only the comparison list folds. A full receipt uses its measured height immediately. */
+.list:not(.purchases) ul {
   transition: height 0.4s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 /* More of the same yellow behind it. On some phones the pink shone through as a hairline where the border meets a list that scrolls. */

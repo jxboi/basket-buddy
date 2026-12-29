@@ -765,7 +765,10 @@ test('scroll-receipt: swipe the purchases immediately after a photo and from the
     await expect(list.getByRole('listitem')).toHaveCount(items.length);
     await expect(page.locator('.fold svg, button.total')).toHaveCount(0);
     await expect(page.locator('.total')).toContainText('You paid$20.00');
-    await page.waitForTimeout(opened ? 350 : 850);
+    await expect(list).toHaveCSS('transition-duration', '0s');
+    await page.locator('.purchases').evaluate(async el => {
+      await Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished));
+    });
     const fixed = () => page.locator('.total, .main-button').evaluateAll(all => all.map(el => el.getBoundingClientRect().top));
     const before = await fixed();
     const box = (await list.boundingBox())!;
