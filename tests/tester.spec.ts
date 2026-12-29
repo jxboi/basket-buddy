@@ -162,6 +162,37 @@ test('cut-off-real: without any item the basket lets you try another photo', asy
   await expect(page.locator('.items')).toBeVisible();
 });
 
+test('add-receipt: the first sheet slides up opaque while only the background fades', async ({ page }) => {
+  // Pause before the browser focuses OK, then inspect the same frames on any machine.
+  await page.addStyleTag({ content: '.promise, .promise::before, .promise .from-below { animation-play-state: paused !important }' });
+  await main(page, 'Snap my receipt').press('Enter');
+  await expect(main(page, 'OK')).toBeFocused();
+  const frames = await page.getByRole('dialog').evaluate(dialog => {
+    const sheet = dialog.querySelector('.from-below')!;
+    const animations = dialog.getAnimations({ subtree: true });
+    return [0, 60, 300].map(ms => {
+      for (const animation of animations) animation.currentTime = ms;
+      return {
+        visible: dialog.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top,
+        height: sheet.getBoundingClientRect().height,
+        scroll: dialog.scrollTop,
+        opacity: Number(getComputedStyle(dialog).opacity) * Number(getComputedStyle(sheet).opacity),
+        shade: Number(getComputedStyle(dialog, '::before').opacity),
+      };
+    });
+  });
+  for (const frame of frames) {
+    expect(frame.scroll).toBe(0);
+    expect(frame.opacity).toBe(1);
+  }
+  expect(frames[0]!.visible).toBeCloseTo(0, 0);
+  expect(frames[1]!.visible).toBeGreaterThan(0);
+  expect(frames[1]!.visible).toBeLessThan(frames[1]!.height);
+  expect(frames[1]!.shade).toBeGreaterThan(0);
+  expect(frames[1]!.shade).toBeLessThan(1);
+  expect(frames[2]!.visible).toBeCloseTo(frames[2]!.height, 0);
+});
+
 for (const device of ['iPhone', 'iPad', 'Computer']) test.describe(device, () => {
   test.use({ userAgent: device, reducedMotion: 'reduce' });
   test('add-receipt: OK and later taps open the native picker directly', async ({ page }) => {

@@ -571,7 +571,8 @@ h2 {
   height: 100cqh;
   max-width: none;
   max-height: none;
-  overflow: hidden;
+  /* Focusing OK must not scroll the rising sheet into its final position. */
+  overflow: clip;
   color: var(--plum);
   background: transparent;
 }
@@ -583,7 +584,11 @@ h2 {
     border-radius: 44px;
   }
 }
-.promise {
+.promise::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   background: rgb(74 16 48 / 0.38);
   animation: dim 0.25s ease-out;
 }
@@ -610,7 +615,7 @@ h2 {
 .camera .from-below.leaving {
   animation: sink 0.3s ease-in forwards;
 }
-.promise .main-button {
+.promise .from-below .main-button {
   height: max(48px, 64 * var(--u));
   font-size: max(18px, 21 * var(--u));
   width: 100%;
