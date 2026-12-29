@@ -159,16 +159,30 @@
     "screen": "profile",
     "description": "The profile shows the shops visited on a map",
     "checks": [
-      "It looks like `7-profile.png`: the back arrow, the animal and the coin tag with 120 are in one row, then comes the title \"Items I like\" on yellow, and the map starts right under that. There is no greeting and no name",
+      "The back arrow, animal and coin tag with 120 are in one row above the three tabs of option B in public/receipt-ideas.html. The map opens first. There is no greeting and no name",
       "\"Shops I visited\" and four shops with their names: FairPrice, Sheng Siong, Giant and Cold Storage, placed as in the mock-up and spread over the height of the map",
       "No dog and no bush on the map, and no shop that is asleep or shut",
       "The path joins the shops on the map from top to bottom",
       "The coin tag opens the coin jar, and the back arrow goes to the opening screen",
-      "At 320 px nothing in the row touches, and the arrow and the tag are at least 44 px high. \"Items I like\" and \"Shops I visited\" are headings for a screen reader",
+      "At 320 px nothing in the row touches, the arrow and tag are at least 44 px high, and the active sheet has a heading for a screen reader",
       "Tapping a shop opens its receipts, see the feature shop-receipts",
       "The whole height of the back arrow, the animal and the coin tag reacts to a tap, also the lower half next to the map"
     ],
     "status": "passing"
+  },
+  {
+    "id": "my-receipts",
+    "screen": "profile",
+    "description": "Find all saved receipts in one compact list on the profile",
+    "checks": [
+      "The profile has three horizontal tabs as in option B of public/receipt-ideas.html. Likes is yellow, Shops is green and opens first, Receipts is blue. Each is at least 44 px high, reachable by keyboard, and the selected one is announced",
+      "Receipts opens My receipts with the same saved receipts as the jar, across shops. Each day has one white paper with a torn edge and a dotted line between visits. The tabs and title stay put as the list scrolls",
+      "Newest saved day first, latest scan first within it. Dates say Today, Yesterday or the day and month, with the year for a different year. Each row shows the shop drawing, name, item count including quantities and the amount paid",
+      "An unknown shop says Shop? and shops off the map are included. A long name leaves the amount clear. Cut-off totals say At least. An empty history says No receipts yet",
+      "Tap a row to open its stored result as from the jar. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
+      "Shops and Likes still work, the plus button stays on Shops, and the profile back arrow leaves all three tabs"
+    ],
+    "status": "failing"
   },
   {
     "id": "take-off",
@@ -208,7 +222,7 @@
       "Finish the Don Don Donki receipt and open the profile: Don Don Donki pops up on the map as the fifth shop, and the path reaches it",
       "Then finish the U Stars receipt: U Stars is on the map, Cold Storage has made room and is in \"More shops\", and no more than five shops are on the map",
       "Bring Cold Storage back: it takes the place on the map of the shop with the fewest receipts, never its own",
-      "Five shops fit at 320×568 without covering each other, the words or the plus button, also with the title \"Items I like\" above the map",
+      "Five shops fit at 320×568 without covering each other, the words or the plus button, also with the tabs above the map",
       "A photo dropped before its coins were earned adds no shop"
     ],
     "status": "passing"
@@ -216,14 +230,14 @@
   {
     "id": "items-i-like",
     "screen": "profile",
-    "description": "Liked items are behind the map on the profile",
+    "description": "The Likes tab keeps the items a shopper likes",
     "checks": [
-      "The profile opens on the map, with \"Items I like\" on yellow above it. Tap that title: the map slides down in about 0.4 seconds until only \"Shops I visited\" shows at the bottom",
+      "The profile opens on Shops. Tap Likes to see the yellow sheet headed \"Items I like\"",
       "On the FairPrice list like Kitchen towel, Eggs, Kopi, Rice and Milk, in this order. The sheet then looks like `18-items-i-like.png`: Milk 6.70, Rice 14.10 and Kopi 7.50 at Sheng Siong, Eggs 8.50 and Kitchen towel 6.70 at Giant",
-      "Tap \"Shops I visited\": the map comes back up, with every shop where it was. The phone's own back does the same, and the back arrow leaves the profile",
+      "Tap Shops to return to the map with every shop where it was. The phone’s own back does the same, and the back arrow leaves the profile",
       "The plus button is not there while the items show, and nothing of the hidden sheet can be reached with the keyboard or a screen reader",
       "Tap the milk: it fades and stays. A second tap brings it back. Faded and then opened again, the list is without it, and its heart on the receipts is an outline",
-      "With more items than fit, the list scrolls and \"Shops I visited\" stays in view, also at 320×568",
+      "With more items than fit, the list scrolls and the tabs stay in view, also at 320×568",
       "With Sheng Siong removed from the map, the milk liked there is still on the list",
       "Before the first like there is one large outline of a heart, no words, and a spoken label",
       "With reduced motion nothing slides"
@@ -582,7 +596,7 @@
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
       "\"More shops\" and \"Remove a shop\" are not in the menu",
-      "\"Items I like\" is there and opens, with nothing on it yet"
+      "Likes opens with nothing on the list yet. Receipts shows \"No receipts yet\""
     ],
     "status": "passing"
   },

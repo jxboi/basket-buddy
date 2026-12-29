@@ -18,6 +18,7 @@ import { firstState, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInVie
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
+const HISTORY = 'profile/receipts/';
 
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
@@ -26,6 +27,7 @@ function allowed(path: string, state: State): Route {
     case 'profile':
     case 'profile/menu':
     case 'profile/likes':
+    case 'profile/receipts':
     case 'profile/me':
     case 'profile/animals':
     case 'jar':
@@ -62,11 +64,13 @@ function allowed(path: string, state: State): Route {
       if (!state.trip) return '';
       return mustAsk(state) ? 'question' : 'items';
   }
+  if (path.startsWith(HISTORY)) return state.receipts.some(r => HISTORY + r.id === path) ? (path as Route) : 'profile/receipts';
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
   return path.startsWith('profile/shop/') ? (readShopRoute(path, state) ? (path as Route) : 'profile') : '';
 }
 
 function Current({ route, state }: { route: Route; state: State }) {
+  if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} />;
   const shop = readShopRoute(route, state);
   if (shop) return <Profile {...shop} />;
   switch (route) {
@@ -82,6 +86,7 @@ function Current({ route, state }: { route: Route; state: State }) {
     case 'profile/menu': return <Profile open="menu" />;
     case 'profile/shops': return <Profile open="shops" />;
     case 'profile/remove': return <Profile open="remove" />;
+    case 'profile/receipts': return <Profile open="receipts" />;
     case 'profile/likes': return <Profile open="likes" />;
     case 'profile/me': return <Profile open="me" />;
     case 'profile/animals': return <Profile open="animals" />;

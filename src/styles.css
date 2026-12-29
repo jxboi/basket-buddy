@@ -1080,7 +1080,7 @@ b.what > span {
   flex: none;
   display: flex;
   align-items: center;
-  padding: calc(12 * var(--u) + var(--spare) * 0.143) calc(22 * var(--u)) calc(10 * var(--u) + var(--spare) * 0.091) calc(14 * var(--u));
+  padding: calc(8 * var(--u)) calc(20 * var(--u)) calc(10 * var(--u)) calc(12 * var(--u));
 }
 .profile .icon-button {
   position: static;
@@ -1095,28 +1095,61 @@ b.what > span {
   flex: none;
   margin-left: auto;
 }
-/* Two sheets: the liked items, and the map over them. The map slides down until only its title shows. */
+/* The selected tab joins its sheet. The map stays measured behind the other two. */
+.profile-tabs {
+  display: flex;
+  gap: calc(4 * var(--u));
+  padding: 0 calc(16 * var(--u));
+}
+.profile-tabs button {
+  position: relative;
+  flex: 1;
+  min-height: max(44px, 46 * var(--u));
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  border-radius: calc(20 * var(--u)) calc(20 * var(--u)) 0 0;
+  opacity: 0.84;
+}
+.profile-tabs button[aria-pressed='true'] {
+  opacity: 1;
+}
+.profile-tabs button:focus-visible,
+.day-paper button:focus-visible {
+  outline-offset: -3px;
+}
+.profile-tabs button:first-child,
+.likes,
+.phone:has(.likes) + .outside {
+  background: var(--yellow);
+}
+.profile-tabs button:nth-child(2),
+.map {
+  background: #bfe8cf;
+}
+.profile-tabs button:last-child,
+.my-receipts,
+.phone:has(.my-receipts) + .outside {
+  background: #bfe6f5;
+}
 .layers {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: clip;
 }
-.likes,
-.map {
+.layers > section {
   position: absolute;
   inset: 0;
-  border-radius: calc(40 * var(--u)) calc(40 * var(--u)) 0 0;
-}
-.likes {
-  background: var(--yellow);
+  overflow: clip;
+  border-radius: calc(16 * var(--u)) calc(16 * var(--u)) 0 0;
+  display: flex;
+  flex-direction: column;
 }
 .map {
-  top: calc(64 * var(--u));
-  overflow: clip;
   isolation: isolate;
-  transition: transform 0.42s cubic-bezier(0.3, 1, 0.4, 1);
-  background: #bfe8cf;
+}
+.map[inert] {
+  visibility: hidden;
 }
 .ground {
   position: absolute;
@@ -1124,44 +1157,92 @@ b.what > span {
   width: 100%;
   height: 100%;
 }
-.with-likes .map {
-  transform: translateY(calc(100% - 66 * var(--u)));
-}
-.layers h1,
-.layers h2 {
-  position: absolute;
-  inset: 0 0 auto;
-  padding: calc(22 * var(--u)) calc(28 * var(--u));
-  font-size: calc(24 * var(--u));
-  line-height: 1;
-  font-weight: 600;
+.layers h1 {
+  position: relative;
+  padding: calc(16 * var(--u)) calc(23 * var(--u)) calc(8 * var(--u));
+  font-size: calc(26 * var(--u));
+  line-height: 1.2;
+  font-weight: 650;
   pointer-events: none;
 }
-/* The whole width of a title that leads somewhere can be tapped */
-.layers h1 button,
-.layers h2 button {
-  width: 100%;
-  margin: calc(-22 * var(--u)) calc(-28 * var(--u));
-  padding: calc(22 * var(--u)) calc(28 * var(--u));
-  box-sizing: content-box;
-  text-align: left;
-  line-height: calc(24 * var(--u));
-  pointer-events: auto;
+.receipt-days {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 0 calc(16 * var(--u)) calc(30 * var(--u));
 }
-.layers :is(h1, h2) button:focus-visible {
-  outline-offset: -6px;
-  border-radius: calc(40 * var(--u));
+.receipt-days h2 {
+  margin: calc(14 * var(--u)) calc(4 * var(--u)) calc(9 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  color: #51334b;
 }
-/* Out of sight once the map is over it, because the map has round corners */
-.behind {
+.day-paper {
+  position: relative;
+  padding: 0 calc(16 * var(--u));
+  margin-bottom: calc(18 * var(--u));
+  border-radius: calc(15 * var(--u)) calc(15 * var(--u)) 0 0;
+  background: white;
+}
+.day-paper::after {
+  content: '';
   position: absolute;
-  inset: calc(66 * var(--u)) 0 calc(70 * var(--u));
-  visibility: hidden;
-  transition: visibility 0s 0.42s;
+  inset: calc(100% - 1px) 0 auto;
+  height: calc(8 * var(--u));
+  background: linear-gradient(135deg, white 50%, transparent 51%) 0 0 / 5% 100%,
+              linear-gradient(225deg, white 50%, transparent 51%) 0 0 / 5% 100%;
 }
-.with-likes .behind {
-  visibility: visible;
-  transition: none;
+.day-paper button {
+  display: flex;
+  width: 100%;
+  min-height: calc(68 * var(--u));
+  padding: calc(12 * var(--u)) 0;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  font-size: calc(19 * var(--u));
+  font-weight: 600;
+  text-align: left;
+}
+.day-paper button + button {
+  border-top: 1.5px dashed #dbcaca;
+}
+.day-paper svg {
+  flex: none;
+  width: calc(39 * var(--u));
+}
+.purchase-info {
+  min-width: 0;
+}
+.purchase-info > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.day-paper small {
+  display: block;
+  font-size: calc(16 * var(--u));
+  font-weight: 450;
+  color: #795466;
+}
+.day-paper strong {
+  margin-left: auto;
+  font-weight: 650;
+  white-space: nowrap;
+  text-align: right;
+}
+.no-receipts {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: calc(14 * var(--u));
+  font-size: calc(20 * var(--u));
+  font-weight: 600;
+}
+.no-receipts svg {
+  width: calc(84 * var(--u));
 }
 .liked {
   height: 100%;

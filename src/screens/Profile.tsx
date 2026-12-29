@@ -7,11 +7,12 @@ import { NO_SHOP, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, hop, useGlide } from '../motion';
-import { back, go, isAt, leaveScreen, returnTo } from '../router';
+import { back, go, isAt, leaveScreen, returnTo, underOverlay } from '../router';
 import { useSize } from '../size';
 import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
+import { MyReceipts } from './MyReceipts';
 import { OpenedReceipt } from './OpenedReceipt';
 import { Screen } from './Screen';
 import { PlaceName } from './ShopName';
@@ -25,8 +26,8 @@ const ARRIVE = 700;
 /** Two shakes. */
 const SHAKE = 650;
 
-/** What the profile has open. The map can be down, with the liked items in view, and shops can be removed. The others lie on top. */
-type Open = 'likes' | 'remove' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
+/** The profile opens on Shops. Likes and Receipts share the same header and tabs. */
+type Open = 'likes' | 'receipts' | 'remove' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
 const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
 const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
 
@@ -45,28 +46,27 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
   const covered = ON_TOP.includes(open);
-  const likes = open === 'likes';
-
-  // The list of likes is made afresh each time it opens, and keeps its look while the map slides over it
-  const [openings, setOpenings] = useState(0);
-  const [wasLikes, setWasLikes] = useState(likes);
-  if (wasLikes !== likes) {
-    setWasLikes(likes);
-    if (likes) setOpenings(n => n + 1);
-  }
+  const under = FROM_ANIMAL.includes(open) ? underOverlay() : undefined;
+  const likes = open === 'likes' || under === 'profile/likes';
+  const receipts = open === 'receipts' || under === 'profile/receipts';
+  const onMap = !likes && !receipts;
 
   const plus = useRef<HTMLButtonElement>(null);
   const animal = useRef<HTMLButtonElement>(null);
-  const toLikes = useRef<HTMLButtonElement>(null);
-  const toShops = useRef<HTMLButtonElement>(null);
+  const tabs = useRef<HTMLElement>(null);
   // The keyboard goes on from the button that opened it
   const wasOpen = useRef(open);
   useEffect(() => {
     const was = wasOpen.current;
     wasOpen.current = open;
-    if (was === open) return;
-    const to = open === 'likes' ? toShops : open === 'remove' ? plus : open ? null : was === 'likes' ? toLikes : FROM_ANIMAL.includes(was) ? animal : plus;
-    to?.current?.focus({ preventScroll: true });
+    if (was === open || ON_TOP.includes(open)) return;
+    if (FROM_ANIMAL.includes(was)) {
+      animal.current?.focus({ preventScroll: true });
+    } else if (open === 'likes' || open === 'receipts' || was === 'likes' || was === 'receipts') {
+      tabs.current?.querySelector<HTMLElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
+    } else if (!open || open === 'remove') {
+      plus.current?.focus({ preventScroll: true });
+    }
   }, [open]);
   const wasVisiting = useRef(visiting);
   useEffect(() => {
@@ -75,10 +75,10 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
   }, [visiting]);
   useEffect(() => {
     if (!open) return;
-    const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back('profile');
+    const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back(receipt ? 'profile/receipts' : 'profile');
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [open]);
+  }, [open, receipt]);
 
   const remove = (id: ShopId) => {
     // Without a shop there is nothing left to remove
@@ -107,11 +107,11 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
   };
 
   const from = visiting === undefined ? [] : receiptsFrom(state, visiting);
-  const opened = from.find(r => r.id === receipt);
+  const opened = (receipts ? state.receipts : from).find(r => r.id === receipt);
 
   return (
     <>
-      <Screen name={`profile${open ? ` with-${open}` : ''}`} label="Your profile" covered={visiting !== undefined}>
+      <Screen name={`profile${open ? ` with-${open}` : ''}`} label="Your profile" covered={visiting !== undefined || !!opened}>
         <header inert={covered}>
           <button type="button" className="icon-button" aria-label="Back" onClick={() => leaveScreen('')}><BackIcon /></button>
           <button ref={animal} type="button" className="portrait" aria-label={`Your ${state.animal}. Animals and account`} aria-expanded={open === 'me'} onClick={() => go('profile/me')}>
@@ -119,20 +119,26 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
           </button>
           <CoinTag coins={totalCoins(state)} />
         </header>
+        <nav className="profile-tabs" aria-label="Profile" ref={tabs} inert={covered || open === 'remove'}>
+          <button type="button" aria-pressed={likes} onClick={() => !likes && go('profile/likes', { replace: receipts })}>Likes</button>
+          <button type="button" aria-pressed={onMap} onClick={() => !onMap && returnTo('profile')}>Shops</button>
+          <button type="button" aria-pressed={receipts} onClick={() => !receipts && go('profile/receipts', { replace: likes })}>Receipts</button>
+        </nav>
         <div className="layers" inert={covered}>
-          <section className="likes" aria-labelledby="likes-title">
-            <h2 id="likes-title">{likes ? 'Items I like' : <button ref={toLikes} type="button" aria-expanded={false} onClick={() => go('profile/likes')}>Items I like</button>}</h2>
-            <div className="behind" inert={!likes}><LikedItems key={openings} /></div>
-          </section>
-          <section ref={map} className="map" aria-labelledby="shops-title">
-            <div inert={likes}>
-              {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
-            </div>
-            <h1 id="shops-title">{likes ? <button ref={toShops} type="button" aria-expanded={false} onClick={() => back('profile')}>Shops I visited</button> : 'Shops I visited'}</h1>
+          {likes && (
+            <section className="likes" aria-labelledby="likes-title">
+              <h1 id="likes-title">Items I like</h1>
+              <LikedItems />
+            </section>
+          )}
+          {receipts && <MyReceipts opened={opened?.id} />}
+          <section ref={map} className="map" aria-labelledby="shops-title" inert={!onMap}>
+            {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
+            <h1 id="shops-title">Shops I visited</h1>
           </section>
         </div>
         {(open === 'menu' || open === 'me') && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
-        {!likes && (
+        {onMap && (
           <button
             ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${open === 'remove' ? ' done' : ''}`} inert={covered && open !== 'menu'}
             aria-label={open === 'menu' ? 'Close the menu' : open === 'remove' ? 'Done' : 'Options'} aria-expanded={open === 'remove' ? undefined : open === 'menu'}
@@ -174,7 +180,7 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
       </Screen>
       {/* With only one receipt there is no page to choose from */}
       {visiting !== undefined && from.length > 1 && <ShopReceipts key={visiting} id={visiting} opened={opened?.id} />}
-      {opened && <OpenedReceipt key={opened.id} receipt={opened} home={from.length > 1 ? shopRoute(opened.shop) : 'profile'} />}
+      {opened && <OpenedReceipt key={opened.id} receipt={opened} home={receipts ? 'profile/receipts' : from.length > 1 ? shopRoute(opened.shop) : 'profile'} />}
     </>
   );
 }

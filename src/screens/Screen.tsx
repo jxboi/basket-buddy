@@ -10,8 +10,10 @@ export function Screen({ name, label, covered = false, children }: { name: strin
   useEffect(() => {
     if (covered) return;
     document.title = `${label} · Basket Buddy`;
-    // A sheet that comes with the page has it already
-    if (!first && !document.activeElement?.closest('[role=dialog]')) page.current?.focus({ preventScroll: true });
+    // A dialog or the receipt row we just returned to may already have the focus.
+    if (!first && !page.current?.contains(document.activeElement) && !document.activeElement?.closest('[role=dialog]')) {
+      page.current?.focus({ preventScroll: true });
+    }
     first = false;
   }, [label, covered]);
   return (

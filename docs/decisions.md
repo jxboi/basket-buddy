@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: The owner chose B in [the receipt mockups](../public/receipt-ideas.html) to find a past visit without remembering the shop. Three horizontal tabs replace the stacked sheets in the profile, Likes and new shopper checks. Shops still opens first. My receipts groups by the day saved on the phone, as shown in the jar. The count includes quantities, so two cartons on one line count as two items. This changes no coins or prices.
 - 2026-12-29: The owner wants to compare ways to find past receipts across shops. The three standalone [receipt mockups](../public/receipt-ideas.html) use invented data so they can be tried on a phone without touching saved receipts. The app stays as it is until a design is chosen.
 
 - 2026-12-29: The owner chose to scroll long lists of purchases straight away, after a photo and on saved receipts. Seeing half the next item already invites a swipe. This replaces the fold in the every-item check, so screen readers also get the full list at once. The arrow above "All together" still reveals purchases without savings.

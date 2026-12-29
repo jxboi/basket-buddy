@@ -29,7 +29,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
-| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Profile | [Option B](../public/receipt-ideas.html) and the maps from `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| My receipts | [Option B, compact list](../public/receipt-ideas.html) | Find a saved receipt across shops |
 | Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
@@ -57,7 +58,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Coin edge | #F2B63B | Ring on a coin |
 | Brown | #6B3420 | Small words on yellow |
 | White | #FFFFFF | Speech bubble, receipts, jar |
-| Sky and street | #BFE6F5, #8CCBE3 | Loading screen only |
+| Sky and street | #BFE6F5, #8CCBE3 | Loading screen, sky blue also for My receipts |
 | Table | #D9A47C | Camera screen only |
 | Grass and path | #BFE8CF, #F6E2B0 | Profile map, and the grass behind the receipts of a shop |
 | Dark grass | #A6DDB8 | The ground a shop stands on with its receipts |
@@ -93,7 +94,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** "Oops, this bit is blurry". For one that is cut off: "Your receipt is cut off", "Do you still want to use it?", "Yes, use it" and "No, snap it again", or "No, pick another" for testers. "Oops, the end is cut off" only when there is nothing to use.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
-- **Profile:** "Shops I visited", and the coin tag with 120. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
+- **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". "at least" above the amount of a cut-off one.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
@@ -160,7 +161,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.
 - The back arrow on a row of its own on the profile, with "120 coins" under the name: too much empty space, and less room for the map.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
-- The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": the owner chose to open receipts from the coin jar only.
+- The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": receipts open from the coin jar, a shop or My receipts.
 - "Good shop! Nothing cheaper nearby": not true when a shop was left out. "Nothing cheaper at your shops", also with "2 shops are off your map" under it: the owner preferred to name the shop.
 - A savings screen between the loading and the list, with one big "$6.40 less": the list says the same at the bottom, so it was a tap for nothing.
 - "Cheaper elsewhere" above the list: the owner preferred just the list.

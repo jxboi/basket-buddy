@@ -22,7 +22,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 
 ## The map
 
-- **One row at the top:** the back arrow and the shopper's animal at the left, see [account-and-animals.md](account-and-animals.md), and at the right the coin tag from the opening screen. Under it is the title "Items I like", see [items-i-like.md](items-i-like.md). The map starts right under that and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
+- **One row at the top:** the back arrow and the shopper's animal at the left, see [account-and-animals.md](account-and-animals.md), and at the right the coin tag from the opening screen. Under it are the [profile tabs](open-a-receipt.md#my-receipts). The map starts right under them and gets the rest of the screen, and the shops are spread over its whole height. On a small phone the shops may be smaller, so that five still fit. The coin tag keeps its place and size.
 - **Words:** "Shops I visited". No sleeping shops, no shutters, no bushes and no dog on the map. The animal in the row above it opens a small menu.
 - **A new shop appears by itself** after its first receipt. It pops up on the map the next time the profile opens.
 - **Tap a shop:** its receipts open, see "The receipts of one shop" below. It does not hop first, and nobody waits.

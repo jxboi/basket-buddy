@@ -4,6 +4,15 @@ The fifth item on the roadmap. After "Done", a shopper could never see again whi
 
 The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/play/8-coin-jar.html`.
 
+## My receipts
+
+The owner chose [option B, the compact list](../public/receipt-ideas.html). The profile always opens on Shops. Tapping Receipts opens a blue sheet headed "My receipts". The tabs and title stay still as the papers scroll. Each day gets one white paper with a torn bottom edge.
+
+- All receipts saved on this phone appear, including "Shop?" and shops off the map. A new shopper sees a receipt outline and "No receipts yet".
+- The day is when the receipt was saved, as in the jar. The newest is first. Headings say "Today", "Yesterday" or "22 Dec", with the year added for an earlier year.
+- Each row shows the shop, the number bought (including multiples) and the saved amount paid. A partial amount says "At least". A long shop name can wrap onto a second line and a screen reader gets the full name.
+- Tap anywhere on a row to open the same receipt as from the jar. Back returns to that row. The profile back arrow leaves the profile.
+
 ## Behaviour
 
 - **Tapping a receipt:** it opens at once. No coin moves and the top does not change first. The page is there within a tenth of a second and the receipt unrolls in under a third, and it can be used meanwhile.

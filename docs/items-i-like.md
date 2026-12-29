@@ -14,9 +14,8 @@ The approved screens are `mockups/6-items.png`, `17-liked.png`, `18-items-i-like
 
 ## Finding them again
 
-- **On the profile:** "Items I like" is a yellow sheet that lies behind the map, with its title in view above it. The profile always opens on the map.
-- **Tap that title:** the map slides down until only "Shops I visited" shows at the bottom, in about 0.4 seconds. Tap that, and the map comes back up. The phone's own back also brings the map up first, and the back arrow leaves the profile. With reduced motion nothing slides.
-- **The list:** the newest like first. Each item has its picture, its name, the price at that shop and "at Sheng Siong" under it. No hearts here: everything on it is liked. A long list scrolls, and "Shops I visited" stays in view.
+- **On the profile:** the yellow Likes tab opens "Items I like". See [the profile tabs](open-a-receipt.md#my-receipts). Tap Shops or use the phone’s back to return to the map. The back arrow leaves the profile.
+- **The list:** the newest like first. Each item has its picture, its name, the price at that shop and "at Sheng Siong" under it. No hearts here: everything on it is liked. A long list scrolls, and all three tabs stay in view.
 - **The price** is the one the shopper liked, from that receipt. Whether it should follow newer prices is in [for-owner.md](for-owner.md).
 - **Tap an item** to take the like back. It fades and stays in place, so a second tap brings it back. It is gone the next time the list opens.
 - **Nothing liked yet:** one large outline of a heart in the middle of the yellow sheet, with no words, and a spoken label. There is no approved picture of this. Add it to `docs/for-owner.md`.

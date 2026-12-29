@@ -69,7 +69,7 @@ async function putBack(page: Page, name: string) {
 }
 
 const ROUTES = [
-  '', 'camera', 'camera/cut-off', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/me', 'profile/animals', 'profile/delete',
+  '', 'camera', 'camera/cut-off', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/delete',
   'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
 ];
 
@@ -1402,9 +1402,9 @@ test('like-item: scrolling never likes', async ({ page }) => {
   await expect(page.locator('.item[aria-pressed=true]')).toHaveCount(0);
 });
 
-test('items-i-like: the map slides away, and the list keeps its place', async ({ page }) => {
+test('items-i-like: the tabs keep the map in place', async ({ page }) => {
   await page.goto('/?test#/profile');
-  await tap(page, 'Items I like');
+  await tap(page, 'Likes');
   await expect(page.getByRole('img', { name: /^Nothing liked yet/ })).toBeInViewport({ ratio: 1 });
   await toHome(page);
   await toList(page);
@@ -1415,29 +1415,29 @@ test('items-i-like: the map slides away, and the list keeps its place', async ({
   const places = () => onMap(page).evaluateAll(all => all.map(s => s.getBoundingClientRect().toJSON()));
   const before = await places();
   await expect(page.getByRole('button', { name: /^Like / })).toHaveCount(0); // Hidden from a screen reader
-  await tap(page, 'Items I like');
+  await tap(page, 'Likes');
   await expect(liked(page)).toHaveText([
     'Meiji Fresh Milk 2L 6.70 at Sheng Siong', 'SongHe Thai Rice 5kg 14.10 at Sheng Siong', 'Owl Kopi-O 30s 7.50 at Sheng Siong',
     'Seng Choon Eggs 30s 8.50 at Giant', 'Scott Kitchen Towel 8s 6.70 at Giant',
   ]);
   await expect(page.locator('.plus')).toHaveCount(0);
-  await expect(page.locator('.map .shop')).toHaveCount(await page.locator('.map [inert] .shop').count()); // Out of reach
-  await expect(main(page, 'Shops I visited')).toBeInViewport();
+  await expect(page.locator('.map')).toHaveAttribute('inert', '');
+  await expect(main(page, 'Shops')).toBeInViewport();
   await page.waitForTimeout(500);
   for (const [i, on] of [[0, 'false'], [0, 'true'], [0, 'false']] as const) {
     await liked(page).nth(i).tap();
     await expect(liked(page)).toHaveCount(5);
     await expect(liked(page).nth(i)).toHaveAttribute('aria-pressed', on);
   }
-  await tap(page, 'Shops I visited');
+  await tap(page, 'Shops');
   await page.waitForTimeout(600);
   expect(await places()).toEqual(before);
-  await tap(page, 'Items I like');
+  await tap(page, 'Likes');
   await expect(liked(page)).toHaveCount(4);
   await page.waitForTimeout(500);
   await page.goBack();
   await expect(main(page, 'Options')).toBeVisible();
-  await tap(page, 'Items I like');
+  await tap(page, 'Likes');
   await tap(page, 'Back');
   await expect(main(page, 'Snap my receipt')).toBeVisible();
   await page.goto('/?test#/receipt/sample-2026-12-22');
@@ -1449,7 +1449,7 @@ async function toHome(page: Page) {
   await page.waitForTimeout(300);
 }
 
-test('items-i-like: a long list scrolls, and the map stays in view', async ({ page }) => {
+test('items-i-like: a long list scrolls, and the tabs stay in view', async ({ page }) => {
   await choose(page, 'Giant');
   await takePhoto(page);
   await page.locator('.item').evaluateAll(all => all.forEach(i => (i as HTMLElement).click()));
@@ -1463,8 +1463,9 @@ test('items-i-like: a long list scrolls, and the map stays in view', async ({ pa
   }
   await expect(liked(page).last()).toBeInViewport({ ratio: 0.98 });
   await expect(page.locator('.liked button[aria-pressed=false]')).toHaveCount(0);
-  const [last, title] = [(await liked(page).last().boundingBox())!, (await main(page, 'Shops I visited').boundingBox())!];
-  expect(last.y + last.height).toBeLessThanOrEqual(title.y + 12);
+  await expect(main(page, 'Shops')).toBeInViewport({ ratio: 1 });
+  const title = (await main(page, 'Shops').boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(title.y + title.height);
 });
 
 test('items-i-like: a cut item says there is more, and every name fits', async ({ page }) => {
@@ -1551,7 +1552,7 @@ test('my-menu: closes three ways, signs out and in, and deletes', async ({ page 
   await expect(page.locator('.coin-tag')).toHaveText('83');
   await expect(animal).toHaveAccessibleName(/^Your cat/);
   await expect(onMap(page)).toHaveText(['FairPrice', 'Sheng Siong', 'Cold Storage']);
-  await tap(page, 'Items I like');
+  await tap(page, 'Likes');
   await expect(liked(page)).toHaveText([/Milk/]);
   await page.goto('/?test#/jar');
   await expect(page.locator('.slip')).toHaveCount(9);
