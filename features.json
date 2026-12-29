@@ -35,7 +35,7 @@
       "A screen reader still hears each new tip after a poke",
       "The question and trouble screens look the same as before, with their bubble. A tester sees the same opening screen, and poking brings no tips"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "poke",
