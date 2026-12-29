@@ -332,7 +332,7 @@
       "\"Done\" goes to the opening screen",
       "The word \"nearby\" is nowhere in the app"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "washing-line",
