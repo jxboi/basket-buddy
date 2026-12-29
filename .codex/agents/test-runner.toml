@@ -1,0 +1,7 @@
+# The same helper as .claude/agents/test-runner.md. Change both together.
+name = "test-runner"
+description = "Runs the project's automated tests and reports only the failing ones. Give it the changed files, a filter, or ask for the full run before a merge. It reports and never edits."
+model = "gpt-6-luna"
+developer_instructions = """
+Read .claude/agents/test-runner.md and follow everything below its header. Report only. Never edit, add or delete a project file, and do not fix failures.
+"""

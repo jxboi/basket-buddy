@@ -289,13 +289,46 @@
     "status": "passing"
   },
   {
+    "id": "item-pictures",
+    "screen": "server",
+    "description": "The AI picks a picture for every item",
+    "checks": [
+      "The app has the 32 drawings of `42-item-pictures.png`: the 20 it had, unchanged, and 12 new ones like those in `play/42-item-pictures.html`",
+      "The reader is asked for one picture from this fixed list for each line, or none, in the same request as before. A test with a stand-in for OpenRouter shows it, and that no second request is made for it",
+      "Any other word, or no answer, gives the plain packet, and the receipt still works",
+      "A picture from the price file wins over the one from the AI. The new names also work in the price file",
+      "A picture never changes a product, a name, a price or what is recommended. An item with an unsure name still has its picture",
+      "The fake reader gives pictures too, with one item that has none",
+      "`docs/logic.md` says in one row what the picture is for, and that it decides nothing",
+      "A receipt that was kept before this version still opens, with plain packets"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "every-item",
+    "screen": "savings",
+    "description": "One yellow list for every receipt",
+    "checks": [
+      "With nothing to compare, the screen looks like `40-every-item.png`: the yellow list with a picture, the name and what was paid for each item, adding up to the bill. The white receipt with feet is nowhere in the app",
+      "Under \"You paid\" stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", \"Nothing to compare yet\" when it adds none, or \"I only know Singapore prices\" for one from abroad. None of these ever says \"You got the best price\"",
+      "The coin tag shows what was earned. The same receipt again earns nothing and has no coin tag",
+      "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the last one shows, and the arrow opens it as on the items screen. \"You paid\" and \"Done\" never move out of view",
+      "With savings, the items behind the arrow have their pictures too, and the arrow, the hearts and \"All together\" work as before",
+      "From the coin jar and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
+      "A cut-off receipt says \"At least\" in place of \"You paid\"",
+      "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
+      "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "nothing-cheaper",
     "screen": "savings",
     "description": "A receipt with nothing cheaper gets a kind answer",
     "checks": [
-      "With Sheng Siong and Giant taken off the map, the FairPrice receipt says \"Receipt added!\" with \"You got the best price\" under it, over the open receipt of `29-receipt-open.png`, straight after loading and with no empty list",
-      "It is the same screen as for a receipt with nothing to compare, and only the small line differs. The words \"best pick\" are nowhere in the app, also not for a screen reader. Sent again, it says \"Already added\" with \"You got the best price\"",
-      "There is no coin tag on it. The receipt still earns its 23 coins once, and the opening screen shows 143",
+      "With Sheng Siong and Giant taken off the map, the FairPrice receipt shows the yellow list with every item, its picture and what was paid, and \"You got the best price\" under \"You paid\", like `41-best-price.png`, straight after loading",
+      "It is the same screen as for a receipt with nothing to compare, and only the small line differs. The words \"best pick\" and \"Receipt added\" are nowhere in the app, also not for a screen reader. Sent again, it has no coin tag",
+      "The coin tag shows the 23 coins that it earned, once, and the opening screen shows 143",
       "\"Done\" goes to the opening screen",
       "The word \"nearby\" is nowhere in the app"
     ],
@@ -648,7 +681,7 @@
     "screen": "coin-jar",
     "description": "A receipt with nothing cheaper opens too",
     "checks": [
-      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it has \"FairPrice\" and today's date at the top and \"You got the best price\" under them, no coin tag and no empty list",
+      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it has \"FairPrice\" and today's date at the top, the yellow list with a picture for every item, \"You got the best price\" under \"You paid\", no coin tag and no empty list",
       "The back arrow returns to the coin jar, and there is no button"
     ],
     "status": "failing"
@@ -741,9 +774,9 @@
     "checks": [
       "With the fake reader the whole way works: photo, walk, list, coins, \"Done\", the receipt on the line, and its shop on the map",
       "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
-      "An item without a product is behind the arrow, as printed, with a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
+      "An item without a product is behind the arrow, as printed, with the picture that the AI picked, or a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
-      "With no prices to compare, the screen says \"Receipt added!\" and how many new prices this receipt adds, and never \"You got the best price\"",
+      "With no prices to compare, the list shows every item, and under \"You paid\" how many new prices this receipt adds, and never \"You got the best price\"",
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
@@ -768,25 +801,10 @@
     "description": "A receipt from any shop is accepted",
     "checks": [
       "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
-      "With the fake reader on \"Clothes shop\", a photo leads to \"Receipt added!\" with the bill of $102.60, \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"You got the best price\"",
+      "With the fake reader on \"Clothes shop\", a photo leads to the yellow list with the bill of $102.60 and \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"You got the best price\"",
       "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
-    ],
-    "status": "passing"
-  },
-  {
-    "id": "open-happy-receipt",
-    "screen": "savings",
-    "description": "The white receipt shows its items at once",
-    "checks": [
-      "With FairPrice, and Sheng Siong and Giant off the map, \"Receipt added!\" with \"You got the best price\" stands over a receipt like `29-receipt-open.png`: wide, without face and arms, with what was paid for each item, adding up to the bill",
-      "It is the same under \"Receipt added!\", and in both cases also from the coin jar",
-      "When all items fit, there is no arrow, and a tap on the receipt does nothing",
-      "When they do not fit, it looks like `32-long-receipt.png`, and a tap or the arrow opens it like `30-receipt-open-long.png`. Its items scroll by finger and by keyboard, and scrolling never folds it. \"Done\" never moves",
-      "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
-      "It works with the keyboard and a screen reader, which hears whether there is more, and with reduced motion it changes at once",
-      "At 320×568 nothing overlaps, with 1 item and with 20"
     ],
     "status": "passing"
   },
@@ -894,20 +912,6 @@
       "All drawings show on GitHub, and no sentence needs knowledge of code",
       "The short version at the top still says the same as the drawings and rows below it",
       "The steps in docs/mac-mini.md for the new page are right, and what could not be tried is in docs/for-owner.md"
-    ],
-    "status": "passing"
-  },
-  {
-    "id": "receipt-added",
-    "screen": "savings",
-    "description": "\"Receipt added!\" when there is nothing to compare",
-    "checks": [
-      "The words look like `29-receipt-open.png`",
-      "Under it stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", or \"Nothing to compare yet\" when it adds none",
-      "The same receipt again says \"Already added\" with \"Nothing to compare yet\", and earns nothing",
-      "From the coin jar the receipt has only its shop and day at the top",
-      "A receipt from abroad still says \"I only know Singapore prices\", and it never says \"You got the best price\"",
-      "It fits at 320×568, and a screen reader reads both lines"
     ],
     "status": "passing"
   },

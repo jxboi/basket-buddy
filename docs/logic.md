@@ -66,7 +66,7 @@ flowchart TD
 | A5 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
 | A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
-| A8 | The same receipt again | The result again. With nothing to compare it says "Already added" | No |
+| A8 | The same receipt again | The result again. With no coins this time | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
 
 </details>
@@ -235,7 +235,7 @@ Today is 28 Dec, and somebody paid $1.16 at a FairPrice with a postal code. Othe
 | E11 | Sheng Siong $1.05, 600 m away, and Giant $1.00, no postal code | $0.16 less at Giant |
 | E12 | Another FairPrice $1.05 | No tip |
 | E13 | Sheng Siong $1.05, and the map service does not answer | $0.11 less at Sheng Siong |
-| E14 | No other price for anything on the receipt | "Receipt added!" and "Nothing to compare yet" |
+| E14 | No other price for anything on the receipt | Every item with what was paid, and "Nothing to compare yet" |
 
 </details>
 

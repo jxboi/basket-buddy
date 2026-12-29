@@ -14,5 +14,6 @@ What to build after the first slice, in order, all on sample data. The order was
 10. **Short names and branches.** Chosen by the owner after his first real receipts: a table of what the short names mean, two AIs that have to agree on them, a private page to correct them, the branch of a shop and how far it is, and as few questions to shoppers as possible. Details in [logic.md](logic.md) and [backend.md](backend.md).
 11. **The receipts of one shop.** Chosen by the owner after trying the app: tapping a shop on the map opens its receipts. Details in [shops-i-visited.md](shops-i-visited.md).
 12. **A calmer opening screen, and one menu to add a receipt.** Chosen by the owner after using the app: more space on the opening screen, and "Snap my receipt" asks for the camera or a photo in one step. Details in [design.md](design.md) and [backend.md](backend.md).
+13. **A picture for every item.** Chosen by the owner after using the app: one yellow list for every receipt, and the AI picks a picture for each item. Details in [open-a-receipt.md](open-a-receipt.md) and [backend.md](backend.md).
 
 Not without the owner: real receipts or prices for anyone but invited testers, vouchers, real accounts, the location of the phone, notifications, publishing anywhere but GitHub Pages.

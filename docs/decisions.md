@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: The rules are in `AGENTS.md`, and `CLAUDE.md` is gone. The owner uses Claude and Codex in turns, and both read this one file. Claude Code does so since 2.1.277, as long as there is no `CLAUDE.md`. The skills are in `.agents/skills/`, where Codex looks, and `.claude/skills/` links to them, because Claude looks only there.
+- 2026-12-29: Every receipt gets the yellow list with a picture for each item, and the white receipt with "Receipt added!" is gone. The owner asked for the pictures everywhere. This replaces the choice of earlier today, which was never built.
+- 2026-12-29: The AI picks the picture from a fixed list of 32, 12 of them new. It reads every line anyway, so it costs almost nothing, and a wrong picture changes no price.
 - 2026-12-29: "FairPrice was your best pick" is no longer a screen of its own. The owner found it too much like "Receipt added!", so both are one screen now. Only the small line says whether nothing was cheaper ("You got the best price") or nothing could be compared.
 - 2026-12-28: "Snap my receipt" lets a tester choose the camera or a photo at once, and the app has no camera screen of its own for them. The owner mostly photographs a receipt first, so he had to refuse the camera and find the small album button every time. This takes back the choice of earlier today against a menu. It costs a tap or two for whoever snaps on the spot. In return nobody is asked for the camera, and the screens for a refused camera are gone.
 - 2026-12-28: An iPhone shows its own menu, also with "Choose File", because a web page cannot change it. The owner accepted that. Android gets a small menu from the app, because Chrome there can leave out the camera.

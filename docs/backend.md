@@ -65,6 +65,8 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. For every line it gives the full name with brand, kind and size, the number of the product in the list when all three fit, and whether it is sure.
 
+**A picture for every item.** In the same request the AI picks one picture for each line from the fixed list in `42-item-pictures.png`, or none when nothing fits, such as for a plastic bag. It is one short word more for each line. Any other word counts as none, and none gets the plain packet. A picture from the price file wins. The picture is only for show: it never decides a product, a name or a price. An unsure name still gets its picture.
+
 **Short names** then go the way that is drawn in [logic.md](logic.md):
 
 - The name table is looked at first, by shop and by the text of the line without its spaces. The column "other names" in the price file counts as approved for every shop, also for a name that waits already.
@@ -82,7 +84,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - The names that were seen most often come first. "Yes" and "Save" approve, "Skip" never asks again, and "Undo" takes back the last step, with every price that came in through it, until the server starts again. After approving, the prices that waited with the name go the way of section 3 in [logic.md](logic.md).
 - It is a page of its own at port `NAMES_PORT`, 3001, only for this computer. The port of the app never serves it. Tailscale Serve passes it to the owner's own devices, never Funnel, and a request that came through Funnel is refused. A change is accepted only from the page itself. When its port is taken, the log says so and the app still works.
 
-**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with a name that we know are compared or kept, so a receipt with none of them ends in "Receipt added!". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
+**Any shop counts.** The receipt can be from a clothes shop, a pharmacy or a cafe, not only from a supermarket. Its items are read in the same way. Only products with a name that we know are compared or kept, so a receipt with none of them ends in "Nothing to compare yet". Prices in another currency are shown, with "I only know Singapore prices" in place of that, and never compared or kept. Only a photo without a receipt that lists what was bought is `not-a-receipt`.
 
 **The price of an item** is what one costs after its own discount: a discount of 0.50 on one that costs 3.00 makes it 2.50. When the price needs more than one, as in "2 for 5.00", the model says so, and it is kept only for history. Loose goods sold by weight are listed, but never compared or kept.
 
@@ -114,7 +116,7 @@ product,size,picture,other names,checked,FairPrice,Sheng Siong,Giant,Cold Storag
 SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 ```
 
-- `picture` is one of the drawings the app has, such as Rice or Milk. Empty means a plain packet.
+- `picture` is one of the drawings the app has, such as Rice or Milk. When it is empty, the picture that the AI picked is used.
 - `server/data/` is not in the repo. `server/prices.start.csv` is, with products and no prices, for the owner to start from. So is `server/prices.example.csv`, with the invented sample prices. They say `example` in place of a day, and such a line is never used as real.
 - The server reads the file again within seconds when it changes, and names the line when something in it is wrong.
 - For each product and shop the newest price counts, from the file or from a receipt. A price older than 28 days counts as old, see [when-unsure.md](when-unsure.md).
@@ -131,11 +133,11 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 - **Before the first photo** a sheet slides up over the screen: "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." See `39-before-first-photo.png`. "OK" goes straight on: to the iPhone's menu in the same tap, or to the small menu of the app. It comes once. The phone's own back and a tap outside close it, and then it comes again next time.
 - **A blurred photo, or a cut-off one without any item:** the basket says "This photo is blurry" or "Oops, the end is cut off", with "Try again" and a cross.
 - **Loading:** the walk goes on until the answer is there. After 30 seconds it counts as failed.
-- **The list, the arrow, the hearts, the coins and "You got the best price"** work as they do now. An item without a product shows the line as printed, behind the arrow, with a plain packet. A shop the app has no drawing for gets the plain shop and its own name.
-- **No prices known for anything on the receipt:** "You got the best price" would be a lie. Say "Receipt added!", with "Your receipt adds 6 new prices" under it, or "Nothing to compare yet" when it adds none, and the button "Done". The same receipt again says "Already added" with "Nothing to compare yet".
+- **The list, the arrow, the hearts, the coins and "You got the best price"** work as they do now. An item without a product shows the line as printed, behind the arrow, with the picture that the AI picked. A shop the app has no drawing for gets the plain shop and its own name.
+- **No prices known for anything on the receipt:** "You got the best price" would be a lie. The yellow list shows every item with what was paid, as in `40-every-item.png`. Under "You paid" is "Your receipt adds 6 new prices", or "Nothing to compare yet" when it adds none. The same receipt again says "Nothing to compare yet" and has no coin tag.
 - **No shop on the receipt:** it is never a reason to stop and never a question. The receipt is called "Shop?" and has the plain shop. It is not on the map. While no other shop is there, the map keeps the dashed place for the first one.
 - **The same receipt:** the same shop, day, total and items. It is noticed on the phone and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
-- **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the happy receipt says "At least", with what the items add up to. When all items are missing there is nothing to use, so the basket says "Oops, the end is cut off".
+- **A cut-off receipt:** after the walk the sheet from [when-unsure.md](when-unsure.md) asks whether to use it. "Yes" shows the result at once, without sending the photo again. It earns a coin for each item. In place of "You paid" the list says "At least", with what the items add up to. When all items are missing there is nothing to use, so the basket says "Oops, the end is cut off".
 - **The whole one after a cut-off one:** it is the same receipt when the shop is the same, the day is the same or missing on one of them, and every price on the cut-off one is also on the other. The whole one then takes its place on the line, and earns only the coins that the first did not. The other way round, or the same cut-off one again, earns nothing.
 - **Something goes wrong:** the photo is not lost. The basket says "I can't read it right now", with "Try again" and a cross. For a photo of something else: "I can't find a receipt". For a file the phone cannot open: "I can't open this photo". "Try again" sends the same photo when the server did not answer, and asks for another one otherwise. Out of photos for the day: "That's all for today".
 - **The line outside the phone** says "Prices were checked by hand or seen on receipts, and can be out of date" in place of the one about samples.

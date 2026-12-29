@@ -4,6 +4,15 @@ A phone web app for people who do the weekly shop in Singapore. Snap a supermark
 
 ## Build status: GO
 
+## Claude and Codex
+
+This file has the rules for both, and there is no `CLAUDE.md`. Never add one: Claude would then stop reading this file.
+
+- **They take turns.** Pull the latest `main` before you start, and never work while the other one does.
+- **Hand over through the repo.** Before you stop, push your work and leave `features.json`, `docs/decisions.md` and `docs/for-owner.md` true. Whoever comes next knows only what is there. Half-done work goes on a branch, with its name and what is missing in `docs/for-owner.md`.
+- **Skills** are in `.agents/skills/`. `.claude/skills/` only links to them.
+- **Helpers** are in `.claude/agents/` for Claude and `.codex/agents/` for Codex. Change both together.
+
 ## Read before you work
 
 - `docs/vision.md`: who it is for and what it must never be. Read before planning or adding a feature.
@@ -19,7 +28,7 @@ A phone web app for people who do the weekly shop in Singapore. Snap a supermark
 
 ## How work gets done
 
-Three roles, each in a fresh thread or subagent, so nobody grades their own work.
+Three roles, each in a fresh thread or subagent, so nobody grades their own work. Start a new subagent for each role by yourself: this file asks for it, and nobody has to say so again. Give it the feature and these docs, never your own opinion of the work. If you cannot start one, stop after building, leave the feature `failing`, and ask the owner to open a new chat with "Verify the last feature".
 
 1. **Builder** takes the first feature in `features.json` with status `failing` and builds only that. It commits and says how to see it running.
 2. **Verifier** uses the `verifier` skill on the running app. Only the verifier changes a feature's status to `passing`.
@@ -27,7 +36,7 @@ Three roles, each in a fresh thread or subagent, so nobody grades their own work
 
 One builder at a time. Repeat until every feature passes and the judge approves every screen.
 
-Two subagents run on a cheaper model, and both only report. Use `test-runner` to run the automated tests, and `scout`, not the built-in Explore agent, to search files and read long logs. Building, verifying and judging stay with the three roles. A report from either one never makes a feature `passing` by itself.
+Two subagents run on a cheaper model, and both only report. Use `test-runner` to run the automated tests, and `scout`, not a built-in explorer, to search files and read long logs. If they are not there, do it yourself. Building, verifying and judging stay with the three roles. A report from either one never makes a feature `passing` by itself.
 
 Feature descriptions and checks in `features.json` are the contract. If one looks wrong, correct it only to match the vision or design rules, and log the change in `docs/decisions.md`.
 
