@@ -6,7 +6,7 @@ import { go, isAt } from '../router';
 import { money } from '../savings';
 import { localDate, shortDate, useApp, type Earned } from '../store';
 
-/** Group by the day saved on this device. Keep the newest scan first within each day. */
+/** Group by purchase day, falling back to the first scan day. Keep the newest scan first within each day. */
 function byDay(receipts: Earned[]) {
   const days = new Map<string, Earned[]>();
   for (const r of receipts) {

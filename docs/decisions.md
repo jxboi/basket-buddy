@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-30: The owner chose the printed purchase day for [My receipts](open-a-receipt.md#my-receipts), so a late upload appears under the day of the visit. This replaces the saved-day check. Earlier receipts already keep the printed day for recognising repeats. Where it is missing, keep the first local scan day. The jar still puts the latest coins first.
 - 2026-12-29: The owner chose B in [the receipt mockups](../public/receipt-ideas.html) to find a past visit without remembering the shop. Three horizontal tabs replace the stacked sheets in the profile, Likes and new shopper checks. Shops still opens first. My receipts groups by the day saved on the phone, as shown in the jar. The count includes quantities, so two cartons on one line count as two items. This changes no coins or prices.
 - 2026-12-29: The owner wants to compare ways to find past receipts across shops. The three standalone [receipt mockups](../public/receipt-ideas.html) use invented data so they can be tried on a phone without touching saved receipts. The app stays as it is until a design is chosen.
 

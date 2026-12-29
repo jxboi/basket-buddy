@@ -478,6 +478,30 @@ describe('a real receipt', () => {
   // The same receipt without its last two items, and with nothing to check them against
   const cut: Answer = { ...answer, cut: true, total: 1600, newPrices: 0, items: answer.items.slice(0, 2) };
 
+  it('uses the printed day even on older saves and falls back to the first scan day', () => {
+    for (const shop of ['FairPrice', 'Corner Minimart', null]) {
+      const saved = sent(newTester(), { ...answer, shop });
+      expect(saved.receipts[0]!.date).toBe('2026-12-26');
+      const older = { ...saved, receipts: [{ ...saved.receipts[0], date: '2026-12-27' }] };
+      expect(parse(JSON.stringify(older), true)).toEqual(saved);
+    }
+    for (const day of [null, '2026-02-31', 'unreadable']) {
+      const saved = sent(newTester(), { ...answer, day });
+      expect(saved.receipts[0]!.date).toBe('2026-12-27');
+      expect(parse(JSON.stringify(saved), true)).toEqual(saved);
+    }
+  });
+
+  it('keeps the best available day when a clearer photo replaces a cut-off one', () => {
+    for (const first of [cut.day, null]) for (const second of [answer.day, null]) {
+      const before = sent(newTester(), { ...cut, day: first });
+      const whole = earn(snapReal(before, new Date('2026-12-28T10:00:00'), { ...answer, day: second }));
+      expect(whole.receipts).toHaveLength(1);
+      expect(whole.receipts[0]!.date).toBe(second ?? first ?? '2026-12-27');
+      expect(parse(JSON.stringify(whole), true)).toEqual(whole);
+    }
+  });
+
   it('is part of a whole one when every price is on it, at the same shop on the same day', () => {
     const part = (now: Answer, before: Answer) => partOf(keyOf(now), keyOf(before), before.shop!);
     expect(part(answer, cut)).toBe('more');

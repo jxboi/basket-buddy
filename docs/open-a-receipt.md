@@ -9,7 +9,7 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 The owner chose [option B, the compact list](../public/receipt-ideas.html). The profile always opens on Shops. Tapping Receipts opens a blue sheet headed "My receipts". The tabs and title stay still as the papers scroll. Each day gets one white paper with a torn bottom edge.
 
 - All receipts saved on this phone appear, including "Shop?" and shops off the map. A new shopper sees a receipt outline and "No receipts yet".
-- The day is when the receipt was saved, as in the jar. The newest is first. Headings say "Today", "Yesterday" or "22 Dec", with the year added for an earlier year.
+- Use the purchase day printed on the receipt, including for earlier receipts where the phone kept it. If missing or unreadable, use the local day it was first scanned. A clearer photo replacing a cut-off receipt can fill in a missing day. The same day appears at the shop, in the jar and on the opened receipt. My receipts and the shop show the newest purchase first, with the latest scan first on the same day. The jar keeps the order in which coins were earned. Headings say "Today", "Yesterday" or "22 Dec", with the year added for an earlier year.
 - Each row shows the shop, the number bought (including multiples) and the saved amount paid. A partial amount says "At least". A long shop name can wrap onto a second line and a screen reader gets the full name.
 - Tap anywhere on a row to open the same receipt as from the jar. Back returns to that row. The profile back arrow leaves the profile.
 

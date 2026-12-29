@@ -177,12 +177,24 @@
     "checks": [
       "The profile has three horizontal tabs as in option B of public/receipt-ideas.html. Likes is yellow, Shops is green and opens first, Receipts is blue. Each is at least 44 px high, reachable by keyboard, and the selected one is announced",
       "Receipts opens My receipts with the same saved receipts as the jar, across shops. Each day has one white paper with a torn edge and a dotted line between visits. The tabs and title stay put as the list scrolls",
-      "Newest saved day first, latest scan first within it. Dates say Today, Yesterday or the day and month, with the year for a different year. Each row shows the shop drawing, name, item count including quantities and the amount paid",
+      "Newest purchase day first, latest scan first within it. Dates say Today, Yesterday or the day and month, with the year for a different year. Each row shows the shop drawing, name, item count including quantities and the amount paid",
       "An unknown shop says Shop? and shops off the map are included. A long name leaves the amount clear. Cut-off totals say At least. An empty history says No receipts yet",
       "Tap a row to open its stored result as from the jar. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
       "Shops and Likes still work, the plus button stays on Shops, and the profile back arrow leaves all three tabs"
     ],
     "status": "passing"
+  },
+  {
+    "id": "receipt-purchase-day",
+    "screen": "profile",
+    "description": "Find a receipt under the day the shopper bought the items",
+    "checks": [
+      "A receipt dated 20 Dec and sent on 28 Dec appears under 20 Dec in My receipts. A missing or unreadable day uses the first local scan day",
+      "Older receipts use their saved printed day when available, including after a reload. No photos need sending again and no coins or results change",
+      "The opened receipt, the jar label and the shop agree on the day. The shop shows newest purchase first. The jar keeps the order in which coins were earned",
+      "A clearer photo replacing a cut-off receipt supplies a missing day. If the new photo has no day, the saved day stays"
+    ],
+    "status": "failing"
   },
   {
     "id": "take-off",

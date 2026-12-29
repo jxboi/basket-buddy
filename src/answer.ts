@@ -61,6 +61,14 @@ const partsOf = (key: string, shop: string) => {
   return { day, cut: total === CUT, paid };
 };
 
+/** The reader already checked this day. Even older saves kept it in the repeat key. */
+export function printedDay(key: string, shop: string): string | undefined {
+  const day = partsOf(key, shop)?.day;
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  const date = new Date(day);
+  if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(day)) return day;
+}
+
 /**
  * Whether the receipt `now` is the one from `before`, when one of them or both are cut off: 'more' when it shows
  * more of it, and 'same' when it shows nothing new. Every price on the shorter one has to be on the other one too.

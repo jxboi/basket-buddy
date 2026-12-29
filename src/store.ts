@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { keyOf, partOf, receiptFrom, type Answer } from './answer';
+import { keyOf, partOf, printedDay, receiptFrom, type Answer } from './answer';
 import { ANIMAL_IDS, ANIMALS, isGrocery, isPicture, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import type { Route } from './router';
 import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
@@ -27,7 +27,7 @@ export interface Earned {
   id: string;
   shop: ShopId;
   coins: number;
-  /** Local date, YYYY-MM-DD. */
+  /** Printed purchase day, or the first local scan day when missing, YYYY-MM-DD. */
   date: string;
   /** Which receipt it was, so that a repeat is noticed. The ones hanging there at the start are other visits. */
   receipt?: string;
@@ -191,7 +191,7 @@ export const shortDate = (date: string) => {
 export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.shop === id);
 
 /** The receipts from one shop, newest first. */
-export const receiptsFrom = (state: Belongings, id: ShopId) => state.receipts.filter(r => r.shop === id);
+export const receiptsFrom = (state: Belongings, id: ShopId) => state.receipts.filter(r => r.shop === id).sort((a, b) => b.date.localeCompare(a.date));
 
 const SHOP_ROUTE = 'profile/shop/';
 /** The address of the receipts of a shop, or of one of them that is open. The name of a shop can have any sign in it. */
@@ -314,19 +314,20 @@ export function earn(state: State): State {
   const { trip } = state;
   if (!trip || !willEarn(state)) return state;
   const receipt = tripReceipt(state);
-  const { shop } = receipt;
+  const was = beforeTrip(state)?.was;
+  const day = trip.real && printedDay(trip.receipt, shop(receipt.shop).name);
+  const { shop: at } = receipt;
   const mine: Earned = {
-    id: trip.id, date: trip.date, shop, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
+    id: trip.id, date: day ?? was?.date ?? trip.date, shop: at, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
     ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
   };
-  const was = beforeTrip(state)?.was;
   if (was) {
-    // Under its first day, because the line goes by the day
-    const whole = { ...mine, date: was.date, coins: Math.max(mine.coins, was.coins), before: was.coins };
+    // A clearer photo can supply a missing day without moving the slip in the jar.
+    const whole = { ...mine, coins: Math.max(mine.coins, was.coins), before: was.coins };
     return { ...state, receipts: state.receipts.map(r => (r === was ? whole : r)) };
   }
   const receipts = [mine, ...state.receipts];
-  return shop === NO_SHOP || visited(state, shop) ? { ...state, receipts } : arrive({ ...state, receipts }, shop);
+  return at === NO_SHOP || visited(state, at) ? { ...state, receipts } : arrive({ ...state, receipts }, at);
 }
 
 /** A shop comes to the map by itself. */
@@ -511,6 +512,7 @@ function upgrade(s: any) {
   // And they kept no results. Each is worked out once, with the shops that are compared now.
   // The samples from the start are not the shopper's own, so they always have the prices of this version.
   for (const r of s.receipts) {
+    if (real && isWord(r.receipt) && isShop(r.shop)) r.date = printedDay(r.receipt, shop(r.shop).name) ?? r.date;
     const sample = SAMPLES.find(sample => sample.id === r.id);
     r.off ??= s.off;
     r.result = sample?.result ?? r.result ?? (isReceipt(r.receipt) && isShopList(s.off) ? compare(RECEIPTS[r.receipt as ReceiptId], s.off, r.sure === true) : undefined);

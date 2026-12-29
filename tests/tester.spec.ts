@@ -651,6 +651,26 @@ const unknown: Answer = {
   prices: { 'Product A 1kg': { 'Corner Minimart': { price: 250, day: '2026-12-26' } } },
 };
 
+test('receipt-purchase-day: an older purchase scanned last and a receipt without a day', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 28, 14));
+  for (const day of [null, '2026-12-20']) {
+    await page.unrouteAll();
+    await say(page, { ...unknown, day });
+    await snap(page);
+    await main(page, 'Done').tap();
+  }
+  await page.goto('/?test#/profile/receipts');
+  await expect(page.locator('.receipt-days h2')).toHaveText(['Today', '20 Dec']);
+  await page.locator('.receipt-days button').last().press('Enter');
+  await heading(page, 'Corner Minimart, 20 Dec');
+  await page.reload();
+  await heading(page, 'Corner Minimart, 20 Dec');
+  await page.goto('/?test#/profile/shop/Corner%20Minimart');
+  await expect(page.locator('.hung')).toHaveText([/28 Dec/, /20 Dec/]);
+  await page.goto('/?test#/jar');
+  await expect(page.locator('.slip[data-receipt]').first()).toHaveAccessibleName(/20 Dec/);
+});
+
 test('every-item: what it adds, and the same one again', async ({ page }) => {
   for (const [adds, says] of [[2, 'Your receipt adds 2 new prices'], [1, 'Your receipt adds 1 new price'], [0, 'Nothing to compare yet']] as const) {
     await page.unrouteAll();
