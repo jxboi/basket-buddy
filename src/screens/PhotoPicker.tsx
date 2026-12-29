@@ -15,9 +15,19 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
   const busy = useRef(false);
   const pick = () => {
     if (busy.current) return;
-    if (android) menu.current!.showModal();
-    else album.current!.click();
+    if (!android) return album.current!.click();
+    const dialog = menu.current!;
+    if (dialog.open) return;
+    // Back belongs to the menu. Keep the underlying screen in the previous step.
+    history.pushState({ ...history.state, photoChoices: true }, '');
+    dialog.showModal();
   };
+  useEffect(() => {
+    if (!android) return;
+    const dismiss = () => menu.current?.close();
+    window.addEventListener('popstate', dismiss);
+    return () => window.removeEventListener('popstate', dismiss);
+  }, []);
   useEffect(() => {
     if (route !== '') menu.current?.close();
   }, [route]);
@@ -47,7 +57,10 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
       <input hidden ref={album} type="file" accept="image/jpeg,image/png,image/webp" onChange={send} />
       {android && <>
         <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={send} />
-        <dialog ref={menu} className="glass menu photo-menu" aria-label="Your receipt" onClick={e => {
+        <dialog ref={menu} className="glass menu photo-menu" aria-label="Your receipt" onClose={() => {
+          // Escape, a tap outside or a choice also removes the menu's step.
+          if (history.state?.photoChoices) history.back();
+        }} onClick={e => {
           if (e.target === e.currentTarget) e.currentTarget.close();
         }}>
           <button type="button" onClick={() => { menu.current!.close(); camera.current!.click(); }}>

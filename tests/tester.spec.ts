@@ -577,13 +577,14 @@ test('cut-off-real: "No" goes to the picker, and cancelling leaves nothing, even
 
 test.describe('Android', () => {
   test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36' });
-  test('cut-off-real: "No" offers camera or photos, Escape leaves the opening screen', async ({ page }) => {
-    await send(page, 'cut-items');
+  for (const close of ['Escape', 'Back'] as const) test(`cut-off-real: "No" offers camera or photos, ${close} leaves the opening screen`, async ({ page }) => {
+    await send(page, 'cut-no-shop');
     await expect(cutOff(page)).toBeVisible();
     await main(page, 'No, pick another').press('Enter');
     await expect(main(page, 'Take a photo')).toBeFocused();
     await expect(main(page, 'Pick from my photos')).toBeVisible();
-    await page.keyboard.press('Escape');
+    if (close === 'Back') await page.goBack();
+    else await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(coins(page)).toHaveText('0');
     expect(await sentPhotos(page)).toBe(1);
