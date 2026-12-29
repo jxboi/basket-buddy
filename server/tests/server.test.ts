@@ -100,7 +100,7 @@ describe('reading', () => {
     expect(image.image_url.url).toBe(`data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`);
   });
 
-  test('A10: pictures never decide a product, a price or a tip', async () => {
+  test('pictures never decide a product, a price or a tip', async () => {
     const text = HEAD + 'Brand,1kg,Ice cream,X,' + TODAY + ',1.99,,\n';
     const read = async (picture?: unknown) => {
       const items = [receipt.items[0]!, { ...receipt.items[0]!, line: 'UNKNOWN', sure: false, name: '' }]

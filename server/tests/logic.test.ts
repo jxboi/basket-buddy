@@ -129,6 +129,15 @@ describe('1. The whole way of a receipt', () => {
     expect(await it.snap(receipt({}, [item('', 3), item('C', 0)]))).toMatchObject({ problem: 'not-a-receipt' });
     expect(it.jar()).toBe(0);
   });
+  test('A10 pictures help recognise even unsure lines and decide nothing', async () => {
+    const draw = (picture?: string) => shopper({ text: FILE.replace('50g,,', '50g,Biscuits,') }).snap(receipt({}, [
+      item(LINE, 1.16, { picture }), item('UNKNOWN', 3, { picture, sure: false }), item('PLASTIC BAG', 0.1),
+    ]));
+    const plain = await draw();
+    const drawn = await draw('Fish');
+    expect(drawn.result!.rest.map(i => i.picture)).toEqual(['biscuits', 'fish', undefined]);
+    expect([drawn.lines, drawn.tips, drawn.coins]).toEqual([plain.lines, plain.tips, plain.coins]);
+  });
 });
 
 describe('2. What does the short name mean?', () => {
