@@ -167,11 +167,11 @@ export function ResultList({ result, printing = false, pegged = false, again = f
   const row = purchases ? room.item : room.rest;
   const closed = items.length * room.item;
   const full = closed + rest.length * row;
-  const overflow = full > room.most + 1;
-  const more = purchases ? overflow : rest.length > 0;
+  const more = !purchases && rest.length > 0;
   const expanded = open && more;
-  const high = Math.min(purchases || expanded ? full : closed, room.most);
-  const long = purchases ? expanded : (expanded ? full : closed) > high + 1;
+  const content = purchases || expanded ? full : closed;
+  const high = Math.min(content, room.most);
+  const long = content > high + 1;
 
   /** Slides to what was added, or back to the first item. */
   const turn = () => {
@@ -235,8 +235,7 @@ export function ResultList({ result, printing = false, pegged = false, again = f
           {(purchases || whole) && rest.map((item, i) => {
             const bought = purchases && item.printed ? { ...item, name: item.printed } : item;
             return (
-              <li key={`other ${i}`} className="other" aria-label={bought.name && spoken(bought)}
-                aria-hidden={purchases && !expanded && i * row >= high || undefined} style={{ height: row }}>
+              <li key={`other ${i}`} className="other" aria-label={bought.name && spoken(bought)} style={{ height: row }}>
                 <Rest item={bought} purchases={purchases} />
               </li>
             );
@@ -245,7 +244,7 @@ export function ResultList({ result, printing = false, pegged = false, again = f
         {more ? (
           <button type="button" className="total" aria-expanded={expanded} onClick={turn}>
             {total}
-            <span className="spoken">{purchases ? (expanded ? 'Show fewer items' : 'Show all items') : expanded ? 'Show only what costs less elsewhere' : 'Show the whole receipt'}</span>
+            <span className="spoken">{expanded ? 'Show only what costs less elsewhere' : 'Show the whole receipt'}</span>
           </button>
         ) : <div className="total">{total}</div>}
         <svg className="teeth" aria-hidden="true" viewBox="0 0 346 18" preserveAspectRatio="none"><path d={`M0 0H346${TEETH}Z`} fill="#FFD34E" /></svg>

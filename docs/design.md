@@ -86,7 +86,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
 - **Opening:** "I'll find where it's cheaper" and nothing under it, because the button already asks for the receipt. The words stand in the middle, straight on the pink, without a speech bubble. There is a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
 - **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
-- **The whole receipt:** a down arrow in the middle of the dotted line above "All together", with no words. The other items show their name and the price that was paid.
+- **When there are savings and other purchases:** a down arrow in the middle of the dotted line above "All together", with no words. The other items show their name and the price that was paid.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."

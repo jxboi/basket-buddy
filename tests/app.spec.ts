@@ -1,4 +1,5 @@
-import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { swipe } from './swipe';
 import { nameOf, RECEIPTS, type GroceryId } from '../src/data';
 
 // One test for each feature in features.json, using the app by touch
@@ -16,17 +17,6 @@ const middle = async (what: Locator) => {
 const shopButton = (page: Page, name: string) => page.locator('.map').getByRole('button', { name, exact: true });
 const onMap = (page: Page) => page.locator('.shop:not(.away)');
 const today = (page: Page) => page.evaluate(() => `${new Date().getDate()} ${new Date().toLocaleString('en-GB', { month: 'short' }).slice(0, 3)}`);
-
-/** A real finger: down, a few moves, up. */
-async function swipe(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, during?: () => Promise<void>) {
-  const touch: CDPSession = await page.context().newCDPSession(page);
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', points: { x: number; y: number }[]) =>
-    touch.send('Input.dispatchTouchEvent', { type, touchPoints: points });
-  await send('touchStart', [from]);
-  for (let i = 1; i <= 8; i++) await send('touchMove', [{ x: from.x + ((to.x - from.x) * i) / 8, y: from.y + ((to.y - from.y) * i) / 8 }]);
-  await during?.();
-  await send('touchEnd', []);
-}
 
 async function toList(page: Page) {
   await page.waitForTimeout(260); // The app ignores the second half of a double tap
@@ -511,6 +501,7 @@ test('awake-compared: tips skip a shop that was taken off', async ({ page }) => 
 async function expectBestPriceReceipt(page: Page) {
   const list = page.getByRole('list', { name: 'What you bought' });
   await expect(list).toHaveCSS('background-color', 'rgb(255, 211, 78)');
+  await expect(page.locator('.fold svg, button.total')).toHaveCount(0);
   await expect(list.locator('.what')).toHaveText(full('rice eggs kopi milk towel bread bananas tofu'));
   await expect(list.locator('.paid')).toHaveText(['14.90', '8.90', '7.80', '6.95', '6.90', '2.95', '2.30', '1.25']);
   await expect(list.locator('li:has(> svg:visible)')).toHaveCount(8);

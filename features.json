@@ -323,7 +323,7 @@
       "With nothing to compare, the screen looks like `40-every-item.png`: the yellow list with a picture, the name and what was paid for each item, adding up to the bill. The white receipt with feet is nowhere in the app",
       "Under \"You paid\" stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", \"Nothing to compare yet\" when it adds none, or \"I only know Singapore prices\" for one from abroad. None of these ever says \"You got the best price\"",
       "The coin tag shows what was earned. The same receipt again earns nothing and has no coin tag",
-      "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the last one shows, and the arrow opens it as on the items screen. \"You paid\" and \"Done\" never move out of view",
+      "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the next item shows and the list scrolls immediately. \"You paid\" and \"Done\" never move out of view",
       "With savings, the items behind the arrow have their pictures too, and the arrow, the hearts and \"All together\" work as before",
       "From the coin jar and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
       "A cut-off receipt says \"At least\" in place of \"You paid\"",
@@ -331,6 +331,18 @@
       "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
     ],
     "status": "passing"
+  },
+  {
+    "id": "scroll-receipt",
+    "screen": "savings",
+    "description": "Scroll a long list of purchases without a tap",
+    "checks": [
+      "After a photo and on a saved receipt, when there are no savings, a long list shows half the next item. Swipe anywhere in the list to scroll to the last purchase and back. The dotted line has no arrow and the total is not a button",
+      "Only the items scroll. The total and the small line under it stay in view, as does Done after a photo",
+      "All purchases are available to a screen reader immediately. With keyboard focus on the list, End and Home reach the last and first items",
+      "With savings and other purchases, the arrow above All together still reveals the other items and folds them away"
+    ],
+    "status": "failing"
   },
   {
     "id": "nothing-cheaper",
@@ -785,7 +797,7 @@
     "checks": [
       "With the fake reader the whole way works: photo, walk, list, coins, \"Done\", the receipt on the line, and its shop on the map",
       "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
-      "An item without a product is behind the arrow, as printed, with the picture the AI picked or the phone’s fallback. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
+      "An item without a product appears as printed, behind the arrow only when there are savings, with the picture the AI picked or the phone’s fallback. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
       "With no prices to compare, the list shows every item, and under \"You paid\" how many new prices this receipt adds, and never \"You got the best price\"",
       "The same receipt again earns nothing, also from another photo",

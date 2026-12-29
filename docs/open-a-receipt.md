@@ -13,12 +13,12 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 - **A half-hidden receipt:** the line moves so that it is whole, without a slide, and it is there on the way back.
 - **It keeps its result:** an opened receipt shows what the shopper saw the day it was first sent. Taking a shop off the map, bringing one back or sending the same receipt again does not change it. An item answered "No" stays out, and an old price still shows its day.
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
-- **The whole receipt:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
+- **When there are savings and other purchases:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
 - **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
 - **When nothing is cheaper, or nothing can be compared,** it is the same yellow list, after a photo and from the coin jar. See `40-every-item.png` and `41-best-price.png`, and play with them.
   - Each item has its picture, its name and what was paid. Real items are written as printed, the samples with their full name. More than one is "2 × ...". There is no heart, because there is no better place to remember.
   - **When all items fit,** they all show, and there is no arrow. A few items spread out.
-  - **When they do not fit,** half of the last one shows, and the dotted line has the down arrow of the items screen. Opened, the items scroll. "You paid" and "Done" stay in view.
+  - **When they do not fit,** half of the next item shows above a plain dotted line. Swipe the list to scroll at once. The keyboard can reach the last item and a screen reader can read all of them. The total stays in view, as does "Done" after a photo.
   - At the end is "You paid" with the bill, and one small line under it: "You got the best price", "Your receipt adds 6 new prices" or "Nothing to compare yet". Abroad it is "I only know Singapore prices".
   - After a photo the coin tag shows what was earned, and is not there when that is nothing. From the coin jar the shop and day are at the top, with no coin tag and no button.
 - **The dashed "+?" outline** for a new shopper still opens the camera.

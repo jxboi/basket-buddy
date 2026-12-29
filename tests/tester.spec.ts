@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { swipe } from './swipe';
 import type { Answer } from '../src/answer';
 import { FAKES, type Fake } from '../src/fakes';
 
@@ -709,18 +710,17 @@ test('every-item: real items as they are printed, few and many, long and short',
     await snap(page);
     const bill = page.locator('.purchases');
     await expect(bill).toBeVisible();
-    const arrow = bill.getByRole('button', { name: /Show all items/ });
-    const folded = await bill.boundingBox();
+    await expect(bill.locator('.fold svg, button.total')).toHaveCount(0);
     if (count === 1) {
-      await expect(arrow).toHaveCount(0);
+      const before = await bill.boundingBox();
       await bill.tap();
-      expect(await bill.boundingBox()).toEqual(folded);
+      expect(await bill.boundingBox()).toEqual(before);
     } else {
       const list = bill.getByRole('list');
       const shown = await list.evaluate(el => el.clientHeight / el.firstElementChild!.getBoundingClientRect().height);
       expect(shown % 1).toBeCloseTo(0.5, 1);
-      await arrow.press('Enter');
-      await expect(bill.getByRole('button', { name: /Show fewer items/ })).toHaveAttribute('aria-expanded', 'true');
+      await expect(list).toHaveAttribute('tabindex', '0');
+      await list.press('End');
       await expect(list.getByRole('listitem').last()).toBeInViewport({ ratio: 0.99 });
       await list.press('Home');
       await expect(list.getByRole('listitem').first()).toBeInViewport({ ratio: 0.99 });
@@ -747,6 +747,34 @@ test('every-item: real items as they are printed, few and many, long and short',
     });
     expect(wrong).not.toContain(true);
     await main(page, 'Done').tap();
+  }
+});
+
+test('scroll-receipt: swipe the purchases immediately after a photo and from the jar', async ({ page }) => {
+  const items = Array.from({ length: 20 }, (_, i) => ({ line: `Tea ${i + 1}`, product: null, picture: null, quantity: 1, price: 100, paid: 100, sure: true }));
+  await say(page, { shop: 'Corner Minimart', day: '2026-12-26', total: 2000, newPrices: 0, prices: {}, items } satisfies Answer);
+  await snap(page);
+  for (const opened of [false, true]) {
+    if (opened) {
+      await main(page, 'Done').tap();
+      await page.goto('/?test#/jar');
+      await page.waitForTimeout(500);
+      await page.locator('.slip[data-receipt]').tap();
+    }
+    const list = page.getByRole('list', { name: 'What you bought' });
+    await expect(list.getByRole('listitem')).toHaveCount(items.length);
+    await expect(page.locator('.fold svg, button.total')).toHaveCount(0);
+    await expect(page.locator('.total')).toContainText('You paid$20.00');
+    await page.waitForTimeout(opened ? 350 : 850);
+    const fixed = () => page.locator('.total, .main-button').evaluateAll(all => all.map(el => el.getBoundingClientRect().top));
+    const before = await fixed();
+    const box = (await list.boundingBox())!;
+    const x = box.x + box.width / 2;
+    await swipe(page, { x, y: box.y + box.height - 25 }, { x, y: box.y + 25 });
+    await expect.poll(() => list.evaluate(el => el.scrollTop)).toBeGreaterThan(20);
+    expect(await fixed()).toEqual(before);
+    await expect(page.locator('.total')).toBeInViewport({ ratio: 1 });
+    if (!opened) await expect(main(page, 'Done')).toBeInViewport({ ratio: 1 });
   }
 });
 
