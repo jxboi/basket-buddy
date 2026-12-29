@@ -834,7 +834,7 @@
       "The whole receipt after it takes its place on the line and earns only the coins that were missing. The cut-off one again, or after the whole one, earns nothing. Another receipt from the same shop and day still counts as new",
       "Without any item the basket says \"Oops, the end is cut off\", with \"Try again\". Without a shop the sheet comes as usual"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "logic-accept",
