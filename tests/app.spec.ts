@@ -580,8 +580,7 @@ test('open-happy-receipt: the items are there at once, and a tap shows the ones 
   expect(await middle(main(page, 'Done'))).toEqual(done);
   await page.getByRole('listitem').nth(2).tap();
   await expect(arrow).toHaveAttribute('aria-expanded', 'false');
-  await page.waitForTimeout(500);
-  expect(await billOf(page)).toEqual(closed);
+  await expect.poll(() => billOf(page)).toEqual(closed);
   // The keyboard does the same
   await arrow.focus();
   await page.keyboard.press('Enter');
@@ -952,6 +951,7 @@ test('any-items: a long list scrolls by finger and by keyboard', async ({ page }
   }
   await expect(rows.last()).toBeInViewport({ ratio: 0.99 });
   await expect(main(page, 'Done')).toBeInViewport({ ratio: 1 });
+  await page.waitForTimeout(800); // Let the last swipe finish coasting before switching to the keyboard
   await list.focus();
   await page.keyboard.press('Home');
   await expect(rows.first()).toBeInViewport({ ratio: 0.99 });

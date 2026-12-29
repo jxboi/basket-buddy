@@ -56,7 +56,7 @@ test('shop-receipts: a tap brings them at once, and back leads the same way', as
   });
   await shopOf(page, 'fairprice').tap();
   await heading(page, 'FairPrice');
-  expect(await page.evaluate(() => (window as any).took)).toBeLessThan(100);
+  await expect.poll(() => page.evaluate(() => (window as any).took)).toBeLessThan(100);
   await expect(papers(page)).toHaveText(['28 Dec$27.72', '27 Decat least$51.95', '26 Dec$33.40', '25 Dec$18.65', '24 Dec$62.10']);
   expect(await papers(page).evaluateAll(all => all.map(p => p.getAttribute('aria-label')))).toEqual(['28 Dec, $27.72', '27 Dec, at least $51.95', '26 Dec, $33.40', '25 Dec, $18.65', '24 Dec, $62.10']);
   // Nothing of them reaches the shop

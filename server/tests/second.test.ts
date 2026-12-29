@@ -115,7 +115,7 @@ test('the phone waits at most 5 seconds for it, also with a slow map, and not at
   const forever = () => new Promise<never>(() => {});
   const took = async (second: Second) => {
     const started = performance.now();
-    const { status } = await start({ second, locate: () => Bun.sleep(3_000).then(() => null) }).send('new-names');
+    const { status } = await start({ second, locate: forever }).send('new-names');
     expect(status).toBe(200);
     return performance.now() - started;
   };
