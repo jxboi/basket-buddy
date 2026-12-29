@@ -72,7 +72,7 @@ See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
 | nothing | $1.95 less, could pay $50.00 |
 | Giant | $1.35 less, could pay $50.60 |
 | Sheng Siong | $0.60 less, could pay $51.35 |
-| Sheng Siong and Giant | "FairPrice was your best pick" |
+| Sheng Siong and Giant | "You got the best price" |
 
 These numbers are invented. Never present them as real prices.
 

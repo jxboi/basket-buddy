@@ -24,8 +24,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Adding a receipt, for testers | `38-add-receipt.png`, `39-before-first-photo.png` | Choose the camera or a photo |
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
-| Best pick | `10-best-pick.png` for the words, `29-receipt-open.png` for the receipt | Say that nothing was cheaper |
-| Receipt added | `29-receipt-open.png`, `32-long-receipt.png`, `30-receipt-open-long.png` | Say that it counts, and show what was bought |
+| Receipt added | `29-receipt-open.png`, `32-long-receipt.png`, `30-receipt-open-long.png` | Say that it counts, whether the price was good, and show what was bought |
 | Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
@@ -103,7 +102,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. Before the first receipt: "0 coins", and "+?" in its dashed outline.
-- **Nothing was cheaper:** "FairPrice was your best pick", with the shop on the receipt. Its name has a line of its own, so long names fit. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
+- **Nothing was cheaper:** "Receipt added!" with "You got the best price" under it. It is the same screen as for a receipt with nothing to compare, and only the small line differs. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
 
 ## When the app is unsure
 
@@ -116,7 +115,7 @@ Doubtful items stay out of the total. How each case works is in [when-unsure.md]
 | The other price is old | The price with the day it was last seen |
 | Photo blurred | The camera again, showing which part |
 | Photo cut off | A sheet asks whether to use it anyway |
-| Nothing was cheaper | "FairPrice was your best pick" |
+| Nothing was cheaper | "Receipt added!" and "You got the best price" |
 
 ## Access
 
@@ -153,7 +152,8 @@ The owner rejected these. Bring one back only if the owner asks.
 - Removing a shop with a tap on it, a line of words, a "Remove" button on a card, or by dragging it to the corner. Shops that keep shaking: weird.
 - "Rice" or "Milk" as the name of an item: that is a kind of product, and a shopper cannot tell that it is the same thing.
 - A coin in place of the jar beside "+23": a flat one, a smiling one, a little stack and a chunky one. The owner liked none of them.
-- The coin tag on the best pick screen: distracting.
+- The coin tag when nothing was cheaper: distracting.
+- "FairPrice was your best pick" as a screen of its own: it looked almost the same as "Receipt added!".
 - A price tip as the first message: it did not say what the app is about. The tips come after a poke.
 - "120 coins" on a row of its own under the back arrow in the coin jar: empty space for nothing.
 - "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.

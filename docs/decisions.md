@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: "FairPrice was your best pick" is no longer a screen of its own. The owner found it too much like "Receipt added!", so both are one screen now. Only the small line says whether nothing was cheaper ("You got the best price") or nothing could be compared.
 - 2026-12-28: "Snap my receipt" lets a tester choose the camera or a photo at once, and the app has no camera screen of its own for them. The owner mostly photographs a receipt first, so he had to refuse the camera and find the small album button every time. This takes back the choice of earlier today against a menu. It costs a tap or two for whoever snaps on the spot. In return nobody is asked for the camera, and the screens for a refused camera are gone.
 - 2026-12-28: An iPhone shows its own menu, also with "Choose File", because a web page cannot change it. The owner accepted that. Android gets a small menu from the app, because Chrome there can leave out the camera.
 - 2026-12-28: The features real-camera, photo-album and camera-again are replaced by add-receipt, which keeps their checks that still hold.

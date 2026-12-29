@@ -15,14 +15,14 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
 - **The whole receipt:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
 - **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
-- **The white receipt shows its items at once,** wherever it stands: after a photo and from the coin jar, under "Receipt added!" and under "... was your best pick". No tap is needed. See `29-receipt-open.png`, `32-long-receipt.png` and `30-receipt-open-long.png`, and play with `30-receipt-open-long.html`.
+- **The white receipt shows its items at once,** wherever it stands: after a photo and from the coin jar, under "Receipt added!" with either small line. No tap is needed. See `29-receipt-open.png`, `32-long-receipt.png` and `30-receipt-open-long.png`, and play with `30-receipt-open-long.html`.
   - It is wide from the start, with its feet, and without a face or arms. The items need the space.
   - Each item has its name and what was paid, with no picture. Real items are written as printed, the samples with their full name. More than one is "2 × ...". Nothing here can be liked.
   - **When all items fit,** there is no arrow and nothing to tap. A few items spread out.
   - **When they do not fit,** half of the last one shows, with the dotted line and the down arrow under it. A tap anywhere on the receipt opens it upwards over the headline, which fades out. Then the items scroll, and the arrow points up to fold it again.
   - "You paid" and the button stay in view. It starts folded each time. With reduced motion it changes at once.
 - **From the coin jar** a receipt with nothing to compare has only its shop and day at the top, without "Receipt added!", because that was another day.
-- **Nothing was cheaper:** it opens too, with the white receipt and "FairPrice was your best pick" (the words of `10-best-pick.png`), the shop and day at the top, no coin tag and no button. There is no approved picture of the two together. Add it to `docs/for-owner.md`.
+- **Nothing was cheaper:** it opens too, with the white receipt, the shop and day at the top and "You got the best price" under them, no coin tag and no button. There is no approved picture of the two together. Add it to `docs/for-owner.md`.
 - **The dashed "+?" outline** for a new shopper still opens the camera.
 - **Receipts kept by the version before this one** have no saved result. Work it out once, with the shops that are compared then, and keep it. Nobody loses coins or receipts.
 

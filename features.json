@@ -293,13 +293,13 @@
     "screen": "savings",
     "description": "A receipt with nothing cheaper gets a kind answer",
     "checks": [
-      "With Sheng Siong and Giant taken off the map, the FairPrice receipt says \"FairPrice was your best pick\", like `10-best-pick.png`, straight after loading and with no empty list",
-      "The shop's name has a line of its own, and \"Don Don Donki was your best pick\" fits at 320 px",
+      "With Sheng Siong and Giant taken off the map, the FairPrice receipt says \"Receipt added!\" with \"You got the best price\" under it, over the open receipt of `29-receipt-open.png`, straight after loading and with no empty list",
+      "It is the same screen as for a receipt with nothing to compare, and only the small line differs. The words \"best pick\" are nowhere in the app, also not for a screen reader. Sent again, it says \"Already added\" with \"You got the best price\"",
       "There is no coin tag on it. The receipt still earns its 23 coins once, and the opening screen shows 143",
       "\"Done\" goes to the opening screen",
       "The word \"nearby\" is nowhere in the app"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "washing-line",
@@ -393,7 +393,7 @@
     "checks": [
       "\"All together\" shows for Sheng Siong −$0.25, 14.65 → 14.40. Giant −$4.70, 107.95 → 103.25. U Stars −$1.15, 17.55 → 16.40. Cold Storage −$3.95, 40.35 → 36.40",
       "Every amount fits at 320 px, and nothing overlaps",
-      "With FairPrice taken off the map, the Sheng Siong receipt says \"Sheng Siong was your best pick\""
+      "With FairPrice taken off the map, the Sheng Siong receipt says \"You got the best price\""
     ],
     "status": "passing"
   },
@@ -648,10 +648,10 @@
     "screen": "coin-jar",
     "description": "A receipt with nothing cheaper opens too",
     "checks": [
-      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it says \"FairPrice was your best pick\" with \"FairPrice\" and today's date at the top, no coin tag and no empty list",
+      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it has \"FairPrice\" and today's date at the top and \"You got the best price\" under them, no coin tag and no empty list",
       "The back arrow returns to the coin jar, and there is no button"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "opened-accessible",
@@ -743,7 +743,7 @@
       "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
       "An item without a product is behind the arrow, as printed, with a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
-      "With no prices to compare, the screen says \"Receipt added!\" and how many new prices this receipt adds, and never that the shop was the best pick",
+      "With no prices to compare, the screen says \"Receipt added!\" and how many new prices this receipt adds, and never \"You got the best price\"",
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
@@ -768,7 +768,7 @@
     "description": "A receipt from any shop is accepted",
     "checks": [
       "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
-      "With the fake reader on \"Clothes shop\", a photo leads to \"Receipt added!\" with the bill of $102.60, \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"was your best pick\"",
+      "With the fake reader on \"Clothes shop\", a photo leads to \"Receipt added!\" with the bill of $102.60, \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"You got the best price\"",
       "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
@@ -780,7 +780,7 @@
     "screen": "savings",
     "description": "The white receipt shows its items at once",
     "checks": [
-      "With FairPrice, and Sheng Siong and Giant off the map, \"FairPrice was your best pick\" stands over a receipt like `29-receipt-open.png`: wide, without face and arms, with what was paid for each item, adding up to the bill",
+      "With FairPrice, and Sheng Siong and Giant off the map, \"Receipt added!\" with \"You got the best price\" stands over a receipt like `29-receipt-open.png`: wide, without face and arms, with what was paid for each item, adding up to the bill",
       "It is the same under \"Receipt added!\", and in both cases also from the coin jar",
       "When all items fit, there is no arrow, and a tap on the receipt does nothing",
       "When they do not fit, it looks like `32-long-receipt.png`, and a tap or the arrow opens it like `30-receipt-open-long.png`. Its items scroll by finger and by keyboard, and scrolling never folds it. \"Done\" never moves",
@@ -906,7 +906,7 @@
       "Under it stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", or \"Nothing to compare yet\" when it adds none",
       "The same receipt again says \"Already added\" with \"Nothing to compare yet\", and earns nothing",
       "From the coin jar the receipt has only its shop and day at the top",
-      "A receipt from abroad still says \"I only know Singapore prices\", and \"was your best pick\" stays as it is",
+      "A receipt from abroad still says \"I only know Singapore prices\", and it never says \"You got the best price\"",
       "It fits at 320×568, and a screen reader reads both lines"
     ],
     "status": "passing"

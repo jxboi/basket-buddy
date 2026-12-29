@@ -22,7 +22,7 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 - **Items:** compare with every shop except the ones the shopper took off. An item counts when one of them sells it for less. "All together" shows the sum, with what was paid and what it could have been.
 - **The whole receipt:** at first the list has only what costs less elsewhere. The down arrow in the dotted line shows the rest of the receipt between those items and "All together", each with the price that was paid. The arrow turns up, and the same tap folds the rest away. A tap anywhere on the line or on "All together" does the same. It opens in about half a second, slides to the items that were added, and scrolls when it is too long, with "All together" and "Done" always in view. With nothing more to show there is no arrow, only the dotted line. The app is also a record of what was bought, so nothing on a receipt may be missing here.
 - **Liking an item:** a tap on an item that costs less elsewhere keeps it for later. See [items-i-like.md](items-i-like.md).
-- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "FairPrice was your best pick", with the shop on the receipt, and its button is "Done". It comes in place of the list. There is no coin tag on it, but the coins are earned as always, and show on the opening screen. See `10-best-pick.png`.
+- **Nothing cheaper:** when none of the compared shops is cheaper, the screen says "Receipt added!" with "You got the best price" under it and the receipt with its items below, and its button is "Done". It comes in place of the list. There is no coin tag on it, but the coins are earned as always, and show on the opening screen. See `29-receipt-open.png`, with the other small line.
 - **After the first receipt** of someone who is not signed in, "Done" leads to the sign-in page first, once. See [account-and-animals.md](account-and-animals.md).
 - **After "Done":** the opening screen shows the new number of coins, and the receipt hangs first on the washing line with today's date.
 - **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
@@ -54,7 +54,7 @@ What "All together" shows:
 | Sheng Siong and Giant | $1.95 | $50.00 |
 | Sheng Siong only | $1.35 | $50.60 |
 | Giant only | $0.60 | $51.35 |
-| Neither | none | best pick |
+| Neither | none | "You got the best price" |
 
 The items screen groups by shop: Sheng Siong first (Rice, Kopi, Milk), then Giant (Eggs, Kitchen towel).
 
