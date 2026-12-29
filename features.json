@@ -1001,6 +1001,6 @@
       "Without an invite nothing changes: the sample camera opens as before, and no picker",
       "At 320×568 nothing overlaps, and the menu and the sheet work with the keyboard, a screen reader and reduced motion"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
