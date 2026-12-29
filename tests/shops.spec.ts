@@ -328,3 +328,22 @@ test('my-receipts: unknown and long shop names stay findable, empty accounts sho
   await rows.nth(1).tap();
   await heading(page, 'Shop?, 28 Dec');
 });
+
+test('my-receipts: a single shop tap cannot open a receipt underneath the finger', async ({ page }) => {
+  await page.goto('/#/profile');
+  await page.getByRole('button', { name: 'Receipts', exact: true }).tap();
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Shops', exact: true }).tap();
+  await page.waitForTimeout(400);
+  // WebKit follows the touch with a mouse click on the newly opened page, without another press.
+  await shopOf(page, 'fairprice').evaluate(shop => {
+    const finger = { pointerType: 'touch', pointerId: 1, bubbles: true };
+    shop.dispatchEvent(new PointerEvent('pointerdown', finger));
+    shop.dispatchEvent(new PointerEvent('pointerup', finger));
+    document.querySelector('.hung')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+  });
+  await heading(page, 'FairPrice');
+  await expect(page.locator('.opened')).toHaveCount(0);
+  await papers(page).first().press('Enter');
+  await heading(page, 'FairPrice, 22 Dec');
+});

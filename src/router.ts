@@ -90,6 +90,8 @@ export function back(home: Route) {
 const QUICK = 250;
 let pressedAt = -Infinity;
 let strayPress = false;
+// WebKit can label a tap's final click as a mouse event and send it to the page opened on pointerup.
+let touchPress = false;
 
 export function isStrayPress(e: PointerEvent): boolean {
   const now = performance.now();
@@ -101,7 +103,7 @@ export function isStrayPress(e: PointerEvent): boolean {
 
 export function isStrayClick(e: MouseEvent): boolean {
   if (!e.detail) return false; // From the keyboard
-  const touch = (e as PointerEvent).pointerType === 'touch';
+  const touch = touchPress || (e as PointerEvent).pointerType === 'touch';
   const stray = strayPress || (performance.now() - changedAt < QUICK && (touch || e.detail > 1));
   strayPress = false;
   return stray;
@@ -112,10 +114,9 @@ export function isStrayClick(e: MouseEvent): boolean {
  * got it, as after a double tap on "Continue with email". It can land anywhere on the page.
  */
 export function keepFocus() {
-  let touch = false;
-  window.addEventListener('pointerdown', e => void (touch = e.pointerType === 'touch'), true);
+  window.addEventListener('pointerdown', e => void (touchPress = e.pointerType === 'touch'), true);
   window.addEventListener('mousedown', e => {
-    if (strayPress || (performance.now() - changedAt < QUICK && (touch || e.detail > 1))) e.preventDefault();
+    if (strayPress || (performance.now() - changedAt < QUICK && (touchPress || e.detail > 1))) e.preventDefault();
   }, true);
 }
 
