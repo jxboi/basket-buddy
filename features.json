@@ -313,7 +313,7 @@
       "A supplied drawing wins. Unrecognised lines such as a plastic bag still get the plain packet",
       "Reopen a saved receipt without pictures from the jar after reload. The same drawings appear without uploading again. Names, amounts, savings and coins stay as they were"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "every-item",
