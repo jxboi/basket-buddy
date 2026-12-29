@@ -319,7 +319,7 @@
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
       "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nothing-cheaper",
