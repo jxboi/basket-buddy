@@ -508,7 +508,29 @@ test('awake-compared: tips skip a shop that was taken off', async ({ page }) => 
   await expect(page.locator('.jump')).toHaveAttribute('data-grocery', 'receipt');
 });
 
-test('nothing-cheaper, opened-nothing-cheaper: a kind answer', async ({ page }) => {
+test('nothing-cheaper: the whole FairPrice receipt earns coins only once', async ({ page }) => {
+  await takeOff(page, 'Sheng Siong', 'Giant');
+  for (const repeat of [false, true]) {
+    await toList(page);
+    const list = page.getByRole('list', { name: 'What you bought' });
+    await expect(list).toHaveCSS('background-color', 'rgb(255, 211, 78)');
+    await expect(list.locator('.what')).toHaveText(full('rice eggs kopi milk towel bread bananas tofu'));
+    await expect(list.locator('.paid')).toHaveText(['14.90', '8.90', '7.80', '6.95', '6.90', '2.95', '2.30', '1.25']);
+    await expect(list.locator('li:has(> svg)')).toHaveCount(8);
+    await expect(page.locator('.total')).toContainText('You paid$51.95You got the best price');
+    const retired = /best pick|receipt added|nearby/i;
+    await expect(page.locator('body')).not.toContainText(retired);
+    expect(await page.locator('body').ariaSnapshot()).not.toMatch(retired);
+    if (repeat) await expect(page.locator('.coin-tag')).toHaveCount(0);
+    else await expect(page.locator('.coin-tag')).toHaveText('+23');
+    await page.waitForTimeout(260);
+    await main(page, 'Done').tap();
+    await heading(page, HELLO);
+    await expect(page.locator('.coin-tag')).toHaveText('143');
+  }
+});
+
+test('opened-nothing-cheaper: a kind answer', async ({ page }) => {
   await takeOff(page, 'Sheng Siong', 'Giant');
   await toList(page);
   await expect(page.locator('.adds')).toHaveText('You got the best price');
