@@ -44,7 +44,7 @@ export const BackIcon = () => <svg {...icon}><path d="M15 5l-7 7 7 7" /></svg>;
 export const CrossIcon = () => <svg {...icon}><path d="M6 6L18 18M18 6L6 18" /></svg>;
 export const PlusIcon = () => <svg {...icon}><path d="M12 5v14M5 12h14" /></svg>;
 export const DownIcon = () => <svg {...icon}><path d="M5 9l7 7 7-7" /></svg>;
-export const AlbumIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M6.5 4h11a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM4 16.5l4.5-4.5 7.5 8M13.5 16.5l2.5-2.5 4.5 4M15.5 8.6v.01" /></svg>;
+export const AlbumIcon = () => <svg {...icon} strokeWidth={2.2}><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M4 18l5-5 3 3 4-4 5 5" /></svg>;
 export const ReceiptIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM10 8h4M10 12h4" /></svg>;
 export const ShopIcon = ({ minus = false }: { minus?: boolean }) => (
   <svg {...icon} strokeWidth={2.4}>

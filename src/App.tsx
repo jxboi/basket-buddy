@@ -9,7 +9,7 @@ import { Items } from './screens/Items';
 import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { PhotoPicker } from './screens/PhotoPicker';
-import { RealCamera } from './screens/RealCamera';
+import { CutPhoto } from './screens/CutPhoto';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
@@ -22,7 +22,7 @@ const RECEIPT = 'receipt/';
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
   switch (path) {
-    case 'camera':
+    case 'camera': return TESTER ? '' : path;
     case 'profile':
     case 'profile/menu':
     case 'profile/likes':
@@ -71,8 +71,8 @@ function Current({ route, state }: { route: Route; state: State }) {
   if (shop) return <Profile {...shop} />;
   switch (route) {
     case '': return <Opening />;
-    case 'camera': return TESTER ? <RealCamera /> : <Camera />;
-    case 'camera/cut-off': return TESTER ? <RealCamera cut /> : <Camera cut />;
+    case 'camera': return <Camera />;
+    case 'camera/cut-off': return TESTER ? <CutPhoto /> : <Camera cut />;
     case 'loading': return TESTER ? <Reading /> : <Loading />;
     case 'trouble': return <Trouble />;
     case 'invite': return <Invite />;

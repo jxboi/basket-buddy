@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as Press } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as Press } from 'react';
+import { PickPhoto } from './PhotoPicker';
 import { COIN, CoinPile, discsFor, FOOT, STILL } from '../coinPhysics';
 import { shop } from '../data';
 import { TAP, useDrag } from '../drag';
@@ -49,6 +50,7 @@ export function CoinJar({ opened }: { opened?: string }) {
 }
 
 function WashingLine() {
+  const pick = useContext(PickPhoto);
   const { receipts } = useApp();
   const line = useRef<HTMLDivElement>(null);
   const drag = useDrag();
@@ -153,7 +155,7 @@ function WashingLine() {
           </svg>
         ))}
         {!receipts.length && (
-          <button type="button" className="slip first" aria-label="Your first receipt will hang here. Snap it" style={place(0) as CSSProperties} onClick={() => go('camera')}>
+          <button type="button" className="slip first" aria-label="Your first receipt will hang here. Snap it" style={place(0) as CSSProperties} onClick={pick}>
             <svg aria-hidden="true" viewBox="0 0 78 116" fill="none">
               {/* The dashes are as long as half a tooth, so there is one round every corner */}
               <path d="M3 112V10H28M75 112V10H50M3 112L12 104L21 112L30 104L39 112L48 104L57 112L66 104L75 112" stroke="#4A1030" strokeWidth="3" strokeDasharray="6.02" strokeDashoffset="3.01" strokeLinejoin="round" />

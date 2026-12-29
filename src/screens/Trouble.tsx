@@ -8,6 +8,7 @@ import { PickPhoto } from './PhotoPicker';
 import { MainButton, Screen } from './Screen';
 
 const WORDS: Record<Kind, string> = {
+  blurred: 'This photo is blurry',
   'cut-off': 'Oops, the end is cut off',
   failed: "I can't read it right now",
   unopened: "I can't open this photo",
@@ -20,9 +21,9 @@ const leave = () => returnTo('', forgetPhoto);
 /** The basket says that there is no answer. The photo is still there for another try. */
 export function Trouble() {
   const pickAnother = useContext(PickPhoto);
-  const [kind] = useState(() => photo.trouble ?? 'failed');
+  const kind = photo.trouble ?? 'failed';
   // The same photo would only fail again when it cannot be opened, or has no receipt on it
-  const again = kind === 'cut-off' ? pickAnother : () => (kind === 'failed' ? go('loading', { replace: true }) : returnTo('camera', forgetPhoto));
+  const again = kind === 'failed' ? () => go('loading', { replace: true }) : pickAnother;
   return (
     <Screen name="question trouble floor" label={WORDS[kind]}>
       {kind !== 'too-many' && <button type="button" className="icon-button" aria-label="Close" onClick={leave}><CrossIcon /></button>}

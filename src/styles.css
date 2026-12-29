@@ -486,34 +486,6 @@ h2 {
   line-height: 1.1;
   font-weight: 600;
 }
-/* The round button stays in the middle, with or without the album beside it */
-.take {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-}
-.take .shutter {
-  grid-column: 2;
-}
-.album {
-  grid-row: 1;
-  justify-self: center;
-  border-radius: calc(16 * var(--u));
-  width: max(48px, 56 * var(--u));
-  height: max(48px, 56 * var(--u));
-  display: grid;
-  place-items: center;
-}
-.album svg {
-  width: calc(36 * var(--u));
-}
-.album path {
-  stroke: #fff;
-}
-.album:active svg {
-  transform: scale(0.9);
-}
 .shutter {
   width: calc(92 * var(--u));
   height: calc(92 * var(--u));
@@ -531,108 +503,13 @@ h2 {
 .shutter:active i {
   transform: scale(0.86);
 }
-/* Without a camera there is nothing to aim, only a place for the receipt */
-.real :is(.corners, .outline) {
-  transition: opacity 0.25s ease-out;
-}
-.real.none .corners,
-.real:not(.none) .outline {
-  opacity: 0;
-}
-/* Then the round button opens the album, and shows that */
-.shutter svg {
-  display: block;
-  width: 60%;
-  margin: auto;
-}
-.shutter svg path {
-  stroke: #fff;
-}
-.shutter:active svg {
-  transform: scale(0.9);
-}
-.sheet p {
-  margin: calc(-14 * var(--u)) calc(24 * var(--u)) calc(-4 * var(--u));
-  font-size: calc(17 * var(--u));
-  line-height: 1.3;
-  text-align: center;
-  text-wrap: balance;
-}
-/* The tap area is taller than the letters, which are what the gap is measured to */
-.ask-again {
-  height: 48px;
-  margin-top: calc(6 * var(--u) - 24px);
-  padding: 0 calc(20 * var(--u));
-  color: #fff;
-  font-size: calc(18 * var(--u));
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  transition: scale 0.12s;
-}
-/* Clear of the round button, which is close above it */
-.sheet .ask-again:focus-visible {
-  outline-offset: -6px;
-}
-/* Not `transform`, which is what lets it glide */
-.ask-again:active {
-  scale: 0.94;
-  opacity: 0.75;
-}
-/* The words and the way back to the camera need more room than one line does */
-.sheet:has(.ask-again) {
-  height: auto;
-  padding: calc(24 * var(--u)) 0 calc(8 * var(--u) + var(--spare) * 0.195);
-  gap: calc(22 * var(--u));
-}
-/* While it glides down from a taller place, nothing shows under it */
-.real > .sheet {
-  box-shadow: 0 calc(160 * var(--u)) 0 var(--plum);
-}
 .sheet :focus-visible {
   outline-color: #fff;
 }
-
-/* The phone's own camera, or the photo it took, behind the corners */
-.behind-frame {
-  position: absolute;
-  inset: 0;
+.cut-photo {
   width: 100%;
-  height: calc(100% - 178 * var(--u) - var(--spare) * 0.26 + 40 * var(--u));
-  object-fit: cover;
-}/* Without a camera, the last photo is not what the button is about */
-img.behind-frame {
-  transition: opacity 0.3s ease-out;
-}
-.none > img.behind-frame {
-  opacity: 0;
-}
-video.behind-frame {
-  opacity: 0;
-  transition: opacity 0.3s ease-out;
-}
-.live video.behind-frame {
-  opacity: 1;
-}
-.real > .view,
-.real > .sheet {
-  position: relative;
-}
-/* White with a plum edge can be seen on any picture, also on white paper */
-.seen > :is(.icon-button, .view) {
-  color: #fff;
-  filter: drop-shadow(1.5px 0 #4a1030) drop-shadow(-1.5px 0 #4a1030) drop-shadow(0 1.5px #4a1030) drop-shadow(0 -1.5px #4a1030);
-}
-.seen > .icon-button path {
-  stroke: #fff;
-}
-/* The way out is there before the message is answered too */
-.telling > .icon-button {
-  z-index: 5;
-  color: #fff;
-}
-.telling > .icon-button path {
-  stroke: #fff;
+  height: 100%;
+  object-fit: contain;
 }
 .camera .dim {
   z-index: 4;
@@ -645,8 +522,7 @@ video.behind-frame {
   transition: opacity 0.25s ease-out;
 }
 .cut > .icon-button,
-.cut .corners,
-.real.cut .outline {
+.cut .corners {
   opacity: 0;
 }
 .cut-off {
@@ -685,16 +561,43 @@ video.behind-frame {
 .no:focus-visible {
   outline-offset: -6px;
 }
+.photo-dialog {
+  --u: min(100cqw / 390, 100cqh / 690);
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100cqw;
+  height: 100cqh;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  color: var(--plum);
+  background: transparent;
+}
+.photo-dialog::backdrop {
+  background: transparent;
+}
+@media (min-width: 640px) and (min-height: 520px) {
+  .photo-dialog {
+    border-radius: 44px;
+  }
+}
 .promise {
-  padding: calc(32 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u) + var(--spare) * 0.078);
+  background: rgb(74 16 48 / 0.38);
+  animation: dim 0.25s ease-out;
+}
+.promise .from-below {
+  padding: calc(32 * var(--u)) calc(22 * var(--u)) calc(28 * var(--u));
+  border-radius: calc(40 * var(--u)) calc(40 * var(--u)) 0 0;
   text-align: center;
+  background: #fff5e1;
 }
 .promise p {
-  margin: 0 calc(6 * var(--u)) calc(22 * var(--u));
+  margin-bottom: calc(24 * var(--u));
   font-size: calc(21 * var(--u));
-  line-height: 1.35;
+  line-height: calc(29 * var(--u));
   font-weight: 500;
-  text-wrap: balance;
 }
 .promise p > span,
 .question.trouble .bubble p > span {
@@ -708,6 +611,8 @@ video.behind-frame {
   animation: sink 0.3s ease-in forwards;
 }
 .promise .main-button {
+  height: max(48px, 64 * var(--u));
+  font-size: max(18px, 21 * var(--u));
   width: 100%;
   margin: 0;
 }
@@ -2077,9 +1982,7 @@ b.what > span {
   }
 }
 
-dialog.photo-menu {
-  --u: min(100cqw / 390, 100cqh / 690);
-  position: fixed;
+.glass.photo-menu {
   inset: auto 0 calc(104 * var(--u));
   margin: 0 auto;
   width: calc(262 * var(--u));
@@ -2087,9 +1990,6 @@ dialog.photo-menu {
   background: rgb(255 255 255 / .72);
   border-color: rgb(255 255 255 / .95);
   transform-origin: 50% 100%;
-}
-.photo-menu::backdrop {
-  background: transparent;
 }
 .photo-menu button {
   height: max(44px, 60 * var(--u));

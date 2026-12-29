@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: Cancelling a photo from the plus menu leaves that menu open, so the shopper can choose again. Choosing a photo takes its place, so Back from the walk returns to the map. A failed read keeps its photo for another try. A blurry one asks for another photo.
 - 2026-12-29: "No, pick another" drops the cut-off photo before opening the picker. Cancelling leaves the opening screen because the shopper has already declined that receipt. With no whole item, "Try again" opens the same choices from the basket.
 
 - 2026-12-29: A receipt keeps its original count of new prices so the coin jar and the shop show the first result even after a repeat. Older saved results without a count say "Nothing to compare yet" when no comparison was possible.

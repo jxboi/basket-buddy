@@ -6,15 +6,14 @@ import { invite, sendPhoto } from './tester';
 /** From the tap to the answer, in milliseconds. The walk ends within 30 seconds. */
 const PATIENCE = 29_000;
 
-export type Bad = 'blurred';
-export type Trouble = 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
-export type Outcome = { answer: Answer } | { bad: Bad } | { trouble: Trouble } | { invite: 'unknown' };
+export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
+export type Outcome = { answer: Answer } | { trouble: Trouble } | { invite: 'unknown' };
 
 /** `cut` is what was read on a photo that is cut off, until the shopper has decided. */
-export const photo: { taken: Blob | null; bad: Bad | null; cut: Answer | null; trouble: Trouble | null } = { taken: null, bad: null, cut: null, trouble: null };
+export const photo: { taken: Blob | null; cut: Answer | null; trouble: Trouble | null } = { taken: null, cut: null, trouble: null };
 
 export function forgetPhoto() {
-  photo.taken = photo.bad = photo.cut = photo.trouble = null;
+  photo.taken = photo.cut = photo.trouble = null;
 }
 
 const isAnswer = (v: any): v is Answer =>
@@ -35,7 +34,7 @@ export async function readPhoto(taken: Blob, left: AbortSignal): Promise<Outcome
     if (response.status === 429) return { trouble: 'too-many' };
     const said = await response.json();
     if (!response.ok) return { trouble: 'failed' };
-    if (said.problem === 'blurred') return { bad: 'blurred' };
+    if (said.problem === 'blurred') return { trouble: 'blurred' };
     if (said.problem === 'cut-off') return { trouble: 'cut-off' };
     if (said.problem === 'not-a-receipt') return { trouble: 'not-a-receipt' };
     return isAnswer(said) ? { answer: said } : { trouble: 'failed' };
@@ -50,7 +49,7 @@ export async function readPhoto(taken: Blob, left: AbortSignal): Promise<Outcome
 const LONGEST = 2000;
 
 /** A new picture, small enough and upright. Nothing else from the photo goes along, such as where it was taken. */
-export function shrink(from: CanvasImageSource, width: number, height: number): Promise<Blob> {
+function shrink(from: CanvasImageSource, width: number, height: number): Promise<Blob> {
   const scale = Math.min(1, LONGEST / Math.max(width, height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(width * scale));

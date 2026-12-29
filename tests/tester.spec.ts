@@ -10,16 +10,19 @@ const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('he
 const pretend = (page: Page, fake: Fake) => page.locator('.test-control').getByRole('button', { name: FAKES[fake], exact: true }).tap();
 const coins = (page: Page) => page.locator('.opening .coin-tag');
 
-/** From the opening screen to a photo on its way. */
+const asFile = (buffer: Buffer) => ({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer });
+
+async function album(page: Page, button = 'Snap my receipt') {
+  await page.waitForTimeout(420);
+  const picker = page.waitForEvent('filechooser');
+  await main(page, button).tap();
+  if (await main(page, 'OK').isVisible()) await main(page, 'OK').tap();
+  if (await main(page, 'Pick from my photos').isVisible()) await main(page, 'Pick from my photos').tap();
+  return picker;
+}
+
 async function snap(page: Page) {
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  const ok = main(page, 'OK');
-  if (await ok.isVisible()) await ok.tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await page.waitForTimeout(200);
-  await main(page, 'Take photo').tap();
+  await (await album(page)).setFiles(asFile(await lying(page, 120, 90)));
   await expect(page.locator('.loading')).toBeVisible();
 }
 async function send(page: Page, fake: Fake) {
@@ -30,8 +33,6 @@ async function send(page: Page, fake: Fake) {
 const say = (page: Page, answer: object, status = 200) => page.route(`${SERVER}/receipts*`, route => route.fulfill({ status, json: answer, headers: { 'Access-Control-Allow-Origin': '*' } }));
 
 let problems: string[] = [];
-// The small headless browser has no camera, not even a pretend one
-test.use({ channel: 'chromium', launchOptions: { args: ['--use-fake-device-for-media-stream'] }, permissions: ['camera'] });
 test.beforeEach(async ({ page }) => {
   problems = [];
   page.on('pageerror', e => problems.push(e.message));
@@ -80,6 +81,7 @@ test('invite: without a code nothing leaves the app', async ({ browser }) => {
   await page.waitForTimeout(300);
   await main(page, 'Snap my receipt').click();
   await page.waitForTimeout(300);
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
   await main(page, 'Take photo').click();
   await expect(page.locator('.items')).toBeVisible();
   expect(asked).toEqual([]);
@@ -105,104 +107,6 @@ test('invite: an unknown code leads to the samples', async ({ page }) => {
   await expect(page).toHaveURL('/');
 });
 
-test('camera: told once, on only while it shows, and a small photo', async ({ page }) => {
-  await page.evaluate(() => {
-    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    const all: MediaStream[] = ((window as any).streams = []);
-    navigator.mediaDevices.getUserMedia = async want => {
-      const stream = await ask(want);
-      all.push(stream);
-      return stream;
-    };
-  });
-  const live = () => page.evaluate(() => (window as any).streams.map((s: MediaStream) => s.getTracks()[0]!.readyState));
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await expect(page.getByRole('dialog')).toHaveText("Your photo is read by AI, and we don't keep it. We only keep the prices and the shop.OK");
-  expect(await live()).toEqual([]);
-  await page.waitForTimeout(400);
-  await main(page, 'OK').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  expect(await live()).toEqual(['live']);
-  await main(page, 'Close camera').tap();
-  await expect(page.locator('.opening')).toBeVisible();
-  expect(await live()).toEqual(['ended']);
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-});
-
-test('camera: the message slides away, and a double tap on "OK" takes no photo', async ({ page }) => {
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  const [there, half] = await page.evaluate(async () => {
-    const top = () => document.querySelector('.promise')?.getBoundingClientRect().top ?? NaN;
-    const first = top();
-    document.querySelector<HTMLElement>('.promise .main-button')!.click();
-    await new Promise(done => setTimeout(done, 180));
-    return [first, top()];
-  });
-  expect(half).toBeGreaterThan(there! + 5);
-  await expect(page.locator('.promise')).toHaveCount(0);
-  await expect(main(page, 'Take photo')).toBeFocused();
-
-  await page.evaluate(() => localStorage.clear());
-  await page.goto('about:blank');
-  await page.goto('/?try=test&test');
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  const { x, y, width, height } = (await main(page, 'OK').boundingBox())!;
-  await page.touchscreen.tap(x + width / 2, y + height / 2);
-  await page.waitForTimeout(80);
-  await page.touchscreen.tap(x + width / 2, y + height / 2);
-  await page.waitForTimeout(700);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  // The way out works before the message is answered too
-  await page.evaluate(() => localStorage.clear());
-  await page.goto('about:blank');
-  await page.goto('/?try=test&test');
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'Close camera').tap();
-  await expect(page.locator('.opening')).toBeVisible();
-});
-
-test('camera: refused, so the photo picker opens, and the photo is upright, small and without a place', async ({ page, context }) => {
-  await context.clearPermissions();
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'OK').tap();
-  await heading(page, 'Pick a photo of your receipt');
-  // 3000 by 1500 pixels, lying on its side: EXIF says turn it, and where it was taken
-  const plain = await page.evaluate(async () => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 3000, height: 1500 });
-    canvas.getContext('2d')!.fillRect(0, 0, 3000, 1500);
-    const blob = await new Promise<Blob>(done => canvas.toBlob(b => done(b!), 'image/jpeg'));
-    return [...new Uint8Array(await blob.arrayBuffer())];
-  });
-  const exif = Buffer.from('45786966000049492a00080000000100120103000100000006000000000000005345435245542d504c414345', 'hex');
-  const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
-  const photo = Buffer.concat([Buffer.from(plain.slice(0, 2)), app1, Buffer.from(plain.slice(2))]);
-  const picker = page.waitForEvent('filechooser');
-  await main(page, 'Pick a photo').tap();
-  await (await picker).setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
-  await expect(page.locator('.loading')).toBeVisible();
-  const [body] = await photosOf(page);
-  expect(photo.includes('SECRET-PLACE')).toBe(true);
-  expect(body!.includes('SECRET-PLACE')).toBe(false);
-  const size = await page.evaluate(async bytes => {
-    const { width, height } = await createImageBitmap(new Blob([new Uint8Array(bytes)]));
-    return [width, height];
-  }, [...body!]);
-  expect(size).toEqual([1000, 2000]);
-  await expect(page.locator('.items')).toBeVisible();
-});
-
 /** A photo as a phone keeps it: lying on its side, and EXIF says turn it, and where it was taken. */
 async function lying(page: Page, width: number, height: number) {
   const plain = await page.evaluate(async ([width, height]) => {
@@ -213,6 +117,9 @@ async function lying(page: Page, width: number, height: number) {
     // The left end is the top once it is turned
     pen.fillStyle = '#FF0000';
     pen.fillRect(0, 0, width! / 4, height!);
+    // Fine print: three dark strokes two pixels thick after shrinking, with white gaps.
+    pen.fillStyle = '#000000';
+    for (const offset of [0, 16, 32]) pen.fillRect(width! / 2 + offset, height! / 2 - 24, 8, 48);
     const blob = await new Promise<Blob>(done => canvas.toBlob(b => done(b!), 'image/jpeg'));
     return [...new Uint8Array(await blob.arrayBuffer())];
   }, [width, height]);
@@ -220,24 +127,6 @@ async function lying(page: Page, width: number, height: number) {
   const app1 = Buffer.concat([Buffer.from([0xff, 0xe1, 0, exif.length + 2]), exif]);
   return Buffer.concat([Buffer.from(plain.slice(0, 2)), app1, Buffer.from(plain.slice(2))]);
 }
-/** From the opening screen to the album. */
-async function album(page: Page) {
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  const ok = main(page, 'OK');
-  if (await ok.isVisible()) await ok.tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await expect(page.locator('.promise')).toHaveCount(0);
-  return openAlbum(page);
-}
-async function openAlbum(page: Page) {
-  const picker = page.waitForEvent('filechooser');
-  await main(page, 'Pick a photo').tap();
-  return picker;
-}
-const asFile = (buffer: Buffer) => ({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer });
-
 test('album: a large photo goes the same way, and the receipt snapped after it earns nothing', async ({ page }) => {
   const photo = await lying(page, 8064, 6048);
   await (await album(page)).setFiles(asFile(photo));
@@ -250,48 +139,13 @@ test('album: a large photo goes the same way, and the receipt snapped after it e
     const pen = Object.assign(document.createElement('canvas'), { width: picture.width, height: picture.height }).getContext('2d')!;
     pen.drawImage(picture, 0, 0);
     const green = (y: number) => pen.getImageData(750, y, 1, 1).data[1]! > 128;
-    return [picture.width, picture.height, green(100), green(1900)];
+    return [picture.width, picture.height, green(100), green(1900), ...[1001, 1003, 1005, 1007, 1009].map(green)];
   }, [...body!]);
-  expect(seen).toEqual([1500, 2000, false, true]);
+  expect(seen).toEqual([1500, 2000, false, true, false, true, false, true, false]);
   await main(page, 'Done').tap();
   await snap(page);
   await expect(page.locator('.items .item')).toHaveCount(5);
   await expect(page.locator('.items .coin-tag')).toHaveCount(0);
-});
-
-test('album: after the message only, and closing it leaves one working camera', async ({ page }) => {
-  await page.evaluate(() => {
-    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    const all: MediaStream[] = ((window as any).streams = []);
-    navigator.mediaDevices.getUserMedia = async want => {
-      const stream = await ask(want);
-      all.push(stream);
-      return stream;
-    };
-  });
-  const live = () => page.evaluate(() => (window as any).streams.filter((s: MediaStream) => s.getTracks()[0]!.readyState === 'live').length);
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await expect(page.locator('.sheet')).toHaveAttribute('inert');
-  await main(page, 'OK').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await expect(page.locator('.promise')).toHaveCount(0);
-  // The phone took the camera away for its own, and says twice that it is back
-  await page.evaluate(() => {
-    (window as any).streams[0].getTracks()[0].stop();
-    const picker = document.querySelector('input[type=file]')!;
-    picker.dispatchEvent(new Event('cancel'));
-    picker.dispatchEvent(new Event('cancel'));
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect.poll(live).toBe(1);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await page.waitForTimeout(500);
-  expect(await live()).toBe(1);
-  await main(page, 'Take photo').tap();
-  await expect(page.locator('.items')).toBeVisible();
-  expect(await live()).toBe(0);
 });
 
 test('cut-off-real: without any item the basket lets you try another photo', async ({ page }) => {
@@ -308,26 +162,63 @@ test('cut-off-real: without any item the basket lets you try another photo', asy
   await expect(page.locator('.items')).toBeVisible();
 });
 
-test('album: a bad photo without a camera leads straight to the album', async ({ page, context }) => {
-  await context.clearPermissions();
-  const photo = asFile(await lying(page, 1200, 900));
-  await pretend(page, 'blurred');
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'OK').tap();
-  await heading(page, 'Pick a photo of your receipt');
-  await expect(page.locator('.promise')).toHaveCount(0);
-  await (await openAlbum(page)).setFiles(photo);
-  await heading(page, 'Oops, this bit is blurry');
-  await expect(page.locator('.take button')).toHaveCount(1);
-  await pretend(page, 'fairprice');
-  await page.waitForTimeout(300);
-  await (await openAlbum(page)).setFiles(photo);
-  await expect(page.locator('.items')).toBeVisible();
+for (const device of ['iPhone', 'iPad', 'Computer']) test.describe(device, () => {
+  test.use({ userAgent: device, reducedMotion: 'reduce' });
+  test('add-receipt: OK and later taps open the native picker directly', async ({ page }) => {
+    const snap = main(page, 'Snap my receipt');
+    const sheet = page.getByRole('dialog', { name: "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." });
+    for (const method of ['Escape', 'outside', 'Back']) {
+      await snap.press('Enter');
+      await expect(sheet).toBeVisible();
+      await expect(main(page, 'OK')).toBeFocused();
+      await expect(main(page, 'OK')).toBeInViewport({ ratio: 1 });
+      await snap.evaluate(button => button.focus());
+      await expect(main(page, 'OK')).toBeFocused();
+      if (method === 'Back') await page.goBack();
+      else if (method === 'outside') await page.touchscreen.tap(20, 20);
+      else await page.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
+      await expect(snap).toBeFocused();
+      await expect.poll(() => page.evaluate(() => !!history.state?.photoChoices)).toBe(false);
+    }
+    await snap.tap();
+    for (const trigger of ['OK', 'Snap my receipt']) {
+      const [picker] = await Promise.all([page.waitForEvent('filechooser'), main(page, trigger).tap()]);
+      expect(await picker.element().getAttribute('accept')).toBe('image/jpeg,image/png,image/webp');
+      expect(await picker.element().getAttribute('capture')).toBeNull();
+      await picker.setFiles([]);
+      await expect(snap).toBeVisible();
+      await page.reload();
+    }
+  });
 });
 
-test('album: closing the camera drops the photo, also when it opens again at once', async ({ page }) => {
+test('add-receipt: cancelling from either outline and the plus menu preserves the screen', async ({ page }) => {
+  for (const [route, button] of [
+    ['profile/menu', 'Snap a receipt'],
+    ['jar', 'Your first receipt will hang here. Snap it'],
+    ['profile', 'Your first shop will stand here. Snap a receipt'],
+  ] as const) {
+    await page.goto('/?test#/' + route);
+    await (await album(page, button)).setFiles([]);
+    await expect(page).toHaveURL('/?test#/' + route);
+    await expect(main(page, button)).toBeVisible();
+  }
+});
+
+test('add-receipt: one picker and one upload for a double tap', async ({ page }) => {
+  let opened = 0;
+  page.on('filechooser', () => opened++);
+  await main(page, 'Snap my receipt').tap();
+  const picker = page.waitForEvent('filechooser');
+  await main(page, 'OK').dblclick();
+  await (await picker).setFiles(asFile(await lying(page, 240, 180)));
+  await expect(page.locator('.items')).toBeVisible();
+  expect(opened).toBe(1);
+  expect(await sentPhotos(page)).toBe(1);
+});
+
+test('add-receipt: leaving while the phone opens the file drops it, even after coming back', async ({ page }) => {
   // A phone that needs a while to open the photo
   await page.evaluate(() => {
     const decode = HTMLImageElement.prototype.decode;
@@ -338,183 +229,37 @@ test('album: closing the camera drops the photo, also when it opens again at onc
     };
   });
   await (await album(page)).setFiles(asFile(await lying(page, 1200, 900)));
-  await main(page, 'Close camera').tap();
-  await expect(page.locator('.opening')).toBeVisible();
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  expect(await page.evaluate(() => (window as any).opened)).toBeUndefined();
+
+  await main(page, 'Your dog. Open your profile').tap();
+  await expect(page.locator('.profile')).toBeVisible();
+  await page.goBack();
+  await expect(coins(page)).toHaveText('0');
   await page.waitForFunction(() => (window as any).opened);
-  await page.waitForTimeout(500);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  expect(await photosOf(page)).toEqual([]);
-  // The camera still works
-  await main(page, 'Take photo').tap();
-  await expect(page.locator('.items')).toBeVisible();
+  expect(await sentPhotos(page)).toBe(0);
 });
 
-test('album: a file that is no photo says so, and leads back', async ({ page }) => {
+test('add-receipt: a file that cannot be opened stays local and can be replaced', async ({ page }) => {
   await (await album(page)).setFiles(asFile(Buffer.from('not a photo')));
   await heading(page, "I can't open this photo");
-  expect(await photosOf(page)).toEqual([]);
-  await page.waitForTimeout(300);
-  await main(page, 'Try again').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-});
-
-test('album: not a second button without a camera, and not on the public page', async ({ page, context }) => {
-  await context.clearPermissions();
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'OK').tap();
-  await heading(page, 'Pick a photo of your receipt');
-  await expect(main(page, 'Pick a photo')).toHaveCount(1);
-  await page.evaluate(() => localStorage.removeItem('basket-buddy/try'));
-  await page.goto('about:blank');
-  await page.goto('/#/camera');
-  await expect(main(page, 'Take photo')).toBeVisible();
-  await expect(main(page, 'Pick a photo')).toHaveCount(0);
-});
-
-/** The camera is refused, and the message is answered. */
-async function refuse(page: Page) {
-  await page.context().clearPermissions();
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'OK').tap();
-  await heading(page, 'Pick a photo of your receipt');
-  await expect(page.locator('.promise')).toHaveCount(0);
-}
-
-/** Another app was in front. */
-const comeBack = (page: Page) => page.evaluate(() => {
-  for (const hidden of [true, false]) {
-    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }
-});
-
-test('camera: refused, then allowed in the settings, comes on without a tap', async ({ page }) => {
-  await refuse(page);
-  await page.context().grantPermissions(['camera']);
-  await comeBack(page);
-  await expect(page.locator('.camera.live')).toBeVisible();
-});
-
-test('camera: "Use the camera" with the keyboard leads on to the round button', async ({ page }) => {
-  await refuse(page);
-  await page.context().grantPermissions(['camera']);
-  await main(page, 'Use the camera').press('Enter');
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await expect(main(page, 'Take photo')).toBeFocused();
-});
-
-test('camera: a double tap on "Use the camera" takes no photo, and asks once', async ({ page }) => {
-  await refuse(page);
-  await page.evaluate(() => {
-    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = want => {
-      (window as any).asked = ((window as any).asked ?? 0) + 1;
-      return ask(want);
-    };
-  });
-  const { x, y, width, height } = (await main(page, 'Use the camera').boundingBox())!;
-  const at = [x + width / 2, y + height / 2] as const;
-  const twice = async (apart: number) => {
-    await page.touchscreen.tap(...at);
-    await page.waitForTimeout(apart);
-    await page.touchscreen.tap(...at);
-  };
-  // Refused at once, without a question
-  await twice(100);
-  await heading(page, 'The camera is still off');
-  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
-  await page.waitForTimeout(700);
-  await page.context().grantPermissions(['camera']);
-  // The second tap finds the round button in the same place. The page does it by itself, because a busy computer can take longer than a double tap.
-  await page.evaluate(() => {
-    const watch = new MutationObserver(() => {
-      const button = document.querySelector<HTMLElement>('.camera.live button[aria-label="Take photo"]');
-      if (!button) return;
-      watch.disconnect();
-      setTimeout(() => {
-        button.click();
-        (window as any).tapped = true;
-      }, 150);
-    });
-    watch.observe(document.body, { subtree: true, childList: true, attributes: true });
-  });
-  await page.touchscreen.tap(...at);
-  await expect.poll(() => page.evaluate(() => (window as any).tapped)).toBe(true);
-  await page.waitForTimeout(700);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  expect(await photosOf(page)).toEqual([]);
-  // And it works after that
-  await main(page, 'Take photo').tap();
-  await expect(page.locator('.items')).toBeVisible();
-});
-
-test('camera: refused, and "Use the camera" asks again straight from the tap', async ({ page }) => {
-  // Safari shows its question again only when nothing comes between the tap and the asking
-  await page.evaluate(() => {
-    const ask = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = want => {
-      ((window as any).from ??= []).push(window.event?.type);
-      return ask(want);
-    };
-  });
-  await refuse(page);
-  await main(page, 'Use the camera').tap();
-  await heading(page, 'The camera is still off');
-  await expect(page.locator('.sheet p')).toHaveText("Allow it for this page in your browser's settings");
-  expect(await page.evaluate(() => (window as any).from.at(-1))).toBe('click');
-  // Coming back from another app asks nothing, and the screen stays as it is
-  const asked = await page.evaluate(() => (window as any).from.length);
-  await comeBack(page);
-  await page.waitForTimeout(600);
-  await heading(page, 'The camera is still off');
-  expect(await page.evaluate(() => (window as any).from.length)).toBe(asked);
-  // The album still works, and nothing is cut off
-  await expect(main(page, 'Pick a photo')).toBeInViewport({ ratio: 1 });
-  await expect(main(page, 'Use the camera')).toBeInViewport({ ratio: 1 });
-  await page.context().grantPermissions(['camera']);
-  await main(page, 'Use the camera').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await expect(main(page, 'Use the camera')).toHaveCount(0);
-  // The second half of a double tap would come before this
-  await page.waitForTimeout(600);
-  await main(page, 'Take photo').tap();
-  await expect(page.locator('.items')).toBeVisible();
-});
-
-test('camera: a phone without one does not offer it', async ({ page }) => {
-  await page.evaluate(() => {
-    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('', 'NotFoundError'); };
-  });
-  await refuse(page);
-  await expect(main(page, 'Use the camera')).toHaveCount(0);
+  await (await album(page, 'Try again')).setFiles([]);
+  await heading(page, "I can't open this photo");
+  expect(await sentPhotos(page)).toBe(0);
+  await main(page, 'Close').tap();
+  await expect(coins(page)).toHaveText('0');
 });
 
 test('cut-off-real: an empty receipt after a blurry one can be closed', async ({ page }) => {
   await send(page, 'blurred');
-  await heading(page, 'Oops, this bit is blurry');
-  await expect(page.getByAltText('Your photo')).toBeVisible();
+  await heading(page, 'This photo is blurry');
+  await expect(page.locator('.trouble .poke')).toBeVisible();
+  await (await album(page, 'Try again')).setFiles(asFile(Buffer.from('broken')));
+  await heading(page, "I can't open this photo");
   await pretend(page, 'cut-off');
-  await page.waitForTimeout(300);
-  await main(page, 'Take it again').tap();
-  await heading(page, 'Fit the whole receipt');
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await main(page, 'Take photo').tap();
+  await (await album(page, 'Try again')).setFiles(asFile(await lying(page, 120, 90)));
   await heading(page, 'Oops, the end is cut off');
   await page.waitForTimeout(300);
   await main(page, 'Close').tap();
   await expect(coins(page)).toHaveText('0');
-  // Coming back starts afresh
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await heading(page, 'Fit the whole receipt');
 });
 
 const cutOff = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
@@ -577,6 +322,30 @@ test('cut-off-real: "No" goes to the picker, and cancelling leaves nothing, even
 
 test.describe('Android', () => {
   test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36' });
+
+  test('add-receipt: both choices fit, close outside and use the right input', async ({ page }) => {
+    await page.goto('/?test#/profile/menu');
+    await main(page, 'Snap a receipt').press('Enter');
+    await main(page, 'OK').press('Enter');
+    const menu = page.getByRole('dialog', { name: 'Your receipt' });
+    await expect(menu.getByRole('button')).toHaveText(['Take a photo', 'Pick from my photos']);
+    await expect(main(page, 'Take a photo')).toBeFocused();
+    await expect(main(page, 'Pick from my photos')).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await expect(main(page, 'Snap a receipt')).toBeFocused();
+    for (const action of ['outside', 'Take a photo', 'Pick from my photos']) {
+      await page.waitForTimeout(420);
+      await main(page, 'Snap a receipt').tap();
+      if (action === 'outside') await page.touchscreen.tap(20, 20);
+      else {
+        const [picker] = await Promise.all([page.waitForEvent('filechooser'), main(page, action).tap()]);
+        expect(await picker.element().getAttribute('capture')).toBe(action === 'Take a photo' ? 'environment' : null);
+        await picker.setFiles([]);
+      }
+      await expect(menu).toHaveCount(0);
+      await expect(main(page, 'Snap a receipt')).toBeVisible();
+    }
+  });
   for (const close of ['Escape', 'Back'] as const) test(`cut-off-real: "No" offers camera or photos, ${close} leaves the opening screen`, async ({ page }) => {
     await send(page, 'cut-no-shop');
     await expect(cutOff(page)).toBeVisible();
@@ -591,17 +360,11 @@ test.describe('Android', () => {
   });
 });
 
-test('cut-off-real: without a camera "No" opens the album', async ({ page, context }) => {
-  await context.clearPermissions();
+test('cut-off-real: the same file can be picked again after declining a receipt', async ({ page }) => {
   const photo = asFile(await lying(page, 1200, 900));
   await pretend(page, 'cut-items');
-  await page.waitForTimeout(300);
-  await main(page, 'Snap my receipt').tap();
-  await page.waitForTimeout(500);
-  await main(page, 'OK').tap();
-  await heading(page, 'Pick a photo of your receipt');
-  await page.waitForTimeout(600);
-  const [first] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Pick a photo').tap()]);
+
+  const first = await album(page);
   await first.setFiles(photo);
   await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
   await pretend(page, 'fairprice');
@@ -973,9 +736,9 @@ test('trouble: the cross, no receipt, and enough for today', async ({ page }) =>
   await send(page, 'not-a-receipt');
   await heading(page, "I can't find a receipt");
   await page.waitForTimeout(300);
-  await main(page, 'Try again').tap();
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await main(page, 'Close camera').tap();
+
+  await (await album(page, 'Try again')).setFiles([]);
+  await main(page, 'Close').tap();
   await send(page, 'too-many');
   await heading(page, "That's all for today");
   await page.waitForTimeout(300);
@@ -989,10 +752,9 @@ test('trouble: the walk goes on while the answer is slow, and leaving adds nothi
   await expect(page.locator('.loading')).toBeVisible();
   await expect(main(page, 'Skip to the result')).toHaveCount(0);
   await page.goBack();
-  await expect(page.locator('.camera')).toBeVisible();
+
+  await expect(coins(page)).toHaveText('0');
   await page.waitForTimeout(6000);
-  await expect(page.locator('.camera')).toBeVisible();
-  await main(page, 'Close camera').tap();
   await expect(coins(page)).toHaveText('0');
 });
 

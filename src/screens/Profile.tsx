@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
+import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
 import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
@@ -38,6 +39,7 @@ interface ProfileProps {
 }
 
 export function Profile({ open, at: visiting, receipt }: ProfileProps) {
+  const pick = useContext(PickPhoto);
   const state = useApp();
   const [map, size] = useSize<HTMLElement>();
   const [landed, setLanded] = useState<ShopId | null>(null);
@@ -143,7 +145,7 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
         {/* What a menu leads to takes its place, so that the way back leads to the map */}
         {open === 'menu' && (
           <div className="glass menu" role="group" aria-label="Options">
-            <button type="button" onClick={() => go('camera', { replace: true })}><ReceiptIcon />Snap a receipt</button>
+            <button type="button" onClick={pick}><ReceiptIcon />Snap a receipt</button>
             {moreShops(state).length > 0 && (
               <button type="button" onClick={() => go('profile/shops', { replace: true })}><ShopIcon />More shops</button>
             )}
@@ -196,6 +198,7 @@ interface MapProps {
 }
 
 function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProps) {
+  const pick = useContext(PickPhoto);
   const state = useApp();
   const drag = useDrag();
   const [held, setHeld] = useState<{ id: ShopId; place: Place } | null>(null);
@@ -301,7 +304,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
         <button key={id} type="button" className="minus" style={at(spots[id])} aria-label={`Remove ${name}`} onClick={() => onRemove(id)} />
       ))}
       {state.receipts.every(receipt => receipt.shop === NO_SHOP) && (
-        <button type="button" className="shop first" style={at(fromShare(SLOTS[0], size))} aria-label="Your first shop will stand here. Snap a receipt" onClick={() => go('camera')}>
+        <button type="button" className="shop first" style={at(fromShare(SLOTS[0], size))} aria-label="Your first shop will stand here. Snap a receipt" onClick={pick}>
           <ShopOutline />
           <b>+?</b>
         </button>

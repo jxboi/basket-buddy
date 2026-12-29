@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
 import { Basket } from '../art/Grocery';
 import { tipsFor } from '../data';
@@ -12,6 +13,7 @@ import { MainButton, Screen } from './Screen';
 const HELLO = { grocery: 'receipt', say: "I'll find where it's cheaper", sub: '' } as const;
 
 export function Opening() {
+  const pick = useContext(PickPhoto);
   const state = useApp();
   const [pokes, setPokes] = useState(0);
   // The tips have invented prices, so a tester never sees them
@@ -33,7 +35,7 @@ export function Opening() {
       <button type="button" className="poke" aria-label={tips.length ? 'The basket. Poke for a price tip' : 'The basket'} onClick={() => setPokes(n => n + 1)}>
         <Basket holds={tip.grocery} pokes={pokes} />
       </button>
-      <MainButton onClick={() => go('camera')}>Snap my receipt</MainButton>
+      <MainButton onClick={pick}>Snap my receipt</MainButton>
     </Screen>
   );
 }

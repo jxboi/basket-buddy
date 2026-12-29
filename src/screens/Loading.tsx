@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ShopFront } from '../art/Shops';
 import { forgetPhoto, photo, readPhoto, type Outcome } from '../reading';
-import { go, returnTo } from '../router';
+import { go, isAt } from '../router';
 import type { ShopId } from '../data';
 import { getState, mustAsk, snapReal, tripReceipt, update } from '../store';
 import { Screen } from './Screen';
@@ -32,7 +32,6 @@ function arrive(outcome: Outcome) {
       forgetPhoto();
     } });
   }
-  if ('bad' in outcome) return returnTo('camera', () => void (photo.bad = outcome.bad));
   if ('invite' in outcome) return go('invite', { replace: true });
   photo.trouble = outcome.trouble;
   go('trouble', { replace: true });
@@ -79,7 +78,11 @@ export function Reading() {
   const started = useRef(performance.now());
   useEffect(() => {
     const left = new AbortController();
-    readPhoto(photo.taken!, left.signal).then(outcome => left.signal.aborted || setOutcome(outcome));
+    // Let a cancelled mount (including development StrictMode) leave before starting the upload.
+    queueMicrotask(() => {
+      if (left.signal.aborted || !isAt('loading')) return;
+      readPhoto(photo.taken!, left.signal).then(outcome => left.signal.aborted || setOutcome(outcome));
+    });
     return () => left.abort();
   }, []);
   useEffect(() => {
