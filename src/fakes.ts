@@ -14,7 +14,7 @@ export const FAKES = {
   'no-shop': 'No shop', 'no-day': 'No day', 'too-old': '29 days old', 'unread-line': 'One line not read', 'wrong-total': '6 cents off', 'odd-price': 'Odd price',
   ringgit: 'Ringgit', delivery: 'Delivery', 'map-slow': 'Slow map', 'map-broken': 'Broken map',
   blurred: 'Blurred',
-  'cut-items': 'Cut off', 'cut-no-prices': 'Cut off, no other prices', 'cut-off': 'Cut off, nothing to use',
+  'cut-items': 'Cut off', 'cut-no-shop': 'Cut off, no shop', 'cut-no-prices': 'Cut off, no other prices', 'cut-off': 'Cut off, nothing to use',
   'not-a-receipt': 'Not a receipt',
   'too-many': 'Too many photos', broken: 'Broken', slow: 'Slow', stuck: 'No answer',
 } satisfies Record<ReceiptId, string> & Record<string, string>;

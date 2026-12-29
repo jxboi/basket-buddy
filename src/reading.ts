@@ -6,8 +6,8 @@ import { invite, sendPhoto } from './tester';
 /** From the tap to the answer, in milliseconds. The walk ends within 30 seconds. */
 const PATIENCE = 29_000;
 
-export type Bad = 'blurred' | 'cut off';
-export type Trouble = 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
+export type Bad = 'blurred';
+export type Trouble = 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
 export type Outcome = { answer: Answer } | { bad: Bad } | { trouble: Trouble } | { invite: 'unknown' };
 
 /** `cut` is what was read on a photo that is cut off, until the shopper has decided. */
@@ -36,7 +36,7 @@ export async function readPhoto(taken: Blob, left: AbortSignal): Promise<Outcome
     const said = await response.json();
     if (!response.ok) return { trouble: 'failed' };
     if (said.problem === 'blurred') return { bad: 'blurred' };
-    if (said.problem === 'cut-off') return { bad: 'cut off' };
+    if (said.problem === 'cut-off') return { trouble: 'cut-off' };
     if (said.problem === 'not-a-receipt') return { trouble: 'not-a-receipt' };
     return isAnswer(said) ? { answer: said } : { trouble: 'failed' };
   } catch {

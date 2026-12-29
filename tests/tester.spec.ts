@@ -294,16 +294,17 @@ test('album: after the message only, and closing it leaves one working camera', 
   expect(await live()).toBe(0);
 });
 
-test('album: a cut-off photo comes back, and another one can be picked', async ({ page }) => {
+test('cut-off-real: without any item the basket lets you try another photo', async ({ page }) => {
   const photo = asFile(await lying(page, 1200, 900));
   await pretend(page, 'cut-off');
   await (await album(page)).setFiles(photo);
   await heading(page, 'Oops, the end is cut off');
-  await expect(page.getByAltText('Your photo')).toBeVisible();
-  await expect(main(page, 'Take it again')).toBeVisible();
+  await expect(page.locator('.trouble .poke')).toBeVisible();
+  await expect(page.getByAltText('Your photo')).toHaveCount(0);
   await pretend(page, 'fairprice');
   await page.waitForTimeout(300);
-  await (await openAlbum(page)).setFiles(photo);
+  const [next] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Try again').tap()]);
+  await next.setFiles(photo);
   await expect(page.locator('.items')).toBeVisible();
 });
 
@@ -496,7 +497,7 @@ test('camera: a phone without one does not offer it', async ({ page }) => {
   await expect(main(page, 'Use the camera')).toHaveCount(0);
 });
 
-test('camera: a blurred and a cut-off photo come back, and can be taken again', async ({ page }) => {
+test('cut-off-real: an empty receipt after a blurry one can be closed', async ({ page }) => {
   await send(page, 'blurred');
   await heading(page, 'Oops, this bit is blurry');
   await expect(page.getByAltText('Your photo')).toBeVisible();
@@ -508,7 +509,7 @@ test('camera: a blurred and a cut-off photo come back, and can be taken again', 
   await main(page, 'Take photo').tap();
   await heading(page, 'Oops, the end is cut off');
   await page.waitForTimeout(300);
-  await main(page, 'Close camera').tap();
+  await main(page, 'Close').tap();
   await expect(coins(page)).toHaveText('0');
   // Coming back starts afresh
   await page.waitForTimeout(300);
@@ -553,26 +554,40 @@ test('cut-off-real: "At least" when there is nothing to compare', async ({ page 
   await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600);
   await main(page, 'Yes, use it').tap();
-  await expect(page.locator('.purchases')).toContainText('At least');
-  await expect(page.locator('.purchases')).toContainText('$17.60');
+  await expect(page.locator('.total')).toContainText('At least');
+  await expect(page.locator('.total')).toContainText('$17.60');
   await expect(page.getByText('You paid')).toHaveCount(0);
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('4');
 });
 
-test('cut-off-real: "No" leads to the camera, and keeps nothing', async ({ page }) => {
-  await send(page, 'cut-items');
+test('cut-off-real: "No" goes to the picker, and cancelling leaves nothing, even without a shop', async ({ page }) => {
+  await send(page, 'cut-no-shop');
   await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600);
-  await main(page, 'No, snap it again').tap();
-  await expect(cutOff(page)).toHaveCount(0);
-  await expect(page.locator('.camera.live')).toBeVisible();
-  await heading(page, 'Fit the whole receipt');
-  // The answer is gone, also with the phone's own forward
-  await page.goForward().catch(() => null);
-  await expect(cutOff(page)).toHaveCount(0);
-  await page.goto('/?test#/');
+  const [next] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'No, pick another').tap()]);
+  expect(await next.element().getAttribute('capture')).toBeNull();
+  await next.setFiles([]);
   await expect(coins(page)).toHaveText('0');
+  expect(await sentPhotos(page)).toBe(1);
+  await page.goto('/?test#/jar');
+  await heading(page, '0 coins');
+  await expect(page.locator('.slip[data-receipt]')).toHaveCount(0);
+});
+
+test.describe('Android', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36' });
+  test('cut-off-real: "No" offers camera or photos, Escape leaves the opening screen', async ({ page }) => {
+    await send(page, 'cut-items');
+    await expect(cutOff(page)).toBeVisible();
+    await main(page, 'No, pick another').press('Enter');
+    await expect(main(page, 'Take a photo')).toBeFocused();
+    await expect(main(page, 'Pick from my photos')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(coins(page)).toHaveText('0');
+    expect(await sentPhotos(page)).toBe(1);
+  });
 });
 
 test('cut-off-real: without a camera "No" opens the album', async ({ page, context }) => {

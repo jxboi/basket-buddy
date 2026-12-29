@@ -2076,3 +2076,23 @@ b.what > span {
     transition: none !important;
   }
 }
+
+dialog.photo-menu {
+  --u: min(100cqw / 390, 100cqh / 690);
+  position: fixed;
+  inset: auto 0 calc(104 * var(--u));
+  margin: 0 auto;
+  width: calc(262 * var(--u));
+  color: var(--plum);
+  background: rgb(255 255 255 / .72);
+  border-color: rgb(255 255 255 / .95);
+  transform-origin: 50% 100%;
+}
+.photo-menu::backdrop {
+  background: transparent;
+}
+.photo-menu button {
+  height: max(44px, 60 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  font-size: calc(19 * var(--u));
+}

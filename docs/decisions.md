@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: "No, pick another" drops the cut-off photo before opening the picker. Cancelling leaves the opening screen because the shopper has already declined that receipt. With no whole item, "Try again" opens the same choices from the basket.
+
 - 2026-12-29: A receipt keeps its original count of new prices so the coin jar and the shop show the first result even after a repeat. Older saved results without a count say "Nothing to compare yet" when no comparison was possible.
 - 2026-12-29: The reader uses the 32 labels on the picture sheet. The price file also accepts the earlier names, such as Kopi for Coffee, so nobody needs to change an existing file.
 

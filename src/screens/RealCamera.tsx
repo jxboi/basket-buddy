@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { AlbumIcon, CrossIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrink, shrinkFile } from '../reading';
 import { calm, glideTo } from '../motion';
@@ -6,6 +6,7 @@ import { back, go, isAt } from '../router';
 import { getState, mustAsk, snapReal, update, useApp } from '../store';
 import { SAY } from './Camera';
 import { CameraSheet, CutOff } from './CameraSheet';
+import { PickPhoto } from './PhotoPicker';
 import { Screen } from './Screen';
 
 /** Room around it on the screen is in the photo too, so a receipt that fits the corners is always whole. */
@@ -45,12 +46,10 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
     open.current = true;
     return () => void (open.current = false);
   }, []);
-  // After "No, pick another" nobody asks for a camera that was refused before
-  const [quiet] = useState(() => (cut ? noCamera : null));
-  const [asking, setAsking] = useState(cut);
-  const [found, setView] = useState<View>(quiet ? 'none' : 'starting');
+  const pickAnother = useContext(PickPhoto);
+  const [found, setView] = useState<View>('starting');
   const view = cut ? 'starting' : found;
-  const [refused, setRefused] = useState<Refused>(quiet ?? 'no');
+  const [refused, setRefused] = useState<Refused>('no');
   // When the camera came on in place of the album. The round button is then where another one was, so it waits a moment.
   const cameOn = useRef(-Infinity);
   const askAgain = useRef<() => void>(undefined);
@@ -152,7 +151,7 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
       answeredAt = performance.now();
     };
     const album = picker.current!;
-    if (!quiet) start();
+    start();
     album.addEventListener('cancel', closed);
     document.addEventListener('visibilitychange', see);
     return () => {
@@ -199,9 +198,10 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
     } });
   };
   const again = () => {
-    // The album opens only straight from the tap
-    if (quiet) picker.current!.click();
-    back('camera');
+    if (!isAt('camera/cut-off')) return;
+    forgetPhoto();
+    go('', { replace: true });
+    pickAnother();
   };
   const pick = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -230,7 +230,6 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
         <g className="missing" stroke="#FFFFFF" strokeWidth="4" strokeDasharray="9 9">
           {/* Nobody says which part is blurry, so it is round all of it */}
           {bad === 'blurred' && <rect x="66" y="142" width="258" height="412" rx="16" />}
-          {bad === 'cut off' && <path d="M66 470V538q0 16 16 16H308q16 0 16 -16V470" />}
         </g>
       </svg>
       <div ref={sheet} className="sheet" inert={!told || cut} aria-hidden={cut || undefined}>
@@ -244,10 +243,7 @@ export function RealCamera({ cut = false }: { /** The sheet asks whether to use 
         {!bad && view === 'none' && refused !== 'no' && <button type="button" className="ask-again" onClick={() => askAgain.current?.()}>Use the camera</button>}
       </div>
       <input ref={picker} type="file" accept={PHOTOS} hidden onChange={pick} />
-      {asking && <CutOff album={quiet !== null} leaving={!cut} onYes={useIt} onNo={again} onLeft={() => {
-        setAsking(false);
-        shutter.current?.focus({ preventScroll: true });
-      }} />}
+      {cut && <CutOff album leaving={false} onYes={useIt} onNo={again} onLeft={() => {}} />}
       {telling && <Told leaving={told === true} onLeft={() => {
         setTelling(false);
         // The keyboard goes on from here

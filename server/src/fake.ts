@@ -204,9 +204,9 @@ export const fakeReader = (now: () => Date): Reader => async ({ list, signal, fa
   const today = dayOf(now());
   const problem = PROBLEMS.find(p => p === wanted);
   if (problem) return { answer: { ...answerFor('no-shop', list, today), kind: problem, day: '', total: 0, items: [] }, dollars: 0 };
-  if (wanted === 'cut-items' || wanted === 'cut-no-prices') {
+  if (wanted === 'cut-items' || wanted === 'cut-no-shop' || wanted === 'cut-no-prices') {
     // The same receipts as the whole ones, without the last two items and the total
-    const whole = answerFor(wanted === 'cut-items' ? 'fairprice' : 'no-prices', list, today);
+    const whole = answerFor(wanted === 'cut-items' ? 'fairprice' : wanted === 'cut-no-shop' ? 'no-shop' : 'no-prices', list, today);
     return { answer: { ...whole, kind: 'cut-off', total: 0, items: whole.items.slice(0, -2) }, dollars: 0 };
   }
   return { answer: answerFor(wanted, list, today), dollars: 0 };

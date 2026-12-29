@@ -8,6 +8,7 @@ import { CoinJar } from './screens/CoinJar';
 import { Items } from './screens/Items';
 import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
+import { PhotoPicker } from './screens/PhotoPicker';
 import { RealCamera } from './screens/RealCamera';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
@@ -45,7 +46,7 @@ function allowed(path: string, state: State): Route {
       // The address is never kept, so after a reload it has to be typed again
       return state.signedIn ? homeOfSignIn() : typed.address ? path : 'sign-in/email';
     case 'camera/cut-off':
-      return !TESTER || photo.cut ? path : 'camera';
+      return !TESTER || photo.cut ? path : '';
     case 'loading':
       return (TESTER ? photo.taken : state.trip) ? path : '';
     case 'trouble':
@@ -111,6 +112,7 @@ export function App() {
     go(route);
     scrollTo({ top: 0 }); // On a phone the test control is below the app
   };
+  const current = <Current key={fresh} route={route} state={state} />;
   return (
     <>
       <div
@@ -122,7 +124,7 @@ export function App() {
           if (isStrayClick(e.nativeEvent)) e.stopPropagation();
         }}
       >
-        <Current key={fresh} route={route} state={state} />
+        {TESTER ? <PhotoPicker route={route}>{current}</PhotoPicker> : current}
       </div>
       <div className="outside">
         <p>{TESTER ? 'Prices were checked by hand or seen on receipts, and can be out of date' : route.startsWith('sign-in') ? TRY_OUT : 'Every price, coin and date here is made up'}</p>

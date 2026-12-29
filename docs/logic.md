@@ -36,7 +36,11 @@ flowchart TD
   subgraph S[The shopper]
     snap[Snap a receipt] --> read{Can we read<br>anything?}
     read -- No --> again[New photo]
-    read -- Yes --> result[See the result]
+    read -- Yes --> cut{Is the receipt<br>cut off?}
+    cut -- No --> result[See the result]
+    cut -- Yes --> use{Use the whole<br>items we can read?}
+    use -- Yes --> result
+    use -- No --> again
   end
   subgraph B[Behind the scenes]
     name{Do we know<br>the product?}
@@ -49,7 +53,7 @@ flowchart TD
   classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
   classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
-  class read,name,trust ask
+  class read,cut,use,name,trust ask
   class result,save good
   class again,wait,drop side
 ```
@@ -63,7 +67,7 @@ flowchart TD
 | A2 | Some lines cannot be read | The result with the other lines | Yes |
 | A3 | No address or no day | The normal result | Yes |
 | A4 | No shop | The normal result, with "Shop?" as its name | Yes |
-| A5 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result | Yes |
+| A5 | The end is cut off, with some whole items | "Your receipt is cut off. Do you still want to use it?" "Yes" gives the result. "No" lets them pick another photo | One per whole item if accepted |
 | A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
 | A8 | The same receipt again | The result again. With no coins this time | No |

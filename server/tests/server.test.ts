@@ -35,7 +35,7 @@ describe('reading', () => {
     for (const problem of ['blurred', 'cut-off', 'not-a-receipt']) expect(await (await send(problem)).json()).toEqual({ problem });
   });
 
-  test('reads a cut-off receipt as far as it goes, and keeps none of its prices', async () => {
+  test('reads a cut-off receipt as far as it goes, and keeps prices only for history', async () => {
     const { send, path, log } = start();
     const answer = await answerOf(await send('cut-items'));
     expect(answer).toMatchObject({ shop: 'FairPrice', day: TODAY, total: 4840, cut: true, newPrices: 0 });
@@ -44,8 +44,10 @@ describe('reading', () => {
     expect(without).toMatchObject({ shop: 'Corner Minimart', cut: true, newPrices: 0 });
     expect(without.total).toBe(without.items.reduce((sum, item) => sum + item.paid, 0));
     expect(log.at(-1)).toContain('cut-off receipt with 4 items');
+    expect(await answerOf(await send('cut-no-shop'))).toMatchObject({ shop: null, cut: true, newPrices: 0 });
     const db = new Database(path, { readonly: true });
     expect(db.query('SELECT count(*) AS n FROM prices').get()).toEqual({ n: 0 });
+    expect(db.query("SELECT count(*) AS n FROM doubted WHERE why = 'cut off'").get()).toEqual({ n: 10 });
     db.close();
     // The whole one is new to the server
     expect((await answerOf(await send('no-prices'))).newPrices).toBe(6);
