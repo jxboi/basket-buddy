@@ -470,10 +470,15 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
     return boxes(row.querySelectorAll('.what > span')).filter(a => right.some(b => a.right + 4 > b.left && a.bottom > b.top + 3 && a.top < b.bottom - 3)).map(() => row.textContent);
   }));
   expect(touching).toEqual([]);
-  // The same face ten times would be too much
-  await expect(page.locator('.item ellipse')).toHaveCount(0);
+  // Even when the name is shortened, the picture uses the full name.
+  for (const [name, picture] of [['Fresh Milk', 'milk'], ['Kang Kang', 'rice'], ['Dettol', 'packet'], ['Supercalifragilistic', 'packet']] as const) {
+    const drawing = page.getByRole('button', { name: `Like ${name}` }).locator('.pic > svg').first();
+    await expect(drawing).toHaveAttribute('data-picture', picture);
+    await expect(drawing.locator('ellipse')).toHaveCount(picture === 'packet' ? 0 : 2);
+  }
   await page.locator('.total').tap();
   await expect(page.locator('.other')).toHaveText(/15 x 38g ?9\.00$/);
+  await expect(page.locator('.other > svg')).toHaveAttribute('data-picture', 'kopi');
   await main(page, 'Done').tap();
 
   await page.goto('/?test#/jar');

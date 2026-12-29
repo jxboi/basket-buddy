@@ -309,7 +309,7 @@ const PACKET = (
 );
 
 export const Grocery = ({ id }: { id: PictureId | undefined }) => (
-  <svg aria-hidden="true" viewBox="0 0 120 140" fill="none">{id ? SMALL[id] : PACKET}</svg>
+  <svg aria-hidden="true" data-picture={id ?? 'packet'} viewBox="0 0 120 140" fill="none">{id ? SMALL[id] : PACKET}</svg>
 );
 
 /** How the receipt and each tip's grocery sit in the basket. Their tops are level, so the gap under the bubble stays the same. */
