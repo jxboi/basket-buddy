@@ -342,7 +342,7 @@
       "All purchases are available to a screen reader immediately. With keyboard focus on the list, End and Home reach the last and first items",
       "With savings and other purchases, the arrow above All together still reveals the other items and folds them away"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nothing-cheaper",
