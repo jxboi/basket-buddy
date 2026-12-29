@@ -194,7 +194,7 @@
       "The opened receipt, the jar label and the shop agree on the day. The shop shows newest purchase first. The jar keeps the order in which coins were earned",
       "A clearer photo replacing a cut-off receipt supplies a missing day. If the new photo has no day, the saved day stays"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "take-off",
