@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: The owner saw whole receipts of plain packets. To make items recognisable as in the picture sheet, the phone now uses familiar English and Chinese food names when a drawing is missing. This replaces the automatic packet in the picture and receipt checks. It works on saved receipts without sending them again or changing the result.
 - 2026-12-29: Cancelling a photo from the plus menu leaves that menu open, so the shopper can choose again. Choosing a photo takes its place, so Back from the walk returns to the map. A failed read keeps its photo for another try. A blurry one asks for another photo.
 - 2026-12-29: "No, pick another" drops the cut-off photo before opening the picker. Cancelling leaves the opening screen because the shopper has already declined that receipt. With no whole item, "Try again" opens the same choices from the basket.
 

@@ -388,14 +388,31 @@ describe('a real receipt', () => {
     expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
   });
 
-  it('keeps a picture for an unsure line, and opens older lines as plain packets', () => {
+  it('keeps a picture for an unsure line and recognises older lines without one', () => {
     const reload = (what: Answer) => tripResult(parse(JSON.stringify(sent(newTester(), what)), true));
     const drawn = reload({ ...answer, items: [...answer.items.slice(0, 3), item('JAM', null, 200, { picture: 'jam' })] });
     expect(drawn.rest.map(pictureFor)).toEqual(['milk', 'jam']);
     const older = reload({ ...answer, items: answer.items.map(i => ({ ...i, picture: null })) });
-    expect(older.rest.map(pictureFor)).toEqual([undefined, undefined]);
+    expect(older.rest.map(pictureFor)).toEqual(['milk', 'jam']);
     expect(older.rest.map(i => i.name)).toEqual(['MILK', 'JAM']);
     expect(savingOf(older)).toBe(savingOf(drawn));
+  });
+
+  it('A10 shows missing food pictures on new and saved receipts without changing what was read', () => {
+    const lines = ['炒面 - 加蛋', 'Rice noodles', 'Fish with rice - no egg', '1 鸡饭', 'Fried rice', '加蛋', '- Add egg',
+      '柠檬茶', 'Iced tea', 'Canned drink', '汽水', 'Steamer', 'Plastic bag', 'Tea towel', '加蛋 Add Egg +1.00', 'Tea'];
+    const meal = { ...answer, items: lines.map(line => item(line, null, 100)), total: lines.length * 100, newPrices: 0 };
+    meal.items.at(-1)!.picture = 'drinks';
+    const saved = sent(newTester(), meal);
+    const opened = parse(JSON.stringify(saved), true).receipts[0]!.result;
+    for (const result of [tripResult(saved), opened]) {
+      expect(result.rest.map(pictureFor)).toEqual(['noodles', 'noodles', 'meals', 'meals', 'rice', 'eggs', 'eggs',
+        'tea', 'tea', 'drinks', 'drinks', undefined, undefined, undefined, 'eggs', 'drinks']);
+      expect(result.rest.map(i => i.name)).toEqual(lines);
+      expect(result.paid).toBe(meal.total);
+      expect(savingOf(result)).toBe(0);
+    }
+    expect(totalCoins(saved)).toBe(lines.length);
   });
 
   it('never asks: an item that is not sure is shown as printed', () => {

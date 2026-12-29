@@ -295,14 +295,25 @@
     "checks": [
       "The app has the 32 drawings of `42-item-pictures.png`: the 20 it had, unchanged, and 12 new ones like those in `play/42-item-pictures.html`",
       "The reader is asked for one picture from this fixed list for each line, or none, in the same request as before. A test with a stand-in for OpenRouter shows it, and that no second request is made for it",
-      "Any other word, or no answer, gives the plain packet, and the receipt still works",
+      "Any other word, or no answer, leaves the picture to the phone, and the receipt still works",
       "A picture from the price file wins over the one from the AI. The new names also work in the price file",
       "A picture never changes a product, a name, a price or what is recommended. An item with an unsure name still has its picture",
       "The fake reader gives pictures too, with one item that has none",
       "`docs/logic.md` says in one row what the picture is for, and that it decides nothing",
-      "A receipt that was kept before this version still opens, with plain packets"
+      "A receipt kept before this version still opens. The phone can choose pictures for lines without one"
     ],
     "status": "passing"
+  },
+  {
+    "id": "receipt-picture-fallback",
+    "screen": "savings",
+    "description": "Recognise familiar food and drink on the phone when the receipt has no picture",
+    "checks": [
+      "On a new receipt with no pictures, English or Chinese names for noodles, fried rice, a meal with rice, tea, a canned drink and a separate egg get their existing drawings. Adding or leaving out an egg on a dish keeps the dish picture",
+      "A supplied drawing wins. Unrecognised lines such as a plastic bag still get the plain packet",
+      "Reopen a saved receipt without pictures from the jar after reload. The same drawings appear without uploading again. Names, amounts, savings and coins stay as they were"
+    ],
+    "status": "failing"
   },
   {
     "id": "every-item",
@@ -774,7 +785,7 @@
     "checks": [
       "With the fake reader the whole way works: photo, walk, list, coins, \"Done\", the receipt on the line, and its shop on the map",
       "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
-      "An item without a product is behind the arrow, as printed, with the picture that the AI picked, or a plain packet. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
+      "An item without a product is behind the arrow, as printed, with the picture the AI picked or the phone’s fallback. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
       "With no prices to compare, the list shows every item, and under \"You paid\" how many new prices this receipt adds, and never \"You got the best price\"",
       "The same receipt again earns nothing, also from another photo",

@@ -94,7 +94,7 @@ export interface About {
   id: string;
   /** Only real ones have it. */
   name?: string;
-  /** The drawing of a real one. Without it, it is a plain packet. */
+  /** The drawing supplied for a real item, when available. */
   picture?: PictureId;
 }
 
@@ -107,7 +107,25 @@ export interface Bought extends About {
 
 export const nameFor = ({ id, name }: About): string => name ?? nameOf(id as GroceryId);
 export const titleFor = (item: Bought): string => (item.quantity ? `${item.quantity} × ` : '') + nameFor(item);
-export const pictureFor = ({ id, name, picture }: About): PictureId | undefined => (name === undefined ? (id as GroceryId) : picture);
+
+/** Only for display. A saved receipt can predate pictures. Look for the dish before its extras. */
+function foodPicture(name: string): PictureId | undefined {
+  if (/\b(tea towels?|rice cookers?|tea pots?|milk bottles?)\b|电饭锅|電飯鍋|茶壶|茶壺/i.test(name)) return undefined;
+  if (/\bnoodles?\b|[炒汤湯拌拉意米][面麵]|河粉|米粉/i.test(name)) return 'noodles';
+  if (/\bfried rice\b|炒[饭飯]/i.test(name)) return 'rice';
+  if (/\b(with|w\/?|chicken|fish|pork|beef|duck)\s+rice\b|[饭飯]/i.test(name)) return 'meals';
+  if (/\brice\b|大米|香米/i.test(name)) return 'rice';
+  if (/\btea\b|茶/i.test(name)) return 'tea';
+  if (/\b(coffee|kopi)\b|咖啡/i.test(name)) return 'kopi';
+  if (/\b(drinks?|soda|juice)\b|汽水|饮料|飲料|果汁/i.test(name)) return 'drinks';
+  if (/^[-\d\s]*(?:[加鸡雞]?蛋(?:\s+add egg)?|(?:add )?eggs?)[\s+\d.]*$/i.test(name)) return 'eggs';
+  if (/\bmilk\b|牛奶/i.test(name)) return 'milk';
+  if (/\bjam\b|果酱|果醬/i.test(name)) return 'jam';
+  return undefined;
+}
+
+export const pictureFor = ({ id, name, picture }: About): PictureId | undefined =>
+  name === undefined ? (id as GroceryId) : picture ?? foodPicture(name);
 
 export interface ReceiptItem extends Bought {
   /** As printed on the receipt. */
