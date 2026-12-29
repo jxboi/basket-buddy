@@ -28,6 +28,7 @@ export interface Result {
   rest: Other[];
   /** No price of another shop was known for anything on it, so nothing can be said about the shop. Only on a real one. */
   unknown?: true;
+  newPrices?: number;
   /** The end of the receipt was not on the photo, so `paid` is only what its items add up to. */
   cut?: true;
   /** The receipt is not from Singapore, so nothing can be compared. This is its currency, as printed. */
@@ -94,7 +95,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
   }
   const order = (id: ShopId) => shops.indexOf(id);
   items.sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const }), ...(receipt.real?.cut && { cut: true as const }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
+  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const, newPrices: receipt.real.newPrices }), ...(receipt.real?.cut && { cut: true as const }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
 }
 
 /** The item to ask about, when the answer would change the saving. */

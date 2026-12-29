@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: A receipt keeps its original count of new prices so the coin jar and the shop show the first result even after a repeat. Older saved results without a count say "Nothing to compare yet" when no comparison was possible.
 - 2026-12-29: The reader uses the 32 labels on the picture sheet. The price file also accepts the earlier names, such as Kopi for Coffee, so nobody needs to change an existing file.
 
 - 2026-12-29: Browser tests wait for the receipt to finish folding, the shop timing to be recorded and the last swipe to settle before checking the keyboard. The server timeout test uses a map that never answers, so a late reply cannot reach a deleted test database. A separate map test still checks late answers.

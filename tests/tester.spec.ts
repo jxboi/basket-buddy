@@ -553,8 +553,8 @@ test('cut-off-real: "At least" when there is nothing to compare', async ({ page 
   await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
   await page.waitForTimeout(600);
   await main(page, 'Yes, use it').tap();
-  await expect(page.locator('.best-pick')).toContainText('At least');
-  await expect(page.locator('.best-pick')).toContainText('$17.60');
+  await expect(page.locator('.purchases')).toContainText('At least');
+  await expect(page.locator('.purchases')).toContainText('$17.60');
   await expect(page.getByText('You paid')).toHaveCount(0);
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('4');
@@ -625,6 +625,7 @@ test('answer: a shop and items without a drawing', async ({ page }) => {
   await expect(page.locator('.item').filter({ hasText: '2 × Koka' })).toContainText('−$0.50');
   await page.waitForTimeout(300);
   await page.locator('.total').tap();
+  await expect(page.locator('.other > svg')).toHaveCount(3);
   await expect(page.locator('.other')).toHaveText([/HL ROSELLE JAM 340G ?4\.80/, /BANANAS 0\.62KG ?2\.15/, /PLASTIC BAG ?0\.10/]);
   await main(page, 'Done').tap();
   await page.goto('/?test#/profile');
@@ -802,12 +803,12 @@ test('answer: a long shop name with a distance fits', async ({ page }) => {
 
 test('answer: from abroad there is no comparison and no coin, and nothing is kept', async ({ page }) => {
   await send(page, 'ringgit');
-  await heading(page, 'I only knowSingapore prices');
-  await expect(page.locator('.best-pick')).toContainText('RM 35.95');
+  await expect(page.locator('.adds')).toHaveText('I only know Singapore prices');
+  await expect(page.locator('.purchases')).toContainText('RM 35.95');
   await expect(page.getByText(/best pick|new price/)).toHaveCount(0);
-  await expect(page.locator('.bill li')).toHaveCount(6);
+  await expect(page.locator('.purchases li')).toHaveCount(6);
   await page.reload();
-  await heading(page, 'I only knowSingapore prices');
+  await expect(page.locator('.adds')).toHaveText('I only know Singapore prices');
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('0');
   await page.goto('/?test#/jar');
@@ -834,15 +835,15 @@ const unknown: Answer = {
   prices: { 'Product A 1kg': { 'Corner Minimart': { price: 250, day: '2026-12-26' } } },
 };
 
-test('receipt-added: what it adds, and the same one again', async ({ page }) => {
+test('every-item: what it adds, and the same one again', async ({ page }) => {
   for (const [adds, says] of [[2, 'Your receipt adds 2 new prices'], [1, 'Your receipt adds 1 new price'], [0, 'Nothing to compare yet']] as const) {
     await page.unrouteAll();
     await say(page, { ...unknown, day: `2026-12-2${adds}`, newPrices: adds });
     await snap(page);
-    await heading(page, 'Receipt added!');
+    await expect(page.locator('.items .coin-tag')).toHaveText('+' + (2 + adds * 3));
     await expect(page.locator('.adds')).toHaveText(says);
     await expect(page.getByText('best pick')).toHaveCount(0);
-    const fits = await page.locator('.praise, .adds').evaluateAll(all => all.every(el => el.scrollWidth <= el.clientWidth));
+    const fits = await page.locator('.adds').evaluateAll(all => all.every(el => el.scrollWidth <= el.clientWidth));
     expect(fits).toBe(true);
     await main(page, 'Done').tap();
   }
@@ -851,26 +852,28 @@ test('receipt-added: what it adds, and the same one again', async ({ page }) => 
   await page.unrouteAll();
   await say(page, { ...unknown, day: '2026-12-22' });
   await snap(page);
-  await heading(page, 'Already added');
+  await expect(page.locator('.purchases')).toBeVisible();
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
   await expect(page.locator('.adds')).toHaveText('Nothing to compare yet');
   await page.reload();
-  await heading(page, 'Already added');
+  await expect(page.locator('.purchases')).toBeVisible();
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('15');
-  // In the coin jar it was another day
+  // The first result survives the repeat
   await page.goto('/?test#/jar');
   await page.waitForTimeout(500);
-  await page.locator('.slip[data-receipt]').first().tap();
+  await page.locator('.slip[data-receipt]').last().tap();
   await heading(page, /^Corner Minimart, /);
-  await expect(page.getByText(/added|compare|new price/i)).toHaveCount(0);
-  await expect(page.locator('.bill li')).toHaveText(['A 2.50', 'B 2.50']);
+  await expect(page.locator('.opened .adds')).toHaveText('Your receipt adds 2 new prices');
+  await expect(page.locator('.purchases li')).toHaveText(['A 2.50', 'B 2.50']);
 });
 
 test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await send(page, 'clothes');
-  await heading(page, 'Receipt added!');
+  await expect(page.locator('.adds')).toHaveText('Nothing to compare yet');
   await expect(page.getByText(/best pick|new price/)).toHaveCount(0);
-  await expect(page.locator('.best-pick')).toContainText('102.60');
+  await expect(page.locator('.purchases')).toContainText('102.60');
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('3');
   await page.goto('/?test#/profile');
@@ -881,39 +884,50 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await heading(page, /^Uniqlo, /);
 });
 
-test('open-happy-receipt: real items as they are printed, few and many, long and short', async ({ page }) => {
+test('every-item: real items as they are printed, few and many, long and short', async ({ page }) => {
   const names = ['KANG KANG PREMIUM FRAGRANT THAI JASMINE RICE 5KG', 'OAT DRINK 1L', 'SUPERCALIFRAGILISTICEXPIALIDOCIOUSLYLONG'];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const count of [1, 20]) {
     await page.unrouteAll();
     const items = Array.from({ length: count }, (_, i) => ({ line: names[i % 3]!, product: i % 3 === 1 ? 'Oatly Oat Drink 1L' : null, picture: null, quantity: 1 + (i % 2), price: 12345, paid: 12345 * (1 + (i % 2)), sure: true }));
     await say(page, { shop: 'Corner Minimart', day: '2026-12-26', total: items.reduce((sum, i) => sum + i.paid, 0), newPrices: 0, prices: {}, items } satisfies Answer);
     await snap(page);
-    await heading(page, 'Receipt added!');
-    await page.waitForTimeout(300);
-    const bill = page.locator('.bill');
+    const bill = page.locator('.purchases');
+    await expect(bill).toBeVisible();
+    const arrow = bill.getByRole('button', { name: /Show all items/ });
     const folded = await bill.boundingBox();
-    await bill.tap();
-    await page.waitForTimeout(500);
-    const rows = page.getByRole('listitem');
+    if (count === 1) {
+      await expect(arrow).toHaveCount(0);
+      await bill.tap();
+      expect(await bill.boundingBox()).toEqual(folded);
+    } else {
+      const list = bill.getByRole('list');
+      const shown = await list.evaluate(el => el.clientHeight / el.firstElementChild!.getBoundingClientRect().height);
+      expect(shown % 1).toBeCloseTo(0.5, 1);
+      await arrow.press('Enter');
+      await expect(bill.getByRole('button', { name: /Show fewer items/ })).toHaveAttribute('aria-expanded', 'true');
+      await expect(list.getByRole('listitem').last()).toBeInViewport({ ratio: 0.99 });
+      await list.press('Home');
+      await expect(list.getByRole('listitem').first()).toBeInViewport({ ratio: 0.99 });
+    }
+    const rows = bill.getByRole('listitem');
     await expect(rows).toHaveCount(count);
-    // One item fits, so there is nothing to open
-    await expect(page.locator('.unfold')).toHaveCount(count > 1 ? 1 : 0);
-    if (count === 1) expect(await bill.boundingBox()).toEqual(folded);
-    await expect(rows.first().locator('span').first()).toHaveText(/^KANG KANG.*\.\.\. 5KG$/);
-    await expect(rows.first().locator('.spoken')).toHaveText(names[0]!);
+    await expect(rows.locator('svg')).toHaveCount(count);
+    await expect(rows.first().locator('.what')).toHaveText(/^KANG KANG.*5KG$/);
+    await expect(rows.first()).toHaveAccessibleName(names[0] + ', 123.45');
     if (count > 1) await expect(rows.nth(1)).toHaveText('2 × OAT DRINK 1L 246.90');
-    const wrong = await page.locator('.bill').evaluate(bill => {
+    const wrong = await bill.evaluate(bill => {
       const paper = bill.getBoundingClientRect();
       const text = (el: Element) => {
         const range = document.createRange();
         range.selectNodeContents(el);
         return range.getBoundingClientRect();
       };
-      const sum = text(bill.querySelector('b')!);
+      const sum = text(bill.querySelector('.money b')!);
       return [
         paper.top < 0 || paper.bottom > document.querySelector('.main-button')!.getBoundingClientRect().top,
         sum.left < paper.left || sum.right > paper.right,
-        ...[...bill.querySelectorAll('li')].map(row => text(row.firstElementChild!).right + 4 > text(row.lastElementChild!).left),
+        ...[...bill.querySelectorAll('li')].map(row => text(row.querySelector('.what')!).right + 4 > text(row.lastElementChild!).left),
       ];
     });
     expect(wrong).not.toContain(true);
@@ -970,33 +984,4 @@ test('trouble: no answer ends within 30 seconds', async ({ page }) => {
   test.setTimeout(45_000);
   await send(page, 'stuck');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText("I can't read it right now", { timeout: 30_000 });
-});
-
-test('open-happy-receipt: on every phone the words are clear of the paper, and gone when it opens', async ({ page }) => {
-  const items = Array.from({ length: 7 }, (_, i) => ({ line: `ITEM ${i}`, product: `Item ${i}`, picture: null, quantity: 1, price: 250, paid: 250, sure: true }));
-  await say(page, { shop: 'FairPrice', day: '2026-12-26', total: 1750, newPrices: 0, prices: { 'Item 0': { Giant: { price: 300, day: '2026-12-20' } } }, items } satisfies Answer);
-  await snap(page);
-  await heading(page, 'FairPricewas your best pick');
-  // Everything is in its place at once
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[320, 568], [320, 900], [360, 640], [390, 780], [412, 823], [430, 932]] as const) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(350);
-    const look = () => page.evaluate(() => {
-      const words = document.createRange();
-      words.selectNodeContents(document.querySelector('.praise')!);
-      const [paper, button] = ['.bill', '.main-button'].map(what => document.querySelector(what)!.getBoundingClientRect()) as [DOMRect, DOMRect];
-      return { air: paper.top - words.getBoundingClientRect().bottom, top: paper.top, under: button.top - paper.bottom, shown: getComputedStyle(document.querySelector('.praise')!).opacity };
-    });
-    const folded = await look();
-    expect(folded.shown).toBe('1');
-    expect(folded.air, `${width}×${height}`).toBeGreaterThan(10);
-    await page.locator('.unfold').tap();
-    await page.waitForTimeout(400); // It is a little smaller under the finger
-    const open = await look();
-    expect(open.shown).toBe('0');
-    expect(open.top).toBeGreaterThan(0);
-    expect(open.under).toBeCloseTo(folded.under, 0);
-    await page.locator('.unfold').tap();
-  }
 });
