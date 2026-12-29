@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-29: The owner wants to compare ways to find past receipts across shops. The three standalone [receipt mockups](../public/receipt-ideas.html) use invented data so they can be tried on a phone without touching saved receipts. The app stays as it is until a design is chosen.
+
 - 2026-12-29: The owner chose to scroll long lists of purchases straight away, after a photo and on saved receipts. Seeing half the next item already invites a swipe. This replaces the fold in the every-item check, so screen readers also get the full list at once. The arrow above "All together" still reveals purchases without savings.
 
 - 2026-12-29: The owner saw whole receipts of plain packets. To make items recognisable as in the picture sheet, the phone now uses familiar English and Chinese food names when a drawing is missing. This replaces the automatic packet in the picture and receipt checks. It works on saved receipts without sending them again or changing the result.
