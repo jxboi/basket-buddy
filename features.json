@@ -182,7 +182,7 @@
       "Tap a row to open its stored result as from the jar. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
       "Shops and Likes still work, the plus button stays on Shops, and the profile back arrow leaves all three tabs"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "take-off",
