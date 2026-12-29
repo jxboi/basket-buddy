@@ -684,7 +684,7 @@
       "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it has \"FairPrice\" and today's date at the top, the yellow list with a picture for every item, \"You got the best price\" under \"You paid\", no coin tag and no empty list",
       "The back arrow returns to the coin jar, and there is no button"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "opened-accessible",
