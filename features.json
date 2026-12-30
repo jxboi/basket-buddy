@@ -430,7 +430,7 @@
       "The price stays easy to read. A screen reader announces the animal, its price and that there are not enough coins. Tapping the grey prize shows how many more coins are needed",
       "Spending coins updates which prizes are grey right away and keeps the newly owned animal in colour"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "done",
