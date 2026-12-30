@@ -187,7 +187,10 @@ function WashingLine() {
           return (
             <button key={id} type="button" className="slip reward-slip" data-reward={id}
               onPointerDown={press(id)}
-              onClick={e => drag.isEcho() || finger.isEcho() || tap(id, e.currentTarget)}
+              onClick={event => {
+                if (event.detail && (drag.isEcho() || finger.isEcho())) return;
+                tap(id, event.currentTarget);
+              }}
               aria-label={`${animalName(id)}, ${label}`} aria-pressed={owned ? active : undefined}
               aria-haspopup={owned ? undefined : 'dialog'}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}>

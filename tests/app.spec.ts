@@ -669,6 +669,7 @@ test('tap-receipt: quick taps open one saved receipt', async ({ page }) => {
 
 test('every-receipt: all eight at the start', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?test#/profile/receipts');
   // As in docs/open-a-receipt.md
   for (const [i, title, items, total, rest] of [
     [0, 'FairPrice, 22 Dec', 'rice kopi milk eggs', '−$1.9060.7558.85', 'bread bananas tofu apples rolls yogurt'],
@@ -680,7 +681,6 @@ test('every-receipt: all eight at the start', async ({ page }) => {
     [6, 'Giant, 15 Nov', 'milk', '−$0.3516.0515.70', 'towel bananas'],
     [7, 'FairPrice, 8 Nov', 'kopi towel', '−$0.5025.2024.70', 'bananas tofu rolls'],
   ] as const) {
-    await page.goto('/?test#/profile/receipts');
     await savedReceipts(page).nth(i).focus();
     await page.keyboard.press('Enter');
     await heading(page, title); // At once, with reduced motion
@@ -690,6 +690,8 @@ test('every-receipt: all eight at the start', async ({ page }) => {
     await page.keyboard.press('Enter');
     await expect(page.locator('.what')).toHaveText(full(`${items} ${rest}`)); // At once too
     await expect(page.locator('.list li').last()).toBeInViewport({ ratio: 0.99 });
+    await page.goBack();
+    await heading(page, 'My receipts');
   }
 });
 
