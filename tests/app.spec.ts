@@ -1280,7 +1280,7 @@ test('accessible: the whole flow by keyboard', async ({ page }) => {
   await press(/^Cat, 60 coins/);
   await expect(page.getByRole('dialog', { name: 'Cat' })).toBeVisible();
   await press('Maybe later');
-  await expect(main(page, 'Cat, 60 coins')).toBeFocused();
+  await expect(main(page, 'Cat, 60 coins, locked')).toBeFocused();
   await press('Back');
   await press('Receipts');
   await press(/^Giant, 7 items/);
@@ -1753,6 +1753,7 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   const rabbit = page.locator('[data-reward=rabbit]');
   const panda = page.locator('[data-reward=panda]');
   const art = (prize: Locator) => prize.locator('.reward-animal');
+  const mark = (prize: Locator) => prize.locator('.reward-mark');
   const jar = (balance: string) => heading(page, balance + ' coins');
   const dialog = page.getByRole('dialog', { name: 'Cat' });
   const buy = dialog.getByRole('button', { name: 'Unlock for 60 coins' });
@@ -1760,7 +1761,11 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await expect(dog).toHaveAccessibleName('Dog, In use');
   for (const prize of [dog, cat, rabbit, otter]) await expect(art(prize)).toHaveCSS('filter', 'none');
   await expect(art(panda)).toHaveCSS('filter', 'grayscale(1)');
-  await expect(panda).toHaveAccessibleName('Panda, 200 coins, not enough coins');
+  await expect(mark(dog)).toHaveClass('reward-mark owned');
+  await expect(mark(cat)).toHaveClass('reward-mark locked');
+  await expect(mark(panda)).toHaveClass('reward-mark locked');
+  await expect(cat).toHaveAccessibleName('Cat, 60 coins, locked');
+  await expect(panda).toHaveAccessibleName('Panda, 200 coins, locked, not enough coins');
   await cat.tap();
   await expect(dialog).toBeVisible();
   await expect(buy).toBeVisible();
@@ -1782,12 +1787,16 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await expect(art(cat)).toHaveCSS('filter', 'none');
   await expect(art(rabbit)).toHaveCSS('filter', 'grayscale(1)');
   await expect(art(otter)).toHaveCSS('filter', 'grayscale(1)');
-  await expect(rabbit).toHaveAccessibleName('Rabbit, 90 coins, not enough coins');
+  await expect(mark(cat)).toHaveClass('reward-mark owned');
+  await expect(mark(rabbit)).toHaveClass('reward-mark locked');
+  await expect(rabbit).toHaveAccessibleName('Rabbit, 90 coins, locked, not enough coins');
   await page.reload();
   await jar('60');
   await expect(cat).toHaveAccessibleName('Cat, In use');
   await dog.tap();
   await expect(dog).toHaveAccessibleName('Dog, In use');
+  await expect(mark(cat)).toHaveClass('reward-mark owned');
+  await expect(cat).toHaveAccessibleName('Cat, Use, owned');
   await cat.tap();
   await expect(cat).toHaveAccessibleName('Cat, In use');
   await rabbit.tap();

@@ -196,6 +196,7 @@ function WashingLine() {
           const owned = hasAnimal(state, id);
           const unaffordable = !owned && balance < ANIMALS[id];
           const label = active ? 'In use' : owned ? 'Use' : `${ANIMALS[id]} coins`;
+          const status = active ? label : owned ? `${label}, owned` : `${label}, locked`;
           return (
             <button key={id} type="button" className="slip reward-slip" data-reward={id}
               onPointerDown={press(id)}
@@ -203,7 +204,7 @@ function WashingLine() {
                 if (event.detail && (drag.isEcho() || finger.isEcho())) return;
                 tap(id, event.currentTarget);
               }}
-              aria-label={`${animalName(id)}, ${label}${unaffordable ? ', not enough coins' : ''}`} aria-pressed={owned ? active : undefined}
+              aria-label={`${animalName(id)}, ${status}${unaffordable ? ', not enough coins' : ''}`} aria-pressed={owned ? active : undefined}
               aria-haspopup={owned ? undefined : 'dialog'}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}>
               <span className="paper">
@@ -212,6 +213,13 @@ function WashingLine() {
                   <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
                 </svg>
                 <span className={unaffordable ? 'reward-animal unaffordable' : 'reward-animal'}><Animal id={id} still /></span>
+                <span className={owned ? 'reward-mark owned' : 'reward-mark locked'} aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"
+                    strokeLinecap="round" strokeLinejoin="round">
+                    {owned ? <path d="m3.5 8 3 3 6-6" /> :
+                      <><rect x="3.5" y="7" width="9" height="7" rx="1.4" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" /></>}
+                  </svg>
+                </span>
                 <span className="reward-label">{label}</span>
               </span>
             </button>

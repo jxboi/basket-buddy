@@ -1771,6 +1771,24 @@ b.what > span {
   filter: grayscale(1);
   opacity: 0.65;
 }
+.reward-mark {
+  position: absolute;
+  top: calc(23 * var(--u));
+  right: calc(6 * var(--u));
+  width: calc(21 * var(--u));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid white;
+  border-radius: 50%;
+  background: #f3e6eb;
+}
+.reward-mark.owned {
+  background: #bfe8cf;
+}
+.reward-mark svg {
+  width: 72%;
+}
 .reward-label {
   position: absolute;
   top: calc(85 * var(--u));

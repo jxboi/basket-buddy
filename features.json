@@ -433,6 +433,17 @@
     "status": "passing"
   },
   {
+    "id": "jar-reward-ownership",
+    "screen": "coin-jar",
+    "description": "Tell which animals are owned at a glance",
+    "checks": [
+      "The coin jar matches ownership option B from jar-ideas.html, with a mint checkmark on every owned animal and a padlock on every locked animal in the upper right of the artwork. The badge fits above the readable price or Use label at both phone sizes",
+      "A locked animal has a padlock even when it is in colour and affordable. Grey still shows that more coins are needed. The spoken name announces the locked or owned state unless the animal is already marked In use",
+      "Cancel leaves the padlock in place. Unlock changes it to a checkmark and selects that animal. Switching back to another owned animal keeps both checkmarks. Reload keeps the ownership and current animal"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "done",
     "screen": "opening",
     "description": "Finishing a receipt updates the app",
