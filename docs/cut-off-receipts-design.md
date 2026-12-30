@@ -2,6 +2,14 @@
 
 When a shopper submits a photo that cuts off the receipt but shows at least one whole item, open the result as soon as reading finishes. Save the receipt and award its coins at that point. Put any savings first, then explain that the end is cut off, show how many items were compared, and offer another photo. Any amount shown for the cut-off receipt describes the visible items.
 
+## Mockups
+
+These phone-sized mockups use sample prices. They show the proposed screens after the photo has been read.
+
+| Savings found | No comparisons available | Saved receipt |
+| --- | --- | --- |
+| <img src="mockups/cut-off-receipts/savings.png" width="260" alt="Savings appear above the cut-off notice, comparison count and retry button."> | <img src="mockups/cut-off-receipts/no-comparisons.png" width="260" alt="No prices to compare yet, with the visible items amount and a retry button."> | <img src="mockups/cut-off-receipts/saved-receipt.png" width="260" alt="Saved FairPrice receipt showing eight items, their amount and the cut-off label."> |
+
 ## Terms
 
 - **Whole item** means an item whose name and price are both readable. Avoid “half line” in shopper-facing wording.
