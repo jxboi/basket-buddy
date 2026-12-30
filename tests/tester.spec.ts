@@ -323,7 +323,8 @@ test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns 
   await expect(page.locator('.items .coin-tag')).toHaveCount(0);
   await page.goto('/?test#/jar');
   await heading(page, '8 coins');
-  await expect(page.locator('.slip[data-receipt]')).toHaveCount(1);
+  await page.goto('/?test#/profile/receipts');
+  await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(1);
 });
 
 test('cut-off-real: "At least" when there is nothing to compare', async ({ page }) => {
@@ -349,7 +350,8 @@ test('cut-off-real: "No" goes to the picker, and cancelling leaves nothing, even
   expect(await sentPhotos(page)).toBe(1);
   await page.goto('/?test#/jar');
   await heading(page, '0 coins');
-  await expect(page.locator('.slip[data-receipt]')).toHaveCount(0);
+  await page.goto('/?test#/profile/receipts');
+  await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(0);
 });
 
 test.describe('Android', () => {
@@ -422,8 +424,8 @@ test('answer: the whole way, and the same receipt again earns nothing', async ({
   await expect(page.locator('.items .coin-tag')).toHaveCount(0);
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('8');
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip[data-receipt]')).toHaveCount(1);
+  await page.goto('/?test#/profile/receipts');
+  await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(1);
   await page.goto('/?test#/profile');
   await expect(page.locator('.map .shop:not(.away)')).toHaveText(['FairPrice']);
   await page.goto('/?test#/profile/likes');
@@ -482,20 +484,15 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
   await expect(page.locator('.other > svg')).toHaveAttribute('data-picture', 'kopi');
   await main(page, 'Done').tap();
 
-  await page.goto('/?test#/jar');
-  const slip = page.locator('.slip[data-receipt]');
-  const paper = await slip.boundingBox();
-  for (const line of await slip.locator('.from > span > span').all()) {
-    const box = (await line.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(paper!.x);
-    expect(box.x + box.width).toBeLessThanOrEqual(paper!.x + paper!.width);
-  }
+  await page.goto('/?test#/profile/receipts');
+  const saved = page.locator('.day-paper [data-receipt]');
+  await expect(saved).toHaveAccessibleName(/Mustafa Centre/);
   await page.waitForTimeout(500);
-  await slip.tap();
+  await saved.tap();
   await expect(page.locator('.opened .title')).toHaveText(/^Mustafa Centre\.\.\., \d+ \w+$/);
 });
 
-test('answer: ordinary shop names fit on their receipts in the jar, above the coins', async ({ page }) => {
+test('answer: ordinary shop names leave room for the total in My receipts', async ({ page }) => {
   const names = ['Hao Mart Food Hall Toa Payoh', 'Prime Supermarket (1996) Pte Ltd', 'Ang Mo Supermarket'];
   for (const [i, shop] of names.entries()) {
     await page.unrouteAll();
@@ -503,24 +500,15 @@ test('answer: ordinary shop names fit on their receipts in the jar, above the co
     await snap(page);
     await main(page, 'Done').tap();
   }
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  const slips = page.locator('.slip[data-receipt]');
-  await expect(slips).toHaveCount(3);
-  const outside = await slips.evaluateAll(all => all.flatMap(slip => {
-    // As if it hung straight
-    slip.style.transform = 'none';
-    const paper = slip.getBoundingClientRect();
-    const coins = slip.querySelector('b')!.getBoundingClientRect();
-    return [...slip.querySelectorAll('.from > span > span')].filter(line => {
-      const range = document.createRange();
-      range.selectNodeContents(line);
-      const box = range.getBoundingClientRect();
-      return box.left < paper.left || box.right > paper.right || box.bottom > coins.top + 2;
-    }).map(line => `${line.textContent} on ${slip.textContent}`);
-  }));
-  expect(outside).toEqual([]);
-  for (const slip of await slips.all()) expect(await slip.locator('.from > span > span').count()).toBeLessThanOrEqual(2);
+  const receipts = page.locator('.day-paper [data-receipt]');
+  await expect(receipts).toHaveCount(3);
+  for (const name of names) {
+    const row = receipts.getByText(name, { exact: true }).locator('..').locator('..');
+    const [shop, total] = await Promise.all([row.locator('.purchase-info').boundingBox(), row.locator('strong').boundingBox()]);
+    expect(shop!.x + shop!.width).toBeLessThan(total!.x);
+  }
 });
 
 test('answer: no question, and a doubtful item is shown as printed', async ({ page }) => {
@@ -541,9 +529,9 @@ test('answer: how far a shop is, and a far one is last and not counted', async (
   await expect(page.locator('.total')).toContainText(/−\$1\.30\s*35\.95\s*34\.65/);
   await expect(page.getByText('nearby')).toHaveCount(0);
   await main(page, 'Done').tap();
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  await page.locator('.slip[data-receipt]').tap();
+  await page.locator('.day-paper [data-receipt]').tap();
   await expect(page.locator('.opened .item')).toHaveText(told);
   await expect(page.locator('.opened .total')).toContainText('−$1.30');
 });
@@ -582,9 +570,9 @@ for (const count of [4, 7]) for (const away of [undefined, 600]) {
     if (count === 7) expect(list.length).toBeGreaterThan(3);
     await page.setViewportSize({ width: 390, height: 844 });
     await main(page, 'Done').tap();
-    await page.goto('/?test#/jar');
+    await page.goto('/?test#/profile/receipts');
     await page.waitForTimeout(500);
-    await page.locator('.slip[data-receipt]').tap();
+    await page.locator('.day-paper [data-receipt]').tap();
     await expect(page.locator('.opened .item')).toHaveCount(count);
     for (const shown of [...list, ...(await cut())]) expect(Math.abs((Number(shown.split(' ')[1]) % 1) - 0.5), shown).toBeLessThan(0.05);
   });
@@ -627,8 +615,8 @@ test('answer: from abroad there is no comparison and no coin, and nothing is kep
   await expect(page.locator('.adds')).toHaveText('I only know Singapore prices');
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('0');
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip[data-receipt]')).toHaveCount(0);
+  await page.goto('/?test#/profile/receipts');
+  await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(0);
 });
 
 test('answer: without a shop it is called "Shop?" and is not on the map', async ({ page }) => {
@@ -639,9 +627,9 @@ test('answer: without a shop it is called "Shop?" and is not on the map', async 
   await page.goto('/?test#/profile');
   await expect(page.locator('.map .shop:not(.away):not(.first)')).toHaveCount(0);
   await expect(page.locator('.map .shop.first')).toBeVisible();
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  await page.locator('.slip[data-receipt]').tap();
+  await page.locator('.day-paper [data-receipt]').tap();
   await expect(page.locator('.opened .title')).toHaveText(/^Shop\?, /);
 });
 
@@ -680,7 +668,7 @@ test('receipt-purchase-day: an older purchase scanned last and a receipt without
   await page.goto('/?test#/profile/shop/Corner%20Minimart');
   await expect(page.locator('.hung')).toHaveText([/28 Dec/, /28 Dec/, /20 Dec/]);
   await page.goto('/?test#/jar');
-  await expect(page.locator('.slip[data-receipt]').first()).toHaveAccessibleName(/20 Dec/);
+  await expect(page.locator('.day-paper [data-receipt]').first()).toHaveAccessibleName(/20 Dec/);
 });
 
 test('every-item: what it adds, and the same one again', async ({ page }) => {
@@ -709,9 +697,9 @@ test('every-item: what it adds, and the same one again', async ({ page }) => {
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('15');
   // The first result survives the repeat
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  await page.locator('.slip[data-receipt]').last().tap();
+  await page.locator('.day-paper [data-receipt]').last().tap();
   await heading(page, /^Corner Minimart, /);
   await expect(page.locator('.opened .adds')).toHaveText('Your receipt adds 2 new prices');
   await expect(page.locator('.purchases li')).toHaveText(['A 2.50', 'B 2.50']);
@@ -726,9 +714,9 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await expect(coins(page)).toHaveText('3');
   await page.goto('/?test#/profile');
   await expect(page.locator('.map').getByRole('button', { name: 'Uniqlo' })).toBeVisible();
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  await page.locator('.slip[data-receipt]').tap();
+  await page.locator('.day-paper [data-receipt]').tap();
   await heading(page, /^Uniqlo, /);
 });
 
@@ -782,16 +770,16 @@ test('every-item: real items as they are printed, few and many, long and short',
   }
 });
 
-test('scroll-receipt: swipe the purchases immediately after a photo and from the jar', async ({ page }) => {
+test('scroll-receipt: swipe the purchases immediately after a photo and from My receipts', async ({ page }) => {
   const items = Array.from({ length: 20 }, (_, i) => ({ line: `Tea ${i + 1}`, product: null, picture: null, quantity: 1, price: 100, paid: 100, sure: true }));
   await say(page, { shop: 'Corner Minimart', day: '2026-12-26', total: 2000, newPrices: 0, prices: {}, items } satisfies Answer);
   await snap(page);
   for (const opened of [false, true]) {
     if (opened) {
       await main(page, 'Done').tap();
-      await page.goto('/?test#/jar');
+      await page.goto('/?test#/profile/receipts');
       await page.waitForTimeout(500);
-      await page.locator('.slip[data-receipt]').tap();
+      await page.locator('.day-paper [data-receipt]').tap();
     }
     const list = page.getByRole('list', { name: 'What you bought' });
     await expect(list.getByRole('listitem')).toHaveCount(items.length);
