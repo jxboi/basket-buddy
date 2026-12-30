@@ -7,12 +7,13 @@ import { hop } from './motion';
 import './styles.css';
 import './jarIdeas.css';
 
-const ideas = ['Prize slips', 'All six', 'Spotlight'];
+const ownership = new URLSearchParams(location.search).has('ownership');
+const ideas = ownership ? ['Ownership labels', 'Check and lock', 'Grouped slips'] : ['Prize slips', 'All six', 'Spotlight'];
 const nameOf = (id: AnimalId) => id.charAt(0).toUpperCase() + id.slice(1);
 
 function Preview({ idea, start }: { idea: number; start: number }) {
   const [balance, setBalance] = useState(start);
-  const [owned, setOwned] = useState<AnimalId[]>(['dog']);
+  const [owned, setOwned] = useState<AnimalId[]>(ownership ? ['dog', 'cat'] : ['dog']);
   const [wearing, setWearing] = useState<AnimalId>('dog');
   const [selected, select] = useState<AnimalId>('cat');
   const [home, showHome] = useState(false);
@@ -24,7 +25,7 @@ function Preview({ idea, start }: { idea: number; start: number }) {
   function wear(id: AnimalId) {
     setWearing(id);
     dialog.current?.close();
-    const target = line.current?.querySelector('[data-animal="'+id+'"] svg');
+    const target = line.current?.querySelector('[data-animal="'+id+'"] .preview-art svg');
     if (target) hop(target, 8);
   }
 
@@ -42,11 +43,18 @@ function Preview({ idea, start }: { idea: number; start: number }) {
   }
 
   function animal(id: AnimalId) {
-    const status = wearing === id ? 'In use' : owned.includes(id) ? 'Use' : ANIMALS[id]+' coins';
-    return <button key={id} data-animal={id} aria-label={nameOf(id)+', '+status}
-      className={wearing === id ? 'chosen' : ''} onClick={() => pick(id)}>
-      <Animal id={id} still />
-      <span>{status}</span>
+    const mine = owned.includes(id);
+    const active = wearing === id;
+    const short = !mine && balance < ANIMALS[id];
+    const status = active ? 'In use' : mine ? 'Use' : ANIMALS[id]+' coins';
+    const label = ownership && idea === 0 && mine && !active ? 'Owned' : status;
+    return <button key={id} data-animal={id} aria-label={nameOf(id)+', '+(mine && !active && ownership ? 'Owned' : status)+(ownership && !mine ? (short ? ', locked, not enough coins' : ', locked') : '')}
+      className={active ? 'chosen' : ''} data-owned={mine} onClick={() => pick(id)}>
+      <div className={ownership && short ? 'preview-art short' : 'preview-art'}><Animal id={id} still /></div>
+      {ownership && idea === 1 && <i className={mine ? 'mark owned' : 'mark'} aria-hidden="true">
+        {mine ? '✓' : <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="7" width="9" height="7" rx="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>}
+      </i>}
+      <span>{label}</span>
     </button>;
   }
 
@@ -55,7 +63,7 @@ function Preview({ idea, start }: { idea: number; start: number }) {
     select(ANIMAL_IDS[(index + offset + ANIMAL_IDS.length) % ANIMAL_IDS.length]!);
   }
 
-  return <section className={'demo layout'+idea}>
+  return <section className={'demo layout'+idea+(ownership ? ' ownership' : '')}>
     <h2><b>{'ABC'[idea]}</b>{ideas[idea]}</h2>
     <div className="case">
       <div className="scene">
@@ -71,9 +79,13 @@ function Preview({ idea, start }: { idea: number; start: number }) {
             <h1 aria-live="polite">{balance} {balance === 1 ? 'coin' : 'coins'}</h1>
           </header>
           <div className="prizes" ref={line}>
-            {idea === 0 && <div className="slips">{ANIMAL_IDS.map(animal)}</div>}
-            {idea === 1 && <div className="collection">{ANIMAL_IDS.map(animal)}</div>}
-            {idea === 2 && <div className="spotlight">
+            {ownership ? <div className="slips">{idea === 2 ?
+              <>{[true, false].map(mine => <div key={String(mine)} className="slip-group">
+                <b>{mine ? 'Your animals' : 'To unlock'}</b>
+                <div>{ANIMAL_IDS.filter(id => owned.includes(id) === mine).map(animal)}</div>
+              </div>)}</> : ANIMAL_IDS.map(animal)}</div> : idea === 0 && <div className="slips">{ANIMAL_IDS.map(animal)}</div>}
+            {!ownership && idea === 1 && <div className="collection">{ANIMAL_IDS.map(animal)}</div>}
+            {!ownership && idea === 2 && <div className="spotlight">
               <button aria-label="Previous animal" onClick={() => step(-1)}>‹</button>
               {animal(selected)}
               <button aria-label="Next animal" onClick={() => step(1)}>›</button>
@@ -106,13 +118,13 @@ function Preview({ idea, start }: { idea: number; start: number }) {
 
 function Gallery() {
   const [active, setActive] = useState(Math.max(0, ['#a','#b','#c'].indexOf(location.hash)));
-  const [start, setStart] = useState(39);
+  const [start, setStart] = useState(ownership ? 100 : 39);
   const [round, reset] = useState(0);
   return <>
     <div className="toolbar">
-      <h1>Animal rewards</h1>
+      <h1>{ownership ? 'Which animals are mine?' : 'Animal rewards'}</h1>
       <span>Try with</span>
-      {[39,120,300].map(amount => <button key={amount} aria-pressed={amount === start}
+      {(ownership ? [39,100,300] : [39,120,300]).map(amount => <button key={amount} aria-pressed={amount === start}
         onClick={() => {setStart(amount); reset(round+1)}}>{amount} coins</button>)}
       <button onClick={() => reset(round+1)}>Reset</button>
     </div>

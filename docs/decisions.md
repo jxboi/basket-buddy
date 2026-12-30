@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-30: The owner asked for ways to tell which animals are unlocked at a glance. [Three interactive ownership mockups](../jar-ideas.html?ownership) compare labels, check and lock icons, and groups. The options use the same sample animals and balance.
+
 - 2026-12-30: The owner asked for grey animal pictures in the coin jar when the balance is too low to unlock them. Owned and affordable prizes stay in colour. The prices remain clear, and a tap still shows how many more coins are needed.
 - 2026-12-30: The owner chose [hanging prizes, option A](../jar-ideas.html), so the coin jar shows what the balance can unlock. My receipts is the history across shops. The jar and profile use the same animals and balance. Tapping a locked animal opens a confirmation, and old receipt links still work.
 

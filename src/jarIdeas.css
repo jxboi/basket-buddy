@@ -65,3 +65,22 @@ body { background: #fff6e6 }
   #ideas main, [data-active="0"] .layout0, [data-active="1"] .layout1, [data-active="2"] .layout2 { display:block }
   .case { height:calc(100dvh - 100px); min-height:455px; border-radius:22px 22px 0 0; box-shadow:none }
 }
+
+.preview-art { width:100% }
+.preview-art.short { filter:grayscale(1); opacity:.65 }
+.ownership .slips { position:relative }
+.ownership .slips::before { top:6cqw }
+.ownership.layout1 .big-jar { width:min(83cqw,46cqh); margin-bottom:5cqh }
+.ownership.layout0 [data-owned=true] span { background:#bfe8cf; border-radius:20px; padding:0 .65em }
+.mark {
+  position:absolute; top:3.5cqw; right:1cqw; width:5.6cqw; height:5.6cqw;
+  display:grid; place-items:center; border-radius:50%; border:1px solid white;
+  background:#f3e6eb; color:var(--plum); font:700 3.8cqw/1 system-ui;
+}
+.mark.owned { background:#bfe8cf }
+.prizes [data-animal] .mark svg { width:3.7cqw }
+.slip-group { flex:none }
+.slip-group > b { display:block; font-size:4.3cqw; margin-bottom:4cqw }
+.slip-group > div { display:flex; gap:5cqw }
+.ownership.layout2 .slips { padding-top:2cqw; gap:5cqw }
+.ownership.layout2 .slips::before { top:11cqw }
