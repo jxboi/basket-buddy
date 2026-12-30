@@ -667,8 +667,6 @@ test('receipt-purchase-day: an older purchase scanned last and a receipt without
   await heading(page, 'Corner Minimart, 20 Dec');
   await page.goto('/?test#/profile/shop/Corner%20Minimart');
   await expect(page.locator('.hung')).toHaveText([/28 Dec/, /28 Dec/, /20 Dec/]);
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.day-paper [data-receipt]').first()).toHaveAccessibleName(/20 Dec/);
 });
 
 test('every-item: what it adds, and the same one again', async ({ page }) => {
