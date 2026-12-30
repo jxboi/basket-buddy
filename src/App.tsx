@@ -118,7 +118,7 @@ export function App() {
   // The test control starts a screen afresh, also when it is already open
   const [fresh, setFresh] = useState(0);
   const open = (route: Route, change: (state: State) => State) => {
-    update(change);
+    update(change, { resetDrafts: route === '' });
     setFresh(n => n + 1);
     go(route);
     scrollTo({ top: 0 }); // On a phone the test control is below the app

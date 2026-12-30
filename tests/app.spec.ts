@@ -739,6 +739,62 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
   await expect(onMap(page)).toHaveCount(4);
 });
 
+test('kept: an older tab saves a shop without rolling back a newer receipt or cat', async ({ page, context }) => {
+  const older = await context.newPage();
+  // A tab can resume and save before a queued storage event reaches the app.
+  await older.addInitScript(() => {
+    window.addEventListener('storage', event => event.stopImmediatePropagation(), true);
+  });
+  await older.goto('/?test#/profile');
+  await startRemoving(older);
+
+  await toList(page);
+  await page.goto('/?test#/jar');
+  const cat = (tab: Page) => tab.locator('[data-reward=cat]');
+  await cat(page).press('Enter');
+  await page.getByRole('button', { name: 'Unlock for 60 coins' }).press('Enter');
+  await heading(page, '83 coins');
+  await expect(cat(page)).toHaveAccessibleName('Cat, In use');
+
+  await expect(older.locator('.coin-tag')).toHaveText('120');
+  await main(older, 'Remove Cold Storage').tap();
+  await expect(shopButton(older, 'Cold Storage')).toHaveCount(0);
+
+  for (const tab of [page, older]) {
+    await tab.goto('/?test#/jar');
+    await tab.reload();
+    await heading(tab, '83 coins');
+    await expect(cat(tab)).toHaveAccessibleName('Cat, In use');
+    await tab.goto('/?test#/profile/receipts');
+    await expect(savedReceipts(tab)).toHaveCount(9);
+    await tab.goto('/?test#/profile');
+    await expect(shopButton(tab, 'Cold Storage')).toHaveCount(0);
+  }
+});
+
+test('kept: tabs share saved receipts and coins while their open receipts stay separate', async ({ page, context }) => {
+  const other = await context.newPage();
+  await other.goto('/?test#/jar');
+  await heading(other, '120 coins');
+
+  await toList(page);
+  await total(page, '1.95');
+  await heading(other, '143 coins');
+
+  await send(other, 'Giant, 17 items');
+  await total(other, '4.70');
+  await total(page, '1.95');
+  await page.reload();
+  await total(page, '1.95');
+  await other.reload();
+  await total(other, '4.70');
+
+  await page.goto('/?test#/jar');
+  await heading(page, '190 coins');
+  await main(page, 'Start over').tap();
+  await expect(other.locator('.opening .coin-tag')).toHaveText('120');
+});
+
 test('choose-receipt: only the next photo changes', async ({ page }) => {
   const receipts = page.getByRole('group', { name: 'Receipt to snap' });
   const chosen = receipts.locator('[aria-pressed=true]');

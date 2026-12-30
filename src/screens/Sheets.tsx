@@ -118,7 +118,7 @@ export function DeleteAccount() {
       <h2>Delete your account?</h2>
       <p>Your receipts, coins and likes are deleted too</p>
       <button type="button" className="main-button" onClick={() => back('profile')}>Keep it</button>
-      <button type="button" className="main-button danger" onClick={() => returnTo('', () => update(deleteAccount))}>Delete</button>
+      <button type="button" className="main-button danger" onClick={() => returnTo('', () => update(deleteAccount, { resetDrafts: true }))}>Delete</button>
     </Sheet>
   );
 }

@@ -3,7 +3,7 @@ import { ShopFront } from '../art/Shops';
 import { forgetPhoto, photo, readPhoto, type Outcome } from '../reading';
 import { go, isAt } from '../router';
 import type { ShopId } from '../data';
-import { getState, mustAsk, snapReal, tripReceipt, update } from '../store';
+import { getState, mustAsk, snapReal, tripReceipt, update, type State } from '../store';
 import { Screen } from './Screen';
 
 // The last shop comes to a stop after 1.7 seconds
@@ -26,9 +26,11 @@ function arrive(outcome: Outcome) {
       photo.cut = outcome.answer;
       return go('camera/cut-off', { replace: true });
     }
-    const state = snapReal(getState(), new Date(), outcome.answer);
-    return go(mustAsk(state) ? 'question' : 'items', { replace: true, change: () => {
-      update(() => state);
+    const { answer } = outcome;
+    const now = new Date();
+    const start = (state: State) => snapReal(state, now, answer);
+    return go(mustAsk(start(getState())) ? 'question' : 'items', { replace: true, change: () => {
+      update(start);
       forgetPhoto();
     } });
   }

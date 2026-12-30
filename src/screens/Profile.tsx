@@ -165,7 +165,7 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
             <button type="button" onClick={() => go('profile/animals', { replace: true })}><PawIcon />Pick your animal</button>
             {state.signedIn ? (
               <>
-                <button type="button" onClick={() => returnTo('', () => update(signOut))}><SignOutIcon />Sign out</button>
+                <button type="button" onClick={() => returnTo('', () => update(signOut, { resetDrafts: true }))}><SignOutIcon />Sign out</button>
                 <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
               </>
             ) : !TESTER && (

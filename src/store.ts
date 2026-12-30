@@ -77,13 +77,7 @@ export interface Belongings {
   spent: number;
 }
 
-export interface State extends Belongings {
-  /** Only a try-out: there is no real account, and all of it stays on this device. */
-  signedIn: boolean;
-  /** The sign-in page has come by itself, which it does only once. */
-  asked: boolean;
-  /** What the account kept when the shopper signed out, until they sign in again. */
-  account: Belongings | null;
+interface Draft {
   /**
    * The receipt being looked at. Its id is what stops coins being added twice.
    * `sure` is the shopper's answer about the unclear item, or null before there is one.
@@ -94,12 +88,25 @@ export interface State extends Belongings {
   /** The sample receipt in front of the camera, chosen in the test control. */
   inView: ReceiptId;
   nextPhoto: Photo;
+}
+
+export interface State extends Belongings, Draft {
+  /** Only a try-out: there is no real account, and all of it stays on this device. */
+  signedIn: boolean;
+  /** The sign-in page has come by itself, which it does only once. */
+  asked: boolean;
+  /** What the account kept when the shopper signed out, until they sign in again. */
+  account: Belongings | null;
   /** A tester has read what happens to a photo. */
   told?: true;
+  /** Tabs drop their current receipt when the shopper starts again. */
+  resetId?: string;
 }
 
 /** Real receipts and the samples are kept apart, so that they never mix. */
 const KEY = TESTER ? 'basket-buddy/tester/v1' : 'basket-buddy/v1';
+const firstDraft: Draft = { trip: null, inView: 'fairprice', nextPhoto: 'clear' };
+const draftOf = ({ trip, inView, nextPhoto }: Draft): Draft => ({ trip, inView, nextPhoto });
 
 /** Five fit on the smallest phone without covering anything. */
 export const MOST = 5;
@@ -161,9 +168,7 @@ export const firstState = (): State => ({
   signedIn: true,
   asked: true,
   account: null,
-  trip: null,
-  inView: 'fairprice',
-  nextPhoto: 'clear',
+  ...firstDraft,
 });
 
 /** Before the first receipt. */
@@ -540,6 +545,12 @@ const isBelongings = (v: any): boolean =>
   Array.isArray(v.animals) && v.animals.every(isAnimal) && isAnimal(v.animal) && hasAnimal(v, v.animal) &&
   Number.isFinite(v.spent) && v.spent >= 0 && totalCoins(v) >= 0;
 
+const isDraft = (v: any, tester: boolean): boolean =>
+  (v?.trip === null || (typeof v?.trip?.id === 'string' && typeof v.trip.date === 'string' &&
+    (tester ? isRealReceipt(v.trip.real) : isReceipt(v.trip.receipt)) &&
+    [null, true, false].includes(v.trip.sure) && typeof v.trip.seen === 'boolean')) &&
+  isReceipt(v.inView) && PHOTOS.includes(v.nextPhoto);
+
 /** Reads what was kept on the device. Anything damaged means a fresh start. */
 export function parse(text: string | null, tester = false): State {
   const fresh = tester ? newTester : firstState;
@@ -551,40 +562,96 @@ export function parse(text: string | null, tester = false): State {
       isBelongings(s) &&
       (s.account === null || isBelongings(s.account)) &&
       typeof s.signedIn === 'boolean' && typeof s.asked === 'boolean' &&
-      (s.trip === null || (typeof s.trip?.id === 'string' && typeof s.trip.date === 'string' && (tester ? isRealReceipt(s.trip.real) : isReceipt(s.trip.receipt)) && [null, true, false].includes(s.trip.sure) && typeof s.trip.seen === 'boolean')) &&
-      isReceipt(s.inView) &&
-      PHOTOS.includes(s.nextPhoto);
+      (s.resetId === undefined || isWord(s.resetId)) &&
+      isDraft(s, tester);
     return ok ? s : fresh();
   } catch {
     return fresh();
   }
 }
 
-// The one copy the app reads, kept on the device
+// Tabs share saved belongings. The receipt and camera each tab is working on stay with that tab.
 
-const read = () => {
+const read = (storage: 'localStorage' | 'sessionStorage') => {
   try {
-    return localStorage.getItem(KEY);
+    return window[storage].getItem(KEY);
   } catch {
-    return null;
+    return undefined;
   }
 };
 
-let state = parse(read(), TESTER);
+function keepDraft(state: State): boolean {
+  try {
+    window.sessionStorage.setItem(KEY, JSON.stringify({ ...draftOf(state), resetId: state.resetId }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function restoreDraft(state: State): State {
+  try {
+    const draft = JSON.parse(read('sessionStorage') ?? 'null');
+    if (draft && draft.resetId === state.resetId && isDraft(draft, TESTER)) return { ...state, ...draftOf(draft) };
+  } catch {
+    // The older save can still have the current receipt.
+  }
+  return state;
+}
+
+let saved = read('localStorage');
+let state = parse(saved ?? null, TESTER);
+if (saved) {
+  state = restoreDraft(state);
+  keepDraft(state);
+}
 const listeners = new Set<() => void>();
+const tell = () => listeners.forEach(listener => listener());
 
 export const getState = () => state;
 
-export function update(change: (state: State) => State) {
+function refresh(): boolean {
+  const latest = read('localStorage');
+  if (latest === undefined || latest === saved) return false;
+  saved = latest;
+  const shared = parse(latest, TESTER);
+  const keep = latest !== null && shared.resetId === state.resetId;
+  state = keep ? { ...shared, ...draftOf(state) } : shared;
+  if (!keep) keepDraft(state);
+  return true;
+}
+
+function sync() {
+  if (refresh()) tell();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.storageArea === window.localStorage && (event.key === KEY || event.key === null)) sync();
+  });
+  window.addEventListener('pageshow', sync);
+}
+
+export function update(change: (state: State) => State, { resetDrafts = false } = {}) {
+  // A tab can save before the browser has delivered the other tab's storage event.
+  const refreshed = refresh();
   const next = change(state);
-  if (next === state) return;
-  state = next;
+  if (next === state) {
+    if (refreshed) tell();
+    return;
+  }
+  state = resetDrafts ? { ...next, resetId: `${Date.now()}-${Math.random()}` } : next;
+  const keptDraft = keepDraft(state);
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    const text = JSON.stringify(keptDraft ? { ...state, ...firstDraft } : state);
+    if (text !== saved) {
+      window.localStorage.setItem(KEY, text);
+      saved = text;
+    }
   } catch {
     // Private browsing or a full device: the app still works until it is closed
   }
-  listeners.forEach(tell => tell());
+  tell();
 }
 
 const subscribe = (tell: () => void) => {
