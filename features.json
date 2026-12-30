@@ -419,7 +419,7 @@
       "At 60 coins the rabbit says 30 more coins to go with no unlock button. Scrolling and shaking never spend coins",
       "Every animal has a spoken name and price or ownership state and can be reached by keyboard at both phone sizes. My receipts still has every saved receipt and a legacy receipt link opens its result"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "done",
