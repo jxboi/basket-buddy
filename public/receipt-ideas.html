@@ -78,6 +78,11 @@ h3{font-size:4.5cqw;font-weight:600;margin:3.6cqw 1cqw 2.3cqw;color:#51334b}
 .pick{display:none}
 @media(max-width:940px){body{padding:0}header,h2,article{display:none}main{display:block;max-width:440px}article.active{display:block}.pick{display:flex;gap:4px;max-width:440px;margin:auto;height:52px;padding:6px}.pick button{flex:1;border-radius:24px;font-size:14px}.pick button[aria-pressed=true]{color:white;background:var(--ink)}.phone{height:calc(100dvh - 52px);box-shadow:none;border-radius:20px 20px 0 0}}
 @media(prefers-reduced-motion:no-preference){.detail,.panel{animation:appear .2s ease-out}@keyframes appear{from{opacity:.6;transform:translateY(7px)}}}
+.source{white-space:nowrap}
+.badge{background:#d9f1fa;color:#36475e;font-size:3.55cqw;font-weight:550;padding:.35cqw 1.6cqw;border-radius:2cqw;margin-left:1.6cqw}
+.row strong{text-align:right}
+.day-note{text-align:center}
+.day-note small{display:block;font-size:4cqw;font-weight:450;color:#65314b;margin-top:.8cqw}
 </style>
 <header><h1>My receipts</h1><p>Try the tabs, scroll and open a receipt. All purchases are examples.</p></header>
 <div class="pick"></div><main></main>
@@ -96,9 +101,21 @@ const data=[
  ['19 Dec','Cold Storage',4,'yogurt bananas bread',[450,260,390]]
 ].map(([day,shop,color,items,prices],i)=>({i,day,shop,color,items:items.split(' '),prices,sum:prices.reduce((a,b)=>a+b,0)}));
 const cash=c=>'$'+(c/100).toFixed(2), names=['Items I like','Shops I visited','My receipts'], short=['Likes','Shops','Receipts'];
-const options=['Paper slips','Compact list','Picture grid'], main=document.querySelector('main'), pick=document.querySelector('.pick');
+const dates=new URLSearchParams(location.search).has('dates');
+if(dates){
+ document.querySelector('h1').textContent='When the purchase date is missing';
+ document.querySelector('header p').textContent='Open FairPrice to see the upload date on a sample receipt.';
+ document.title='Upload date ideas · Basket Buddy';
+ data.forEach((r,i)=>{if(i<4) r.day=i<2?'28 Dec':'27 Dec';r.upload=i===1||i===4});
+}
+const options=dates?['Beside the item count','Blue label','Under the total']:['Paper slips','Compact list','Picture grid'], main=document.querySelector('main'), pick=document.querySelector('.pick');
 function preview(r,n){return '<span class="previews">'+r.items.slice(0,n).map(i=>art[i]).join('')+(n===4&&r.items.length>4?'<small>+'+(r.items.length-4)+'</small>':'')+'</span>'}
-function card(r,v){
+function card(r,v,idea){
+ if(dates && r.upload){
+  const note=[' · <span class="source">Upload date</span>', ' <span class="source badge">Upload date</span>', ''][idea];
+  const under=idea===2?'<small class="source">Uploaded '+r.day+'</small>':'';
+  return '<button class="row" data-open="'+r.i+'">'+art['s'+r.color]+'<span>'+r.shop+'<small>'+r.items.length+' items'+note+'</small></span><strong>'+cash(r.sum)+under+'</strong></button>';
+ }
  const label=r.shop+' · '+r.items.length+' items · '+cash(r.sum);
  const content=[
  '<span class="line">'+r.shop+'<strong>'+cash(r.sum)+'</strong></span>'+preview(r,4),
@@ -106,23 +123,31 @@ function card(r,v){
  preview(r,3)+r.shop+'<strong>'+cash(r.sum)+'</strong>'][v];
  return '<button class="'+(v===1?'row':'ticket')+'" aria-label="'+label+'" data-open="'+r.i+'">'+content+'</button>';
 }
-function historyList(v,shop){
+function historyList(v,shop,idea){
  const rows=data.filter(r=>!shop||shop===r.shop);
- return [...new Set(rows.map(r=>r.day))].map(day=>'<h3>'+day+'</h3><div class="'+['cards','paper','grid'][v]+'">'+rows.filter(r=>r.day===day).map(r=>card(r,v)).join('')+'</div>').join('');
+ return [...new Set(rows.map(r=>r.day))].map(day=>'<h3>'+day+'</h3><div class="'+['cards','paper','grid'][v]+'">'+rows.filter(r=>r.day===day).map(r=>card(r,v,idea)).join('')+'</div>').join('');
 }
 function detail(p,r){
  const d=document.createElement('div');d.className='detail';
  d.innerHTML='<div class="top"><button class="back" aria-label="Back to receipts">'+art.back+'</button>'+r.shop+', '+r.day+'</div><div class="bill"><div class="sheet"><div class="scroll">'+r.items.map((k,i)=>'<div class="row">'+art[k]+products[k]+'<strong>'+(r.prices[i]/100).toFixed(2)+'</strong></div>').join('')+'</div><div class="foot">You paid <span>'+cash(r.sum)+'</span></div></div></div>';
+ if(dates && r.upload){
+  d.querySelector('.top').lastChild.remove();
+  const title=document.createElement('div');
+  title.className='day-note';
+  title.innerHTML=r.shop+'<small>Uploaded '+r.day+' · Purchase date unknown</small>';
+  d.querySelector('.top').append(title);
+ }
  p.querySelector('.body').inert=true;p.querySelector('.top').inert=true;p.append(d);
  d.querySelector('button').onclick=()=>{d.remove();p.querySelector('.body').inert=false;p.querySelector('.top').inert=false;p.querySelector('[data-open="'+r.i+'"]').focus({preventScroll:true})};
  d.querySelector('button').focus({preventScroll:true});
 }
 function draw(p,v,tab=2,shop=''){
+ const idea=Number(p.dataset.idea);
  const tabs=(v===0?[0,1,2].filter(i=>i!==tab):[0,1,2]).map(i=>'<button data-tab="'+i+'" class="tab'+i+'" aria-pressed="'+(tab===i)+'">'+(v===2?'<span class="navbtn tab'+i+'">'+[art.love,art.store,art.slip][i]+'</span>':'')+(v===0?names:short)[i]+'</button>').join('');
  const shops=data.filter((r,i)=>data.findIndex(a=>a.shop===r.shop)===i);
  const map='<div class="map">'+shops.map((r,i)=>'<button data-shop="'+r.i+'" style="left:'+(i%2?56:2)+'%;top:'+i*17+'cqw">'+art['s'+r.color]+r.shop+'</button>').join('')+'</div>';
  const likes='<div class="paper">'+['milk','eggs','bread','yogurt'].map((k,i)=>'<div class="row">'+art[k]+'<span>'+products[k]+'<small>'+['Giant','FairPrice','Sheng Siong','Cold Storage'][i]+'</small></span><strong>'+cash([490,390,275,360][i])+'</strong></div>').join('')+'</div>';
- p.innerHTML='<div class="top"><button class="back" aria-label="Back to '+(shop?'shops':tab===1?'receipts':'shops')+'">'+art.back+'</button><div class="avatar">'+art.dog.replaceAll('_R_0_','dog'+v)+'</div><div class="amount">'+art.jar+'39</div></div><div class="body"><nav>'+tabs+'</nav><div class="panel tab'+tab+'"><div class="title">'+(shop||names[tab])+'</div><div class="scroll">'+(shop?historyList(v,shop):[likes,map,historyList(v)][tab])+'</div></div></div>';
+ p.innerHTML='<div class="top"><button class="back" aria-label="Back to '+(shop?'shops':tab===1?'receipts':'shops')+'">'+art.back+'</button><div class="avatar">'+art.dog.replaceAll('_R_0_','dog'+idea)+'</div><div class="amount">'+art.jar+'39</div></div><div class="body"><nav>'+tabs+'</nav><div class="panel tab'+tab+'"><div class="title">'+(shop||names[tab])+'</div><div class="scroll">'+(shop?historyList(v,shop,idea):[likes,map,historyList(v,'',idea)][tab])+'</div></div></div>';
  p.querySelector('.back').onclick=()=>draw(p,v,shop?1:tab===1?2:1);
  p.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>draw(p,v,+b.dataset.tab));
  p.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>draw(p,v,1,data[+b.dataset.shop].shop));
@@ -131,11 +156,11 @@ function draw(p,v,tab=2,shop=''){
 function select(i){[...main.children].forEach((a,j)=>{a.classList.toggle('active',i===j);pick.children[j].setAttribute('aria-pressed',i===j)})}
 options.forEach((o,i)=>{
  const a=document.createElement('article'), letter='ABC'[i];
- a.innerHTML='<h2><b>'+letter+'</b>'+o+'</h2><div class="phone '+letter.toLowerCase()+'"></div>';
- main.append(a);draw(a.lastChild,i);
- const b=document.createElement('button');b.textContent=letter+' · '+['Slips','List','Grid'][i];b.onclick=()=>select(i);pick.append(b);
+ a.innerHTML='<h2><b>'+letter+'</b>'+o+'</h2><div class="phone '+(dates?'b':letter.toLowerCase())+'"></div>';
+ main.append(a);a.lastChild.dataset.idea=i;draw(a.lastChild,dates?1:i);
+ const b=document.createElement('button');b.textContent=letter+' · '+(dates?['Inline','Label','Total']:['Slips','List','Grid'])[i];b.onclick=()=>select(i);pick.append(b);
 });
-select(0);
+select(dates ? Math.max(0, ["a","b","c"].indexOf(location.hash.slice(1))) : 0);
 </script></html>
 
 <!-- Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
