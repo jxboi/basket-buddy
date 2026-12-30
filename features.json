@@ -146,8 +146,8 @@
     "checks": [
       "On the list, each item with a saving has a small outline of a heart on the corner of its picture. Names and savings are where they were before",
       "Tap anywhere on the milk: its heart turns red with a white edge and pops once, as in `17-liked.png`. The same tap takes it back",
-      "It works the same on the list of a repeat and on a receipt opened from the coin jar",
-      "Like the milk at Sheng Siong on the list after a photo, then open \"FairPrice, 22 Dec\" in the coin jar: its milk has a red heart too. The eggs there are at U Stars, so liking the eggs at Giant leaves them as they were",
+      "It works the same on the list of a repeat and on a receipt opened from My receipts",
+      "Like the milk at Sheng Siong on the list after a photo, then open \"FairPrice, 22 Dec\" in My receipts: its milk has a red heart too. The eggs there are at U Stars, so liking the eggs at Giant leaves them as they were",
       "Scrolling a long list never likes an item, and opening the rest with the arrow keeps the likes",
       "With the keyboard alone an item can be liked, and a screen reader says the item, its saving, its shop and whether it is liked",
       "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
@@ -176,10 +176,10 @@
     "description": "Find all saved receipts in one compact list on the profile",
     "checks": [
       "The profile has three horizontal tabs as in option B of public/receipt-ideas.html. Likes is yellow, Shops is green and opens first, Receipts is blue. Each is at least 44 px high, reachable by keyboard, and the selected one is announced",
-      "Receipts opens My receipts with the same saved receipts as the jar, across shops. Each day has one white paper with a torn edge and a dotted line between visits. The tabs and title stay put as the list scrolls",
+      "Receipts opens My receipts with all saved receipts across shops. Each day has one white paper with a torn edge and a dotted line between visits. The tabs and title stay put as the list scrolls",
       "Newest purchase day first, latest scan first within it. Dates say Today, Yesterday or the day and month, with the year for a different year. Each row shows the shop drawing, name, item count including quantities and the amount paid",
       "An unknown shop says Shop? and shops off the map are included. A long name leaves the amount clear. Cut-off totals say At least. An empty history says No receipts yet",
-      "Tap a row to open its stored result as from the jar. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
+      "Tap a row to open its stored result. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
       "Shops and Likes still work, the plus button stays on Shops, and the profile back arrow leaves all three tabs"
     ],
     "status": "passing"
@@ -191,7 +191,7 @@
     "checks": [
       "A receipt dated 20 Dec and sent on 28 Dec appears under 20 Dec in My receipts. A missing or unreadable day uses the first local scan day",
       "Older receipts use their saved printed day when available, including after a reload. No photos need sending again and no coins or results change",
-      "The opened receipt, the jar label and the shop agree on the day. The shop shows newest purchase first. The jar keeps the order in which coins were earned",
+      "The opened receipt and the shop agree on the day. My receipts and the shop show newest purchase first",
       "A clearer photo replacing a cut-off receipt supplies a missing day. If the new photo has no day, the saved day stays"
     ],
     "status": "passing"
@@ -290,7 +290,7 @@
       "\"Pick your animal\" opens `25-animals.png`: the dog in colour with a ring, and five grey ones with 60, 90, 120, 200 and 300",
       "Tap the cat: \"Unlock for 60 coins\", as in `26-unlock.png`. Nothing is taken yet, and a second tap on the cat takes the question away",
       "Unlock it: the coin tag goes from 120 to 60, the cat is in colour with the ring, and it is in the top row, as in `27-unlocked.png`",
-      "The opening screen then shows the cat and 60, and the coin jar shows \"60 coins\" with fewer coins in the jar. The receipts on the line keep their numbers",
+      "The opening screen then shows the cat and 60, and the coin jar shows \"60 coins\" with fewer coins in the jar",
       "With 60 coins the rabbit says \"30 more coins to go\", and there is no button",
       "Tap the dog: it is used at once and costs nothing, and the cat stays unlocked",
       "A new receipt adds its coins to what is left: FairPrice after the cat makes 83",
@@ -349,7 +349,7 @@
     "checks": [
       "On a new receipt with no pictures, English or Chinese names for noodles, fried rice, a meal with rice, tea, a canned drink and a separate egg get their existing drawings. Adding or leaving out an egg on a dish keeps the dish picture",
       "A supplied drawing wins. Unrecognised lines such as a plastic bag still get the plain packet",
-      "Reopen a saved receipt without pictures from the jar after reload. The same drawings appear without uploading again. Names, amounts, savings and coins stay as they were"
+      "Reopen a saved receipt without pictures from My receipts after reload. The same drawings appear without uploading again. Names, amounts, savings and coins stay as they were"
     ],
     "status": "passing"
   },
@@ -363,7 +363,7 @@
       "The coin tag shows what was earned. The same receipt again earns nothing and has no coin tag",
       "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the next item shows and the list scrolls immediately. \"You paid\" and \"Done\" never move out of view",
       "With savings, the items behind the arrow have their pictures too, and the arrow, the hearts and \"All together\" work as before",
-      "From the coin jar and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
+      "From My receipts and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
       "A cut-off receipt says \"At least\" in place of \"You paid\"",
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
       "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
@@ -398,16 +398,28 @@
   {
     "id": "washing-line",
     "screen": "coin-jar",
-    "description": "Receipts hang on a line that swipes",
+    "description": "Animal prizes hang on a line that swipes",
     "checks": [
-      "The page looks like `8-coin-jar.png`: \"120 coins\" is in the middle of the row with the back arrow, the line hangs right under it, and the big jar fills the rest",
-      "On first load eight receipts hang newest first, and their coins add up to 120",
-      "A finger swipe moves the line, a mouse can drag it, and the last receipt can be reached",
-      "A receipt is cut off at the right edge, so it is clear there is more",
-      "Swiping never picks a receipt",
-      "At 320×568 \"120 coins\" touches neither the arrow nor the receipts"
+      "The balance is in the middle of the row with the back arrow, the line hangs under it, and the big jar fills the rest",
+      "A finger swipe or mouse drag can reach the last animal without opening a reward",
+      "An animal slip is partly cut off at the right edge to show there is more",
+      "At 320×568 the balance touches neither the arrow nor the slips"
     ],
     "status": "passing"
+  },
+  {
+    "id": "jar-animal-rewards",
+    "screen": "coin-jar",
+    "description": "Unlock or use an animal from the coin jar",
+    "checks": [
+      "The jar shows option A from jar-ideas.html, with the original jar beneath a swipeable line of six hanging animals. The animal in use is marked In use, other owned animals say Use and locked ones show their coin price",
+      "Tap the cat at 120 coins. The confirmation shows Unlock for 60 coins. Maybe later, Escape and the phone back close it and return focus to the cat without spending",
+      "Confirm and the balance becomes 60 coins once, even on a quick repeat. The cat is now in use on the line, profile and opening screen. A reload keeps the animal and balance",
+      "Tap the dog and the cat again to switch with no charge. The profile animal picker uses the same animals and balance",
+      "At 60 coins the rabbit says 30 more coins to go with no unlock button. Scrolling and shaking never spend coins",
+      "Every animal has a spoken name and price or ownership state and can be reached by keyboard at both phone sizes. My receipts still has every saved receipt and a legacy receipt link opens its result"
+    ],
+    "status": "failing"
   },
   {
     "id": "done",
@@ -415,7 +427,7 @@
     "description": "Finishing a receipt updates the app",
     "checks": [
       "\"Done\" goes to the opening screen, and the jar shows 143",
-      "The coin jar shows 143, and its first receipt is FairPrice +23 with today's date",
+      "The coin jar shows 143, and FairPrice is the first row in My receipts with today's date",
       "Snapping another receipt, from Sheng Siong, ends at 149"
     ],
     "status": "passing"
@@ -475,7 +487,7 @@
     "description": "Each receipt earns its own coins",
     "checks": [
       "Sheng Siong ends at 126, Giant at 167, Cold Storage at 132 and U Stars at 130, each after \"Start over\"",
-      "After each one, the first receipt on the washing line has that shop's name, those coins and today's date",
+      "After each one, the first row in My receipts has that shop's name and today's date",
       "After FairPrice and then Giant, the jar shows 190"
     ],
     "status": "passing"
@@ -547,7 +559,7 @@
       "With \"Blurred\" chosen in the test control, the round button keeps the camera open, a band of the receipt is blurred inside a dashed outline, and the words say it is blurry",
       "With \"Cut off\" chosen, the end of the receipt with its total is gone, and the sheet of the feature cut-off comes up in place of an outline",
       "After a blurred one the round button takes a clear photo and goes on to the loading screen",
-      "A bad photo adds no coins and no receipt to the washing line, and the cross still goes back to the opening screen",
+      "A bad photo adds no coins and no receipt to My receipts, and the cross still goes back to the opening screen",
       "It works with the shortest and the longest receipt, and the outline stays inside the white corners",
       "The next photo after a bad one is clear again, and \"Start over\" also goes back to clear"
     ],
@@ -569,7 +581,7 @@
     "screen": "repeat",
     "description": "A repeat earns nothing and changes nothing",
     "checks": [
-      "After FairPrice twice, the opening screen and the coin jar show 143, and the washing line has nine receipts",
+      "After FairPrice twice, the opening screen and the coin jar show 143, and My receipts has nine receipts",
       "Reloading the list of a repeat, or going back and forward, still shows 143 and nine receipts",
       "Reloading the list of a first photo still shows it with \"+23\"",
       "A photo dropped before its coins were earned is not a repeat: snapped again, the receipt earns its 23 coins",
@@ -604,10 +616,8 @@
     "screen": "coin-jar",
     "description": "The coin jar page works with no receipts",
     "checks": [
-      "It shows \"0 coins\", a smiling jar with no coins in it, and a line with bare pegs and one dashed outline of a receipt with \"+?\"",
-      "Tapping the outline opens the camera, and the cross there goes back to the coin jar",
-      "The outline has a spoken label, is at least 44 px and works with the keyboard",
-      "With the usual eight receipts there is no outline and no bare peg"
+      "It shows 0 coins, a smiling jar with no coins in it, and all six hanging animal prizes",
+      "The dog is in use and the cat shows 60 coins. Its confirmation says 60 more coins to go"
     ],
     "status": "passing"
   },
@@ -627,10 +637,10 @@
   {
     "id": "first-receipt",
     "screen": "all",
-    "description": "The first receipt starts the jar and the line",
+    "description": "The first receipt fills the jar and appears in My receipts",
     "checks": [
       "A new shopper who snaps the FairPrice receipt sees the list with −$1.95, and \"+23\", and then the sign-in page. Its cross leads to the opening screen, which shows 23",
-      "The coin jar shows 23 coins with coins in the jar, and one receipt, FairPrice +23 with today's date, where the outline was",
+      "The coin jar shows 23 coins. My receipts has one FairPrice receipt with today's date",
       "Tapping that receipt opens it at once, with the shop and the day at the top",
       "The other sample receipts save the same as in docs/more-receipts.md, docs/shops-i-visited.md and docs/when-unsure.md",
       "The same receipt again is a repeat and leaves 23 coins",
@@ -668,27 +678,24 @@
   },
   {
     "id": "open-receipt",
-    "screen": "coin-jar",
+    "screen": "profile",
     "description": "Tapping a receipt opens its result",
     "checks": [
-      "Tap Giant: its receipt is on the screen within a tenth of a second, with \"Giant, 17 Dec\" at the top, and has unrolled in under a third. No coin leaps, and the top of the coin jar does not change first",
+      "Tap Giant in My receipts. Its receipt opens within a tenth of a second, with Giant, 17 Dec at the top, and unrolls in under a third",
       "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong, and \"All together\" −$1.55, 57.25 → 55.70",
       "It hangs from one red peg and unrolls from there, like the mock-up",
       "There is no button at the bottom, and the back arrow has no background",
-      "The back arrow and the phone's own back both return to the coin jar, with the line where it was and \"120 coins\" at the top",
-      "Swiping the line never opens a receipt"
+      "The back arrow and the phone back both return to My receipts, with the list at the same place",
+      "Swiping My receipts never opens a receipt"
     ],
     "status": "passing"
   },
   {
     "id": "tap-receipt",
-    "screen": "coin-jar",
-    "description": "Tapping receipts never leaves the jar in disorder",
+    "screen": "profile",
+    "description": "Tapping saved receipts opens one result at a time",
     "checks": [
-      "Two quick taps on different receipts open one receipt, and one step back leads to the coin jar",
-      "Back in the coin jar the top shows the total, and the coins lie as before",
-      "A receipt that is half hidden is whole on the way back",
-      "Nothing of the leap is left in the code: no timer, no picked receipt, no yellow paper on the line"
+      "Two quick taps on different receipts open one receipt. The phone back returns to the same row in My receipts"
     ],
     "status": "passing"
   },
@@ -701,7 +708,7 @@
       "Hold the jar and move the finger: the jar follows a little way, and the coins are thrown about by it",
       "After 60 quick taps and hard shakes every coin is inside the jar, none lies in another by more than 1 px, and their number is the same. A unit test shows it",
       "Left alone the coins do not tremble, and nothing runs in the background once they lie still",
-      "Tapping a receipt right after a shake opens it at once, and the coins go on by themselves",
+      "Tapping a locked animal right after a shake opens its confirmation, and the coins go on by themselves",
       "Swiping the line never shakes the jar. With the keyboard the jar can be shaken, and it has a spoken label",
       "With reduced motion the jar and the coins stand still"
     ],
@@ -709,14 +716,14 @@
   },
   {
     "id": "every-receipt",
-    "screen": "coin-jar",
-    "description": "Every receipt on the line has a result",
+    "screen": "profile",
+    "description": "Every saved receipt has a result",
     "checks": [
       "All eight receipts at the start open with the items, order, saving and totals in docs/open-a-receipt.md",
       "FairPrice, 22 Dec ends with Eggs at U Stars, and \"All together\" −$1.90, 60.75 → 58.85, like `9-opened-receipt.png`",
-      "Finish the FairPrice receipt: the first one on the line opens with today's date, five items and −$1.95",
+      "Finish the FairPrice receipt: the first one in My receipts opens with today's date, five items and −$1.95",
       "The long Giant receipt opens too: its items scroll and \"All together\" stays in view, also at 320×568",
-      "A new shopper's first receipt opens, and the dashed outline before it still opens the camera",
+      "A new shopper's first receipt opens from My receipts",
       "The eight receipts from the start show the new prices also for a shopper who used the app before this version",
       "Items on opened receipts have their full names",
       "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total",
@@ -726,11 +733,11 @@
   },
   {
     "id": "result-kept",
-    "screen": "coin-jar",
+    "screen": "profile",
     "description": "An opened receipt keeps the result of its day",
     "checks": [
       "Finish the FairPrice receipt, then take Giant off the map: it still opens with five items and −$1.95",
-      "Send it again with Giant off the map: the one on the line still opens with −$1.95, and there is no second one",
+      "Send it again with Giant off the map: the one in My receipts still opens with −$1.95, and there is no second one",
       "The Don Don Donki receipt keeps the answer about the milk, and its old price still says \"on 3 Nov\"",
       "After a reload every receipt opens with the same result",
       "Coins and receipts saved by the version before this one are still there, and those receipts open"
@@ -739,17 +746,17 @@
   },
   {
     "id": "opened-nothing-cheaper",
-    "screen": "coin-jar",
+    "screen": "profile",
     "description": "A receipt with nothing cheaper opens too",
     "checks": [
-      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in the coin jar: it has \"FairPrice\" and today's date at the top, the yellow list with a picture for every item, \"You got the best price\" under \"You paid\", no coin tag and no empty list",
-      "The back arrow returns to the coin jar, and there is no button"
+      "With Sheng Siong and Giant taken off the map, finish the FairPrice receipt and tap it in My receipts: it has \"FairPrice\" and today's date at the top, the yellow list with a picture for every item, \"You got the best price\" under \"You paid\", no coin tag and no empty list",
+      "The back arrow returns to My receipts, and there is no button"
     ],
     "status": "passing"
   },
   {
     "id": "opened-accessible",
-    "screen": "coin-jar",
+    "screen": "profile",
     "description": "An opened receipt works for everyone",
     "checks": [
       "With reduced motion on, it opens at once and nothing unrolls",
@@ -863,7 +870,7 @@
     "checks": [
       "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
       "With the fake reader on \"Clothes shop\", a photo leads to the yellow list with the bill of $102.60 and \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"You got the best price\"",
-      "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from the jar",
+      "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from My receipts",
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"I can't find a receipt\""
     ],
@@ -1022,7 +1029,7 @@
     "description": "Tapping a shop opens its receipts",
     "checks": [
       "With five receipts from FairPrice, tapping it brings a page like `37-shop-receipts.png` within a tenth of a second: the newest first, each with its day and what was paid. The shop does not hop first",
-      "Tapping a receipt opens it as from the coin jar. The back arrow and the phone's own back lead to this page at the same place, and then to the map",
+      "Tapping a receipt opens it as from My receipts. The back arrow and the phone's own back lead to this page at the same place, and then to the map",
       "A shop with one receipt opens that receipt at once, and back leads to the map",
       "With 20 receipts the lines scroll by finger and by keyboard, half a paper shows at the edge, and the title and the shop stay",
       "Every shop has its own colour and name here, and one without a drawing has the plain shop. A cut-off receipt says \"at least\"",

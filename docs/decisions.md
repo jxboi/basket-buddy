@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-30: The owner chose [hanging prizes, option A](../jar-ideas.html), so the coin jar shows what the balance can unlock. My receipts is the history across shops. The jar and profile use the same animals and balance. Tapping a locked animal opens a confirmation, and old receipt links still work.
+
 - 2026-12-30: The owner chose the small blue badge from [option B](../public/receipt-ideas.html?dates#b) so the shopper can tell when a row uses its upload day. The opened receipt explains the date. For earlier saves, the phone reads the printed day from the saved repeat key. If the key has no day, the phone shows the badge for a receipt without a replacement. Older replacements can keep a saved day whose source is unknown, so they skip the badge. New replacements keep the known source.
 - 2026-12-30: The owner chose the printed purchase day for [My receipts](open-a-receipt.md#my-receipts), so a late upload appears under the day of the visit. This replaces the saved-day check. Earlier receipts already keep the printed day for recognising repeats. Where it is missing, keep the first local scan day. The jar still puts the latest coins first.
 - 2026-12-29: The owner chose B in [the receipt mockups](../public/receipt-ideas.html) to find a past visit without remembering the shop. Three horizontal tabs replace the stacked sheets in the profile, Likes and new shopper checks. Shops still opens first. My receipts groups by the day saved on the phone, as shown in the jar. The count includes quantities, so two cartons on one line count as two items. This changes no coins or prices.

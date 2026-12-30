@@ -15,18 +15,6 @@ export function ShopDay({ id, day, room, letters, weight }: { id: ShopId; day: s
   return <span style={{ fontSize: `calc(${size} * var(--u))` }}>{start(name, room - measure(`, ${day}`), measure)}, {day}</span>;
 }
 
-const PAPER = 66;
-const LETTERS = [15, 13, 12];
-
-/** The shop on a hanging receipt. The approved ones fit as they are. Another one gets smaller letters, and is shortened when that is not enough. */
-export function PaperName({ id }: { id: ShopId }) {
-  useLetters();
-  const { name } = shop(id);
-  if (isKnown(id)) return <span className="from">{name}</span>;
-  const { size, lines } = fitName(name, PAPER, LETTERS, size => widthOf(size, 600));
-  return <span className="from" style={{ fontSize: `calc(${size} * var(--u))` }}><Lines lines={lines} /></span>;
-}
-
 const Lines = ({ lines }: { lines: string[] }) => <span>{lines.map((line, i) => <span key={i}>{line} </span>)}</span>;
 
 /** How a name is written: its letters on one line, smaller ones for a name that needs more, and the room for a line. */

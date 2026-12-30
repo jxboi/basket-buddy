@@ -15,6 +15,7 @@ const middle = async (what: Locator) => {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 };
 const shopButton = (page: Page, name: string) => page.locator('.map').getByRole('button', { name, exact: true });
+const savedReceipts = (page: Page) => page.locator('.receipt-days [data-receipt]');
 const onMap = (page: Page) => page.locator('.shop:not(.away)');
 const today = (page: Page) => page.evaluate(() => `${new Date().getDate()} ${new Date().toLocaleString('en-GB', { month: 'short' }).slice(0, 3)}`);
 
@@ -347,9 +348,9 @@ for (const start of ['Start as a new shopper', 'Start over']) {
       await takeOff(page, 'Cold Storage');
       await toList(page);
       if (from === 'receipt') {
-        await page.goto('/?test#/jar');
+        await page.goto('/?test#/profile/receipts');
         await page.waitForTimeout(300);
-        await page.locator('.slip').first().tap();
+        await savedReceipts(page).first().tap();
         await expect(page.locator('.opened')).toBeVisible();
       } else await page.goto(`/?test#/${from === 'shops' ? 'profile/shops' : from}`);
       await page.waitForTimeout(300);
@@ -528,7 +529,7 @@ test('nothing-cheaper: the whole FairPrice receipt earns coins only once', async
   }
 });
 
-test('opened-nothing-cheaper: the jar shows every purchase and the best price', async ({ page }) => {
+test('opened-nothing-cheaper: receipt history shows every purchase and the best price', async ({ page }) => {
   await takeOff(page, 'Sheng Siong', 'Giant');
   await toList(page);
   await expect(page.locator('.adds')).toHaveText('You got the best price');
@@ -540,13 +541,15 @@ test('opened-nothing-cheaper: the jar shows every purchase and the best price', 
   await page.locator('.coin-tag').tap();
   await heading(page, '143 coins');
   await page.waitForTimeout(300);
-  await page.locator('.slip').first().tap();
+  await page.goto('/?test#/profile/receipts');
+  await page.waitForTimeout(300);
+  await savedReceipts(page).first().tap();
   await heading(page, `FairPrice, ${await today(page)}`);
   await expectBestPriceReceipt(page);
   await expect(page.locator('.opened .main-button, .opened .coin-tag')).toHaveCount(0);
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Back' }).tap();
-  await heading(page, '143 coins');
+  await heading(page, 'My receipts');
 });
 
 test('washing-line: the words clear the arrow and the receipts', async ({ page }) => {
@@ -563,11 +566,11 @@ test('washing-line: the words clear the arrow and the receipts', async ({ page }
   expect(level).toBeLessThan(1);
 });
 
-test('washing-line: swipes to the last receipt', async ({ page }) => {
+test('washing-line: swipes to the last animal', async ({ page }) => {
   await page.goto('/?test#/jar');
   const slips = page.locator('.slip');
-  await expect(slips).toHaveCount(8);
-  await expect(slips.first()).toHaveAccessibleName('FairPrice, 22 Dec, 28 coins');
+  await expect(slips).toHaveCount(6);
+  await expect(slips.first()).toHaveAccessibleName('Dog, In use');
   const width = page.viewportSize()!.width;
   const boxes = await slips.evaluateAll(all => all.map(s => s.getBoundingClientRect().toJSON()));
   expect(boxes.some(b => b.left < width - 8 && b.right > width + 8)).toBe(true);
@@ -580,7 +583,7 @@ test('washing-line: swipes to the last receipt', async ({ page }) => {
   await heading(page, '120 coins');
 });
 
-test('washing-line: a mouse can drag it, and click a receipt', async ({ page }) => {
+test('washing-line: a mouse can drag it, and click an animal', async ({ page }) => {
   await page.goto('/?test#/jar');
   const slip = page.locator('.slip').nth(2);
   await expect(slip).toBeVisible();
@@ -594,22 +597,21 @@ test('washing-line: a mouse can drag it, and click a receipt', async ({ page }) 
   await heading(page, '120 coins');
   await page.waitForTimeout(700);
   await page.locator('.slip').nth(4).click();
-  await heading(page, 'Cold Storage, 29 Nov');
+  await expect(page.getByRole('dialog', { name: 'Panda' })).toHaveText(/80 more coins to go/);
 });
 
-test('open-receipt: at once, and back to the jar as it was', async ({ page }) => {
-  await page.goto('/?test#/jar');
+test('open-receipt: at once, and back to receipt history', async ({ page }) => {
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(300);
-  const slips = page.locator('.slip');
+  const slips = savedReceipts(page);
   // What the shopper gets to see, picture by picture, from the moment the finger leaves
   await page.evaluate(() => {
-    const seen: { at: number; there: boolean; moves: number[]; top: string; jar: string }[] = ((window as any).seen = []);
-    const jar = () => [...document.querySelectorAll('.disc')].map(d => d.getAttribute('transform')).join();
+    const seen: { at: number; there: boolean; moves: number[]; top: string }[] = ((window as any).seen = []);
     window.addEventListener('pointerup', () => {
       const start = performance.now();
       const look = () => {
         const list = document.querySelector('.opened .list');
-        seen.push({ at: performance.now() - start, there: !!list, moves: list?.getAnimations().map(a => Number(a.effect!.getComputedTiming().endTime)) ?? [], top: document.querySelector('.count')!.textContent!, jar: jar() });
+        seen.push({ at: performance.now() - start, there: !!list, moves: list?.getAnimations().map(a => Number(a.effect!.getComputedTiming().endTime)) ?? [], top: document.querySelector('.receipt-days')!.textContent! });
         if (performance.now() - start < 700) requestAnimationFrame(look);
       };
       look();
@@ -617,27 +619,26 @@ test('open-receipt: at once, and back to the jar as it was', async ({ page }) =>
   });
   await slips.nth(1).tap();
   await page.waitForTimeout(800);
-  const seen: { at: number; there: boolean; moves: number[]; top: string; jar: string }[] = await page.evaluate(() => (window as any).seen);
+  const seen: { at: number; there: boolean; moves: number[]; top: string }[] = await page.evaluate(() => (window as any).seen);
   expect(seen.find(s => s.there)!.at).toBeLessThan(100);
   const moves = seen.flatMap(s => s.moves);
   expect(moves.length).toBeGreaterThan(0);
   expect(Math.max(...moves)).toBeLessThan(333);
-  expect(new Set(seen.map(s => s.top))).toEqual(new Set(['120 coins']));
-  expect(new Set(seen.map(s => s.jar)).size).toBe(1);
+  expect(new Set(seen.map(s => s.top)).size).toBe(1);
 
   await heading(page, 'Giant, 17 Dec');
   await expect(page.getByRole('listitem')).toHaveText(['SongHe Thai Rice 5kg −$0.90 at Sheng Siong', 'Meiji Fresh Milk 2L −$0.35 at Sheng Siong', 'Owl Kopi-O 30s −$0.30 at Sheng Siong']);
   await expect(page.locator('.total')).toContainText('All together−$1.5557.2555.70');
   await expect(page.locator('.phone').getByRole('button')).toHaveCount(5); // Back, three items to like, and the arrow for the whole receipt
   await page.goBack();
-  await heading(page, '120 coins');
+  await heading(page, 'My receipts');
   await expect(slips.nth(1)).toBeFocused();
 });
 
 test('open-receipt: the outline after the phone\'s own back is only for the keyboard', async ({ page }) => {
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(300);
-  const slip = page.locator('.slip').nth(1);
+  const slip = savedReceipts(page).nth(1);
   await slip.tap();
   await expect(page.locator('.opened')).toBeVisible();
   await page.waitForTimeout(500); // A click right after a tap counts as its echo
@@ -653,36 +654,17 @@ test('open-receipt: the outline after the phone\'s own back is only for the keyb
   await expect(slip).toHaveCSS('outline-style', 'solid');
 });
 
-test('tap-receipt: a half-hidden receipt is whole on the way back, and quick taps open one', async ({ page }) => {
-  await page.goto('/?test#/jar');
+test('tap-receipt: quick taps open one saved receipt', async ({ page }) => {
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(300);
-  const slips = page.locator('.slip');
-  const scrolled = () => page.locator('.line').evaluate(l => l.scrollLeft);
-  await slips.nth(3).tap({ position: { x: 5, y: 60 } });
-  await heading(page, 'FairPrice, 6 Dec');
-  const before = await scrolled();
-  expect(before).toBeGreaterThan(0);
-  await page.waitForTimeout(300);
-  await page.getByRole('button', { name: 'Back' }).tap();
-  await heading(page, '120 coins');
-  expect(await scrolled()).toBe(before);
-  await expect(slips.nth(3)).toBeInViewport({ ratio: 0.99 });
-  await page.waitForTimeout(300);
-  // Two quick taps on different receipts
-  const [one, two] = [await middle(slips.nth(2)), await middle(slips.nth(3))];
+  const receipts = savedReceipts(page);
+  const [one, two] = [await middle(receipts.nth(1)), await middle(receipts.nth(2))];
   await page.touchscreen.tap(one.x, one.y);
   await page.touchscreen.tap(two.x, two.y);
-  await heading(page, 'Sheng Siong, 12 Dec');
-  await page.waitForTimeout(600);
-  await heading(page, 'Sheng Siong, 12 Dec');
+  await heading(page, 'Giant, 17 Dec');
   await page.goBack();
-  await heading(page, '120 coins');
-  await page.waitForTimeout(300);
-  // The slips themselves are no safer than the taps
-  for (let i = 0; i < 10; i++) await slips.nth(i % 5).dispatchEvent('click');
-  await heading(page, 'FairPrice, 22 Dec');
-  await page.goBack();
-  await heading(page, '120 coins');
+  await heading(page, 'My receipts');
+  await expect(receipts.nth(1)).toBeFocused();
 });
 
 test('every-receipt: all eight at the start', async ({ page }) => {
@@ -698,8 +680,8 @@ test('every-receipt: all eight at the start', async ({ page }) => {
     [6, 'Giant, 15 Nov', 'milk', '−$0.3516.0515.70', 'towel bananas'],
     [7, 'FairPrice, 8 Nov', 'kopi towel', '−$0.5025.2024.70', 'bananas tofu rolls'],
   ] as const) {
-    await page.goto('/?test#/jar');
-    await page.locator('.slip').nth(i).focus();
+    await page.goto('/?test#/profile/receipts');
+    await savedReceipts(page).nth(i).focus();
     await page.keyboard.press('Enter');
     await heading(page, title); // At once, with reduced motion
     await expect(page.locator('.what')).toHaveText(full(items));
@@ -713,9 +695,9 @@ test('every-receipt: all eight at the start', async ({ page }) => {
 
 test('result-kept: whatever happens to the map later', async ({ page }) => {
   const openFirst = async () => {
-    await page.goto('/?test#/jar');
+    await page.goto('/?test#/profile/receipts');
     await page.waitForTimeout(300);
-    await page.locator('.slip').first().tap();
+    await savedReceipts(page).first().tap();
     await heading(page, `FairPrice, ${await today(page)}`);
     await expect(page.getByRole('listitem')).toHaveCount(5);
     await expect(page.locator('.total')).toContainText('−$1.95');
@@ -729,7 +711,7 @@ test('result-kept: whatever happens to the map later', async ({ page }) => {
   await openFirst();
   await page.reload();
   await expect(page.locator('.total')).toContainText('−$1.95');
-  await expect(page.locator('.slip')).toHaveCount(9);
+  await expect(savedReceipts(page)).toHaveCount(9);
 });
 
 test('done and kept: the app is up to date, and remembers', async ({ page }) => {
@@ -747,8 +729,8 @@ test('done and kept: the app is up to date, and remembers', async ({ page }) => 
   await page.reload();
   await expect(onMap(page)).toHaveText(['FairPrice', 'Sheng Siong', 'Giant']);
   expect((await giant.boundingBox())!.x).toBeCloseTo(moved.x, 0);
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip').first()).toHaveAccessibleName(`FairPrice, ${await today(page)}, 23 coins`);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page).first()).toHaveAccessibleName(/^FairPrice, 8 items,/ );
   await main(page, 'Start over').tap();
   await expect(page.locator('.coin-tag')).toHaveText('120');
   await page.goto('/?test#/profile');
@@ -826,8 +808,8 @@ for (const r of [
     else await page.locator('.total').click();
     await expect(page.getByRole('listitem')).toHaveCount(r.count);
     expect(new Set(await page.locator('.what').allTextContents()).size).toBe(r.count);
-    await page.goto('/?test#/jar');
-    await expect(page.locator('.slip').first()).toHaveAccessibleName(new RegExp(`^${r.name}, .*, ${r.coins} coins$`));
+    await page.goto('/?test#/profile/receipts');
+    await expect(savedReceipts(page).first()).toHaveAccessibleName(new RegExp(`^${r.name}, ${r.count} items,`));
   });
 }
 
@@ -916,9 +898,9 @@ test('whole-receipt: the keyboard frame is whole, and the rest has smaller drawi
 
 test('whole-receipt: the longest one, also hanging from its peg', async ({ page }) => {
   await send(page, 'Giant');
-  await page.goto('/?test#/jar');
+  await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(300);
-  await page.locator('.slip').first().tap();
+  await savedReceipts(page).first().tap();
   await expect(page.locator('.pegged')).toBeVisible();
   await page.waitForTimeout(600);
   expect(await cutOff(page)).toBe(true);
@@ -931,7 +913,7 @@ test('whole-receipt: the longest one, also hanging from its peg', async ({ page 
   await expect(page.locator('.teeth')).toBeInViewport({ ratio: 1 });
   await page.goBack();
   await page.waitForTimeout(300);
-  await page.locator('.slip').first().tap();
+  await savedReceipts(page).first().tap();
   await expect(page.locator('.total')).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -1049,7 +1031,8 @@ test('cut-off: "Yes, use it" gives the normal result, and its coins once', async
   }
   await page.goto('/?test#/jar');
   await heading(page, '143 coins');
-  await expect(page.locator('.slip')).toHaveCount(9);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(9);
 });
 
 test('cut-off: "No" and back lead to a camera that is ready', async ({ page }) => {
@@ -1066,8 +1049,8 @@ test('cut-off: "No" and back lead to a camera that is ready', async ({ page }) =
   // Now the photo is clear
   await takePhoto(page);
   await expect(page.locator('.items')).toBeVisible();
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip')).toHaveCount(9);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(9);
 });
 
 test('cut-off: a double tap on the round button answers nothing', async ({ page }) => {
@@ -1141,7 +1124,8 @@ test('repeat-noticed, repeat-no-coins: every receipt, once each', async ({ page 
   }
   await page.goto('/?test#/jar');
   await heading(page, '233 coins');
-  await expect(page.locator('.slip')).toHaveCount(14);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(14);
   await main(page, 'Start over').tap();
   await toList(page);
 });
@@ -1164,7 +1148,8 @@ test('repeat-no-coins: reload, back and forward', async ({ page }) => {
   await total(page, '1.95');
   await page.goto('/?test#/jar');
   await heading(page, '143 coins');
-  await expect(page.locator('.slip')).toHaveCount(9);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(9);
 });
 
 test('repeat-no-coins: a photo dropped before its coins is not a repeat', async ({ page }) => {
@@ -1221,8 +1206,8 @@ test('new-start, new-profile: a tip first, and no name', async ({ page }) => {
   await heading(page, 'Shops I visited');
   await main(page, 'Start over').tap();
   await expect(page.locator('.coin-tag')).toHaveText('120');
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip')).toHaveCount(8);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(8);
   await page.goto('/?test#/profile');
   await heading(page, 'Shops I visited');
 });
@@ -1233,31 +1218,17 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await page.locator('.coin-tag').tap();
   await heading(page, '0 coins');
   await expect(page.locator('.disc')).toHaveCount(0);
-  const outline = page.getByRole('button', { name: 'Your first receipt will hang here. Snap it' });
-  const place = (await outline.boundingBox())!;
-  expect(Math.min(place.width, place.height)).toBeGreaterThanOrEqual(44);
-  await page.waitForTimeout(300);
-  await outline.tap();
-  await page.getByRole('button', { name: 'Close camera' }).tap();
-  await heading(page, '0 coins');
-  await outline.press('Enter');
-  await takePhoto(page);
+  await expect(page.locator('.reward-slip')).toHaveCount(6);
+  await main(page, 'Back').tap();
+  await toList(page);
   await total(page, '1.95');
-  await page.goto('/?test#/profile');
-  await expect(onMap(page)).toHaveText(['FairPrice']);
-  await page.goto('/?test#/');
-  await expect(page.locator('.coin-tag')).toHaveText('23');
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(1);
+  await savedReceipts(page).tap();
+  await heading(page, /^FairPrice, /);
   await page.goto('/?test#/jar');
   await heading(page, '23 coins');
-  await expect(outline).toHaveCount(0);
-  const receipt = page.locator('.line').getByRole('button');
-  await expect(receipt).toHaveCount(1);
-  await expect(receipt).toHaveAccessibleName(/^FairPrice, .*, 23 coins$/);
-  expect((await receipt.boundingBox())!.x).toBeCloseTo(place.x, 0);
   await expect(page.locator('.disc')).toHaveCount(5);
-  await page.waitForTimeout(300);
-  await receipt.tap();
-  await heading(page, /^FairPrice, /);
   await sendAgain(page, 'FairPrice');
   await page.goto('/?test#/');
   await expect(page.locator('.coin-tag')).toHaveText('23');
@@ -1554,8 +1525,8 @@ test('my-menu: closes three ways, signs out and in, and deletes', async ({ page 
   await expect(onMap(page)).toHaveText(['FairPrice', 'Sheng Siong', 'Cold Storage']);
   await tap(page, 'Likes');
   await expect(liked(page)).toHaveText([/Milk/]);
-  await page.goto('/?test#/jar');
-  await expect(page.locator('.slip')).toHaveCount(9);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(9);
   await page.goto('/?test#/profile');
   await tap(page, /Animals and account/);
   await tap(page, 'Delete account');
@@ -1609,7 +1580,7 @@ test('animals: ask, unlock, use, and too dear', async ({ page }) => {
   await expect(page.locator('.animal-button')).toHaveAccessibleName(/^Your cat/);
   await page.goto('/?test#/jar');
   await heading(page, '60 coins');
-  await expect(page.locator('.slip').first()).toHaveAccessibleName('FairPrice, 22 Dec, 28 coins');
+  await expect(page.locator('[data-reward=cat]')).toHaveAccessibleName('Cat, In use');
   await toHome(page);
   await toList(page);
   await page.goto('/?test#/jar');
@@ -1744,7 +1715,7 @@ test('shake-jar: a tap, a shake, and still again', async ({ page }) => {
   for (let i = 0; i < 4; i++) await swipe(page, at, { x: at.x + (i % 2 ? -90 : 90), y: at.y - 40 });
   expect(await inside()).toBe(true);
   await page.locator('.slip').nth(1).tap(); // Right after a shake
-  await heading(page, 'Giant, 17 Dec');
+  await expect(page.getByRole('dialog', { name: 'Cat' })).toBeVisible();
   await page.goBack();
   await heading(page, '120 coins');
   await page.waitForTimeout(3000); // Until the coins lie still
@@ -1763,4 +1734,51 @@ test('shake-jar: a tap, a shake, and still again', async ({ page }) => {
   await jar.tap();
   await page.waitForTimeout(300);
   expect(await places()).toEqual(calm);
+});
+
+
+test('jar-animal-rewards: look, confirm once and switch animals', async ({ page }) => {
+  await page.goto('/?test#/jar');
+  const cat = page.locator('[data-reward=cat]');
+  const dog = page.locator('[data-reward=dog]');
+  const jar = (balance: string) => heading(page, balance + ' coins');
+  const dialog = page.getByRole('dialog', { name: 'Cat' });
+  const buy = dialog.getByRole('button', { name: 'Unlock for 60 coins' });
+  await jar('120');
+  await expect(dog).toHaveAccessibleName('Dog, In use');
+  await cat.tap();
+  await expect(dialog).toBeVisible();
+  await expect(buy).toBeVisible();
+  await page.goBack();
+  await expect(dialog).toHaveCount(0);
+  await expect(cat).toBeFocused();
+  await jar('120');
+  await page.waitForTimeout(300);
+  await cat.press('Enter');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await cat.press('Enter');
+  await page.waitForTimeout(550);
+  await buy.tap();
+  await jar('60');
+  await expect(cat).toHaveAccessibleName('Cat, In use');
+  await page.reload();
+  await jar('60');
+  await expect(cat).toHaveAccessibleName('Cat, In use');
+  await dog.tap();
+  await expect(dog).toHaveAccessibleName('Dog, In use');
+  await cat.tap();
+  await expect(cat).toHaveAccessibleName('Cat, In use');
+  await page.locator('[data-reward=rabbit]').tap();
+  await expect(page.getByRole('dialog', { name: 'Rabbit' })).toHaveText(/30 more coins to go/);
+  await expect(page.getByRole('button', { name: /^Unlock for/ })).toHaveCount(0);
+  await main(page, 'Got it').tap();
+  await jar('60');
+  await page.goto('/?test#/profile');
+  await expect(page.locator('.portrait')).toHaveAccessibleName(/^Your cat/);
+  await page.goto('/?test#/profile/receipts');
+  await expect(savedReceipts(page)).toHaveCount(8);
+  await page.goto('/?test#/receipt/sample-2026-12-22');
+  await heading(page, 'FairPrice, 22 Dec');
 });

@@ -37,7 +37,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
 
 - **What it shows:** the name of the shop at the top with the back arrow, every receipt from it on a line, three in a row, and the shop itself standing below. Each paper has its day and what was paid. The newest comes first.
-- **Tap a receipt:** it opens as from the coin jar, see [open-a-receipt.md](open-a-receipt.md). Going back leads to this page, at the same place, and then to the map.
+- **Tap a receipt:** it opens as from My receipts, see [open-a-receipt.md](open-a-receipt.md). Going back leads to this page, at the same place, and then to the map.
 - **Only one receipt:** this page is skipped. The receipt opens at once, and going back leads to the map.
 - **More than six:** the lines scroll under the title. The shop stays where it is, and half a paper shows that there is more.
 - **A cut-off receipt** has "at least" above its amount, because its real total is not known.

@@ -7,7 +7,7 @@ export type Route =
   | '' | 'camera' | 'camera/cut-off' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
   | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/delete' | `profile/shop/${string}`
   | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
-  | 'jar' | `receipt/${string}`;
+  | 'jar' | `jar/reward/${string}` | `receipt/${string}`;
 
 /** The address as it is, which can be anything. */
 const here = () => location.hash.replace(/^#\/?/, '');

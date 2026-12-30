@@ -1749,9 +1749,6 @@ b.what > span {
   width: calc(78 * var(--u));
   height: calc(116 * var(--u));
 }
-.slip.bare {
-  pointer-events: none;
-}
 .slip:focus-visible {
   outline-offset: -2px;
 }
@@ -1763,28 +1760,63 @@ b.what > span {
 .slip .paper {
   animation: sway 3.6s ease-in-out var(--sway) infinite;
 }
-.from {
+.reward-animal {
   position: absolute;
-  inset: calc(28 * var(--u)) calc(5 * var(--u)) auto;
-  height: calc(34 * var(--u));
-  display: grid;
-  place-items: center;
-  font-size: calc(15 * var(--u));
-  line-height: 1.05;
+  inset: calc(24 * var(--u)) calc(9 * var(--u)) auto;
+}
+.reward-animal svg {
+  width: 100%;
+}
+.reward-label {
+  position: absolute;
+  top: calc(85 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: max(11px, 14 * var(--u));
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0 calc(4 * var(--u));
+  border-radius: 20px;
+}
+.reward-slip[aria-pressed=true] .reward-label {
+  background: #bfe8cf;
+}
+.reward-dialog {
+  width: min(315px, 86vw);
+  border: 0;
+  padding: 0;
+  border-radius: 28px;
+  background: #fff6e6;
+  color: var(--plum);
+}
+.reward-dialog::backdrop {
+  background: #4a10306b;
+}
+.reward-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 14px;
+  font-size: 18px;
+  text-align: center;
+}
+.reward-confirm svg {
+  width: 124px;
+}
+.reward-confirm h2 {
+  font-size: 25px;
+}
+.reward-confirm button {
+  min-height: 44px;
+  border-radius: 30px;
+  padding: 8px 22px;
   font-weight: 600;
 }
-.from > span > span {
-  display: block;
-  white-space: nowrap;
-}
-.slip b {
-  position: absolute;
-  inset: calc(66 * var(--u)) 0 auto;
-  font-size: calc(23 * var(--u));
-  line-height: 1;
-}
-.slip.first b {
-  top: calc(50 * var(--u));
+.reward-confirm .reward-unlock {
+  background: var(--plum);
+  color: white;
 }
 .big-jar {
   position: relative;

@@ -326,7 +326,7 @@ export function earn(state: State): State {
     ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
   };
   if (was) {
-    // A clearer photo can supply a missing day without moving the slip in the jar.
+    // A clearer photo can supply a missing day while keeping the same position in the saved scans.
     const whole = { ...mine, coins: Math.max(mine.coins, was.coins), before: was.coins };
     return { ...state, receipts: state.receipts.map(r => (r === was ? whole : r)) };
   }

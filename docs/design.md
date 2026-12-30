@@ -12,7 +12,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back and close are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
-9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A receipt opened from the coin jar names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
+9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A saved receipt names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
 ## Screens
@@ -36,7 +36,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
-| Coin jar | `8-coin-jar.png`, `28-jar-shaken.png` | Show where the coins came from |
+| Coin jar | [Option A](../jar-ideas.html), `28-jar-shaken.png` for shaking | Show the balance and animals it can unlock |
 | Sign in | `20-sign-in.png` | Offer to keep the receipts |
 | Email and code | `21-email.png`, `22-code.png` | Ask for one thing at a time |
 | Menu from the animal | `23-my-menu.png`, `24-delete-account.png` | Lead to the animals and the account |
@@ -103,7 +103,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "I can't find a receipt", "That's all for today".
 - **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
-- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. The washing line hangs right under it, and the big jar fills the rest of the page. Before the first receipt: "0 coins", and "+?" in its dashed outline.
+- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. Six animal prizes hang right under it, and the big jar fills the rest of the page. The line swipes sideways. The animal being used says "In use". Other owned animals say "Use". Locked animals show their coin price. Before the first receipt the same prizes hang above an empty jar with "0 coins".
 - **Nothing was cheaper:** "You paid", with "You got the best price" under it, at the end of the yellow list. It is the same screen as for a receipt with nothing to compare, and only the small line differs. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
 
 ## When the app is unsure
@@ -161,7 +161,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - "Hi, Mei!" on the profile: not needed, and it made the top row cluttered.
 - The back arrow on a row of its own on the profile, with "120 coins" under the name: too much empty space, and less room for the map.
 - Other profile ideas: rows of little shops, a fridge door, a town with plots, near and far hills.
-- The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": receipts open from the coin jar, a shop or My receipts.
+- The latest receipt peeking out of the basket on the opening screen, with "You can save $5.60 next time": receipts open from a shop or My receipts.
 - "Good shop! Nothing cheaper nearby": not true when a shop was left out. "Nothing cheaper at your shops", also with "2 shops are off your map" under it: the owner preferred to name the shop.
 - A savings screen between the loading and the list, with one big "$6.40 less": the list says the same at the bottom, so it was a tap for nothing.
 - "Cheaper elsewhere" above the list: the owner preferred just the list.
@@ -170,7 +170,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - A coins screen of its own between the loading and the savings, and coins that fall over the savings: coins are not the main reason to use the app.
 - A picture of the dog on the profile that does nothing, and a green bush on the map: they had no purpose.
 - A gear for the account, and "Sign out" and "Delete account" under the animals: the owner wanted a small menu from the animal instead.
-- Unlocking animals in the coin jar and choosing them on the profile: a strange place to change who you are.
+- Separating where animals were unlocked and where they could be used. The approved coin jar and profile picker each do both.
 - A sign-in sheet over the profile, and "Your coins and likes too, on any phone" on the sign-in page.
 - Coins that are pushed about while the jar does something else: it looked wrong.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.

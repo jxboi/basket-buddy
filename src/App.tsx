@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RECEIPT_IDS, RECEIPTS, shop } from './data';
+import { ANIMAL_IDS, type AnimalId, RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { FAKE_IDS, FAKES } from './fakes';
 import { photo } from './reading';
 import { go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
@@ -14,11 +14,12 @@ import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { firstState, hasAnimal, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
 const HISTORY = 'profile/receipts/';
+const REWARD = 'jar/reward/';
 
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
@@ -64,12 +65,17 @@ function allowed(path: string, state: State): Route {
       if (!state.trip) return '';
       return mustAsk(state) ? 'question' : 'items';
   }
+  if (path.startsWith(REWARD)) {
+    const id = ANIMAL_IDS.find(id => REWARD + id === path);
+    return id && !hasAnimal(state, id) ? `${REWARD}${id}` : 'jar';
+  }
   if (path.startsWith(HISTORY)) return state.receipts.some(r => HISTORY + r.id === path) ? (path as Route) : 'profile/receipts';
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
   return path.startsWith('profile/shop/') ? (readShopRoute(path, state) ? (path as Route) : 'profile') : '';
 }
 
 function Current({ route, state }: { route: Route; state: State }) {
+  if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as AnimalId} />;
   if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} />;
   const shop = readShopRoute(route, state);
   if (shop) return <Profile {...shop} />;
