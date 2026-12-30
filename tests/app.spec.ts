@@ -1101,6 +1101,34 @@ test('cut-off: opens the result, saves once and a clear photo replaces it', asyn
   await expect(savedReceipts(page)).toHaveCount(9);
 });
 
+test('cut-off: the notice and retry stay in place while the receipt prints', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await snapCutOff(page);
+  const footer = page.locator('.cut-result');
+  await expect(footer).toBeVisible();
+  const frames = await footer.evaluate(async node => {
+    const receipt = node.previousElementSibling!;
+    const positions = [];
+    for (let i = 0; i < 9; i++) {
+      const button = node.querySelector('button')!.getBoundingClientRect();
+      positions.push({
+        notice: node.getBoundingClientRect().top,
+        button: button.top,
+        fits: button.bottom <= node.parentElement!.getBoundingClientRect().bottom,
+        printing: receipt.getAnimations().some(animation => animation.playState === 'running'),
+      });
+      await new Promise(resolve => setTimeout(resolve, 90));
+    }
+    return positions;
+  });
+  expect(frames.some(frame => frame.printing)).toBe(true);
+  expect(frames.every(frame => frame.fits)).toBe(true);
+  for (const frame of frames) {
+    expect(frame.notice).toBeCloseTo(frames[0]!.notice, 0);
+    expect(frame.button).toBeCloseTo(frames[0]!.button, 0);
+  }
+});
+
 test('cut-off: comparison coverage and retry fit on a small phone', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const receipt of ['Giant', 'Sheng Siong']) {

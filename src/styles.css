@@ -745,8 +745,8 @@ h2 {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-/* Only the comparison list folds. A full receipt uses its measured height immediately. */
-.list:not(.purchases) ul {
+/* A cut-off receipt first lays out at its measured height so its retry stays put during printing. */
+.list.animate-fold:not(.purchases) ul {
   transition: height 0.4s cubic-bezier(0.3, 0.1, 0.2, 1);
 }
 /* More of the same yellow behind it. On some phones the pink shone through as a hairline where the border meets a list that scrolls. */

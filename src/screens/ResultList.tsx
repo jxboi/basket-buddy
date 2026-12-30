@@ -223,7 +223,7 @@ export function ResultList({ result, printing = false, pegged = false, again = f
   );
   return (
     <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
-      <div ref={list} className={`list${purchases ? ' purchases' : ''}${expanded ? ' open' : ''}${long ? ' long' : ''}`}>
+      <div ref={list} className={`list${purchases ? ' purchases' : ''}${expanded ? ' open' : ''}${long ? ' long' : ''}${!cut || whole ? ' animate-fold' : ''}`}>
         <ul ref={scroller} aria-label={purchases ? 'What you bought' : expanded ? 'The whole receipt' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
           {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
