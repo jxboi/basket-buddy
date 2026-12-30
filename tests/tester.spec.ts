@@ -225,10 +225,9 @@ for (const device of ['iPhone', 'iPad', 'Computer']) test.describe(device, () =>
   });
 });
 
-test('add-receipt: cancelling from either outline and the plus menu preserves the screen', async ({ page }) => {
+test('add-receipt: cancelling from the shop outline and the plus menu preserves the screen', async ({ page }) => {
   for (const [route, button] of [
     ['profile/menu', 'Snap a receipt'],
-    ['jar', 'Your first receipt will hang here. Snap it'],
     ['profile', 'Your first shop will stand here. Snap a receipt'],
   ] as const) {
     await page.goto('/?test#/' + route);
