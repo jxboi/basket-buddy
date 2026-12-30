@@ -235,3 +235,5 @@ Newest first. One line each: date, choice, reason.
 - 2026-12-25: The savings screen shows two receipts side by side. The owner picked it as the clearest of three.
 - 2026-12-25: The app opens on a basket with a price tip, not on the camera. It must give before it asks.
 - 2026-12-25: How to get real prices is parked. The experience comes first.
+
+- 2026-12-30: The owner chose to open the result immediately when a cut-off receipt has whole items. Save it at once, show the sum of visible items and put the comparison count and retry below the savings. See [cut-off-receipts-design.md](cut-off-receipts-design.md). This supersedes the earlier choice to ask first. Implementation is pending.
