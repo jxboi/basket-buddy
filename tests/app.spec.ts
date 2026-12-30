@@ -1277,10 +1277,16 @@ test('accessible: the whole flow by keyboard', async ({ page }) => {
   await press('Done');
   await expect(main(page, 'Options')).toBeFocused();
   await press(/Open the coin jar/);
-  await press(/^Giant, 17 Dec/);
+  await press(/^Cat, 60 coins/);
+  await expect(page.getByRole('dialog', { name: 'Cat' })).toBeVisible();
+  await press('Maybe later');
+  await expect(main(page, 'Cat, 60 coins')).toBeFocused();
+  await press('Back');
+  await press('Receipts');
+  await press(/^Giant, 7 items/);
   await heading(page, 'Giant, 17 Dec');
   await press('Back');
-  await expect(page.getByRole('button', { name: /^Giant, 17 Dec/ })).toBeFocused();
+  await expect(page.getByRole('button', { name: /^Giant, 7 items/ })).toBeFocused();
 });
 
 /** Tap a button inside the phone, once the screen it is on has settled. */

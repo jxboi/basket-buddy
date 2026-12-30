@@ -33,10 +33,17 @@ export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId
   const page = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!reward && previous.current) {
-      page.current?.querySelector<HTMLElement>(`[data-reward="${previous.current}"]`)?.focus({ preventScroll: true });
-    }
+    const closed = previous.current;
     previous.current = reward;
+    if (reward || !closed) return;
+    const trigger = page.current?.querySelector<HTMLElement>(`[data-reward="${closed}"]`);
+    // Some browsers restore the dialog's previous focus after removing it from the top layer.
+    const restore = () => trigger?.focus({ preventScroll: true });
+    restore();
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === document.body || document.activeElement?.matches('main.jar')) restore();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [reward]);
 
   useEffect(() => {
@@ -67,7 +74,10 @@ function Reward({ id }: { id: AnimalId }) {
   const openedAt = useRef(performance.now());
   const price = ANIMALS[id];
   const missing = price - totalCoins(state);
-  const close = () => returnTo('jar');
+  const close = (change?: () => void) => {
+    dialog.current?.close();
+    returnTo('jar', change);
+  };
 
   useLayoutEffect(() => {
     const box = dialog.current;
@@ -89,9 +99,9 @@ function Reward({ id }: { id: AnimalId }) {
         {missing > 0 ? <p>{missing} more {missing === 1 ? 'coin' : 'coins'} to go</p> :
           <button type="button" className="reward-unlock" onClick={event => {
             if (!isAt(`jar/reward/${id}`) || (event.detail && performance.now() - openedAt.current < 500)) return;
-            returnTo('jar', () => update(s => unlock(s, id)));
+            close(() => update(s => unlock(s, id)));
           }}>Unlock for {price} coins</button>}
-        <button type="button" ref={dismiss} onClick={close}>{missing > 0 ? 'Got it' : 'Maybe later'}</button>
+        <button type="button" ref={dismiss} onClick={() => close()}>{missing > 0 ? 'Got it' : 'Maybe later'}</button>
       </div>
     </dialog>
   );
