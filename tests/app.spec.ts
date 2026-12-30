@@ -1749,6 +1749,7 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await cat.tap();
   await expect(dialog).toBeVisible();
   await expect(buy).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Maybe later' })).toBeFocused();
   await page.goBack();
   await expect(dialog).toHaveCount(0);
   await expect(cat).toBeFocused();

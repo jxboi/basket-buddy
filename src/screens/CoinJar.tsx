@@ -3,7 +3,7 @@ import { Animal } from '../art/Animal';
 import { Jar } from './Jar';
 import { ANIMALS, ANIMAL_IDS, type AnimalId } from '../data';
 import { useDrag } from '../drag';
-import { calm } from '../motion';
+import { calm, hop } from '../motion';
 import { go, isAt, returnTo } from '../router';
 import { chooseAnimal, hasAnimal, totalCoins, unlock, update, useApp } from '../store';
 import { OpenedReceipt } from './OpenedReceipt';
@@ -29,6 +29,7 @@ export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId
   const total = totalCoins(state);
   const open = state.receipts.find(r => r.id === opened);
   const previous = useRef(reward);
+  const worn = useRef(state.animal);
   const page = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,6 +38,13 @@ export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId
     }
     previous.current = reward;
   }, [reward]);
+
+  useEffect(() => {
+    if (worn.current === state.animal) return;
+    worn.current = state.animal;
+    const portrait = page.current?.querySelector(`[data-reward="${state.animal}"] .reward-animal`);
+    if (portrait) hop(portrait, 8);
+  }, [state.animal]);
 
   return (
     <div ref={page}>
@@ -55,13 +63,17 @@ export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId
 function Reward({ id }: { id: AnimalId }) {
   const state = useApp();
   const dialog = useRef<HTMLDialogElement>(null);
+  const dismiss = useRef<HTMLButtonElement>(null);
   const openedAt = useRef(performance.now());
   const price = ANIMALS[id];
   const missing = price - totalCoins(state);
   const close = () => returnTo('jar');
 
   useLayoutEffect(() => {
-    dialog.current?.showModal();
+    const box = dialog.current;
+    box?.showModal();
+    dismiss.current?.focus();
+    return () => box?.close();
   }, []);
 
   return (
@@ -79,7 +91,7 @@ function Reward({ id }: { id: AnimalId }) {
             if (!isAt(`jar/reward/${id}`) || (event.detail && performance.now() - openedAt.current < 500)) return;
             returnTo('jar', () => update(s => unlock(s, id)));
           }}>Unlock for {price} coins</button>}
-        <button type="button" autoFocus onClick={close}>{missing > 0 ? 'Got it' : 'Maybe later'}</button>
+        <button type="button" ref={dismiss} onClick={close}>{missing > 0 ? 'Got it' : 'Maybe later'}</button>
       </div>
     </dialog>
   );
