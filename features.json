@@ -206,7 +206,7 @@
       "Open a receipt with a badge to see the shop name and Uploaded 28 Dec · Purchase date unknown for a 28 Dec upload. The explanation stays after reload and the back arrow returns to the list",
       "The badge also works for receipts saved before the update when their date source is known. When a complete receipt replaces a cut-off one, a printed date read from either photo keeps the badge off"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "take-off",
