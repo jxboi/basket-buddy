@@ -318,11 +318,11 @@ export function earn(state: State): State {
   const receipt = tripReceipt(state);
   const was = beforeTrip(state)?.was;
   const day = trip.real && printedDay(trip.receipt, shop(receipt.shop).name);
-  const dateSource = day ? 'purchase' : was?.dateSource ?? 'upload';
+  const dateSource = day ? 'purchase' : was ? was.dateSource : 'upload';
   const { shop: at } = receipt;
   const mine: Earned = {
     id: trip.id, date: day ?? was?.date ?? trip.date, shop: at, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
-    ...(trip.real && { dateSource }),
+    ...(trip.real && dateSource && { dateSource }),
     ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
   };
   if (was) {
@@ -520,7 +520,8 @@ function upgrade(s: any) {
     if (real && isWord(r.receipt) && r.receipt.startsWith('real ') && isShop(r.shop)) {
       const day = printedDay(r.receipt, shop(r.shop).name);
       r.date = day ?? r.date;
-      r.dateSource ??= day ? 'purchase' : 'upload';
+      if (day) r.dateSource ??= 'purchase';
+      else if (r.before === undefined) r.dateSource ??= 'upload';
     }
     const sample = SAMPLES.find(sample => sample.id === r.id);
     r.off ??= s.off;

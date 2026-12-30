@@ -506,6 +506,16 @@ describe('a real receipt', () => {
     }
   });
 
+  it('keeps an older replacement date without guessing its source', () => {
+    const before = sent(newTester(), cut);
+    const whole = earn(snapReal(before, new Date('2026-12-28T10:00:00'), { ...answer, day: null }));
+    const older = { ...whole, receipts: [{ ...whole.receipts[0], dateSource: undefined }] };
+    const restored = parse(JSON.stringify(older), true);
+    expect(restored.receipts[0]!.date).toBe('2026-12-26');
+    expect(restored.receipts[0]!.dateSource).toBeUndefined();
+    expect(parse(JSON.stringify(restored), true)).toEqual(restored);
+  });
+
   it('is part of a whole one when every price is on it, at the same shop on the same day', () => {
     const part = (now: Answer, before: Answer) => partOf(keyOf(now), keyOf(before), before.shop!);
     expect(part(answer, cut)).toBe('more');
