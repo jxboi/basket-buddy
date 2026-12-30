@@ -9,7 +9,7 @@ The first item on the roadmap. The first slice worked for one receipt. This trie
 - **Camera:** every receipt fits whole inside the white corners. A short one is shorter paper, and a long one is further away.
 - **Order of the rest:** the items behind the arrow are in the order of the receipt.
 - **Items:** as many items show at once as the phone has room for: up to six at 390×844, and fewer on a small phone. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
-- **Coins and the washing line:** use the receipt that was snapped, with its own shop.
+- **Coins and My receipts:** use the receipt that was snapped, with its own shop.
 
 ## Sample data
 
