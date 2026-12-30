@@ -23,16 +23,20 @@ function dayLabel(day: string, today: string, yesterday: string) {
   return day.startsWith(today.slice(0, 4)) ? shortDate(day) : `${shortDate(day)} ${day.slice(0, 4)}`;
 }
 
-function ReceiptRow({ receipt: { id, shop: at, result } }: { receipt: Earned }) {
+function ReceiptRow({ receipt: { id, dateSource, shop: at, result } }: { receipt: Earned }) {
   const { name, colour } = shop(at);
   const count = [...result.items, ...result.rest].reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   const items = count === 1 ? '1 item' : `${count} items`;
   const paid = money(result.paid, result.foreign);
+  const uploaded = dateSource === 'upload';
   return (
-    <button type="button" data-receipt={id} aria-label={`${name}, ${items}, ${result.cut ? 'at least ' : ''}${paid}`}
+    <button type="button" data-receipt={id} aria-label={`${name}, ${items}, ${result.cut ? 'at least ' : ''}${paid}${uploaded ? ', Upload date' : ''}`}
       onClick={() => isAt('profile/receipts') && go(`profile/receipts/${id}`)}>
       <MapShop colour={colour} />
-      <span className="purchase-info"><span>{name}</span><small>{items}</small></span>
+      <span className="purchase-info">
+        <span>{name}</span>
+        <small className="purchase-meta">{items}{uploaded && <span className="date-badge">Upload date</span>}</small>
+      </span>
       <strong>{result.cut && <small>At least</small>}{paid}</strong>
     </button>
   );

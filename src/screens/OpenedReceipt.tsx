@@ -9,12 +9,23 @@ import { ShopDay } from './ShopName';
 export function OpenedReceipt({ receipt, home }: { receipt: Earned; home: Route }) {
   const { result } = receipt;
   const from = shop(receipt.shop).name;
-  const title = <ShopDay id={receipt.shop} day={shortDate(receipt.date)} room={236} letters={22} weight={600} />;
-  const label = `${from} receipt, ${shortDate(receipt.date)}`;
+  const date = shortDate(receipt.date);
+  const upload = receipt.dateSource === 'upload';
+  const year = receipt.date.slice(0, 4);
+  const uploadDate = year === String(new Date().getFullYear()) ? date : `${date} ${year}`;
+  const note = `Uploaded ${uploadDate} · Purchase date unknown`;
+  const label = `${from} receipt, ${upload ? note : date}`;
   return (
     <Screen name="opened floor" label={label}>
       <BackArrow home={home} />
-      <h1 className="title">{title}</h1>
+      {upload ? (
+        <div className="uploaded-title">
+          <h1 className="title">{from}</h1>
+          <p>{note}</p>
+        </div>
+      ) : (
+        <h1 className="title"><ShopDay id={receipt.shop} day={date} room={236} letters={22} weight={600} /></h1>
+      )}
       <svg className="rope" aria-hidden="true" viewBox="0 0 390 40" preserveAspectRatio="none" fill="none">
         <path d="M-4 6Q195 28 394 6" stroke="#4A1030" strokeWidth="3" />
       </svg>

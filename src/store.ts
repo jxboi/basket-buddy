@@ -29,6 +29,8 @@ export interface Earned {
   coins: number;
   /** Printed purchase day, or the first local scan day when missing, YYYY-MM-DD. */
   date: string;
+  /** Where the displayed day came from for a photo read by the server. */
+  dateSource?: 'purchase' | 'upload';
   /** Which receipt it was, so that a repeat is noticed. The ones hanging there at the start are other visits. */
   receipt?: string;
   /** The shopper's answer about its unclear item, so that the basket never asks twice. */
@@ -316,9 +318,11 @@ export function earn(state: State): State {
   const receipt = tripReceipt(state);
   const was = beforeTrip(state)?.was;
   const day = trip.real && printedDay(trip.receipt, shop(receipt.shop).name);
+  const dateSource = day ? 'purchase' : was?.dateSource ?? 'upload';
   const { shop: at } = receipt;
   const mine: Earned = {
     id: trip.id, date: day ?? was?.date ?? trip.date, shop: at, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
+    ...(trip.real && { dateSource }),
     ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
   };
   if (was) {
@@ -443,6 +447,7 @@ const isResult = (v: any): v is Result =>
   Number.isFinite(v?.paid) && Array.isArray(v.items) && v.items.every(isFound) && Array.isArray(v.rest) && v.rest.every(isOther);
 const isEarned = (r: any): r is Earned =>
   typeof r?.id === 'string' && isShop(r.shop) && Number.isFinite(r.coins) && isDate(r.date) &&
+  [undefined, 'purchase', 'upload'].includes(r.dateSource) &&
   (r.receipt === undefined || isReceipt(r.receipt) || (real && isWord(r.receipt))) && [undefined, true, false].includes(r.sure) &&
   (r.asked === undefined || isWord(r.asked)) && (r.before === undefined || Number.isFinite(r.before)) &&
   isShopList(r.off) && isResult(r.result);
@@ -512,7 +517,11 @@ function upgrade(s: any) {
   // And they kept no results. Each is worked out once, with the shops that are compared now.
   // The samples from the start are not the shopper's own, so they always have the prices of this version.
   for (const r of s.receipts) {
-    if (real && isWord(r.receipt) && isShop(r.shop)) r.date = printedDay(r.receipt, shop(r.shop).name) ?? r.date;
+    if (real && isWord(r.receipt) && r.receipt.startsWith('real ') && isShop(r.shop)) {
+      const day = printedDay(r.receipt, shop(r.shop).name);
+      r.date = day ?? r.date;
+      r.dateSource ??= day ? 'purchase' : 'upload';
+    }
     const sample = SAMPLES.find(sample => sample.id === r.id);
     r.off ??= s.off;
     r.result = sample?.result ?? r.result ?? (isReceipt(r.receipt) && isShopList(s.off) ? compare(RECEIPTS[r.receipt as ReceiptId], s.off, r.sure === true) : undefined);

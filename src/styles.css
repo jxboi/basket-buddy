@@ -1074,6 +1074,25 @@ b.what > span {
   width: 100%;
   height: calc(40 * var(--u));
 }
+.uploaded-title {
+  position: absolute;
+  inset: calc(12 * var(--u) + var(--spare) * 0.195) calc(60 * var(--u)) auto;
+  min-height: max(44px, 48 * var(--u));
+  display: grid;
+  align-content: center;
+  gap: calc(2 * var(--u));
+  text-align: center;
+}
+.uploaded-title .title {
+  position: static;
+  height: auto;
+  line-height: 1.1;
+}
+.uploaded-title p {
+  font-size: max(11px, 14 * var(--u));
+  line-height: 1.15;
+  color: #65314b;
+}
 /* ---- Profile ---- */
 
 .profile header {
@@ -1225,6 +1244,21 @@ b.what > span {
   font-size: calc(16 * var(--u));
   font-weight: 450;
   color: #795466;
+}
+.day-paper .purchase-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: calc(3 * var(--u)) calc(6 * var(--u));
+}
+.date-badge {
+  background: #d9f1fa;
+  color: #36475e;
+  border-radius: calc(8 * var(--u));
+  padding: calc(1 * var(--u)) calc(6 * var(--u));
+  font-size: max(11px, 14 * var(--u));
+  font-weight: 550;
+  white-space: nowrap;
 }
 .day-paper strong {
   margin-left: auto;

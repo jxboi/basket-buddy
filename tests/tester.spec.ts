@@ -653,7 +653,7 @@ const unknown: Answer = {
 
 test('receipt-purchase-day: an older purchase scanned last and a receipt without a day', async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 28, 14));
-  for (const day of [null, '2026-12-20']) {
+  for (const day of [null, '2026-12-28', '2026-12-20']) {
     await page.unrouteAll();
     await say(page, { ...unknown, day });
     await snap(page);
@@ -661,12 +661,24 @@ test('receipt-purchase-day: an older purchase scanned last and a receipt without
   }
   await page.goto('/?test#/profile/receipts');
   await expect(page.locator('.receipt-days h2')).toHaveText(['Today', '20 Dec']);
+  const today = page.locator('.day-paper').first();
+  await expect(today.getByRole('button')).toHaveCount(2);
+  await expect(page.getByText('Upload date', { exact: true })).toHaveCount(1);
+  const fallback = today.getByRole('button', { name: /Upload date/ });
+  await expect(fallback.getByText('Upload date', { exact: true })).toBeVisible();
+  await fallback.press('Enter');
+  await heading(page, 'Corner Minimart');
+  await expect(page.getByText('Uploaded 28 Dec · Purchase date unknown')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('Uploaded 28 Dec · Purchase date unknown')).toBeVisible();
+  await page.goto('/?test#/profile/receipts');
   await page.locator('.receipt-days button').last().press('Enter');
   await heading(page, 'Corner Minimart, 20 Dec');
+  await expect(page.getByText(/Purchase date unknown/)).toHaveCount(0);
   await page.reload();
   await heading(page, 'Corner Minimart, 20 Dec');
   await page.goto('/?test#/profile/shop/Corner%20Minimart');
-  await expect(page.locator('.hung')).toHaveText([/28 Dec/, /20 Dec/]);
+  await expect(page.locator('.hung')).toHaveText([/28 Dec/, /28 Dec/, /20 Dec/]);
   await page.goto('/?test#/jar');
   await expect(page.locator('.slip[data-receipt]').first()).toHaveAccessibleName(/20 Dec/);
 });

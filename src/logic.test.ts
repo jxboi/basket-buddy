@@ -482,13 +482,16 @@ describe('a real receipt', () => {
     for (const shop of ['FairPrice', 'Corner Minimart', null]) {
       const saved = sent(newTester(), { ...answer, shop });
       expect(saved.receipts[0]!.date).toBe('2026-12-26');
-      const older = { ...saved, receipts: [{ ...saved.receipts[0], date: '2026-12-27' }] };
+      expect(saved.receipts[0]!.dateSource).toBe('purchase');
+      const older = { ...saved, receipts: [{ ...saved.receipts[0], date: '2026-12-27', dateSource: undefined }] };
       expect(parse(JSON.stringify(older), true)).toEqual(saved);
     }
     for (const day of [null, '2026-02-31', 'unreadable']) {
       const saved = sent(newTester(), { ...answer, day });
       expect(saved.receipts[0]!.date).toBe('2026-12-27');
-      expect(parse(JSON.stringify(saved), true)).toEqual(saved);
+      expect(saved.receipts[0]!.dateSource).toBe('upload');
+      const older = { ...saved, receipts: [{ ...saved.receipts[0], dateSource: undefined }] };
+      expect(parse(JSON.stringify(older), true)).toEqual(saved);
     }
   });
 
@@ -498,6 +501,7 @@ describe('a real receipt', () => {
       const whole = earn(snapReal(before, new Date('2026-12-28T10:00:00'), { ...answer, day: second }));
       expect(whole.receipts).toHaveLength(1);
       expect(whole.receipts[0]!.date).toBe(second ?? first ?? '2026-12-27');
+      expect(whole.receipts[0]!.dateSource).toBe(second || first ? 'purchase' : 'upload');
       expect(parse(JSON.stringify(whole), true)).toEqual(whole);
     }
   });
