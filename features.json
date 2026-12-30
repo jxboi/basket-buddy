@@ -178,7 +178,7 @@
       "The profile has three horizontal tabs as in option B of public/receipt-ideas.html. Likes is yellow, Shops is green and opens first, Receipts is blue. Each is at least 44 px high, reachable by keyboard, and the selected one is announced",
       "Receipts opens My receipts with all saved receipts across shops. Each day has one white paper with a torn edge and a dotted line between visits. The tabs and title stay put as the list scrolls",
       "Newest purchase day first, latest scan first within it. Dates say Today, Yesterday or the day and month, with the year for a different year. Each row shows the shop drawing, name, item count including quantities and the amount paid",
-      "An unknown shop says Shop? and shops off the map are included. A long name leaves the amount clear. Cut-off totals say At least. An empty history says No receipts yet",
+      "An unknown shop says Shop? and shops off the map are included. A long name leaves the amount clear. Cut-off amounts show the visible item count and sum. An empty history says No receipts yet",
       "Tap a row to open its stored result. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
       "Shops and Likes still work, the plus button stays on Shops, and the profile back arrow leaves all three tabs"
     ],
@@ -364,7 +364,7 @@
       "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the next item shows and the list scrolls immediately. \"You paid\" and \"Done\" never move out of view",
       "With savings, the items behind the arrow have their pictures too, and the arrow, the hearts and \"All together\" work as before",
       "From My receipts and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
-      "A cut-off receipt says \"At least\" in place of \"You paid\"",
+      "A cut-off receipt shows the count and sum of visible items",
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
       "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
     ],
@@ -580,7 +580,7 @@
     "description": "A blurred photo brings the camera again, showing the blurred part",
     "checks": [
       "With \"Blurred\" chosen in the test control, the round button keeps the camera open, a band of the receipt is blurred inside a dashed outline, and the words say it is blurry",
-      "With \"Cut off\" chosen, the end of the receipt with its total is gone, and the sheet of the feature cut-off comes up in place of an outline",
+      "With \"Cut off\" chosen, taking the sample photo opens loading and the cut-off result, with no blur outline or confirmation sheet",
       "After a blurred one the round button takes a clear photo and goes on to the loading screen",
       "A bad photo adds no coins and no receipt to My receipts, and the cross still goes back to the opening screen",
       "It works with the shortest and the longest receipt, and the outline stays inside the white corners",
@@ -901,16 +901,15 @@
   },
   {
     "id": "cut-off",
-    "screen": "camera",
-    "description": "A cut-off receipt can still be used",
+    "screen": "items",
+    "description": "A cut-off receipt opens its result as soon as reading finishes",
     "checks": [
-      "With \"Cut off\" chosen in the test control, the photo brings the sheet of `31-cut-off.png`, word for word, with no outline and no \"Oops\"",
-      "\"Yes, use it\" goes on to the loading screen and the normal result, and earns its coins once",
-      "\"No, snap it again\" and the phone's own back lead to the camera, ready for a clear photo, with no coins and no receipt added",
-      "Reading goes into the sheet with a screen reader, and nothing behind it can be reached. With reduced motion it is there at once",
-      "It fits at 320×568"
+      "With Cut off chosen in the sample control, a photo goes through loading straight to the result, with no confirmation sheet, and saves and awards coins once",
+      "The result keeps any savings first, followed by the cut-off notice, comparison count and Pick another photo. Cancelling the retry returns to the saved result",
+      "Zero comparison prices still leaves every readable item available with its price and shows 0 of N items compared without a best-price claim",
+      "The cut-off amount is the sum of visible items, displayed with their count on the result and in history. The result works at 320×568"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "cut-off-real",
@@ -919,11 +918,11 @@
     "checks": [
       "The words sent to the real reader ask for the shop, the day and every whole item of a cut-off receipt, and never to guess a line that is cut through. A test with a stand-in for OpenRouter shows it",
       "The fake reader can answer with a cut-off receipt that has items, and with one that has none",
-      "With items, the sheet comes after the walk, over the photo. \"Yes\" shows the result at once and sends nothing again. \"No, pick another\" goes straight on to choosing another photo, as in the feature add-receipt, and closing that without a photo leads to the opening screen with nothing added",
+      "With whole items, the result opens immediately after the walk, without sending the photo again, and saves the receipt and awards coins. Cancelling the retry keeps the saved result",
       "It earns one coin for each item, and its prices are on the server only for history",
-      "When there are no prices to compare, the receipt says \"At least\" with the sum of its items, never \"You paid\"",
+      "The cut-off result shows the count and sum of visible items, plus how many were compared. Without prices to compare, all readable items are still available",
       "The whole receipt after it takes its place on the line and earns only the coins that were missing. The cut-off one again, or after the whole one, earns nothing. Another receipt from the same shop and day still counts as new",
-      "Without any item the basket says \"Oops, the end is cut off\", with \"Try again\". Without a shop the sheet comes as usual"
+      "Without any item the basket says \"Oops, the end is cut off\", with \"Try again\". A cut-off receipt without a shop can still show the result"
     ],
     "status": "passing"
   },
@@ -1055,7 +1054,7 @@
       "Tapping a receipt opens it as from My receipts. The back arrow and the phone's own back lead to this page at the same place, and then to the map",
       "A shop with one receipt opens that receipt at once, and back leads to the map",
       "With 20 receipts the lines scroll by finger and by keyboard, half a paper shows at the edge, and the title and the shop stay",
-      "Every shop has its own colour and name here, and one without a drawing has the plain shop. A cut-off receipt says \"at least\"",
+      "Every shop has its own colour and name here, and one without a drawing has the plain shop. A cut-off receipt shows the count and sum of visible items",
       "Dragging a shop never opens the page, and neither does a tap on a shop while the minuses show",
       "It works at 320×568 and with a screen reader, which hears the day and the amount of each receipt. With reduced motion nothing sways"
     ],

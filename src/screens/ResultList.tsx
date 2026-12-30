@@ -5,7 +5,7 @@ import { Heart } from '../art/Icons';
 import { nameFor, pictureFor, shop, SHOPS, titleFor, type Bought } from '../data';
 import { calm } from '../motion';
 import { oneLine, twoLines, useLetters, widthOf } from '../names';
-import { amount, dollars, howFar, less, money, savingOf, type Found, type Other, type Result } from '../savings';
+import { amount, dollars, howFar, itemCount, less, money, readableCount, savingOf, type Found, type Other, type Result } from '../savings';
 import { isLiked, shortDate, toggleLike, update, useApp } from '../store';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
@@ -121,7 +121,10 @@ function useRoom(count: number, least: number, ideal: number) {
     const measure = () => {
       const u = parseFloat(getComputedStyle(el).getPropertyValue('--u'));
       const around = el.offsetHeight - el.querySelector('ul')!.clientHeight;
-      const most = el.parentElement!.clientHeight - around;
+      const below = el.nextElementSibling;
+      // Keep the footer inside the clipped receipt area even when layout measurements round up.
+      const footer = below ? Math.ceil(below.getBoundingClientRect().height) + 1 : 0;
+      const most = Math.max(0, el.parentElement!.clientHeight - around - footer);
       // With too many for this phone, half an item stands at the edge, so the cut one says there is more. They may be a little taller for that.
       const item = most >= count * least * u ? Math.min(ideal * u, most / count) : most / (Math.max(1, Math.floor(most / (least * u) - 0.5)) + 0.5);
       setRoom({ item, rest: REST * u, most });
@@ -129,6 +132,7 @@ function useRoom(count: number, least: number, ideal: number) {
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el.parentElement!);
+    if (el.nextElementSibling) watch.observe(el.nextElementSibling);
     return () => watch.disconnect();
   }, [count, least, ideal]);
   return [list, room] as const;
@@ -145,8 +149,13 @@ function note({ foreign, unknown, newPrices = 0 }: Result, again: boolean) {
  * The yellow receipt with what costs less, and where. The arrow shows everything else that was bought.
  * With `printing` it comes out like a receipt from a till, and with `pegged` it hangs from a red peg.
  */
-export function ResultList({ result, printing = false, pegged = false, again = false }: { result: Result; again?: boolean; printing?: boolean; pegged?: boolean }) {
-  const { paid, items, rest } = result;
+export function ResultList({ result, printing = false, pegged = false, again = false, retry }: { result: Result; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean }) {
+  const { paid, items, rest, cut, compared } = result;
+  const count = readableCount(result);
+  const paidForItems = money(paid, result.foreign);
+  const purchaseNote = !cut || result.foreign !== undefined ? note(result, again)
+    : compared === undefined ? undefined
+    : compared > 0 ? 'Best price on the compared items' : 'No prices to compare yet';
   const saving = savingOf(result);
   const state = useApp();
   // The heart that pops. One that was red already when the list opened stays still.
@@ -200,14 +209,14 @@ export function ResultList({ result, printing = false, pegged = false, again = f
       </span>
       {purchases ? (
         <>
-          <b>{result.cut ? 'At least' : 'You paid'}</b>
-          <span className="money"><b>{money(paid, result.foreign)}</b></span>
-          <span className="adds">{note(result, again)}</span>
+          <b>{cut ? itemCount(count) : 'You paid'}</b>
+          <span className="money"><b>{paidForItems}</b></span>
+          {purchaseNote && <span className="adds">{purchaseNote}</span>}
         </>
       ) : (
         <>
           <b>All together</b>
-          <span className="money">{saving ? <><b>{less(saving)}</b><Change from={paid} to={paid - saving} /></> : <b>{dollars(paid)}</b>}</span>
+          <span className="money">{saving ? <><b>{less(saving)}</b>{!cut && <Change from={paid} to={paid - saving} />}</> : <b>{cut ? itemCount(count) + ' · ' + paidForItems : dollars(paid)}</b>}</span>
         </>
       )}
     </>
@@ -250,6 +259,13 @@ export function ResultList({ result, printing = false, pegged = false, again = f
         <svg className="teeth" aria-hidden="true" viewBox="0 0 346 18" preserveAspectRatio="none"><path d={`M0 0H346${TEETH}Z`} fill="#FFD34E" /></svg>
         {pegged && <i className="peg" />}
       </div>
+      {cut && (
+        <div className="cut-result">
+          <p>{compared === undefined ? 'End cut off' : `End cut off · ${compared} of ${count} items compared`}</p>
+          {!purchases && saving > 0 && <p className="visible-items">{itemCount(count)} · {paidForItems}</p>}
+          {retry && <button type="button" className="retry-photo" onClick={retry}>Pick another photo</button>}
+        </div>
+      )}
     </div>
   );
 }

@@ -10,7 +10,7 @@ The owner chose [option B, the compact list](../public/receipt-ideas.html). The 
 
 - All receipts saved on this phone appear, including "Shop?" and shops off the map. A new shopper sees a receipt outline and "No receipts yet".
 - Use the purchase day printed on the receipt, including for earlier receipts where the phone kept it. If missing or unreadable, use the local day it was first scanned. A clearer photo replacing a cut-off receipt can fill in a missing day. The same day appears at the shop and on the opened receipt. My receipts and the shop show the newest purchase first, with the latest scan first on the same day. Headings say "Today", "Yesterday" or "22 Dec", with the year added for an earlier year.
-- Each row shows the shop, the number bought (including multiples) and the saved amount paid. A partial amount says "At least". A long shop name can wrap onto a second line and a screen reader gets the full name.
+- Each row shows the shop, the number bought (including multiples) and the saved amount paid. A cut-off receipt shows the count and sum of its visible items with “End cut off”. A long shop name can wrap onto a second line and a screen reader gets the full name.
 - A receipt that uses its upload day has a small blue "Upload date" badge next to the item count, as in [option B](../public/receipt-ideas.html?dates#b). The badge belongs to the row, since receipts under the same heading can get their dates from different places.
 - Tap anywhere on a row to open the saved receipt. Back returns to that row. The profile back arrow leaves the profile.
 

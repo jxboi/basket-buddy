@@ -5,7 +5,7 @@ import { useDrag } from '../drag';
 import { hop } from '../motion';
 import { useLetters, widthOf } from '../names';
 import { go, isAt } from '../router';
-import { dollars } from '../savings';
+import { dollars, itemCount, readableCount } from '../savings';
 import { useSize } from '../size';
 import { receiptsFrom, shopRoute, shortDate, useApp, type Earned } from '../store';
 import { BackArrow, Screen } from './Screen';
@@ -83,7 +83,7 @@ export function ShopReceipts({ id, opened }: { id: ShopId; opened?: string }) {
             {receipts.map((r, i) => (
               <button
                 key={r.id} type="button" className="hung" data-receipt={r.id} onPointerDown={press(r)} onClick={e => (e.detail > 0 && finger.isEcho()) || open(r)}
-                aria-label={`${shortDate(r.date)}, ${r.result.cut ? 'at least ' : ''}${dollars(r.result.paid)}`}
+                aria-label={`${shortDate(r.date)}, ${r.result.cut ? itemCount(readableCount(r.result)) + ', ' : ''}${dollars(r.result.paid)}${r.result.cut ? ', End cut off' : ''}`}
                 style={{
                   '--column': (i % ACROSS) - 1, '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s`,
                   '--y': Math.floor(i / ACROSS) * pitch + TOP + (i % ACROSS === 1 ? SAG : 0), '--tall': paper,
@@ -110,8 +110,9 @@ function Paper({ receipt: { date, result } }: { receipt: Earned }) {
       <i className="peg" />
       <span>{shortDate(date)}</span>
       <span>
-        {result.cut && <small>at least</small>}
+        {result.cut && <small>{itemCount(readableCount(result))}</small>}
         <b style={{ fontSize: `calc(${letters.toFixed(1)} * var(--u))` }}>{paid}</b>
+        {result.cut && <small>End cut off</small>}
       </span>
       <svg aria-hidden="true" viewBox="0 0 102 9"><path d="M0 0H102V1L93.5 9L85 1L76.5 9L68 1L59.5 9L51 1L42.5 9L34 1L25.5 9L17 1L8.5 9L0 1Z" fill="#FFFFFF" /></svg>
     </span>

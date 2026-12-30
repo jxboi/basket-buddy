@@ -31,6 +31,8 @@ export interface Result {
   newPrices?: number;
   /** The end of the receipt was not on the photo, so `paid` is only what its items add up to. */
   cut?: true;
+  /** Readable lines with a usable price from another shop. Absent on older saved cut-off receipts. */
+  compared?: number;
   /** The receipt is not from Singapore, so nothing can be compared. This is its currency, as printed. */
   foreign?: string;
 }
@@ -56,12 +58,13 @@ const aboutOf = ({ id, name, picture, quantity, printed }: ReceiptItem): Bought 
  * Compares a receipt with every shop except the ones in `off`, which the shopper took off the map.
  * An unclear item is with the rest until the shopper has made it `sure`.
  */
-export function compare(receipt: Receipt, off: readonly ShopId[], sure = false): Result {
+export function compare(receipt: Receipt, off: readonly ShopId[], sure = false, sampleCut = false): Result {
+  const cut = sampleCut || receipt.real?.cut;
   const everywhere: ShopId[] = [...new Set([...SHOPS.map(s => s.id), ...receipt.items.flatMap(i => [...Object.keys(i.prices), ...Object.keys(i.old), ...Object.keys(i.far ?? {})])])];
   const shops = everywhere.filter(id => id !== receipt.shop && !off.includes(id));
   const items: Found[] = [];
   const rest: Other[] = [];
-  let known = false;
+  let compared = 0;
   for (const item of receipt.items) {
     const { id, paid, prices, old: oldPrices, away, far } = item;
     if (id === receipt.unclear?.id && !sure) {
@@ -71,9 +74,9 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
     }
     const about = aboutOf(item);
     let best: Found | null = null;
+    if (shops.some(shop => prices[shop] !== undefined || far?.[shop] !== undefined)) compared++;
     for (const shop of shops) {
       const price = prices[shop];
-      known ||= price !== undefined || far?.[shop] !== undefined;
       if (price !== undefined && price < (best?.price ?? paid)) best = { ...about, shop, paid, price, ...(away?.[shop] !== undefined && { away: away[shop] }) };
     }
     if (!best) {
@@ -95,7 +98,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false):
   }
   const order = (id: ShopId) => shops.indexOf(id);
   items.sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !known && { unknown: true as const, newPrices: receipt.real.newPrices }), ...(receipt.real?.cut && { cut: true as const }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
+  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !compared && { unknown: true as const, newPrices: receipt.real.newPrices }), ...(cut && { cut: true as const, compared }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
 }
 
 /** The item to ask about, when the answer would change the saving. */
@@ -107,4 +110,6 @@ export const amount = (cents: number) => (cents / 100).toFixed(2);
 export const dollars = (cents: number) => `$${amount(cents)}`;
 /** In the currency of the receipt. Without one it is only the number. */
 export const money = (cents: number, foreign?: string) => (foreign === undefined ? dollars(cents) : `${foreign} ${amount(cents)}`.trim());
+export const itemCount = (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`;
+export const readableCount = ({ items, rest }: Result) => items.length + rest.length;
 export const less = (cents: number) => `−$${amount(cents)}`;

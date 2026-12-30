@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { go } from '../router';
 import { askOnce, earn, earned, getState, repeated, seen, shouldAsk, tripResult, update, useApp } from '../store';
 import { EarnedTag } from './CoinTag';
+import { PickPhoto } from './PhotoPicker';
 import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 
@@ -15,6 +16,7 @@ function leave() {
 /** The answer to a photo: what costs less elsewhere, or that nothing does. */
 export function Items() {
   const state = useApp();
+  const pickAnother = useContext(PickPhoto);
   // The list comes out of its slot once for each photo, not after a reload or on the way back
   const [printing] = useState(() => !getState().trip?.seen);
   useEffect(() => update(s => seen(earn(s))), []);
@@ -24,7 +26,7 @@ export function Items() {
   return (
     <Screen name="items floor" label={result.items.length ? "What's cheaper" : 'What you bought'}>
       {coins !== undefined && <EarnedTag coins={coins} />}
-      <ResultList result={result} printing={printing} again={!!repeated(state)} />
+      <ResultList result={result} printing={printing} again={!!repeated(state)} retry={result.cut ? pickAnother : undefined} />
       {done}
     </Screen>
   );

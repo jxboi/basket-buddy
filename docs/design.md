@@ -91,11 +91,11 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
-- **Bad photo:** "Oops, this bit is blurry". For one that is cut off: "Your receipt is cut off", "Do you still want to use it?", "Yes, use it" and "No, snap it again", or "No, pick another" for testers. "Oops, the end is cut off" only when there is nothing to use.
+- **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
 - **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
-- **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". "at least" above the amount of a cut-off one.
+- **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
@@ -116,7 +116,7 @@ Doubtful items stay out of the total. How each case works is in [when-unsure.md]
 | No other price known | The item stays out of the result |
 | The other price is old | The price with the day it was last seen |
 | Photo blurred | The camera again, showing which part |
-| Photo cut off | A sheet asks whether to use it anyway |
+| Photo cut off | The result opens straight away with a cut-off notice, comparison count and “Pick another photo”. With no whole item, the basket offers a new photo |
 | Nothing was cheaper | "You paid" and "You got the best price" |
 
 ## Access

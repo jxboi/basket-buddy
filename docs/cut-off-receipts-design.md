@@ -17,7 +17,7 @@ These phone-sized mockups use sample prices. They show the proposed screens afte
 
 ## Why
 
-Review what happens when a shopper submits a cut-off receipt. The current confirmation asks them to decide whether to use the photo before they see its value. Long receipts can still contain enough readable items to give a useful result.
+Review what happens when a shopper submits a cut-off receipt. The previous confirmation asked them to decide whether to use the photo before they see its value. Long receipts can still contain enough readable items to give a useful result.
 
 ## Locked decisions
 
@@ -43,11 +43,11 @@ The preview adds an explicit opt-in, but a shopper can leave and lose the result
 ## Routine choices
 
 - Show the number and sum of visible whole items, for example “8 items · $24.50”, on the result and in history. A discount cut out of the photo can make the final payment lower than the sum, so the amount is labelled with its item count.
-- Keep savings first. Put “End cut off · 3 of 8 items compared” just below, with “Pick another photo” readily available. The numerator counts items with usable comparisons and the denominator counts whole items read. Any best-price claim applies only to the compared items. If zero items have comparisons, show that count and omit the best-price claim.
+- Keep savings first. Put “End cut off · 3 of 8 items compared” just below, with “Pick another photo” readily available. The numerator counts items with usable comparisons and the denominator counts whole items read. Any best-price claim applies only to the compared items. If zero items have comparisons, show that count, keep every readable item and its price visible in the list, and omit the best-price claim.
 
 ## Verified facts
 
-- The current real-receipt flow holds the parsed answer and photo for the confirmation. Accepting continues with the existing read. Declining opens photo choices and discards the pending result.
+- The app uses the same read for the cut-off result. The retry only starts reading if the shopper selects another photo.
 - The real reader keeps only lines with readable names and prices. The current no-whole-items path offers “Try again” without saving or awarding coins. Keep that path.
 - The existing history logic replaces a matching cut-off receipt with a fuller scan and awards only the missing coins. Repeating the same photo earns nothing. Prices from cut-off receipts are kept for history only under the existing server rules.
 

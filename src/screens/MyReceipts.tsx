@@ -3,7 +3,7 @@ import { ReceiptIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
 import { shop } from '../data';
 import { go, isAt } from '../router';
-import { money } from '../savings';
+import { itemCount, money, readableCount } from '../savings';
 import { localDate, shortDate, useApp, type Earned } from '../store';
 
 /** Group by purchase day, falling back to the first scan day. Keep the newest scan first within each day. */
@@ -26,18 +26,18 @@ function dayLabel(day: string, today: string, yesterday: string) {
 function ReceiptRow({ receipt: { id, dateSource, shop: at, result } }: { receipt: Earned }) {
   const { name, colour } = shop(at);
   const count = [...result.items, ...result.rest].reduce((sum, item) => sum + (item.quantity ?? 1), 0);
-  const items = count === 1 ? '1 item' : `${count} items`;
+  const items = itemCount(result.cut ? readableCount(result) : count);
   const paid = money(result.paid, result.foreign);
   const uploaded = dateSource === 'upload';
   return (
-    <button type="button" data-receipt={id} aria-label={`${name}, ${items}, ${result.cut ? 'at least ' : ''}${paid}${uploaded ? ', Upload date' : ''}`}
+    <button type="button" data-receipt={id} aria-label={`${name}, ${items}, ${paid}${result.cut ? ', End cut off' : ''}${uploaded ? ', Upload date' : ''}`}
       onClick={() => isAt('profile/receipts') && go(`profile/receipts/${id}`)}>
       <MapShop colour={colour} />
       <span className="purchase-info">
         <span>{name}</span>
         <small className="purchase-meta">{items}{uploaded && <span className="date-badge">Upload date</span>}</small>
       </span>
-      <strong>{result.cut && <small>At least</small>}{paid}</strong>
+      <strong>{result.cut && <small>End cut off</small>}{paid}</strong>
     </button>
   );
 }

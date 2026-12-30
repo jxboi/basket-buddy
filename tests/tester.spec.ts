@@ -293,19 +293,16 @@ test('cut-off-real: an empty receipt after a blurry one can be closed', async ({
   await expect(coins(page)).toHaveText('0');
 });
 
-const cutOff = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
+const cutNotice = (page: Page) => page.locator('.items .cut-result p').first();
 const sentPhotos = (page: Page) => page.evaluate(() => (window as any).sent.length as number);
 
-test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns only the rest', async ({ page }) => {
+test('cut-off-real: immediately saves the result, and the whole receipt earns only the rest', async ({ page }) => {
   await send(page, 'cut-items');
-  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
-  await expect(page.locator('.camera img')).toBeVisible();
-  await page.waitForTimeout(600);
-  await main(page, 'Yes, use it').tap();
+  await expect(cutNotice(page)).toContainText('of 6 items compared');
   await expect(page.locator('.items .coin-tag')).toHaveText('+6');
   expect(await sentPhotos(page)).toBe(1);
   await page.reload();
-  await expect(page.locator('.items')).toBeVisible();
+  await expect(cutNotice(page)).toBeVisible();
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('6');
 
@@ -315,9 +312,7 @@ test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns 
   await expect(coins(page)).toHaveText('8');
 
   await send(page, 'cut-items');
-  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(600);
-  await main(page, 'Yes, use it').tap();
+  await expect(cutNotice(page)).toBeVisible();
   await expect(page.locator('.items .item').first()).toBeVisible();
   await expect(page.locator('.items .coin-tag')).toHaveCount(0);
   await page.goto('/?test#/jar');
@@ -326,31 +321,33 @@ test('cut-off-real: "Yes" shows the result at once, and the whole receipt earns 
   await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(1);
 });
 
-test('cut-off-real: "At least" when there is nothing to compare', async ({ page }) => {
+test('cut-off-real: no comparisons still shows every readable item and price', async ({ page }) => {
   await send(page, 'cut-no-prices');
-  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(600);
-  await main(page, 'Yes, use it').tap();
-  await expect(page.locator('.total')).toContainText('At least');
+  await expect(cutNotice(page)).toHaveText('End cut off · 0 of 4 items compared');
+  await expect(page.locator('.items .other')).toHaveCount(4);
+  await expect(page.locator('.items .other .paid')).toHaveCount(4);
+  await expect(page.locator('.total')).toContainText('4 items');
   await expect(page.locator('.total')).toContainText('$17.60');
-  await expect(page.getByText('You paid')).toHaveCount(0);
+  await expect(page.getByText(/best price|You paid|At least/i)).toHaveCount(0);
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('4');
+  await page.goto('/?test#/profile/receipts');
+  const receipt = page.locator('.day-paper [data-receipt]');
+  await expect(receipt).toHaveAccessibleName(/4 items, \$17.60, End cut off/);
+  await receipt.press('Enter');
+  await expect(page.locator('.opened .other')).toHaveCount(4);
 });
 
-test('cut-off-real: "No" goes to the picker, and cancelling leaves nothing, even without a shop', async ({ page }) => {
+test('cut-off-real: cancelling the picker keeps the cut-off result, even without a shop', async ({ page }) => {
   await send(page, 'cut-no-shop');
-  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
-  await page.waitForTimeout(600);
-  const [next] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'No, pick another').tap()]);
+  await expect(cutNotice(page)).toBeVisible();
+  const [next] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Pick another photo').press('Enter')]);
   expect(await next.element().getAttribute('capture')).toBeNull();
   await next.setFiles([]);
-  await expect(coins(page)).toHaveText('0');
+  await expect(cutNotice(page)).toBeVisible();
   expect(await sentPhotos(page)).toBe(1);
-  await page.goto('/?test#/jar');
-  await heading(page, '0 coins');
   await page.goto('/?test#/profile/receipts');
-  await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(0);
+  await expect(page.locator('.day-paper [data-receipt]')).toHaveAccessibleName(/Shop\?/);
 });
 
 test.describe('Android', () => {
@@ -379,32 +376,32 @@ test.describe('Android', () => {
       await expect(main(page, 'Snap a receipt')).toBeVisible();
     }
   });
-  for (const close of ['Escape', 'Back'] as const) test(`cut-off-real: "No" offers camera or photos, ${close} leaves the opening screen`, async ({ page }) => {
+  for (const close of ['Escape', 'Back'] as const) test(`cut-off-real: retry offers camera or photos, and ${close} returns to the result`, async ({ page }) => {
     await send(page, 'cut-no-shop');
-    await expect(cutOff(page)).toBeVisible();
-    await main(page, 'No, pick another').press('Enter');
+    await expect(cutNotice(page)).toBeVisible();
+    await main(page, 'Pick another photo').press('Enter');
     await expect(main(page, 'Take a photo')).toBeFocused();
     await expect(main(page, 'Pick from my photos')).toBeVisible();
     if (close === 'Back') await page.goBack();
     else await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(coins(page)).toHaveText('0');
+    await expect(cutNotice(page)).toBeVisible();
     expect(await sentPhotos(page)).toBe(1);
   });
 });
 
-test('cut-off-real: the same file can be picked again after declining a receipt', async ({ page }) => {
+test('cut-off-real: the same file can be picked again, and a clearer read replaces the cut-off result', async ({ page }) => {
   const photo = asFile(await lying(page, 1200, 900));
   await pretend(page, 'cut-items');
 
   const first = await album(page);
   await first.setFiles(photo);
-  await expect(cutOff(page)).toBeVisible({ timeout: 10_000 });
+  await expect(cutNotice(page)).toBeVisible({ timeout: 10_000 });
   await pretend(page, 'fairprice');
-  await page.waitForTimeout(600);
-  const [second] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'No, pick another').tap()]);
+  const [second] = await Promise.all([page.waitForEvent('filechooser'), main(page, 'Pick another photo').press('Enter')]);
   await second.setFiles(photo);
-  await expect(page.locator('.items')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.items .coin-tag')).toHaveText('+2', { timeout: 10_000 });
+  await expect(cutNotice(page)).toHaveCount(0);
 });
 
 test('answer: the whole way, and the same receipt again earns nothing', async ({ page }) => {

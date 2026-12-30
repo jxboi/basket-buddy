@@ -9,7 +9,6 @@ import { Items } from './screens/Items';
 import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { PhotoPicker } from './screens/PhotoPicker';
-import { CutPhoto } from './screens/CutPhoto';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
@@ -49,7 +48,7 @@ function allowed(path: string, state: State): Route {
       // The address is never kept, so after a reload it has to be typed again
       return state.signedIn ? homeOfSignIn() : typed.address ? path : 'sign-in/email';
     case 'camera/cut-off':
-      return !TESTER || photo.cut ? path : '';
+      return TESTER ? '' : 'camera';
     case 'loading':
       return (TESTER ? photo.taken : state.trip) ? path : '';
     case 'trouble':
@@ -82,7 +81,6 @@ function Current({ route, state }: { route: Route; state: State }) {
   switch (route) {
     case '': return <Opening />;
     case 'camera': return <Camera />;
-    case 'camera/cut-off': return TESTER ? <CutPhoto /> : <Camera cut />;
     case 'loading': return TESTER ? <Reading /> : <Loading />;
     case 'trouble': return <Trouble />;
     case 'invite': return <Invite />;

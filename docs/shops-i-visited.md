@@ -40,7 +40,7 @@ See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
 - **Tap a receipt:** it opens as from My receipts, see [open-a-receipt.md](open-a-receipt.md). Going back leads to this page, at the same place, and then to the map.
 - **Only one receipt:** this page is skipped. The receipt opens at once, and going back leads to the map.
 - **More than six:** the lines scroll under the title. The shop stays where it is, and half a paper shows that there is more.
-- **A cut-off receipt** has "at least" above its amount, because its real total is not known.
+- **A cut-off receipt** shows the count and sum of its visible items, with “End cut off”.
 - **Dragging a shop** and the minuses work as before. Neither ever opens this page.
 - It has no totals, no coins and no button. What was earned is in the coin jar.
 

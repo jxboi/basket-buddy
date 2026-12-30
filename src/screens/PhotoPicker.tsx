@@ -8,7 +8,7 @@ const android = /Android/i.test(navigator.userAgent);
 export const PickPhoto = createContext(() => go('camera', { replace: isAt('profile/menu') }));
 
 /** Keep both inputs mounted. Safari needs the picker in the tap itself, even when
- * the shopper is also leaving a sheet or declining a cut-off receipt. */
+ * it closes the choices sheet. */
 export function PhotoPicker({ route, children }: { route: Route; children: ReactNode }) {
   const album = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);

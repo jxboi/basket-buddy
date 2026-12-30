@@ -506,61 +506,6 @@ h2 {
 .sheet :focus-visible {
   outline-color: #fff;
 }
-.cut-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.camera .dim {
-  z-index: 4;
-  background: rgb(74 16 48 / 0.35);
-  animation: dim 0.25s ease-out;
-}
-/* A photo to decide about: only the photo and the sheet are there */
-.camera > .icon-button,
-.corners {
-  transition: opacity 0.25s ease-out;
-}
-.cut > .icon-button,
-.cut .corners {
-  opacity: 0;
-}
-.cut-off {
-  padding: calc(32 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u) + var(--spare) * 0.078);
-  border-radius: calc(40 * var(--u)) calc(40 * var(--u)) 0 0;
-  text-align: center;
-  animation: rise 0.42s cubic-bezier(0.3, 0.9, 0.3, 1);
-}
-.cut-off h2 {
-  font-size: calc(28 * var(--u));
-  line-height: calc(34 * var(--u));
-}
-.cut-off p {
-  margin: calc(6 * var(--u)) 0 calc(24 * var(--u));
-  font-size: calc(20 * var(--u));
-  line-height: calc(28 * var(--u));
-  font-weight: 500;
-}
-.cut-off .main-button {
-  width: 100%;
-  height: max(48px, 64 * var(--u));
-  margin: 0;
-  font-size: max(18px, 21 * var(--u));
-}
-.no {
-  width: 100%;
-  height: max(44px, 56 * var(--u));
-  margin-top: calc(8 * var(--u));
-  border-radius: 40px;
-  font-size: max(17px, 20 * var(--u));
-  font-weight: 600;
-}
-.no:active {
-  opacity: 0.6;
-}
-.no:focus-visible {
-  outline-offset: -6px;
-}
 .photo-dialog {
   --u: min(100cqw / 390, 100cqh / 690);
   position: fixed;
@@ -740,6 +685,26 @@ h2 {
 }
 .list {
   position: relative;
+}
+.cut-result {
+  padding-top: calc(12 * var(--u));
+  text-align: center;
+  font-size: max(15px, 18 * var(--u));
+  line-height: 1.25;
+}
+.cut-result .visible-items {
+  margin-top: calc(4 * var(--u));
+  font-size: max(14px, 16 * var(--u));
+}
+.cut-result .retry-photo {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: calc(8 * var(--u));
+  border-radius: 40px;
+  background: var(--deep-pink);
+  font-size: max(16px, 19 * var(--u));
+  font-weight: 600;
 }
 /* The list comes out from under the top edge, like a receipt from a till */
 .printing {

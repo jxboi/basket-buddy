@@ -70,7 +70,7 @@ async function putBack(page: Page, name: string) {
 }
 
 const ROUTES = [
-  '', 'camera', 'camera/cut-off', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/delete',
+  '', 'camera', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/delete',
   'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
 ];
 
@@ -1066,96 +1066,49 @@ test('bad-photo: Blurred', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Next photo' }).locator('[aria-pressed=true]')).toHaveText('Clear');
 });
 
-const cutSheet = (page: Page) => page.getByRole('dialog', { name: 'Your receipt is cut off' });
 async function snapCutOff(page: Page, receipt = 'FairPrice') {
   await choose(page, receipt);
   await choose(page, 'Cut off');
   await page.waitForTimeout(300);
   await page.getByRole('button', { name: 'Take photo' }).tap();
-  await expect(cutSheet(page)).toBeVisible();
+  await expect(page).toHaveURL(/items$/);
 }
 
-test('cut-off: "Yes, use it" gives the normal result, and its coins once', async ({ page }) => {
-  for (const [receipt, saving] of [['FairPrice', '1.95'], ['FairPrice', '1.95']] as const) {
-    await snapCutOff(page, receipt);
-    await expect(cutSheet(page).locator('h2, p, button')).toHaveText(['Your receipt is cut off', 'Do you still want to use it?', 'Yes, use it', 'No, snap it again']);
-    await expect(page.getByText('Oops')).toHaveCount(0);
-    await page.waitForTimeout(600);
-    await main(page, 'Yes, use it').tap();
-    await expect(page).toHaveURL(/loading/);
-    await page.waitForTimeout(300);
-    await page.getByRole('button', { name: 'Skip to the result' }).tap();
-    await total(page, saving);
-  }
+test('cut-off: opens the result, saves once and a clear photo replaces it', async ({ page }) => {
+  await snapCutOff(page);
+  await total(page, '1.95');
+  await expect(page.getByText('End cut off · 8 of 8 items compared')).toBeVisible();
+  await expect(page.getByText('8 items · $51.95')).toBeVisible();
+  await expect(page.locator('.items .coin-tag')).toHaveText('+23');
+  await page.reload();
+  await expect(page.getByText('End cut off · 8 of 8 items compared')).toBeVisible();
+
+  await snapCutOff(page);
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
+  await main(page, 'Pick another photo').press('Enter');
+  await expect(page).toHaveURL(/camera$/);
+  await page.goBack();
+  await expect(page.getByText('End cut off · 8 of 8 items compared')).toBeVisible();
+  await main(page, 'Pick another photo').press('Enter');
+  await page.waitForTimeout(300);
+  await takePhoto(page);
+  await expect(page.locator('.items .coin-tag')).toHaveCount(0);
+  await expect(page.getByText('End cut off', { exact: false })).toHaveCount(0);
+
   await page.goto('/?test#/jar');
   await heading(page, '143 coins');
   await page.goto('/?test#/profile/receipts');
   await expect(savedReceipts(page)).toHaveCount(9);
 });
 
-test('cut-off: "No" and back lead to a camera that is ready', async ({ page }) => {
-  for (const leave of [() => main(page, 'No, snap it again').tap(), () => page.goBack()]) {
-    await snapCutOff(page, 'Giant');
-    await page.waitForTimeout(600);
-    await leave();
-    await expect(cutSheet(page)).toHaveCount(0);
-    await expect(page).toHaveURL(/camera$/);
-    await heading(page, 'Fit the whole receipt');
-    await expect(page.getByRole('button', { name: 'Take photo' })).toBeFocused();
-    await expect(page.locator('.coin-tag')).toHaveCount(0);
-  }
-  // Now the photo is clear
-  await takePhoto(page);
-  await expect(page.locator('.items')).toBeVisible();
-  await page.goto('/?test#/profile/receipts');
-  await expect(savedReceipts(page)).toHaveCount(9);
-});
-
-test('cut-off: a double tap on the round button answers nothing', async ({ page }) => {
-  await choose(page, 'Cut off');
-  await page.waitForTimeout(300);
-  const at = await middle(page.getByRole('button', { name: 'Take photo' }));
-  for (let i = 0; i < 3; i++) await page.touchscreen.tap(at.x, at.y);
-  await page.waitForTimeout(500);
-  await expect(cutSheet(page)).toBeVisible();
-  await expect(page).toHaveURL(/cut-off/);
-});
-
-test('cut-off: reading goes into the sheet, and nothing behind it can be reached', async ({ page }) => {
-  await snapCutOff(page);
-  await expect(cutSheet(page)).toBeFocused();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(0);
-  await expect(page.locator('.camera > .icon-button, .camera > .sheet').and(page.locator(':not([inert])'))).toHaveCount(0);
-  await expect(page.locator('.view')).toHaveAttribute('aria-hidden', 'true');
-  for (const name of ['Yes, use it', 'No, snap it again']) {
-    await page.keyboard.press('Tab');
-    await expect(main(page, name)).toBeFocused();
-  }
-});
-
-test('cut-off: at once with reduced motion, and it fits a small phone', async ({ page }) => {
+test('cut-off: comparison coverage and retry fit on a small phone', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[320, 568], [390, 844]] as const) {
-    await page.setViewportSize({ width, height });
-    for (const receipt of ['Giant', 'Sheng Siong']) {
-      await snapCutOff(page, receipt);
-      await expect(main(page, 'No, snap it again')).toBeInViewport({ ratio: 1 });
-      const { still, items, sheet, wide } = await page.evaluate(() => {
-        const box = (css: string) => document.querySelector(css)!.getBoundingClientRect();
-        return {
-          still: document.querySelector('.camera')!.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && Number(a.effect!.getComputedTiming().duration) > 1).length,
-          items: [...document.querySelectorAll('.paper-photo > g:not(.missing)')].map(g => g.getBoundingClientRect().top),
-          sheet: box('.cut-off').top, wide: document.documentElement.scrollWidth <= innerWidth,
-        };
-      });
-      expect(still).toBe(0);
-      expect(wide).toBe(true);
-      // The first item shows, and the total lies under the sheet
-      expect(items[0]!).toBeLessThan(sheet);
-      expect(items.at(-1)!).toBeGreaterThan(sheet);
-      await page.goBack();
-      await expect(cutSheet(page)).toHaveCount(0);
-    }
+  for (const receipt of ['Giant', 'Sheng Siong']) {
+    await snapCutOff(page, receipt);
+    await expect(page.getByText(/End cut off · \d+ of \d+ items compared/)).toBeInViewport({ ratio: 1 });
+    await expect(main(page, 'Pick another photo')).toBeInViewport({ ratio: 1 });
+    await expect(main(page, 'Done')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   }
 });
 

@@ -83,8 +83,9 @@ interface Draft {
    * `sure` is the shopper's answer about the unclear item, or null before there is one.
    * `seen` is whether the shopper has had its list on the screen.
    * `real` is what the server read. Without it `receipt` is one of the samples.
+   * `sampleCut` means the sample photo shows all its lines and misses the printed total.
    */
-  trip: { id: string; date: string; receipt: string; sure: boolean | null; seen: boolean; real?: Receipt } | null;
+  trip: { id: string; date: string; receipt: string; sure: boolean | null; seen: boolean; real?: Receipt; sampleCut?: true } | null;
   /** The sample receipt in front of the camera, chosen in the test control. */
   inView: ReceiptId;
   nextPhoto: Photo;
@@ -223,9 +224,9 @@ export const moreShops = (state: State) => allShops(state).filter(s => visited(s
 /** The receipt being looked at. Screens that show it are never open without one. */
 export const tripReceipt = ({ trip, inView }: State): Receipt => trip?.real ?? RECEIPTS[(trip?.receipt as ReceiptId | undefined) ?? inView];
 
-export const tripResult = (state: State) => compare(tripReceipt(state), state.off, state.trip?.sure === true);
+export const tripResult = (state: State) => compare(tripReceipt(state), state.off, state.trip?.sure === true, state.trip?.sampleCut);
 
-export const tripQuestion = (state: State) => question(tripReceipt(state), state.off);
+export const tripQuestion = (state: State) => state.trip?.sampleCut ? undefined : question(tripReceipt(state), state.off);
 
 /** The list has to wait for an answer. */
 export const mustAsk = (state: State) => state.trip?.sure === null && tripQuestion(state) !== undefined;
@@ -242,9 +243,9 @@ export function answer(state: State, sure: boolean): State {
 }
 
 /** The receipt that hangs there already, and whether this photo shows `more` of it. */
-function earnedBefore({ receipts }: State, id: string, shopId?: ShopId): { was: Earned; more: boolean } | undefined {
+function earnedBefore({ receipts }: State, id: string, shopId?: ShopId, sampleCut?: true): { was: Earned; more: boolean } | undefined {
   const was = receipts.find(r => r.receipt === id);
-  if (was || !shopId) return was && { was, more: false };
+  if (was || !shopId) return was && { was, more: !shopId && !!was.result.cut && !sampleCut };
   for (const r of receipts) {
     const part = r.shop === shopId && r.receipt ? partOf(id, r.receipt, shop(shopId).name) : undefined;
     if (part) return { was: r, more: part === 'more' };
@@ -254,7 +255,7 @@ function earnedBefore({ receipts }: State, id: string, shopId?: ShopId): { was: 
 
 /** What is known from before about the receipt being looked at, until this photo has earned its coins itself. */
 const beforeTrip = (state: State) =>
-  state.trip && !state.receipts.some(r => r.id === state.trip!.id) ? earnedBefore(state, state.trip.receipt, state.trip.real?.shop) : undefined;
+  state.trip && !state.receipts.some(r => r.id === state.trip!.id) ? earnedBefore(state, state.trip.receipt, state.trip.real?.shop, state.trip.sampleCut) : undefined;
 
 /** The first time the receipt being looked at was sent, when this photo shows nothing new. */
 export function repeated(state: State): Earned | undefined {
@@ -267,12 +268,12 @@ export const setNextPhoto = (state: State, nextPhoto: Photo): State => ({ ...sta
 export const putInView = (state: State, inView: ReceiptId): State => ({ ...state, inView });
 
 /** Taking the photo starts a new trip. An answer given when the same receipt was sent before still holds. */
-export const snap = (state: State, now: Date): State => startTrip(state, now, state.inView);
+export const snap = (state: State, now: Date, cut = false): State => startTrip(state, now, state.inView, undefined, cut ? true : undefined);
 
 /** The same with what the server read on a tester's photo. */
 export const snapReal = (state: State, now: Date, answer: Answer): State => startTrip(state, now, keyOf(answer), receiptFrom(answer));
 
-function startTrip(state: State, now: Date, receipt: string, real?: Receipt): State {
+function startTrip(state: State, now: Date, receipt: string, real?: Receipt, sampleCut?: true): State {
   const was = earnedBefore(state, receipt, real?.shop)?.was;
   // Another part of the receipt can have another unclear item, and an answer is only about its own
   const answered = was && (was.receipt === receipt || was.asked === real?.unclear?.id);
@@ -285,6 +286,7 @@ function startTrip(state: State, now: Date, receipt: string, real?: Receipt): St
       sure: (answered ? was.sure : undefined) ?? null,
       seen: false,
       ...(real && { real }),
+      ...(sampleCut && { sampleCut }),
     },
   };
 }
@@ -548,6 +550,7 @@ const isBelongings = (v: any): boolean =>
 const isDraft = (v: any, tester: boolean): boolean =>
   (v?.trip === null || (typeof v?.trip?.id === 'string' && typeof v.trip.date === 'string' &&
     (tester ? isRealReceipt(v.trip.real) : isReceipt(v.trip.receipt)) &&
+    (v.trip.sampleCut === undefined || (!tester && v.trip.sampleCut === true)) &&
     [null, true, false].includes(v.trip.sure) && typeof v.trip.seen === 'boolean')) &&
   isReceipt(v.inView) && PHOTOS.includes(v.nextPhoto);
 

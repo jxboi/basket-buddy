@@ -9,11 +9,10 @@ const PATIENCE = 29_000;
 export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
 export type Outcome = { answer: Answer } | { trouble: Trouble } | { invite: 'unknown' };
 
-/** `cut` is what was read on a photo that is cut off, until the shopper has decided. */
-export const photo: { taken: Blob | null; cut: Answer | null; trouble: Trouble | null } = { taken: null, cut: null, trouble: null };
+export const photo: { taken: Blob | null; trouble: Trouble | null } = { taken: null, trouble: null };
 
 export function forgetPhoto() {
-  photo.taken = photo.cut = photo.trouble = null;
+  photo.taken = photo.trouble = null;
 }
 
 const isAnswer = (v: any): v is Answer =>

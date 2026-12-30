@@ -8,7 +8,7 @@ import { Screen } from './Screen';
 
 // The last shop comes to a stop after 1.7 seconds
 const WAIT = 2000;
-const next = () => go(mustAsk(getState()) ? 'question' : 'items', { replace: true });
+const next = () => isAt('loading') && go(mustAsk(getState()) ? 'question' : 'items', { replace: true });
 
 /** The first ones that fit the time. The approved picture starts with Sheng Siong. */
 const STREET: readonly ShopId[] = ['shengsiong', 'giant', 'coldstorage', 'fairprice', 'donki', 'ustars'];
@@ -21,11 +21,8 @@ function passing(): ShopId[] {
 
 /** The next screen for what came back, and what changes with it. */
 function arrive(outcome: Outcome) {
+  if (!isAt('loading')) return;
   if ('answer' in outcome) {
-    if (outcome.answer.cut) {
-      photo.cut = outcome.answer;
-      return go('camera/cut-off', { replace: true });
-    }
     const { answer } = outcome;
     const now = new Date();
     const start = (state: State) => snapReal(state, now, answer);
