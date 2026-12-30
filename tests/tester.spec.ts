@@ -696,8 +696,8 @@ test('every-item: what it adds, and the same one again', async ({ page }) => {
   // The first result survives the repeat
   await page.goto('/?test#/profile/receipts');
   await page.waitForTimeout(500);
-  await page.locator('.day-paper [data-receipt]').last().tap();
-  await heading(page, /^Corner Minimart, /);
+  await page.locator('.receipt-days section').filter({ has: page.locator('time[datetime="2026-12-24"]') }).getByRole('button').tap();
+  await heading(page, 'Corner Minimart, 24 Dec');
   await expect(page.locator('.opened .adds')).toHaveText('Your receipt adds 2 new prices');
   await expect(page.locator('.purchases li')).toHaveText(['A 2.50', 'B 2.50']);
 });
