@@ -463,9 +463,10 @@
       "\"Start over\" puts back 120 coins, eight receipts and the first map, with nothing liked",
       "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map",
       "A shop moved in the version before this one is still inside the map and covers nothing",
-      "Receipts sent in the version before this one also show everything on them behind the arrow"
+      "Receipts sent in the version before this one also show everything on them behind the arrow",
+      "With two tabs open, earn and unlock the cat in one tab, then remove a shop in the older tab. Both tabs keep the cat, the latest receipts, the remaining coins and the shop change, including after reload"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "accessible",
