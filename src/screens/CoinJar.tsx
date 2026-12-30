@@ -213,7 +213,7 @@ function WashingLine() {
                   <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
                 </svg>
                 <span className={unaffordable ? 'reward-animal unaffordable' : 'reward-animal'}><Animal id={id} still /></span>
-                <span className={owned ? 'reward-mark owned' : 'reward-mark locked'} aria-hidden="true">
+                <span className={owned ? 'reward-mark owned' : 'reward-mark is-locked'} aria-hidden="true">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">
                     {owned ? <path d="m3.5 8 3 3 6-6" /> :

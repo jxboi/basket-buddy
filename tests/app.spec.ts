@@ -1762,8 +1762,14 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   for (const prize of [dog, cat, rabbit, otter]) await expect(art(prize)).toHaveCSS('filter', 'none');
   await expect(art(panda)).toHaveCSS('filter', 'grayscale(1)');
   await expect(mark(dog)).toHaveClass('reward-mark owned');
-  await expect(mark(cat)).toHaveClass('reward-mark locked');
-  await expect(mark(panda)).toHaveClass('reward-mark locked');
+  await expect(mark(cat)).toHaveClass('reward-mark is-locked');
+  await expect(mark(panda)).toHaveClass('reward-mark is-locked');
+  for (const prize of [cat, panda]) {
+    const icon = mark(prize).locator('svg');
+    await expect(icon).toHaveCSS('filter', 'none');
+    await expect(icon).toHaveCSS('opacity', '1');
+    await expect(icon).toHaveCSS('color', 'rgb(74, 16, 48)');
+  }
   await expect(cat).toHaveAccessibleName('Cat, 60 coins, locked');
   await expect(panda).toHaveAccessibleName('Panda, 200 coins, locked, not enough coins');
   await cat.tap();
@@ -1788,7 +1794,7 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await expect(art(rabbit)).toHaveCSS('filter', 'grayscale(1)');
   await expect(art(otter)).toHaveCSS('filter', 'grayscale(1)');
   await expect(mark(cat)).toHaveClass('reward-mark owned');
-  await expect(mark(rabbit)).toHaveClass('reward-mark locked');
+  await expect(mark(rabbit)).toHaveClass('reward-mark is-locked');
   await expect(rabbit).toHaveAccessibleName('Rabbit, 90 coins, locked, not enough coins');
   await page.reload();
   await jar('60');
