@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-30: The owner asked for grey animal pictures in the coin jar when the balance is too low to unlock them. Owned and affordable prizes stay in colour. The prices remain clear, and a tap still shows how many more coins are needed.
 - 2026-12-30: The owner chose [hanging prizes, option A](../jar-ideas.html), so the coin jar shows what the balance can unlock. My receipts is the history across shops. The jar and profile use the same animals and balance. Tapping a locked animal opens a confirmation, and old receipt links still work.
 
 - 2026-12-30: The owner chose the small blue badge from [option B](../public/receipt-ideas.html?dates#b) so the shopper can tell when a row uses its upload day. The opened receipt explains the date. For earlier saves, the phone reads the printed day from the saved repeat key. If the key has no day, the phone shows the badge for a receipt without a replacement. Older replacements can keep a saved day whose source is unknown, so they skip the badge. New replacements keep the known source.

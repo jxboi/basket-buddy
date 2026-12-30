@@ -1767,6 +1767,10 @@ b.what > span {
 .reward-animal svg {
   width: 100%;
 }
+.reward-animal.unaffordable {
+  filter: grayscale(1);
+  opacity: 0.65;
+}
 .reward-label {
   position: absolute;
   top: calc(85 * var(--u));

@@ -422,6 +422,17 @@
     "status": "passing"
   },
   {
+    "id": "jar-unaffordable-rewards",
+    "screen": "coin-jar",
+    "description": "See which animals still need more coins",
+    "checks": [
+      "Only unowned animals that cost more than the balance appear grey. Owned and affordable animals stay in colour, including an animal whose price equals the balance",
+      "The price stays easy to read. A screen reader announces the animal, its price and that there are not enough coins. Tapping the grey prize shows how many more coins are needed",
+      "Spending coins updates which prizes are grey right away and keeps the newly owned animal in colour"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "done",
     "screen": "opening",
     "description": "Finishing a receipt updates the app",

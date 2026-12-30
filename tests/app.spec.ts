@@ -1749,11 +1749,18 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await page.goto('/?test#/jar');
   const cat = page.locator('[data-reward=cat]');
   const dog = page.locator('[data-reward=dog]');
+  const otter = page.locator('[data-reward=otter]');
+  const rabbit = page.locator('[data-reward=rabbit]');
+  const panda = page.locator('[data-reward=panda]');
+  const art = (prize: Locator) => prize.locator('.reward-animal');
   const jar = (balance: string) => heading(page, balance + ' coins');
   const dialog = page.getByRole('dialog', { name: 'Cat' });
   const buy = dialog.getByRole('button', { name: 'Unlock for 60 coins' });
   await jar('120');
   await expect(dog).toHaveAccessibleName('Dog, In use');
+  for (const prize of [dog, cat, rabbit, otter]) await expect(art(prize)).toHaveCSS('filter', 'none');
+  await expect(art(panda)).toHaveCSS('filter', 'grayscale(1)');
+  await expect(panda).toHaveAccessibleName('Panda, 200 coins, not enough coins');
   await cat.tap();
   await expect(dialog).toBeVisible();
   await expect(buy).toBeVisible();
@@ -1772,6 +1779,10 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await buy.tap();
   await jar('60');
   await expect(cat).toHaveAccessibleName('Cat, In use');
+  await expect(art(cat)).toHaveCSS('filter', 'none');
+  await expect(art(rabbit)).toHaveCSS('filter', 'grayscale(1)');
+  await expect(art(otter)).toHaveCSS('filter', 'grayscale(1)');
+  await expect(rabbit).toHaveAccessibleName('Rabbit, 90 coins, not enough coins');
   await page.reload();
   await jar('60');
   await expect(cat).toHaveAccessibleName('Cat, In use');
@@ -1779,7 +1790,7 @@ test('jar-animal-rewards: look, confirm once and switch animals', async ({ page 
   await expect(dog).toHaveAccessibleName('Dog, In use');
   await cat.tap();
   await expect(cat).toHaveAccessibleName('Cat, In use');
-  await page.locator('[data-reward=rabbit]').tap();
+  await rabbit.tap();
   await expect(page.getByRole('dialog', { name: 'Rabbit' })).toHaveText(/30 more coins to go/);
   await expect(page.getByRole('button', { name: /^Unlock for/ })).toHaveCount(0);
   await main(page, 'Got it').tap();

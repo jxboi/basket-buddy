@@ -39,7 +39,7 @@ Real accounts need a server, people's data and the owner's decision. They are in
 - **Tap one you have:** it is used at once, on the profile and on the opening screen. The sheet stays open.
 - **Tap a grey one:** the sheet grows a little. With enough coins there is a button, "Unlock for 60 coins". Without, it says "80 more coins to go". Nothing is ever unlocked with a single tap.
 - **Unlocking** takes the coins, puts the animal in colour with a hop, and uses it. The coin tag stays bright above the sheet, so the shopper sees the number go down.
-- **At the coin jar:** the same six animals hang on the line in colour. Every slip shows the price, "Use" or "In use". Tap a locked animal for the same unlock price or shortfall as on the profile. Tap an owned one to use it. Both places use the same balance and animal.
+- **At the coin jar:** the same six animals hang on the line. Animals already owned or affordable are in colour. An animal that costs more than the balance turns grey, and its price stays clear. Every slip shows the price, "Use" or "In use". Tap a locked animal for the same unlock price or shortfall as on the profile. Tap an owned one to use it. Both places use the same balance and animal.
 - **Everybody has the dog.** Prices: cat 60, rabbit 90, otter 120, panda 200, penguin 300.
 - **Coins that were spent are gone from the jar** and from every place that shows the total.
 - Coins only unlock animals in the app. They are never worth money, and the app never says that they are.

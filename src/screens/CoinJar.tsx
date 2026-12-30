@@ -109,6 +109,7 @@ function Reward({ id }: { id: AnimalId }) {
 
 function WashingLine() {
   const state = useApp();
+  const balance = totalCoins(state);
   const line = useRef<HTMLDivElement>(null);
   const drag = useDrag();
   const [width, setWidth] = useState(390);
@@ -193,6 +194,7 @@ function WashingLine() {
         {ANIMAL_IDS.map((id, i) => {
           const active = state.animal === id;
           const owned = hasAnimal(state, id);
+          const unaffordable = !owned && balance < ANIMALS[id];
           const label = active ? 'In use' : owned ? 'Use' : `${ANIMALS[id]} coins`;
           return (
             <button key={id} type="button" className="slip reward-slip" data-reward={id}
@@ -201,7 +203,7 @@ function WashingLine() {
                 if (event.detail && (drag.isEcho() || finger.isEcho())) return;
                 tap(id, event.currentTarget);
               }}
-              aria-label={`${animalName(id)}, ${label}`} aria-pressed={owned ? active : undefined}
+              aria-label={`${animalName(id)}, ${label}${unaffordable ? ', not enough coins' : ''}`} aria-pressed={owned ? active : undefined}
               aria-haspopup={owned ? undefined : 'dialog'}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}>
               <span className="paper">
@@ -209,7 +211,7 @@ function WashingLine() {
                   <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill="#FFFFFF" />
                   <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
                 </svg>
-                <span className="reward-animal"><Animal id={id} still /></span>
+                <span className={unaffordable ? 'reward-animal unaffordable' : 'reward-animal'}><Animal id={id} still /></span>
                 <span className="reward-label">{label}</span>
               </span>
             </button>
