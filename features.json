@@ -466,7 +466,7 @@
       "Receipts sent in the version before this one also show everything on them behind the arrow",
       "With two tabs open, earn and unlock the cat in one tab, then remove a shop in the older tab. Both tabs keep the cat, the latest receipts, the remaining coins and the shop change, including after reload"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
