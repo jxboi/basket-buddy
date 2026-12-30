@@ -153,7 +153,8 @@ export function useRoute(): string {
     };
     listeners.add(change);
     window.addEventListener('popstate', change);
-    change(); // The address may have changed since the first render
+    // The address may have changed since the first render. Flush after React finishes this effect.
+    queueMicrotask(() => { if (listeners.has(change)) change(); });
     return () => {
       listeners.delete(change);
       window.removeEventListener('popstate', change);
