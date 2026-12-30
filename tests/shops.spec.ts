@@ -57,8 +57,8 @@ test('shop-receipts: a tap brings them at once, and back leads the same way', as
   await shopOf(page, 'fairprice').tap();
   await heading(page, 'FairPrice');
   await expect.poll(() => page.evaluate(() => (window as any).took)).toBeLessThan(100);
-  await expect(papers(page)).toHaveText(['28 Dec$27.72', '27 Decat least$51.95', '26 Dec$33.40', '25 Dec$18.65', '24 Dec$62.10']);
-  expect(await papers(page).evaluateAll(all => all.map(p => p.getAttribute('aria-label')))).toEqual(['28 Dec, $27.72', '27 Dec, at least $51.95', '26 Dec, $33.40', '25 Dec, $18.65', '24 Dec, $62.10']);
+  await expect(papers(page)).toHaveText(['28 Dec$27.72', '27 Dec1 item$51.95End cut off', '26 Dec$33.40', '25 Dec$18.65', '24 Dec$62.10']);
+  expect(await papers(page).evaluateAll(all => all.map(p => p.getAttribute('aria-label')))).toEqual(['28 Dec, $27.72', '27 Dec, 1 item, $51.95, End cut off', '26 Dec, $33.40', '25 Dec, $18.65', '24 Dec, $62.10']);
   // Nothing of them reaches the shop
   const roof = (await page.locator('.at-shop .lift').boundingBox())!.y;
   const last = (await papers(page).last().boundingBox())!;
@@ -286,7 +286,7 @@ test('my-receipts: grouped across shops, scroll back and reopen without changing
   await expect(rows).toHaveCount(20);
   await expect(rows.first()).toHaveAccessibleName('FairPrice, 1 item, $27.72');
   await expect(rows.nth(1)).toHaveAccessibleName('Giant, 1 item, $27.72');
-  await expect(rows.nth(2)).toHaveAccessibleName('FairPrice, 1 item, at least $51.95');
+  await expect(rows.nth(2)).toHaveAccessibleName('FairPrice, 1 item, $51.95, End cut off');
   await page.waitForTimeout(300);
   const box = (await days.boundingBox())!;
   await swipe(page, { x: 150, y: box.y + box.height - 20 }, 0, 50 - box.height);
