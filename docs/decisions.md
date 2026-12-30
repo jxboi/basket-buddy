@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-30: Tabs read the latest saved receipts, coins, animals and shop choices before writing, and pick up saves from other tabs. The receipt and camera in progress stay with their own tab. This keeps a shop change in an older tab from undoing a newer receipt or animal unlock.
+
 - 2026-12-30: The owner chose [ownership option B](../jar-ideas.html?ownership#b). The mint checkmark shows an animal is owned, and the padlock shows it still needs unlocking. The icons let shoppers tell the two apart when both animals are in colour.
 
 - 2026-12-30: The owner asked for ways to tell which animals are unlocked at a glance. [Three interactive ownership mockups](../jar-ideas.html?ownership) compare labels, check and lock icons, and groups. The options use the same sample animals and balance.
