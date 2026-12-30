@@ -909,7 +909,7 @@
       "Zero comparison prices still leaves every readable item available with its price and shows 0 of N items compared without a best-price claim",
       "The cut-off amount is the sum of visible items, displayed with their count on the result and in history. The result works at 320×568"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off-real",
