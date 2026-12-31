@@ -285,7 +285,7 @@ test('plus-menu: opens, closes four ways, and leads on', async ({ page }) => {
   ]) {
     await plus.tap();
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('button')).toHaveText(['Snap a receipt', 'Remove a shop']);
+    await expect(menu.getByRole('button')).toHaveText(['Snap a receipt', 'Rename a shop', 'Remove a shop']);
     await page.waitForTimeout(300);
     await close();
     await expect(menu).toHaveCount(0);

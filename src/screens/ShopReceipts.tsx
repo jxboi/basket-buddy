@@ -1,13 +1,13 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent as Press } from 'react';
 import { MapShop } from '../art/Shops';
-import { shop, type ShopId } from '../data';
+import type { ShopId } from '../data';
 import { useDrag } from '../drag';
 import { hop } from '../motion';
 import { useLetters, widthOf } from '../names';
 import { go, isAt } from '../router';
 import { dollars, itemCount, readableCount } from '../savings';
 import { useSize } from '../size';
-import { receiptsFrom, shopRoute, shortDate, useApp, type Earned } from '../store';
+import { receiptsFrom, seenShop, shopRoute, shortDate, useApp, type Earned } from '../store';
 import { BackArrow, Screen } from './Screen';
 import { PlaceName } from './ShopName';
 
@@ -40,7 +40,7 @@ function linesIn(room: number, scrolls: boolean) {
 /** Every receipt from one shop, on top of the map. `opened` is the id of the one that lies open over it. */
 export function ShopReceipts({ id, opened }: { id: ShopId; opened?: string }) {
   const receipts = receiptsFrom(useApp(), id);
-  const { name, colour } = shop(id);
+  const { name, colour } = seenShop(id);
   const [lines, size] = useSize<HTMLDivElement>();
   const scrolls = receipts.length > STILL;
   const { paper, pitch } = linesIn(size?.h ?? 0, scrolls);

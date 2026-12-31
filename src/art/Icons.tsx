@@ -52,6 +52,7 @@ export const ShopIcon = ({ minus = false }: { minus?: boolean }) => (
     {minus && <path d="M10 16h4" />}
   </svg>
 );
+export const PencilIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M4 20l1-4.6L15.6 4.8a2.2 2.2 0 0 1 3.1 0l.5.5a2.2 2.2 0 0 1 0 3.1L8.6 19zM13.2 7.2l3.6 3.6" /></svg>;
 export const PawIcon = () => (
   <svg {...icon} strokeWidth={2.4}>
     <path d="M12 13c-3 0-5.5 2.5-5.5 5 0 1.7 1.3 2.5 2.8 2.2 1.8-.4 3.6-.4 5.4 0 1.5.3 2.8-.5 2.8-2.2 0-2.5-2.5-5-5.5-5zM5 9.5v1.5M9.5 5v2M14.5 5v2M19 9.5v1.5" />

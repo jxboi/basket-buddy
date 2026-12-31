@@ -65,6 +65,8 @@ export interface Like extends About {
 
 /** What belongs to the shopper, and stays with the account after signing out. */
 export interface Belongings {
+  /** The names the shopper gave to shops. Only for the screen: a shop is always recognised by its printed name. */
+  names: Partial<Record<ShopId, string>>;
   /** Newest first. */
   receipts: Earned[];
   deleted: Deleted[];
@@ -166,6 +168,7 @@ const EARLIER: Partial<Record<ReceiptId, Partial<Record<GroceryId, number>>>> = 
 };
 
 export const firstState = (): State => ({
+  names: {},
   receipts: [...SAMPLES],
   deleted: [],
   map: ['fairprice', 'shengsiong', 'giant', 'coldstorage'],
@@ -207,6 +210,12 @@ export const shortDate = (date: string) => {
 
 // What can happen, as plain functions from one state to the next
 
+/** The name the shopper gave to a shop, if any. */
+export const yourName = (id: ShopId, { names }: Belongings = getState()): string | undefined => (Object.hasOwn(names, id) ? names[id] : undefined);
+
+/** The shop as the shopper sees it. `shop` has its printed name, which is the one to recognise it by. */
+export const seenShop = (id: ShopId, state: Belongings = getState()): Shop => ({ ...shop(id), name: yourName(id, state) ?? shop(id).name });
+
 /** There is a receipt from this shop. */
 export const visited = (state: State, id: ShopId) => state.receipts.some(r => r.shop === id);
 
@@ -227,7 +236,7 @@ export function readShopRoute(path: string, state: Belongings): { at: ShopId; re
 }
 
 /** Every shop that can be on the map: the ones with a drawing, and then others from real receipts. */
-export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].filter(id => id !== NO_SHOP).map(shop);
+export const allShops = (state: Belongings): Shop[] => [...new Set<ShopId>([...SHOPS.map(s => s.id), ...state.receipts.map(r => r.shop)])].filter(id => id !== NO_SHOP).map(id => seenShop(id, state));
 
 /** Visited shops that are not on the map: taken off, or there was no room. */
 export const moreShops = (state: State) => allShops(state).filter(s => visited(state, s.id) && !state.map.includes(s.id));
@@ -384,11 +393,29 @@ function arrive(state: State, shop: ShopId): State {
   };
 }
 
-/** A shop without receipts was never visited: it is not on the map, and it can be suggested. Its place waits for the next receipt. */
+/** The longest name a shopper can give. */
+export const LONGEST_NAME = 40;
+
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** Another shop has this name: one that was visited, or one with a drawing, because those appear beside prices. */
+export const nameTaken = (state: Belongings, id: ShopId, name: string) => allShops(state).some(s => s.id !== id && sameName(s.name, name));
+
+/** Gives a shop another name, or its printed one back. An empty, long or taken name changes nothing. */
+export function renameShop(state: State, id: ShopId, text: string): State {
+  const name = text.trim();
+  const printed = name === shop(id).name;
+  if (!name || (!printed && name.length > LONGEST_NAME) || name === seenShop(id, state).name || nameTaken(state, id, name)) return state;
+  const { [id]: _, ...names } = state.names;
+  return { ...state, names: printed ? names : { ...names, [id]: name } };
+}
+
+/** A shop without receipts was never visited: it is not on the map, it can be suggested, and it has its printed name again. Its place waits for the next receipt. */
 function forgetEmpty(state: State, id: ShopId): State {
   if (visited(state, id)) return state;
   const stays = (shop: ShopId) => shop !== id;
-  return { ...state, map: state.map.filter(stays), off: state.off.filter(stays), arrived: state.arrived.filter(stays) };
+  const { [id]: _, ...names } = state.names;
+  return { ...state, names, map: state.map.filter(stays), off: state.off.filter(stays), arrived: state.arrived.filter(stays) };
 }
 
 /** Its list was on the screen, so it was saved. When it is no longer there, going back to that list must not save it again. */
@@ -451,8 +478,8 @@ export function unlock(state: State, animal: AnimalId): State {
   return { ...state, animal, animals: [...state.animals, animal], spent: state.spent + ANIMALS[animal] };
 }
 
-const belongings = ({ receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
-  ({ receipts, deleted, map, off, places, arrived, likes, animals, animal, spent });
+const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
+  ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent });
 
 /** Someone without an account, with a first receipt, who was not asked before. */
 export const shouldAsk = (state: State) => !state.signedIn && !state.asked && state.receipts.length > 0;
@@ -486,6 +513,8 @@ export function signIn(state: State): State {
   const joined: State = {
     ...phone,
     account: null,
+    // A name given on this phone came later, and two shops cannot have the same one
+    names: { ...Object.fromEntries(Object.entries(account.names).filter(([, name]) => !Object.values(phone.names).some(later => sameName(later!, name!)))), ...phone.names },
     receipts,
     deleted,
     off,
@@ -581,6 +610,9 @@ function upgrade(s: any) {
   // The ones before 31 December 2026 could not delete a receipt
   s.deleted ??= [];
   if (s.account) s.account.deleted ??= [];
+  // Nor give a shop another name
+  s.names ??= {};
+  if (s.account) s.account.names ??= {};
   if (!Array.isArray(s.receipts)) return;
   s.signedIn ??= s.receipts.some((r: any) => String(r?.id).startsWith('sample-'));
   s.asked ??= s.receipts.length > 0;
@@ -613,7 +645,9 @@ function upgrade(s: any) {
 
 const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
 const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price);
+const isNames = (v: any) => typeof v === 'object' && v !== null && Object.entries(v).every(([id, name]) => isShop(id) && isWord(name));
 const isBelongings = (v: any): boolean =>
+  isNames(v?.names) &&
   Array.isArray(v?.receipts) && v.receipts.every(isEarned) &&
   Array.isArray(v.deleted) && v.deleted.every(isNote) &&
   isShopList(v.map) && v.map.length <= MOST && isShopList(v.off) && !v.off.some((id: ShopId) => v.map.includes(id)) && isShopList(v.arrived) &&

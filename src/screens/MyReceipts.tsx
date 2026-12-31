@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { ReceiptIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
-import { shop } from '../data';
 import { go, isAt } from '../router';
 import { itemCount, money, readableCount } from '../savings';
-import { localDate, shortDate, useApp, type Earned } from '../store';
+import { localDate, seenShop, shortDate, useApp, type Earned } from '../store';
 
 /** Group by purchase day, falling back to the first scan day. Keep the newest scan first within each day. */
 function byDay(receipts: Earned[]) {
@@ -24,7 +23,7 @@ function dayLabel(day: string, today: string, yesterday: string) {
 }
 
 function ReceiptRow({ receipt: { id, dateSource, shop: at, result } }: { receipt: Earned }) {
-  const { name, colour } = shop(at);
+  const { name, colour } = seenShop(at);
   const count = [...result.items, ...result.rest].reduce((sum, item) => sum + (item.quantity ?? 1), 0);
   const items = itemCount(result.cut ? readableCount(result) : count);
   const paid = money(result.paid, result.foreign);

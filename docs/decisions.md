@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner chose how to [rename a visited shop](rename-a-shop-design.md): "Rename a shop" in the plus menu, then a tap on the shop. The new name shows everywhere, every shop on the map can have one, and two shops cannot have the same. A printed name can be long or ugly, or read wrong. The shop is still recognised by its printed name.
+- 2026-12-31: The owner agreed to the proposals by Claude in that page, also that the name goes when the only receipt of a shop is deleted.
+- 2026-12-31: Claude chose, for renaming a shop: "everywhere" also means the tips and the signs on the loading screen, where a long name is shortened. The sample paper in the camera keeps its printed name, because it is the receipt. When a name given while signed out is the same as one in the account, the later one stays.
 - 2026-12-31: The owner chose how to [delete a saved receipt](delete-a-receipt-design.md): a small bin on the opened receipt and a sheet that asks first. The coins and likes stay, the same receipt again earns nothing, and a shop leaves the map with its only receipt. It is for a receipt the app read wrong, or one that was only a test.
 - 2026-12-31: The owner agreed that a shop taken off the map counts as never visited once its only receipt is deleted. Otherwise there would be no way to bring it back.
 - 2026-12-31: Claude chose, for deleting a receipt: the shopper lands where the receipt was opened, without a message. The day of an upload stands on two lines, because the bin takes the room, and its check says so. An unclear item is asked about again, because the first answer may be why it was deleted. A receipt deleted while signed out does not come back from the account.

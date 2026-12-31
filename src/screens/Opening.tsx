@@ -2,9 +2,10 @@ import { useContext, useState } from 'react';
 import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
 import { Basket } from '../art/Grocery';
-import { tipsFor } from '../data';
+import { shop, tipsFor } from '../data';
+import { start, useLetters, widthOf } from '../names';
 import { go } from '../router';
-import { totalCoins, useApp } from '../store';
+import { seenShop, totalCoins, useApp } from '../store';
 import { TESTER } from '../tester';
 import { CoinTag } from './CoinTag';
 import { MainButton, Screen } from './Screen';
@@ -12,14 +13,28 @@ import { MainButton, Screen } from './Screen';
 /** What the app does. It says this first, every time the screen opens. */
 const HELLO = { grocery: 'receipt', say: "I'll find where it's cheaper", sub: '' } as const;
 
+/** The room for a line of the heading and of the small print, in design pixels. */
+const LINES = { say: [320, 40, 700], sub: [330, 20, 500] } as const;
+
 export function Opening() {
   const pick = useContext(PickPhoto);
+  useLetters();
   const state = useApp();
   const [pokes, setPokes] = useState(0);
   // The tips have invented prices, so a tester never sees them
   const tips = TESTER ? [] : tipsFor(state.off);
   // Each poke brings a tip, and they go round. With no tip left, the receipt only jumps.
   const tip = pokes && tips.length ? tips[(pokes - 1) % tips.length]! : HELLO;
+  /** With the names the shopper gave. A long one gets shorter, so that the lines stay as many. */
+  const written = (line: 'say' | 'sub') => {
+    const [room, size, weight] = LINES[line];
+    const measure = widthOf(size, weight);
+    return ('names' in tip ? tip.names : []).reduce((text, id) => {
+      const [printed, { name }] = [shop(id).name, seenShop(id)];
+      const before = line === 'say' ? 'at ' : text.replace(printed, '');
+      return name === printed || !text.includes(printed) ? text : text.replace(printed, () => start(name, room - measure(before), measure));
+    }, tip[line] as string);
+  };
   return (
     <Screen name="opening floor" label="Basket Buddy">
       <header>
@@ -29,8 +44,8 @@ export function Opening() {
         </button>
       </header>
       <div className="opening-message" aria-live="polite" aria-atomic="true">
-        <h1>{tip.say}</h1>
-        {tip.sub && <p>{tip.sub}</p>}
+        <h1>{written('say')}</h1>
+        {tip.sub && <p>{written('sub')}</p>}
       </div>
       <button type="button" className="poke" aria-label={tips.length ? 'The basket. Poke for a price tip' : 'The basket'} onClick={() => setPokes(n => n + 1)}>
         <Basket holds={tip.grocery} pokes={pokes} />
