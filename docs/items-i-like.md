@@ -9,7 +9,7 @@ The approved screens are `mockups/6-items.png`, `17-liked.png`, `18-items-i-like
 - **The heart:** every item that costs less elsewhere has a small outline of a heart on the corner of its picture. It takes no room from the name or the saving. No words explain it.
 - **Tap anywhere on the item:** the heart turns red with a white edge, pops once and is a bit bigger. The same tap takes it back.
 - **Where:** on the list after a photo, on the list of a receipt that was already sent, and on a receipt opened from the coin jar. That last one matters most, because people know that a price is good after they went there.
-- **Which items:** only the ones with a saving. The rest of the receipt, behind the arrow, has no heart, because no better shop is known for it.
+- **Which items:** only the ones with a saving. The rest of the receipt, under the dotted line, has no heart, because no better shop is known for it.
 - **What is kept:** the exact product at that shop. The same product at the same shop is one like, so its heart is red on every receipt that lists it there. The same product at another shop is another like.
 
 ## Finding them again

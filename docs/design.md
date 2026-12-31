@@ -26,7 +26,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Items, nothing cheaper or nothing to compare | `40-every-item.png`, `41-best-price.png` | Show what was bought, and whether the price was good |
 | Pictures of items | `42-item-pictures.png` | Make every item easy to recognise |
-| Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
+| The same list, scrolled to the end | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
 | Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
@@ -86,8 +86,8 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
 - **Opening:** "I'll find where it's cheaper" and nothing under it, because the button already asks for the receipt. The words stand in the middle, straight on the pink, without a speech bubble. There is a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
-- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
-- **When there are savings and other purchases:** a down arrow in the middle of the dotted line above "All together", with no words. The other items show their name and the price that was paid.
+- **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. Under the name is the price that was paid, small and without a label, such as "14.90", so every row can be checked against the paper receipt. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
+- **When there are savings and other purchases:** one list that scrolls. The savings come first, the biggest at the top, then a dotted line with no words, then everything else. The other items are calmer: thinner letters, smaller rows, their name and the price that was paid, no minus and no heart.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
@@ -147,6 +147,9 @@ The owner rejected these. Bring one back only if the owner asks.
 - "New to you" on a tag: it took space, and could be about the item or the shop. A dashed shop in its place: too many icons.
 - Items grouped under "Cheaper at Sheng Siong", or an arrow to a box with the shop and its price: confusing. Icons for shops: not needed.
 - Other ways to show the whole receipt: a fold in the paper, a rolled-up end, groceries that peek out, more paper under the torn edge, a plus in the line, or a line of words.
+- A down arrow above "All together" that showed the rest of the receipt: a tap was needed before everything could be seen.
+- Other lists with everything in view: in the order of the paper receipt, two tabs, or only the savings here. The savings would be scattered, tabs still need a tap, and leaving the rest out hides what the owner wants to check.
+- The price that was paid under the saving, and both prices as "14.90 → 14.10" in a row.
 - A heart in a column of its own on every item: too much room. No heart until the first tap: nobody would find it.
 - Marking the shops on the map where something was liked: a heart (not original), the item on the roof (some always blend into the road), the item in the arms of the shop, a laughing face, pink cheeks, sunglasses, a flag. The owner took out liking a shop altogether.
 - A card with liked items that opens from a shop, and a page "My good buys" with a stall for each shop.

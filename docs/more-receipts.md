@@ -7,8 +7,8 @@ The first item on the roadmap. The first slice worked for one receipt. This trie
 - **Choosing a receipt:** the test control outside the phone lists the sample receipts. Tapping one puts it in front of the camera and opens the camera screen. Nothing inside the phone mentions samples or choosing, because a real shopper would not have it. FairPrice is chosen at the start and after "Start over".
 - **A photo keeps its receipt:** choosing another receipt changes only the next photo, never one already taken.
 - **Camera:** every receipt fits whole inside the white corners. A short one is shorter paper, and a long one is further away.
-- **Order of the rest:** the items behind the arrow are in the order of the receipt.
-- **Items:** as many items show at once as the phone has room for: up to six at 390×844, and fewer on a small phone. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. An item is cut off at the edge, so it is clear there is more.
+- **Order of the rest:** the items under the dotted line are in the order of the receipt.
+- **Items:** as many items show at once as the phone has room for: up to six at 390×844, and fewer on a small phone. With more, the items scroll inside the yellow receipt while "All together" and "Done" stay in view. The last one in view is cut in half, so it is clear there is more.
 - **Coins and My receipts:** use the receipt that was snapped, with its own shop.
 
 ## Sample data
@@ -22,11 +22,11 @@ Each product has one price at each shop, in `src/data.ts`. Every receipt takes i
 | Giant | Long, over $100, cheaper at FairPrice too | 17 | 10 | 47 | 107.95 | 103.25 | 4.70 | 13 |
 | Cold Storage | The largest saving for its size, on every item, at three shops | 6 | 2 | 12 | 40.35 | 36.40 | 3.95 | 6 |
 
-Items that cost less, in the order they are listed:
+Items that cost less, in the order they are listed: the biggest saving first, and two that save the same in the order of the receipt.
 
 - **Sheng Siong:** at FairPrice, Apples 0.25.
-- **Giant:** at FairPrice, Toilet rolls 0.50, Apples 0.35, Yogurt 0.30, Bread 0.15. At Sheng Siong, Rice 0.90, Chicken 0.45, Cooking oil 0.40, Milk 0.35, Kopi 0.30, Noodles 0.25, Cheese 0.25, Carrots 0.20. At U Stars, Soy sauce 0.30.
-- **Cold Storage:** at FairPrice, Apples 0.55, Tofu 0.25. At Sheng Siong, Chicken 1.00, Cooking oil 0.70, Cheese 0.55. At Giant, Detergent 0.90.
+- **Giant:** Rice 0.90 at Sheng Siong, Toilet rolls 0.50 at FairPrice, Chicken 0.45 and Cooking oil 0.40 at Sheng Siong, Apples 0.35 at FairPrice, Milk 0.35 at Sheng Siong, Soy sauce 0.30 at U Stars, Yogurt 0.30 at FairPrice, Kopi 0.30, Noodles 0.25, Cheese 0.25 and Carrots 0.20 at Sheng Siong, Bread 0.15 at FairPrice.
+- **Cold Storage:** Chicken 1.00 at Sheng Siong, Detergent 0.90 at Giant, Cooking oil 0.70 and Cheese 0.55 at Sheng Siong, Apples 0.55 and Tofu 0.25 at FairPrice.
 
 ## Every price
 

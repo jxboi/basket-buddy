@@ -745,10 +745,6 @@ h2 {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-/* A cut-off receipt first lays out at its measured height so its retry stays put during printing. */
-.list.animate-fold:not(.purchases) ul {
-  transition: height 0.4s cubic-bezier(0.3, 0.1, 0.2, 1);
-}
 /* More of the same yellow behind it. On some phones the pink shone through as a hairline where the border meets a list that scrolls. */
 .list::before {
   content: '';
@@ -875,14 +871,27 @@ b.what > span {
 .money.far b {
   color: #8a5a2b;
 }
+/* What was paid, under the name */
+.bought {
+  flex: 1;
+  min-width: 0;
+}
+.bought .what {
+  display: block;
+}
+.was {
+  display: block;
+  font-size: max(13px, 16 * var(--u));
+  line-height: 1.3;
+  font-weight: 400;
+  color: var(--brown);
+}
+/* Between what costs less and the rest, the same line as above the total */
+.between {
+  display: flex;
+  align-items: center;
+}
 /* The rest of the receipt: smaller, with only what was paid */
-.other {
-  animation: dim 0.3s ease-out;
-  transition: opacity 0.3s ease-out;
-}
-.list:not(.open, .purchases) .other {
-  opacity: 0;
-}
 .other > svg {
   height: calc(47 * var(--u));
 }
@@ -896,9 +905,6 @@ b.what > span {
   display: flex;
   margin: 0;
   white-space: pre;
-}
-.purchases .other {
-  animation: none;
 }
 .purchases .what {
   font-weight: 600;
@@ -953,37 +959,17 @@ b.what > span {
   align-items: center;
   text-align: left;
 }
-.total:focus-visible {
-  outline-offset: -4px;
-}
 .fold {
   flex: 0 0 100%;
   height: calc(34 * var(--u));
   display: flex;
   align-items: center;
-  gap: calc(10 * var(--u));
 }
 .fold::before,
-.fold::after {
+.between::before {
   content: '';
   flex: 1;
   border-top: calc(3 * var(--u)) dashed #c98f12;
-}
-/* One line when there is no arrow */
-.fold:empty {
-  gap: 0;
-}
-.fold:empty::after {
-  content: none;
-}
-.fold svg {
-  flex: none;
-  width: calc(26 * var(--u));
-  overflow: visible;
-  transition: transform 0.3s ease-out;
-}
-.open .fold svg {
-  transform: rotate(180deg);
 }
 .total > b {
   font-size: calc(23 * var(--u));

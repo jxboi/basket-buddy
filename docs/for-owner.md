@@ -31,6 +31,5 @@ Things only the owner can settle. None of them stops the first slice.
 - **The map service needs an account.** OneMap, the government's own, stopped answering without one in December 2026. It is free, but only you can make it: step 13 in [mac-mini.md](mac-mini.md). Recommended: yes. Until then tips name the shop without how far it is, and no shop is marked as far. Before a public launch, check its terms: sources disagree on whether commercial use is free.
 - **What could not be tried of the two AIs:** Claude Haiku through OpenRouter with your key, so how often both agree on real receipts, what it costs, how fast it is, and whether a provider takes it with zero data retention. All of it was tried with a stand-in. `bun run try` shows all four, see step 4 in [mac-mini.md](mac-mini.md).
 - **What could not be tried of the page for the names:** Tailscale Serve on your Mac, the page on a real phone, and OneMap with a real account. All three were tried with a stand-in.
-- Does a different brand of the same item count as cheaper, or only an exact match? Recommended: only an exact match at first, because one wrong match loses trust.
 - Which household comes first: families, couples or people living alone?
 - What is the final name? Basket Buddy is a working name and has not been checked against other apps.

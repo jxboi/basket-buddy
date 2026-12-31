@@ -114,9 +114,9 @@
     "screen": "items",
     "description": "The items that cost less are listed with their shop",
     "checks": [
-      "Five items in this order: Rice, Kopi, Milk, Eggs, Kitchen towel, each with how much less at the right and \"at\" with the shop under it, as in docs/first-slice.md. No other price or box in a row, and no icon but the outline of a heart on each picture",
+      "First five items with a saving, the biggest at the top whatever the shop: Rice, Eggs, Kopi, Milk, Kitchen towel. Each has the price that was paid small under its name, such as 14.90, and at the right how much less, with \"at\" and the shop under it, as in docs/first-slice.md. No other price or box in a row, and no icon but the outline of a heart on each picture",
       "The savings add up to the total shown, −$1.95",
-      "Bread, Bananas and Tofu are not listed until the arrow is tapped",
+      "Bread, Bananas and Tofu come after them, under a dotted line without words",
       "No face, legs, headline or back arrow, and it looks like `6-items.png`. \"Done\" goes to the opening screen",
       "With any sample receipt, no item saves less than 10 cents or more than $1",
       "Every item has its full name from docs/more-receipts.md, such as \"SongHe Thai Rice 5kg\", on two lines at most at 390 px, and no name is cut off or touches a price at 320 px"
@@ -126,16 +126,17 @@
   {
     "id": "whole-receipt",
     "screen": "items",
-    "description": "The arrow in the dotted line shows the whole receipt",
+    "description": "One list shows the whole receipt, without a tap",
     "checks": [
-      "With the FairPrice receipt, a down arrow is in the middle of the dotted line above \"All together\", with no words",
-      "Tapping the line, the arrow or \"All together\" shows Bread 2.95, Bananas 2.30 and Tofu 1.25 between the other items and \"All together\", as in `15-whole-receipt.png`, and the arrow points up",
-      "The list slides to the added items in about half a second, scrolls back up to Rice, and \"All together\" and \"Done\" stay in view, also at 320×568",
-      "The same tap folds them away and brings Rice back to the top",
-      "With every sample receipt, all items printed on it are listed once when it is open: 8, 3, 17, 6, 4 and 6",
-      "The Cold Storage receipt has nothing more to show, so it has the dotted line and no arrow",
-      "It works with the keyboard, its spoken label says what it will do and whether it is open, and with reduced motion it opens at once",
-      "Bread, Bananas and Tofu have no heart, and tapping them does nothing"
+      "With the FairPrice receipt, the list has Rice, Eggs, Kopi, Milk, Kitchen towel, a dotted line, and then Bread 2.95, Bananas 2.30 and Tofu 1.25, as in `6-items.png` and scrolled to the end in `15-whole-receipt.png`. There is no arrow, and tapping the lower dotted line or \"All together\" does nothing",
+      "It scrolls by finger and by keyboard to the last item and back to Rice, and \"All together\" and \"Done\" never move, also at 320×568",
+      "When not everything fits, the last row in view is cut in half, after a photo and on a saved receipt, at 390×844, at 320×568 and at sizes in between. When everything fits, it all shows",
+      "With every sample receipt, all items printed on it are listed once: 8, 3, 17, 6, 4 and 6",
+      "The Cold Storage receipt has only savings, so there is no dotted line inside the list",
+      "A receipt that was saved in the old order, by shop, opens with the biggest saving first. Its prices and savings are the same",
+      "A shop that is far stays after all near ones and out of \"All together\", also when it saves more. How far a shop is stands under it",
+      "Bread, Bananas and Tofu have thinner letters, smaller rows and no heart, and tapping them does nothing",
+      "A screen reader hears the price that was paid, the saving and the shop of each item, and every item of the rest"
     ],
     "status": "passing"
   },
@@ -148,7 +149,7 @@
       "Tap anywhere on the milk: its heart turns red with a white edge and pops once, as in `17-liked.png`. The same tap takes it back",
       "It works the same on the list of a repeat and on a receipt opened from My receipts",
       "Like the milk at Sheng Siong on the list after a photo, then open \"FairPrice, 22 Dec\" in My receipts: its milk has a red heart too. The eggs there are at U Stars, so liking the eggs at Giant leaves them as they were",
-      "Scrolling a long list never likes an item, and opening the rest with the arrow keeps the likes",
+      "Scrolling a long list never likes an item, and scrolling to the rest and back keeps the likes",
       "With the keyboard alone an item can be liked, and a screen reader says the item, its saving, its shop and whether it is liked",
       "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
     ],
@@ -361,8 +362,8 @@
       "With nothing to compare, the screen looks like `40-every-item.png`: the yellow list with a picture, the name and what was paid for each item, adding up to the bill. The white receipt with feet is nowhere in the app",
       "Under \"You paid\" stands \"Your receipt adds 6 new prices\", \"Your receipt adds 1 new price\", \"Nothing to compare yet\" when it adds none, or \"I only know Singapore prices\" for one from abroad. None of these ever says \"You got the best price\"",
       "The coin tag shows what was earned. The same receipt again earns nothing and has no coin tag",
-      "When all items fit, they all show, with no arrow, and a tap does nothing. When they do not, half of the next item shows and the list scrolls immediately. \"You paid\" and \"Done\" never move out of view",
-      "With savings, the items behind the arrow have their pictures too, and the arrow, the hearts and \"All together\" work as before",
+      "When all items fit, they all show, and a tap does nothing. When they do not, half of the next item shows and the list scrolls immediately. \"You paid\" and \"Done\" never move out of view",
+      "With savings, the items under the dotted line have their pictures too",
       "From My receipts and from the page of a shop it is the same list, with the shop and day at the top, no coin tag and no button",
       "A cut-off receipt shows the count and sum of visible items",
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
@@ -378,7 +379,7 @@
       "After a photo and on a saved receipt, when there are no savings, a long list shows half the next item. Swipe anywhere in the list to scroll to the last purchase and back. The dotted line has no arrow and the total is not a button",
       "Only the items scroll. The total and the small line under it stay in view, as does Done after a photo",
       "All purchases are available to a screen reader immediately. With keyboard focus on the list, End and Home reach the last and first items",
-      "With savings and other purchases, the arrow above All together still reveals the other items and folds them away"
+      "With savings and other purchases, the same list scrolls from the savings to the last of the other items, and the total is not a button"
     ],
     "status": "passing"
   },
@@ -463,7 +464,7 @@
       "\"Start over\" puts back 120 coins, eight receipts and the first map, with nothing liked",
       "Coins, receipts and places kept by the version before this one are still there. A shop that was asleep is off the map",
       "A shop moved in the version before this one is still inside the map and covers nothing",
-      "Receipts sent in the version before this one also show everything on them behind the arrow",
+      "Receipts sent in an earlier version also show everything on them, under the dotted line",
       "With two tabs open, earn and unlock the cat in one tab, then remove a shop in the older tab. Both tabs keep the cat, the latest receipts, the remaining coins and the shop change, including after reload"
     ],
     "status": "passing"
@@ -545,7 +546,7 @@
     "checks": [
       "With the Don Don Donki receipt, the loading screen leads to the basket holding milk and asking \"Is this the 2 litre milk?\", with \"Meiji Milk\" and \"7.20\" from the receipt",
       "\"Yes\" leads to the list with Milk in it, and −$1.80, 35.70 → 33.90",
-      "\"No\" leads to the list with Milk only behind the arrow, at 7.20, and −$1.30, 35.70 → 34.40",
+      "\"No\" leads to the list with Milk only under the dotted line, at 7.20, and −$1.30, 35.70 → 34.40",
       "Going back from the list shows the question again, and the other answer changes the result",
       "With FairPrice, Sheng Siong and Giant taken off the map, and with every other receipt, it does not ask",
       "Reloading the question keeps it. The 15 coins are earned once, and the list shows \"+15\" after either answer"
@@ -557,7 +558,7 @@
     "screen": "items",
     "description": "An old price shows the day it was last seen and is not counted",
     "checks": [
-      "With the Don Don Donki receipt, Green tea is behind the arrow with 5.90, and \"5.60 at Giant on 3 Nov\" under its name",
+      "With the Don Don Donki receipt, Green tea is under the dotted line with 5.90, and \"5.60 at Giant on 3 Nov\" under its name",
       "The savings listed add up to the total shown, without Green tea",
       "With Giant taken off the map, Green tea has only its 5.90",
       "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea adds nothing: −$0.80 after \"Yes\" and −$0.65 after \"No\""
@@ -570,7 +571,7 @@
     "description": "An item with no other price stays out of the result",
     "checks": [
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $35.70 paid",
-      "With no shop taken off, Mochi is only behind the arrow, with 4.80"
+      "With no shop taken off, Mochi is only under the dotted line, with 4.80"
     ],
     "status": "passing"
   },
@@ -705,7 +706,7 @@
     "description": "Tapping a receipt opens its result",
     "checks": [
       "Tap Giant in My receipts. Its receipt opens within a tenth of a second, with Giant, 17 Dec at the top, and unrolls in under a third",
-      "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong, and \"All together\" −$1.55, 57.25 → 55.70",
+      "It lists Rice −$0.90, Milk −$0.35 and Kopi −$0.30, each at Sheng Siong, then a dotted line and the rest, and \"All together\" −$1.55, 57.25 → 55.70",
       "It hangs from one red peg and unrolls from there, like the mock-up",
       "There is no button at the bottom, and the back arrow has no background",
       "The back arrow and the phone back both return to My receipts, with the list at the same place",
@@ -743,13 +744,13 @@
     "description": "Every saved receipt has a result",
     "checks": [
       "All eight receipts at the start open with the items, order, saving and totals in docs/open-a-receipt.md",
-      "FairPrice, 22 Dec ends with Eggs at U Stars, and \"All together\" −$1.90, 60.75 → 58.85, like `9-opened-receipt.png`",
+      "FairPrice, 22 Dec has Rice, Eggs at U Stars, Kopi and Milk, and \"All together\" −$1.90, 60.75 → 58.85, like `9-opened-receipt.png`",
       "Finish the FairPrice receipt: the first one in My receipts opens with today's date, five items and −$1.95",
       "The long Giant receipt opens too: its items scroll and \"All together\" stays in view, also at 320×568",
       "A new shopper's first receipt opens from My receipts",
       "The eight receipts from the start show the new prices also for a shopper who used the app before this version",
       "Items on opened receipts have their full names",
-      "On each of them the arrow shows the rest in docs/open-a-receipt.md, as in `16-opened-whole.png`, and all prices paid add up to the total",
+      "On each of them the rest in docs/open-a-receipt.md is under the dotted line, as in `16-opened-whole.png`, and all prices paid add up to the total",
       "Each item with a saving has the outline of a heart, as in `9-opened-receipt.png`"
     ],
     "status": "passing"
@@ -786,7 +787,7 @@
       "Its spoken label names the shop and day, and every item is read with its saving and the shop where it is cheaper",
       "It opens and closes with the keyboard alone, and focus returns to the receipt that was opened",
       "At 320×568 nothing is clipped or overlaps",
-      "The arrow works with the keyboard, and the end of the longest receipt can be reached"
+      "The list scrolls with the keyboard, and the end of the longest receipt can be reached"
     ],
     "status": "passing"
   },
@@ -864,8 +865,8 @@
     "description": "A real receipt gives the same list",
     "checks": [
       "With the fake reader the whole way works: photo, walk, list, coins, \"Done\", the receipt on the line, and its shop on the map",
-      "Items with a cheaper price, the arrow, the hearts, \"All together\" and the coins follow the same rules as the samples",
-      "An item without a product appears as printed, behind the arrow only when there are savings, with the picture the AI picked or the phone’s fallback. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
+      "Items with a cheaper price, the hearts, \"All together\" and the coins follow the same rules as the samples",
+      "An item without a product appears as printed, under the dotted line when there are savings, with the picture the AI picked or the phone’s fallback. A shop without a drawing has the plain shop and its own name on the map, the line and the list",
       "An unsure match brings no question. The item is shown as printed, and its name waits for the owner",
       "With no prices to compare, the list shows every item, and under \"You paid\" how many new prices this receipt adds, and never \"You got the best price\"",
       "The same receipt again earns nothing, also from another photo",

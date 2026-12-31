@@ -5,9 +5,9 @@ The second item on the roadmap. The rules are in the table in [design.md](design
 ## Behaviour
 
 - **An unclear item:** after the loading screen and before the savings, the basket holds the grocery and asks "Is this the 2 litre milk?", with the line from the receipt under it. "Yes" counts the item. "No" leaves it out. It asks only when the answer would change the result with the shops that are compared, and at most once for each receipt. Going back lets the shopper change the answer. The answer is kept, so the same receipt sent again is not asked about.
-- **An item left out:** it is with the rest of the receipt, behind the arrow, and adds nothing to the saving. The bill stays the real one.
+- **An item left out:** it is with the rest of the receipt, under the dotted line, and adds nothing to the saving. The bill stays the real one.
 - **No other price known:** the item is left out in the same way, and nothing is said about it.
-- **An old price:** the item is with the rest of the receipt, behind the arrow, with the price that was paid. Under its name is "5.60 at Giant on 3 Nov". It adds nothing to the saving. When a compared shop has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "You got the best price".
+- **An old price:** the item is with the rest of the receipt, under the dotted line, with the price that was paid. Under its name is "5.60 at Giant on 3 Nov". It adds nothing to the saving. When a compared shop has a cheaper price that is not old, that one is used instead. When only old prices are cheaper, the answer is "You got the best price".
 - **A cut-off photo:** after loading, the result opens with every whole item and saves at once. In the samples, only the total is missing. The visible item count and their sum explain the amount. The comparison count and “Pick another photo” appear below any savings. Closing the camera or picker without a new photo keeps that result. With no whole item, testers can choose another photo from the basket. See [the cut-off design](cut-off-receipts-design.md) and [backend.md](backend.md).
 - **A blurred photo, on the samples:** the camera notices straight away and stays. The photo shows with a dashed outline round the part that cannot be read, and the words say what went wrong. The round button takes it again. A bad photo earns no coins and hangs no receipt.
 - **Trying a bad photo:** the test control has "Next photo": clear, blurred or cut off. It works with every receipt, for one photo, and then goes back to clear.
@@ -27,7 +27,7 @@ One more receipt, from Don Don Donki, total $35.70. It has 6 items and 3 new pri
 
 | Answer | Saving | Could pay | Listed |
 |---|---|---|---|
-| Yes | $1.80 | $33.90 | Toilet rolls, Milk, Noodles, Kitchen towel, Green tea |
-| No | $1.30 | $34.40 | Toilet rolls, Noodles, Kitchen towel, Green tea |
+| Yes | $1.80 | $33.90 | Milk, Kitchen towel, Noodles, Toilet rolls, Green tea, Mochi |
+| No | $1.30 | $34.40 | Kitchen towel, Noodles, Toilet rolls, Green tea, Mochi, Milk |
 
 With FairPrice, Sheng Siong and Cold Storage taken off, "Yes" saves $0.80 and "No" saves $0.65. With FairPrice, Sheng Siong and Giant taken off, the milk is not cheaper at any compared shop, so the basket does not ask.

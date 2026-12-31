@@ -21,12 +21,12 @@ The owner chose [option B, the compact list](../public/receipt-ideas.html). The 
 - **At the top:** a plain back arrow, and the shop and day beside it, such as "Giant, 17 Dec". When using the upload day, the shop name has a small line beneath it, such as "Uploaded 28 Dec · Purchase date unknown". There is no button at the bottom.
 - **Going back:** the arrow and the phone's own back both close it. My receipts comes back at the same place with focus on the row. An older direct receipt link still opens its saved result over the jar.
 - **It keeps its result:** an opened receipt shows what the shopper saw the day it was first sent. Taking a shop off the map, bringing one back or sending the same receipt again does not change it. An item answered "No" stays out, and an old price still shows its day.
-- **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen.
-- **When there are savings and other purchases:** the same down arrow as on the list after a photo. It starts closed each time a receipt opens.
+- **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen. The end of the list is in `16-opened-whole.png`.
+- **When there are savings and other purchases:** the same list as after a photo, with the savings first, a dotted line and then the rest. It starts at the top each time a receipt opens. A receipt saved while savings were still grouped by shop is shown in the new order too. Its prices and savings stay as they were.
 - **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
 - **When nothing is cheaper, or nothing can be compared,** it is the same yellow list, after a photo and from My receipts. See `40-every-item.png` and `41-best-price.png`, and play with them.
   - Each item has its picture, its name and what was paid. Real items are written as printed, the samples with their full name. More than one is "2 × ...". There is no heart, because there is no better place to remember.
-  - **When all items fit,** they all show, and there is no arrow. A few items spread out.
+  - **When all items fit,** they all show. A few items spread out.
   - **When they do not fit,** half of the next item shows above a plain dotted line. Swipe the list to scroll at once. The keyboard can reach the last item and a screen reader can read all of them. The total stays in view, as does "Done" after a photo.
   - At the end is "You paid" with the bill, and one small line under it: "You got the best price", "Your receipt adds 6 new prices" or "Nothing to compare yet". Abroad it is "I only know Singapore prices".
   - After a photo the coin tag shows what was earned, and is not there when that is nothing. From My receipts the shop and day are at the top, with no coin tag and no button.
@@ -40,11 +40,11 @@ The eight sample receipts in My receipts need a result. Their coins stay the sam
 
 | Receipt | Coins | Items that cost less, in order | Saving | All together |
 |---|---|---|---|---|
-| FairPrice, 22 Dec | 28 | Rice 14.90 → 14.10 Sheng Siong, Kopi 7.80 → 7.50 Sheng Siong, Milk 6.95 → 6.70 Sheng Siong, Eggs 8.90 → 8.35 U Stars | 1.90 | 60.75 → 58.85 |
+| FairPrice, 22 Dec | 28 | Rice 14.90 → 14.10 Sheng Siong, Eggs 8.90 → 8.35 U Stars, Kopi 7.80 → 7.50 Sheng Siong, Milk 6.95 → 6.70 Sheng Siong | 1.90 | 60.75 → 58.85 |
 | Giant, 17 Dec | 19 | Rice 15.00 → 14.10 Sheng Siong, Milk 7.05 → 6.70 Sheng Siong, Kopi 7.80 → 7.50 Sheng Siong | 1.55 | 57.25 → 55.70 |
 | Sheng Siong, 12 Dec | 23 | Eggs 8.90 → 8.50 Giant, Kitchen towel 6.90 → 6.70 Giant | 0.60 | 56.80 → 56.20 |
-| FairPrice, 6 Dec | 11 | Milk 6.95 → 6.70 Sheng Siong, Eggs 8.90 → 8.50 Giant | 0.65 | 27.55 → 26.90 |
-| Cold Storage, 29 Nov | 8 | Rice 15.10 → 14.10 Sheng Siong, Milk 7.30 → 6.70 Sheng Siong, Eggs 9.30 → 8.50 Giant | 2.40 | 36.50 → 34.10 |
+| FairPrice, 6 Dec | 11 | Eggs 8.90 → 8.50 Giant, Milk 6.95 → 6.70 Sheng Siong | 0.65 | 27.55 → 26.90 |
+| Cold Storage, 29 Nov | 8 | Rice 15.10 → 14.10 Sheng Siong, Eggs 9.30 → 8.50 Giant, Milk 7.30 → 6.70 Sheng Siong | 2.40 | 36.50 → 34.10 |
 | Sheng Siong, 22 Nov | 14 | Eggs 8.90 → 8.50 Giant | 0.40 | 31.65 → 31.25 |
 | Giant, 15 Nov | 6 | Milk 7.05 → 6.70 Sheng Siong | 0.35 | 16.05 → 15.70 |
 | FairPrice, 8 Nov | 11 | Kopi 7.80 → 7.50 Sheng Siong, Kitchen towel 6.90 → 6.70 Giant | 0.50 | 25.20 → 24.70 |
@@ -55,7 +55,7 @@ These numbers are invented. Never present them as real prices.
 
 ## The rest of each receipt
 
-What the arrow shows, in this order, with the price that was paid. On that day nothing cheaper was known. With the items above they make the number of items and new prices that give the coins.
+What is under the dotted line, in this order, with the price that was paid. On that day nothing cheaper was known. With the items above they make the number of items and new prices that give the coins.
 
 | Receipt | Items | New prices | The rest |
 |---|---|---|---|

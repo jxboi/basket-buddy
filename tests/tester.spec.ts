@@ -432,8 +432,6 @@ test('answer: a shop and items without a drawing', async ({ page }) => {
   await send(page, 'mixed');
   await expect(page.locator('.item')).toHaveCount(3);
   await expect(page.locator('.item').filter({ hasText: '2 × Koka' })).toContainText('−$0.50');
-  await page.waitForTimeout(300);
-  await page.locator('.total').tap();
   await expect(page.locator('.other > svg')).toHaveCount(3);
   await expect(page.locator('.other')).toHaveText([/HL ROSELLE JAM 340G ?4\.80/, /BANANAS 0\.62KG ?2\.15/, /PLASTIC BAG ?0\.10/]);
   await main(page, 'Done').tap();
@@ -475,7 +473,6 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
     await expect(drawing).toHaveAttribute('data-picture', picture);
     await expect(drawing.locator('ellipse')).toHaveCount(picture === 'packet' ? 0 : 2);
   }
-  await page.locator('.total').tap();
   await expect(page.locator('.other')).toHaveText(/15 x 38g ?9\.00$/);
   await expect(page.locator('.other > svg')).toHaveAttribute('data-picture', 'kopi');
   await main(page, 'Done').tap();
@@ -510,8 +507,6 @@ test('answer: ordinary shop names leave room for the total in My receipts', asyn
 test('answer: no question, and a doubtful item is shown as printed', async ({ page }) => {
   await send(page, 'donki');
   await expect(page.locator('.item')).toHaveCount(3);
-  await page.waitForTimeout(300);
-  await page.locator('.total').tap();
   await expect(page.locator('.other').filter({ hasText: 'Meiji Milk' })).toHaveCount(1);
   await expect(page.locator('.other').filter({ hasText: 'Lipton' })).toContainText('5.60 at Giant on');
 });
@@ -519,9 +514,9 @@ test('answer: no question, and a doubtful item is shown as printed', async ({ pa
 test('answer: how far a shop is, and a far one is last and not counted', async ({ page }) => {
   await send(page, 'mixed');
   const rows = page.locator('.item');
-  const told = [/SongHe.*−\$0\.80 at Sheng Siong 600 m away$/, /Koka.*−\$0\.50 at Sheng Siong 1\.4 km away$/, /Owl.*−\$0\.30 at Sheng Siong Far, 18 km$/];
+  const told = [/SongHe.* 14\.90 −\$0\.80 at Sheng Siong 600 m away$/, /Koka.*−\$0\.50 at Sheng Siong 1\.4 km away$/, /Owl.*−\$0\.30 at Sheng Siong Far, 18 km$/];
   await expect(rows).toHaveText(told);
-  await expect(rows.last()).toHaveAccessibleName('Like Owl Kopi-O 30s, $0.30 less at Sheng Siong, Far, 18 km');
+  await expect(rows.last()).toHaveAccessibleName('Like Owl Kopi-O 30s, paid $7.80, $0.30 less at Sheng Siong, Far, 18 km');
   await expect(page.locator('.total')).toContainText(/−\$1\.30\s*35\.95\s*34\.65/);
   await expect(page.getByText('nearby')).toHaveCount(0);
   await main(page, 'Done').tap();

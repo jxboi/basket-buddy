@@ -4,7 +4,7 @@ import { CoinPile, COIN, STILL } from './coinPhysics';
 import { pictureFor, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { fitName, oneLine, placeName, start, twoLines } from './names';
-import { coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
+import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
@@ -15,7 +15,7 @@ const names = (result: Result) => result.items.map(i => i.id).join(' ');
 
 describe('savings', () => {
   it.each([
-    [[], '−$1.95', 'rice kopi milk eggs towel'],
+    [[], '−$1.95', 'rice eggs kopi milk towel'],
     [['giant'], '−$1.35', 'rice kopi milk'],
     [['shengsiong'], '−$0.60', 'eggs towel'],
     [['shengsiong', 'giant'], '−$0.00', ''],
@@ -26,12 +26,12 @@ describe('savings', () => {
 
   // As in docs/more-receipts.md and docs/shops-i-visited.md
   it.each([
-    ['fairprice', 8, 23, '$51.95', '−$1.95', 'rice kopi milk eggs towel'],
+    ['fairprice', 8, 23, '$51.95', '−$1.95', 'rice eggs kopi milk towel'],
     ['shengsiong', 3, 6, '$14.65', '−$0.25', 'apples'],
-    ['giant', 17, 47, '$107.95', '−$4.70', 'rolls apples yogurt bread rice chicken oil milk kopi noodles cheese carrots soy'],
-    ['coldstorage', 6, 12, '$40.35', '−$3.95', 'apples tofu chicken oil cheese detergent'],
-    ['ustars', 4, 10, '$17.55', '−$1.15', 'bread kopi noodles'],
-    ['donki', 6, 15, '$35.70', '−$1.30', 'rolls noodles towel'],
+    ['giant', 17, 47, '$107.95', '−$4.70', 'rice rolls chicken oil apples milk soy yogurt kopi noodles cheese carrots bread'],
+    ['coldstorage', 6, 12, '$40.35', '−$3.95', 'chicken detergent oil cheese apples tofu'],
+    ['ustars', 4, 10, '$17.55', '−$1.15', 'kopi noodles bread'],
+    ['donki', 6, 15, '$35.70', '−$1.30', 'towel noodles rolls'],
   ] as const)('adds up the %s receipt', (id, items, coins, paid, saving, found) => {
     const result = compare(RECEIPTS[id], []);
     expect([RECEIPTS[id].items.length, coinsFor(RECEIPTS[id])]).toEqual([items, coins]);
@@ -381,11 +381,11 @@ describe('a real receipt', () => {
     const { paid, items, rest } = compare(receiptFrom(answer), []);
     expect(paid).toBe(2500);
     expect(items).toEqual([
-      { id: 'Noodles 5s', name: 'Noodles 5s', printed: 'NOODLES 2X', quantity: 2, shop: 'shengsiong', paid: 600, price: 560 },
       { id: 'Rice 5kg', name: 'Rice 5kg', printed: 'RICE', picture: 'rice', shop: 'giant', paid: 1000, price: 900 },
+      { id: 'Noodles 5s', name: 'Noodles 5s', printed: 'NOODLES 2X', quantity: 2, shop: 'shengsiong', paid: 600, price: 560 },
     ]);
     expect(rest.map(r => r.name)).toEqual(['MILK', 'JAM']);
-    expect(compare(receiptFrom(answer), ['giant']).items[1]!.shop).toBe('Other Shop');
+    expect(compare(receiptFrom(answer), ['giant']).items[0]!.shop).toBe('Other Shop');
   });
 
   it('keeps a picture for an unsure line and recognises older lines without one', () => {
@@ -434,6 +434,13 @@ describe('a real receipt', () => {
     expect(howFar({ away: 600 })).toBe('600 m away');
     expect(howFar({ away: 1000 })).toBe('1 km away');
     expect([2100, 9900, 18_400].map(away => howFar({ away, far: true }))).toEqual(['Far, 2.1 km', 'Far, 9.9 km', 'Far, 18 km']);
+  });
+
+  it('puts the biggest saving first, whatever the shop, and far ones after all others', () => {
+    const found = (id: string, shop: ShopId, saving: number, far?: true) => ({ id, name: id, shop, paid: 1000, price: 1000 - saving, ...(far && { far }) });
+    const kept = [found('a', 'fairprice', 20), found('b', 'giant', 50), found('c', 'giant', 20), found('d', 'fairprice', 90, true), found('e', 'giant', 95, true)];
+    expect(biggestFirst(kept).map(i => i.id).join('')).toBe('baced');
+    expect(kept[0]!.id).toBe('a'); // What was kept stays as it was
   });
 
   it('keeps how far a shop was, and a receipt without a shop stays off the map', () => {
