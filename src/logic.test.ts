@@ -6,7 +6,7 @@ import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from
 import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
@@ -336,8 +336,73 @@ describe('state', () => {
     expect(totalCoins(send(more, 'donki'))).toBe(15);
   });
 
+  const drop = (state: State, receipt: string) => deleteReceipt(state, state.receipts.find(r => r.receipt === receipt)!.id);
+
+  it('deletes one receipt and keeps its coins and the likes', () => {
+    const mine = unlock(send(toggleLike(firstState(), milk), 'fairprice'), 'rabbit');
+    const less = drop(mine, 'fairprice');
+    expect([less.receipts.length, totalCoins(less), less.likes, less.trip]).toEqual([8, 53, [milk], null]);
+    expect(less.map).toEqual(mine.map);
+    expect(parse(JSON.stringify(less))).toEqual(less);
+    expect(deleteReceipt(less, 'nothing')).toBe(less);
+    // Every receipt from the start, and still the coins to pay for the rabbit
+    const none = less.receipts.reduce((state, r) => deleteReceipt(state, r.id), less);
+    expect([none.receipts, none.map, totalCoins(none)]).toEqual([[], [], 53]);
+    expect(parse(JSON.stringify(none))).toEqual(none);
+  });
+
+  it('saves a deleted receipt again without coins, however often', () => {
+    let state = send(firstState(), 'donki');
+    state = answer(state, true);
+    for (let i = 0; i < 3; i++) {
+      state = drop(state, 'donki');
+      expect([totalCoins(state), state.receipts.length, state.map.includes('donki')]).toEqual([135, 8, false]);
+      const photo = snap(putInView(state, 'donki'), now);
+      expect([repeated(photo), mustAsk(photo)]).toEqual([undefined, true]); // Read afresh, so it asks again
+      state = earn(photo);
+      expect([totalCoins(state), earned(state), state.receipts.length, state.map.at(-1)]).toEqual([135, undefined, 9, 'donki']);
+      expect(earn(state)).toBe(state);
+      expect(totalCoins(send(state, 'donki'))).toBe(135);
+    }
+  });
+
+  it('does not save a deleted receipt by going back to its list', () => {
+    const listed = seen(send(firstState(), 'giant'));
+    expect(drop(listed, 'giant').trip).toBeNull();
+    const again = seen(send(listed, 'giant')); // A repeat has another id
+    expect(drop(again, 'giant').trip).toBeNull();
+    expect(drop(seen(send(listed, 'fairprice')), 'giant').trip).not.toBeNull();
+  });
+
+  it('forgets a shop with its only receipt, also one that was taken off', () => {
+    const only = (state: State) => deleteReceipt(state, state.receipts.find(r => r.shop === 'coldstorage')!.id);
+    const gone = only(firstState());
+    expect([gone.map, gone.off, moreShops(gone)]).toEqual([['fairprice', 'shengsiong', 'giant'], [], []]);
+    const off = only(takeOff(firstState(), 'coldstorage'));
+    expect([off.off, moreShops(off)]).toEqual([[], []]);
+    const back = send(off, 'coldstorage');
+    expect([back.map.at(-1), back.arrived, back.places.coldstorage]).toEqual(['coldstorage', ['coldstorage'], SLOTS[3]]);
+  });
+
+  it('knows deleted receipts after signing out and in', () => {
+    const mine = send(firstState(), 'ustars'); // 130 coins
+    // Deleted before signing out: it stays away, and is saved again without coins twice
+    const out = signOut(drop(mine, 'ustars'));
+    expect([signIn(out).receipts.length, totalCoins(signIn(out))]).toEqual([8, 130]);
+    const snapped = signIn(send(out, 'ustars'));
+    expect([snapped.receipts.length, totalCoins(snapped), snapped.map.includes('ustars')]).toEqual([9, 130, true]);
+    expect(totalCoins(drop(snapped, 'ustars'))).toBe(130);
+    // Deleted on the phone meanwhile: the account does not bring it back
+    const phone = signIn(drop(send(signOut(mine), 'ustars'), 'ustars'));
+    expect([phone.receipts.length, totalCoins(phone), phone.map.includes('ustars')]).toEqual([8, 130, false]);
+    expect(parse(JSON.stringify(phone))).toEqual(phone);
+    expect(totalCoins(send(phone, 'ustars'))).toBe(130);
+    // "Delete account" clears the notes too
+    expect(totalCoins(send(deleteAccount(), 'ustars'))).toBe(10);
+  });
+
   it('knows Mei and a new shopper from the version before', () => {
-    const old = ({ likes, animals, animal, spent, signedIn, asked, account, ...kept }: State) => parse(JSON.stringify(kept));
+    const old = ({ deleted, likes, animals, animal, spent, signedIn, asked, account, ...kept }: State) => parse(JSON.stringify(kept));
     const mei = send(firstState(), 'fairprice');
     expect(old(mei)).toEqual(mei);
     expect(old(newShopper())).toEqual(newShopper());
@@ -350,7 +415,7 @@ describe('state', () => {
     expect(parse(JSON.stringify(kept))).toEqual(kept);
     expect(parse(JSON.stringify(newShopper()))).toEqual(newShopper());
     const damaged = [
-      { map: {} }, { map: ALL }, { off: ['corner shop'] }, { places: { giant: {} } }, { receipts: [{}] }, { receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] },
+      { map: {} }, { map: ALL }, { off: ['corner shop'] }, { places: { giant: {} } }, { receipts: [{}] }, { deleted: [{}] }, { deleted: [{ shop: 'giant', coins: -1 }] }, { receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] },
       { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }], rest: [] } }] }, { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [], rest: [{ id: 'gold' }] } }] }, { likes: [{ id: 'gold' }] }, { animals: ['unicorn'] }, { animal: 'cat' }, { spent: 500 }, { signedIn: 1 }, { account: {} },
       { inView: 'corner shop' }, { nextPhoto: 'upside down' },
     ];
@@ -558,6 +623,26 @@ describe('a real receipt', () => {
     }
     expect(totalCoins(sent(first, cut))).toBe(2);
     expect(sent(first, { ...answer, total: 700, items: answer.items.slice(2) }).receipts).toHaveLength(2);
+  });
+
+  it('that was deleted earns only what it had not earned, from any part of it', () => {
+    const drop = (state: State) => deleteReceipt(state, state.receipts[0]!.id);
+    const bottom = { ...cut, items: answer.items.slice(3) };
+    // The cut-off one earned 2, so the whole one adds 8
+    const whole = sent(drop(sent(newTester(), cut)));
+    expect([totalCoins(whole), earned(whole), whole.receipts.length]).toEqual([10, 8, 1]);
+    // After that no part of it earns anything, in any order
+    let state = drop(whole);
+    for (const photo of [cut, bottom, answer, cut, answer]) {
+      state = sent(state, photo);
+      expect([totalCoins(state), earned(state)]).toEqual([10, undefined]);
+      expect(parse(JSON.stringify(state), true)).toEqual(state);
+    }
+    while (state.receipts.length) state = drop(state);
+    expect(totalCoins(sent(state))).toBe(10);
+    expect(state.deleted).toHaveLength(1);
+    // Another receipt from there still counts
+    expect(totalCoins(sent(state, { ...answer, day: '2026-12-27' }))).toBe(20);
   });
 
   it('is read back, and never as a sample', () => {

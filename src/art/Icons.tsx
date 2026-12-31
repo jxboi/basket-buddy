@@ -59,4 +59,5 @@ export const PawIcon = () => (
 );
 export const SignInIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H5" /></svg>;
 export const SignOutIcon = () => <svg {...icon} strokeWidth={2.4}><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H10" /></svg>;
-export const BinIcon = () => <svg {...icon} strokeWidth={2.4} stroke="#C2263D"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" /></svg>;
+/** Red only for deleting an account. */
+export const BinIcon = ({ red = false }: { red?: boolean }) => <svg {...icon} strokeWidth={2.4} {...(red && { stroke: '#C2263D' })}><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13" /></svg>;

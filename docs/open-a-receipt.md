@@ -18,12 +18,12 @@ The owner chose [option B, the compact list](../public/receipt-ideas.html). The 
 
 - **Tapping a receipt:** it opens at once. No coin moves and the top does not change first. The page is there within a tenth of a second and the receipt unrolls in under a third, and it can be used meanwhile.
 - **What opens:** a page of its own, with the yellow receipt hanging from one red peg on the line. It unrolls from the peg. The list looks and is ordered like the items screen, with "All together" at the end.
-- **At the top:** a plain back arrow, and the shop and day beside it, such as "Giant, 17 Dec". When using the upload day, the shop name has a small line beneath it, such as "Uploaded 28 Dec · Purchase date unknown". There is no button at the bottom.
+- **At the top:** a plain back arrow, and the shop and day beside it, such as "Giant, 17 Dec". When using the upload day, two small lines are beneath the shop name, such as "Uploaded 28 Dec" and "Purchase date unknown". At the right is a small bin, see [Deleting a receipt](#deleting-a-receipt). There is no button at the bottom.
 - **Going back:** the arrow and the phone's own back both close it. My receipts comes back at the same place with focus on the row. An older direct receipt link still opens its saved result over the jar.
 - **It keeps its result:** an opened receipt shows what the shopper saw the day it was first sent. Taking a shop off the map, bringing one back or sending the same receipt again does not change it. An item answered "No" stays out, and an old price still shows its day.
 - **A long receipt:** the items scroll inside the yellow receipt and "All together" stays in view, as on the items screen. The end of the list is in `16-opened-whole.png`.
 - **When there are savings and other purchases:** the same list as after a photo, with the savings first, a dotted line and then the rest. It starts at the top each time a receipt opens. A receipt saved while savings were still grouped by shop is shown in the new order too. Its prices and savings stay as they were.
-- **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). It is the one thing that can change on an opened receipt.
+- **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). Nothing else on an opened receipt can change.
 - **When nothing is cheaper, or nothing can be compared,** it is the same yellow list, after a photo and from My receipts. See `40-every-item.png` and `41-best-price.png`, and play with them.
   - Each item has its picture, its name and what was paid. Real items are written as printed, the samples with their full name. More than one is "2 × ...". There is no heart, because there is no better place to remember.
   - **When all items fit,** they all show. A few items spread out.
@@ -31,6 +31,17 @@ The owner chose [option B, the compact list](../public/receipt-ideas.html). The 
   - At the end is "You paid" with the bill, and one small line under it: "You got the best price", "Your receipt adds 6 new prices" or "Nothing to compare yet". Abroad it is "I only know Singapore prices".
   - After a photo the coin tag shows what was earned, and is not there when that is nothing. From My receipts the shop and day are at the top, with no coin tag and no button.
 - **Receipts kept by the version before this one** have no saved result. Work it out once, with the shops that are compared then, and keep it. Nobody loses coins or receipts.
+
+## Deleting a receipt
+
+The owner's reasons are in [delete-a-receipt-design.md](delete-a-receipt-design.md). See `43-delete-receipt.png`.
+
+- **The bin** is at the top right of every opened receipt, level with the back arrow and in the same colour. It does not matter where the receipt was opened.
+- **It asks first,** with a sheet from the bottom: "Delete this receipt?", "You keep your coins", "Keep it" as the main button and "Delete" under it. "Keep it", a tap outside, Escape and the phone's own back close the sheet, and the receipt stays open.
+- **After "Delete"** the shopper is back where the receipt was opened, with no message. With one of two deleted on the page of a shop, that page stays with the one that is left. After the last one it is the map.
+- **What stays:** the coins, and the items under Likes. The receipt itself cannot be brought back.
+- **The shop** leaves the map with its only receipt, see [shops-i-visited.md](shops-i-visited.md).
+- **The same receipt again** is saved, and earns nothing, see [same-receipt-twice.md](same-receipt-twice.md).
 
 Not part of this: anything new on the opening screen, ticking items off, comparing again with today's prices.
 

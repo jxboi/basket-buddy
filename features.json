@@ -204,7 +204,7 @@
     "checks": [
       "An uploaded receipt whose printed purchase date is missing or unreadable has a small blue Upload date badge beside its item count in My receipts. A receipt with a readable purchase date has no badge, even under the same heading",
       "The badge is included in the spoken row name and fits alongside long shop names and totals at both phone sizes",
-      "Open a receipt with a badge to see the shop name and Uploaded 28 Dec · Purchase date unknown for a 28 Dec upload. The explanation stays after reload and the back arrow returns to the list",
+      "Open a receipt with a badge to see the shop name, with \"Uploaded 28 Dec\" and \"Purchase date unknown\" on two lines under it, for a 28 Dec upload. The explanation stays after reload and the back arrow returns to the list",
       "The badge also works for receipts saved before the update when their date source is known. When a complete receipt replaces a cut-off one, a printed date read from either photo keeps the badge off"
     ],
     "status": "passing"
@@ -1093,5 +1093,25 @@
       "At 320×568 nothing overlaps, and the menu and the sheet work with the keyboard, a screen reader and reduced motion"
     ],
     "status": "passing"
+  },
+  {
+    "id": "delete-receipt",
+    "screen": "profile",
+    "description": "A shopper can delete one saved receipt",
+    "checks": [
+      "Every opened receipt has a small plum bin at the top right, level with the back arrow and at least 44 px to tap, like `9-opened-receipt.png`: from My receipts, from the page of a shop and straight from the map",
+      "The bin brings the sheet of `43-delete-receipt.png`, word for word. \"Keep it\", a tap outside, Escape and the phone's own back close it, and the receipt is still open",
+      "\"Delete\" leads back to where the receipt was opened, with no message. The receipt is gone from My receipts and from its shop, also after a reload and with the phone's back and forward",
+      "The coins on the coin tag and in the jar stay the same, unlocked animals stay, and an item liked on the receipt stays under Likes",
+      "Snap Giant, delete it and snap it again: its list shows with no jar and no \"+47\", it is in My receipts again, and the coins stay the same. The same with deleting and snapping once more",
+      "Going back to the list of a receipt after deleting it does not save it again, also from another tab",
+      "Delete one of Giant's two receipts from its page: the page stays with the other one. Delete that one too: the map is there without Giant",
+      "Delete the only receipt from Cold Storage: it leaves the map and is not under More shops. A new receipt from there brings it back",
+      "Take Cold Storage off the map and delete its receipt: it is suggested again as cheaper, as any shop never visited",
+      "Delete a receipt, sign out and sign in: it stays away, and the coins are the same. \"Delete account\" clears everything, and a receipt that was deleted before then earns coins again",
+      "For a tester: a cut-off receipt that is deleted earns only what was missing when the whole one is sent",
+      "At 320×568 long shop names and the two lines of an upload day stay clear of the arrow, the bin and the rope. It works with the keyboard and a screen reader, which hears \"Delete receipt\", and a quick double tap deletes nothing by itself"
+    ],
+    "status": "failing"
   }
 ]

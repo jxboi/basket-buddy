@@ -12,7 +12,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back and close are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
 8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
-9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A saved receipt names its shop and day beside the back arrow, because there are many of them. Characters belong where there is little to read.
+9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A saved receipt names its shop and day beside the back arrow, because there are many of them, and has a small plum bin at the right. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
 ## Screens
@@ -41,7 +41,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Email and code | `21-email.png`, `22-code.png` | Ask for one thing at a time |
 | Menu from the animal | `23-my-menu.png`, `24-delete-account.png` | Lead to the animals and the account |
 | Animals | `25-animals.png`, `26-unlock.png`, `27-unlocked.png` | Choose an animal, and unlock more |
-| Opened receipt | `9-opened-receipt.png` | Show an earlier result again |
+| Opened receipt | `9-opened-receipt.png`, `43-delete-receipt.png` | Show an earlier result again, and delete it |
 
 ## Colour
 
@@ -52,7 +52,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Plum | #4A1030 | Words, eyes, main buttons |
 | Basket red | #F2455B | The basket, shoes, pegs, a liked heart, the minus on a shop |
 | Cream | #FFF6E6 | Shop walls, the sheets with more shops and with animals |
-| Dark red | #C2263D | "Delete account" and "Delete" only |
+| Dark red | #C2263D | "Delete account" and "Delete" only. The bin on a receipt is plum |
 | Yellow | #FFD34E | Coins, the cheaper receipt, "Items I like" |
 | Light brown | #A87430 | The outline of a heart, on yellow only |
 | Coin edge | #F2B63B | Ring on a coin |
@@ -102,7 +102,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Adding a receipt, for testers:** "Take a photo" and "Pick from my photos".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "I can't find a receipt", "That's all for today".
 - **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
-- **Opened receipt:** "Giant, 17 Dec" and "All together". No button.
+- **Opened receipt:** "Giant, 17 Dec" and "All together". No button. After a tap on the bin: "Delete this receipt?", "You keep your coins", "Keep it", "Delete".
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. Six animal prizes hang right under it, and the big jar fills the rest of the page. The line swipes sideways. The animal being used says "In use". Other owned animals say "Use". Owned animals have a mint checkmark. Locked animals have a padlock and show their coin price. See [ownership option B](../jar-ideas.html?ownership#b). An animal that costs more than the balance is grey. The price and paper keep their usual colours, and the slip can still be tapped. Before the first receipt the same prizes hang above an empty jar with "0 coins".
 - **Nothing was cheaper:** "You paid", with "You got the best price" under it, at the end of the yellow list. It is the same screen as for a receipt with nothing to compare, and only the small line differs. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
 
