@@ -148,6 +148,8 @@ test('rename-shop: the name is everywhere, also in prices', async ({ page }) => 
   await expect(first).toContainText('at The shop with a really very long name 24');
   await expect(first).toHaveAccessibleName(/less at The shop with a really very long name 24$/);
   // Nothing runs into the name of the item or off the paper
+  // Once it hangs still: it unrolls a little past its size first
+  await page.waitForTimeout(500);
   for (const item of await page.locator('.opened .item').all()) {
     const [row, name, money] = await Promise.all(['.pic', '.bought', '.money'].map(part => item.locator(part).boundingBox()));
     const right = (await item.boundingBox())!;

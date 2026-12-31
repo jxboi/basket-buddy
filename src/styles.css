@@ -1641,9 +1641,21 @@ b.what > span {
   font-size: max(14px, 16 * var(--u));
   line-height: 1.25;
   font-weight: 500;
+  text-wrap: balance;
 }
 .taken:not(:empty) {
   padding-top: calc(9 * var(--u));
+  overflow: hidden;
+  animation: make-room 0.15s ease-out;
+}
+@keyframes make-room {
+  from {
+    max-height: 0;
+    padding-top: 0;
+  }
+  to {
+    max-height: 4em;
+  }
 }
 .printed {
   display: flex;
@@ -1651,7 +1663,7 @@ b.what > span {
   width: 100%;
   min-height: 44px;
   margin-bottom: calc(-10 * var(--u));
-  padding: calc(10 * var(--u)) 0 calc(10 * var(--u)) calc(24 * var(--u));
+  padding: calc(10 * var(--u)) calc(24 * var(--u));
   font-size: max(14px, 16 * var(--u));
   font-weight: 500;
   text-align: left;
