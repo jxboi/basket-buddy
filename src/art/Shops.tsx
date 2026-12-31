@@ -1,4 +1,6 @@
-import { shop, type KnownShopId, type ShopId } from '../data';
+import type { KnownShopId, ShopId } from '../data';
+import { start, useLetters, widthOf } from '../names';
+import { seenShop } from '../store';
 
 const DOORS: Record<KnownShopId, string> = {
   fairprice: '#3F7FD6',
@@ -9,14 +11,18 @@ const DOORS: Record<KnownShopId, string> = {
   ustars: '#3A9C98',
 };
 
+/** The room for its name. */
+const SIGN = 244;
+
 /** A full-size shop front, 276 wide, for the street. */
 export function ShopFront({ id, x }: { id: ShopId; x: number }) {
-  const { name, colour } = shop(id);
+  useLetters();
+  const { name, colour } = seenShop(id);
   return (
     <g transform={`translate(${x} 0)`}>
       <rect x="12" y="70" width="252" height="250" rx="10" fill="#FFF6E6" />
       <rect x="0" y="46" width="276" height="74" rx="18" fill={colour} />
-      <text x="138" y="93" textAnchor="middle" fill="#4A1030" fontSize="30" fontWeight="600">{name}</text>
+      <text x="138" y="93" textAnchor="middle" fill="#4A1030" fontSize="30" fontWeight="600">{start(name, SIGN, widthOf(30, 600))}</text>
       {Array.from({ length: 6 }, (_, i) => (
         <path key={i} d={`M${i * 46} 118h46v24a23 23 0 0 1-46 0Z`} fill={i % 2 ? '#FFFFFF' : colour} />
       ))}
@@ -27,8 +33,8 @@ export function ShopFront({ id, x }: { id: ShopId; x: number }) {
   );
 }
 
-/** A little smiling shop, or a surprised one while it is picked up. The `minus` is part of it, so that they move together. One with a `label` is a character of its own on the page. */
-export function MapShop({ colour, held = false, minus = false, wall = '#FFF6E6', label }: { colour: string; held?: boolean; minus?: boolean; wall?: string; label?: string }) {
+/** A little smiling shop, or a surprised one while it is picked up. The `minus` or the `pencil` is part of it, so that they move together. One with a `label` is a character of its own on the page. */
+export function MapShop({ colour, held = false, minus = false, pencil = false, wall = '#FFF6E6', label }: { colour: string; held?: boolean; minus?: boolean; pencil?: boolean; wall?: string; label?: string }) {
   return (
     <svg {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })} viewBox="0 0 96 104" fill="none">
       <ellipse cx="48" cy="102" rx="30" ry="6" fill="#4A1030" opacity={held ? 0.18 : 0} />
@@ -43,6 +49,12 @@ export function MapShop({ colour, held = false, minus = false, wall = '#FFF6E6',
         <circle cx="36.5" cy="67.5" r="1.8" fill="#FFFFFF" />
         <circle cx="62.5" cy="67.5" r="1.8" fill="#FFFFFF" />
         {held ? <ellipse cx="48" cy="85" rx="6" ry="7" fill="#4A1030" /> : <path d="M40 80Q48 93 56 80Z" fill="#4A1030" />}
+        {pencil && (
+          <g className="pencil">
+            <circle cx="9" cy="11" r="14" fill="#4A1030" stroke="#FFFFFF" strokeWidth="3" />
+            <path d="M3 17l.8-3.6L11.4 5.8a1.9 1.9 0 0 1 2.7 0a1.9 1.9 0 0 1 0 2.7L6.6 16.2z" fill="#FFFFFF" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round" />
+          </g>
+        )}
         {minus && (
           <>
             <circle cx="9" cy="11" r="14" fill="#F2455B" stroke="#FFFFFF" strokeWidth="3" />

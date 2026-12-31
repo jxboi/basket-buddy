@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Animal } from '../art/Animal';
 import { DownIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
-import { ANIMAL_IDS, ANIMALS, type AnimalId, type ShopId } from '../data';
-import { back, returnTo, type Route } from '../router';
+import { ANIMAL_IDS, ANIMALS, shop, type AnimalId, type ShopId } from '../data';
+import { useKeyboard } from '../keyboard';
+import { back, isAt, returnTo, type Route } from '../router';
 import { PlaceName } from './ShopName';
-import { chooseAnimal, deleteAccount, getState, hasAnimal, moreShops, totalCoins, unlock, update, useApp } from '../store';
+import { chooseAnimal, deleteAccount, getState, hasAnimal, LONGEST_NAME, moreShops, nameTaken, renameShop, seenShop, totalCoins, unlock, update, useApp, yourName } from '../store';
 
 // What comes up from the bottom over the profile
 
@@ -16,16 +17,22 @@ interface SheetProps {
   alert?: boolean;
   /** The page under it. */
   home?: Route;
+  /** There is something to type in it. That has the focus, also after a tap beside it, and the sheet stands on the keyboard: this many pixels up. */
+  typing?: { lift: number; tight: boolean };
   children: ReactNode;
 }
 
-function Sheet({ name, label, alert = false, home = 'profile', children }: SheetProps) {
+function Sheet({ name, label, alert = false, home = 'profile', typing, children }: SheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => sheet.current!.focus({ preventScroll: true }), []);
+  useEffect(() => void (typing || sheet.current!.focus({ preventScroll: true })), []);
   return (
     <>
       <button type="button" className="cover dim" tabIndex={-1} aria-label="Close" onClick={() => back(home)} />
-      <div ref={sheet} className={`from-below ${name}`} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} tabIndex={-1}>
+      <div
+        ref={sheet} className={`from-below ${name}${typing?.tight ? ' tight' : ''}`} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} tabIndex={-1}
+        style={typing?.lift ? { paddingBottom: typing.lift } : undefined}
+        onMouseDown={typing && (e => (e.target as Element).tagName !== 'INPUT' && e.preventDefault())}
+      >
         {children}
       </div>
     </>
@@ -46,6 +53,57 @@ export function MoreShops({ onPick }: { onPick(id: ShopId): void }) {
             <PlaceName id={id} on="map" />
           </button>
         ))}
+      </div>
+    </Sheet>
+  );
+}
+
+/** Another name for a shop. Its printed one is a tap away once it was changed. */
+export function RenameShop({ id, onSaved }: { id: ShopId; onSaved(before: string): void }) {
+  const home = 'profile/rename';
+  // As it was when the sheet opened, so that nothing changes while it closes
+  const [changed] = useState(() => yourName(id) !== undefined);
+  const [text, setText] = useState(() => seenShop(id).name);
+  const [taken, setTaken] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
+  const typing = useKeyboard(field);
+  useLayoutEffect(() => {
+    field.current!.focus({ preventScroll: true });
+    field.current!.select();
+  }, []);
+  const printed = shop(id).name;
+  const ready = text.trim() !== '';
+
+  const write = (text: string) => {
+    setText(text);
+    setTaken(false);
+  };
+  const save = () => {
+    if (!ready || !isAt(`${home}/${encodeURIComponent(id)}`)) return;
+    if (nameTaken(getState(), id, text)) return setTaken(true);
+    const before = seenShop(id).name;
+    update(s => renameShop(s, id, text));
+    if (seenShop(id).name !== before) onSaved(before);
+    back(home);
+  };
+
+  return (
+    <Sheet name="rename-shop" label="Rename this shop" home={home} typing={typing}>
+      <button type="button" className="close" aria-label="Rename this shop. Close" onClick={() => back(home)}>Rename this shop<DownIcon /></button>
+      <div className="fields">
+        <input
+          ref={field} type="text" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="done" maxLength={LONGEST_NAME}
+          aria-label="Name of the shop" aria-invalid={taken || undefined} aria-describedby={taken ? 'taken' : undefined}
+          value={text} onChange={e => write(e.target.value === printed ? printed : e.target.value.slice(0, LONGEST_NAME))}
+          onKeyDown={e => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            save();
+          }}
+        />
+        <p id="taken" className="taken" role="alert">{taken && 'You already have a shop with this name'}</p>
+        {changed && <button type="button" className="printed" onClick={() => write(printed)}><span>On the receipt: <u>{printed}</u></span></button>}
+        <button type="button" className="main-button" aria-disabled={!ready} onClick={save}>Save</button>
       </div>
     </Sheet>
   );

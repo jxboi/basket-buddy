@@ -19,6 +19,7 @@ import { invite, pretend, TESTER } from './tester';
 const RECEIPT = 'receipt/';
 const HISTORY = 'profile/receipts/';
 const REWARD = 'jar/reward/';
+const RENAME = 'profile/rename/';
 /** After the address of an opened receipt: the sheet that asks before it is deleted. */
 const ASKING = '/delete';
 
@@ -29,6 +30,9 @@ function readAsking(path: string, state: State): Route | null {
   const opened = under.startsWith(HISTORY) || under.startsWith(RECEIPT) || readShopRoute(under, state)?.receipt !== undefined;
   return opened && allowed(under, state) === under ? (under as Route) : null;
 }
+
+/** The shop on the map that gets another name at this address. */
+const readRename = (path: string, state: State) => state.map.find(id => RENAME + encodeURIComponent(id) === path);
 
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
@@ -46,6 +50,7 @@ function allowed(path: string, state: State): Route {
     case 'profile/shops':
       return moreShops(state).length ? path : 'profile';
     case 'profile/remove':
+    case 'profile/rename':
       return state.map.length ? path : 'profile';
     case 'profile/delete':
       return state.signedIn ? path : 'profile';
@@ -81,6 +86,7 @@ function allowed(path: string, state: State): Route {
   }
   if (path.startsWith(HISTORY)) return state.receipts.some(r => HISTORY + r.id === path) ? (path as Route) : 'profile/receipts';
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
+  if (path.startsWith(RENAME)) return readRename(path, state) === undefined ? allowed('profile/rename', state) : (path as Route);
   if (!path.startsWith('profile/shop/')) return '';
   const shop = readShopRoute(path, state);
   // The page of a shop with one receipt is only there after the others were deleted on it
@@ -94,6 +100,7 @@ function Current({ route: address, state }: { route: Route; state: State }) {
   const asking = under !== null;
   if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as AnimalId} />;
   if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} asking={asking} />;
+  if (route.startsWith(RENAME)) return <Profile open="rename" naming={readRename(route, state)} />;
   const shop = readShopRoute(route, state);
   if (shop) return <Profile {...shop} asking={asking} />;
   switch (route) {
@@ -108,6 +115,7 @@ function Current({ route: address, state }: { route: Route; state: State }) {
     case 'profile/menu': return <Profile open="menu" />;
     case 'profile/shops': return <Profile open="shops" />;
     case 'profile/remove': return <Profile open="remove" />;
+    case 'profile/rename': return <Profile open="rename" />;
     case 'profile/receipts': return <Profile open="receipts" />;
     case 'profile/likes': return <Profile open="likes" />;
     case 'profile/me': return <Profile open="me" />;

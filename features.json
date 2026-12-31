@@ -233,7 +233,7 @@
       "The round glass button is at the bottom right. Tapped, its plus turns into a cross and the menu opens above it",
       "The cross, a tap outside the menu, Escape and the phone's own back each close it",
       "\"Snap a receipt\" opens the camera, and the cross there comes back to the profile",
-      "The menu has \"Snap a receipt\", \"More shops\" and \"Remove a shop\", in this order, as in `12-menu.png`. With no shop off the map, \"More shops\" is not in it",
+      "The menu has \"Snap a receipt\", \"More shops\", \"Rename a shop\" and \"Remove a shop\", in this order, as in `12-menu.png`. With no shop off the map, \"More shops\" is not in it",
       "A long list of shops scrolls inside the sheet, and the last one can be reached",
       "The menu and the sheet work with the keyboard alone, and focus returns to the plus button"
     ],
@@ -653,7 +653,7 @@
       "The coin tag shows an empty little jar and 0, the animal is the dog, and there is no greeting",
       "The map has no shops: only the path, the plus button and a dashed outline of a shop with \"+?\" where the first will stand",
       "Tapping the outline opens the camera, and the cross there comes back to the profile. The outline has a spoken label, is at least 44 px and works with the keyboard",
-      "\"More shops\" and \"Remove a shop\" are not in the menu",
+      "\"More shops\", \"Rename a shop\" and \"Remove a shop\" are not in the menu",
       "Likes opens with nothing on the list yet. Receipts shows \"No receipts yet\""
     ],
     "status": "passing"
@@ -1111,6 +1111,27 @@
       "Delete a receipt, sign out and sign in: it stays away, and the coins are the same. \"Delete account\" clears everything, and a receipt that was deleted before then earns coins again",
       "For a tester: a cut-off receipt that is deleted earns only what was missing when the whole one is sent",
       "At 320×568 long shop names and the two lines of an upload day stay clear of the arrow, the bin and the rope. It works with the keyboard and a screen reader, which hears \"Delete receipt\", and a quick double tap deletes nothing by itself"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "rename-shop",
+    "screen": "profile",
+    "description": "A shopper can give a visited shop another name",
+    "checks": [
+      "\"Rename a shop\" is in the plus menu between \"More shops\" and \"Remove a shop\", like `12-menu.png`, and not there with no shop on the map. It gives every shop a plum pencil like `44-rename-shop.png`, without shaking. \"Done\", Escape and the phone's own back end it",
+      "A tap on a shop opens the sheet of `45-new-name.png`, word for word, with the present name selected and ready to type. \"Save\" and the Enter key keep the new name, the sheet closes, and the pencils stay for the next shop",
+      "The arrow, a tap outside, Escape and the phone's own back close the sheet, change nothing and leave the pencils",
+      "\"On the receipt: Giant\" is only there once the name was changed. A tap fills the field, and only \"Save\" puts that name back",
+      "An empty name or only spaces cannot be saved. No more than 40 letters fit, and spaces at the ends are left out",
+      "The name of another shop is refused with \"You already have a shop with this name\", whatever the capitals, also Don Don Donki before the first visit. Typing takes the message away",
+      "The new name is on the map, on the shop's page, in My receipts, on opened receipts, in likes, in \"at ...\" prices, in the tips and on the loading screen, also after a reload. The shop keeps its drawing and colour, and brackets that were typed stay",
+      "A name of 40 letters runs into nothing and off nothing on all those screens, at 390×844 and 320×568",
+      "Snap Giant, rename it and snap it again: it still earns nothing. For a tester, a shop without a drawing works the same, and a new receipt with its printed name joins it",
+      "A renamed shop that is taken off the map has its new name under \"More shops\" and back on the map. When its only receipt is deleted, the next receipt from there brings the printed name",
+      "Sign out and in: the names are back. \"Delete account\" clears them. No name is ever sent to the server",
+      "With a keyboard over the lower part of the screen, the field and \"Save\" stay visible above it, also with the message and \"On the receipt\" there. When the keyboard goes, the sheet comes down",
+      "Shops can still be dragged while the pencils are there, a quick double tap opens one sheet, and it works with the keyboard, a screen reader and reduced motion"
     ],
     "status": "passing"
   }

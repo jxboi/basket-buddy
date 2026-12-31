@@ -33,6 +33,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | My receipts | [Option B, compact list](../public/receipt-ideas.html) | Find a saved receipt across shops |
 | Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |
+| Rename a shop | `44-rename-shop.png`, `45-new-name.png` | Give a shop another name |
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
@@ -49,9 +50,9 @@ How the app looks, reads and moves. The judge checks every screen against this p
 |---|---|---|
 | Pink | #FFC2D4 | Background |
 | Deep pink | #FF9DB9 | Floor, coin tag |
-| Plum | #4A1030 | Words, eyes, main buttons |
+| Plum | #4A1030 | Words, eyes, main buttons, the pencil on a shop |
 | Basket red | #F2455B | The basket, shoes, pegs, a liked heart, the minus on a shop |
-| Cream | #FFF6E6 | Shop walls, the sheets with more shops and with animals |
+| Cream | #FFF6E6 | Shop walls, the sheets with more shops, with animals and with the name of a shop |
 | Dark red | #C2263D | "Delete account" and "Delete" only. The bin on a receipt is plum |
 | Yellow | #FFD34E | Coins, the cheaper receipt, "Items I like" |
 | Light brown | #A87430 | The outline of a heart, on yellow only |
@@ -77,7 +78,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - Two things never make the same move at the same time. On the opening screen the dog tilts its head and the coin jar stays still.
 - Dragging follows the finger from the first pixel, and a dropped thing settles softly.
 - After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: the little jar with "+23" is there and stands still, with no falling coins and no confetti.
-- "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. A liked heart pops once.
+- "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. The pencils of "Rename a shop" only pop up, because nothing is taken away. A liked heart pops once.
 - The coin jar follows real physics: the jar moves, and the coins react to it. Nothing pushes a coin by itself.
 - If the phone is set to reduce motion, show the finished screen at once.
 
@@ -94,7 +95,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
-- **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Remove a shop". While removing: "Done".
+- **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
+- **Rename a shop:** "Rename this shop", "On the receipt: Giant", "Save". For a name that another shop has: "You already have a shop with this name".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".

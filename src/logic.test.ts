@@ -6,7 +6,7 @@ import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from
 import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, newShopper, newTester, parse, putInView, repeated, seen, setPlaces,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, nameTaken, newShopper, newTester, parse, putInView, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
@@ -645,12 +645,77 @@ describe('a real receipt', () => {
     expect(totalCoins(sent(state, { ...answer, day: '2026-12-27' }))).toBe(20);
   });
 
+  it('from a shop the shopper renamed joins that shop, and earns nothing twice', () => {
+    const state = renameShop(sent(newTester(), cut), 'Corner Minimart', 'Near office');
+    const whole = sent(state);
+    expect([totalCoins(whole), whole.receipts.length, whole.map]).toEqual([10, 1, ['Corner Minimart']]);
+    expect(earned(sent(whole))).toBeUndefined();
+    const next = sent(whole, { ...answer, day: '2026-12-27' });
+    expect([next.receipts.length, next.map, seenShop('Corner Minimart', next).name]).toEqual([2, ['Corner Minimart'], 'Near office']);
+    expect(parse(JSON.stringify(next), true)).toEqual(next);
+  });
+
   it('is read back, and never as a sample', () => {
     const state = toggleLike(sent(), { id: 'Rice 5kg', name: 'Rice 5kg', picture: 'rice', shop: 'Other Shop', price: 950 });
     const kept = JSON.stringify({ ...state, told: true });
     expect(parse(kept, true)).toEqual({ ...state, told: true });
     expect(parse(kept)).toEqual(firstState());
     for (const bad of [null, '{', JSON.stringify({ ...state, trip: { ...state.trip, real: { shop: '' } } })]) expect(parse(bad, true)).toEqual(newTester());
+  });
+});
+
+describe('a shop with a name from the shopper', () => {
+  const named = (state: State, id: ShopId) => seenShop(id, state).name;
+
+  it('shows that name, and has its printed one back when that is typed', () => {
+    const state = renameShop(firstState(), 'giant', '  Near office ');
+    expect([named(state, 'giant'), state.names]).toEqual(['Near office', { giant: 'Near office' }]);
+    expect(renameShop(state, 'giant', 'Near office')).toBe(state);
+    expect(renameShop(state, 'giant', 'Giant').names).toEqual({});
+    for (const name of ['', '   ', 'x'.repeat(41)]) expect(renameShop(state, 'giant', name)).toBe(state);
+    expect(named(renameShop(state, 'giant', 'x'.repeat(40)), 'giant')).toHaveLength(40);
+    expect(parse(JSON.stringify(state)).names).toEqual(state.names);
+  });
+
+  it('never has the name of another shop, also of one with a drawing that was never visited', () => {
+    const state = renameShop(firstState(), 'giant', 'Near office');
+    for (const name of ['near OFFICE ', 'Sheng Siong', 'don don donki']) {
+      expect(nameTaken(state, 'fairprice', name)).toBe(true);
+      expect(renameShop(state, 'fairprice', name)).toBe(state);
+    }
+    // Its own name in other letters is fine, and so is one that nobody has any more
+    expect(named(renameShop(state, 'giant', 'NEAR office'), 'giant')).toBe('NEAR office');
+    expect(named(renameShop(state, 'fairprice', 'Giant'), 'fairprice')).toBe('Giant');
+  });
+
+  it('keeps that name off the map, and loses it with its only receipt', () => {
+    const state = renameShop(firstState(), 'coldstorage', 'Near office');
+    const off = takeOff(state, 'coldstorage');
+    expect(moreShops(off).map(s => s.name)).toEqual(['Near office']);
+    expect(named(bringBack(off, 'coldstorage').state, 'coldstorage')).toBe('Near office');
+    expect(deleteReceipt(off, off.receipts.find(r => r.shop === 'coldstorage')!.id).names).toEqual({});
+    const two = renameShop(state, 'giant', 'Big one');
+    expect(deleteReceipt(two, two.receipts.find(r => r.shop === 'giant')!.id).names).toEqual(two.names);
+  });
+
+  it('keeps it in the account after signing out, and "Delete account" clears it', () => {
+    // FairPrice has the old name of Giant, which must not get lost on the way
+    const state = renameShop(renameShop(firstState(), 'giant', 'Near office'), 'fairprice', 'Giant');
+    const out = signOut(state);
+    expect(out.names).toEqual({});
+    expect(parse(JSON.stringify(out)).account!.names).toEqual(state.names);
+    expect(signIn(out).names).toEqual(state.names);
+    // A name given meanwhile came later
+    const phone = earn(snap(putInView(out, 'ustars'), new Date('2026-12-28T10:00:00')));
+    expect(signIn(renameShop(phone, 'ustars', 'near office')).names).toEqual({ fairprice: 'Giant', ustars: 'near office' });
+    expect(deleteAccount().names).toEqual({});
+  });
+
+  it('is only added to what earlier versions kept', () => {
+    const { names: _, ...old } = signOut(firstState());
+    const { names: __, ...account } = old.account!;
+    const read = parse(JSON.stringify({ ...old, account }));
+    expect([read.names, read.account!.names, read.account!.receipts.length]).toEqual([{}, {}, 8]);
   });
 });
 

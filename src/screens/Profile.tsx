@@ -1,15 +1,15 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
 import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
-import { BackIcon, BinIcon, PawIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
+import { BackIcon, BinIcon, PawIcon, PencilIcon, PlusIcon, ReceiptIcon, ShopIcon, SignInIcon, SignOutIcon } from '../art/Icons';
 import { MapShop, ShopOutline } from '../art/Shops';
-import { NO_SHOP, shop, type ShopId } from '../data';
+import { NO_SHOP, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, hop, useGlide } from '../motion';
 import { back, go, isAt, isBelow, leaveScreen, returnTo, underOverlay } from '../router';
 import { useSize } from '../size';
-import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, seenShop, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
 import { MyReceipts } from './MyReceipts';
@@ -18,7 +18,7 @@ import { Screen } from './Screen';
 import { PlaceName } from './ShopName';
 import { ShopReceipts } from './ShopReceipts';
 import { TESTER } from '../tester';
-import { Animals, DeleteAccount, MoreShops } from './Sheets';
+import { Animals, DeleteAccount, MoreShops, RenameShop } from './Sheets';
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
 /** A new shop pops up once the shopper has seen the map without it. */
@@ -27,7 +27,7 @@ const ARRIVE = 700;
 const SHAKE = 650;
 
 /** The profile opens on Shops. Likes and Receipts share the same header and tabs. */
-type Open = 'likes' | 'receipts' | 'remove' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
+type Open = 'likes' | 'receipts' | 'remove' | 'rename' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
 const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
 const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
 
@@ -39,15 +39,19 @@ interface ProfileProps {
   receipt?: string;
   /** The sheet that asks before deleting that one is open. */
   asking?: boolean;
+  /** The shop that gets another name on the sheet. */
+  naming?: ShopId;
 }
 
-export function Profile({ open, at: visiting, receipt, asking = false }: ProfileProps) {
+export function Profile({ open, at: visiting, receipt, asking = false, naming }: ProfileProps) {
   const pick = useContext(PickPhoto);
   const state = useApp();
   const [map, size] = useSize<HTMLElement>();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
-  const covered = ON_TOP.includes(open);
+  const covered = ON_TOP.includes(open) || naming !== undefined;
+  // The shops can be tapped one after the other, until "Done"
+  const choosing = open === 'remove' || open === 'rename';
   const under = FROM_ANIMAL.includes(open) ? underOverlay() : undefined;
   const likes = open === 'likes' || under === 'profile/likes';
   const receipts = open === 'receipts' || under === 'profile/receipts';
@@ -66,10 +70,15 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
       animal.current?.focus({ preventScroll: true });
     } else if (open === 'likes' || open === 'receipts' || was === 'likes' || was === 'receipts') {
       tabs.current?.querySelector<HTMLElement>('[aria-pressed=true]')?.focus({ preventScroll: true });
-    } else if (!open || open === 'remove') {
+    } else if (!open || choosing) {
       plus.current?.focus({ preventScroll: true });
     }
   }, [open]);
+  const wasNaming = useRef(naming);
+  useEffect(() => {
+    if (wasNaming.current && !naming) map.current!.querySelector<HTMLElement>(`[data-shop="${CSS.escape(wasNaming.current)}"]`)?.focus({ preventScroll: true });
+    wasNaming.current = naming;
+  }, [naming]);
   const wasVisiting = useRef(visiting);
   useEffect(() => {
     // Its shop is gone from the map when the only receipt from there was deleted
@@ -78,17 +87,17 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
   }, [visiting]);
   useEffect(() => {
     if (!open) return;
-    const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back(receipt ? 'profile/receipts' : 'profile');
+    const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back(receipt ? 'profile/receipts' : naming ? 'profile/rename' : 'profile');
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [open, receipt]);
+  }, [open, receipt, naming]);
 
   const remove = (id: ShopId) => {
     // Without a shop there is nothing left to remove
     if (state.map.length === 1) back('profile');
     setLanded(null);
     update(s => takeOff(size ? keepPlaces(s, size) : s, id));
-    setNews(`${shop(id).name} is off the map. It is under More shops`);
+    setNews(`${seenShop(id).name} is off the map. It is under More shops`);
     plus.current?.focus({ preventScroll: true });
   };
 
@@ -105,7 +114,7 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
       return keepPlaces({ ...next, places: { ...next.places, ...sharesOf(before, size), [id]: place } }, size);
     });
     setLanded(id);
-    setNews(`${shop(id).name} is back on the map`);
+    setNews(`${seenShop(id).name} is back on the map`);
     back('profile');
   };
 
@@ -127,7 +136,7 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
           </button>
           <CoinTag coins={totalCoins(state)} />
         </header>
-        <nav className="profile-tabs" aria-label="Profile" ref={tabs} inert={covered || open === 'remove'}>
+        <nav className="profile-tabs" aria-label="Profile" ref={tabs} inert={covered || choosing}>
           <button type="button" aria-pressed={likes} onClick={() => !likes && go('profile/likes', { replace: receipts })}>Likes</button>
           <button type="button" aria-pressed={onMap} onClick={() => !onMap && returnTo('profile')}>Shops</button>
           <button type="button" aria-pressed={receipts} onClick={() => !receipts && go('profile/receipts', { replace: likes })}>Receipts</button>
@@ -141,15 +150,15 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
           )}
           {receipts && <MyReceipts opened={opened?.id} />}
           <section ref={map} className="map" aria-labelledby="shops-title" inert={!onMap}>
-            {size && <Shops size={size} removing={open === 'remove'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
+            {size && <Shops size={size} removing={open === 'remove'} renaming={open === 'rename'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
             <h1 id="shops-title">Shops I visited</h1>
           </section>
         </div>
         {(open === 'menu' || open === 'me') && <button type="button" className="cover" tabIndex={-1} aria-label="Close the menu" onClick={() => back('profile')} />}
         {onMap && (
           <button
-            ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${open === 'remove' ? ' done' : ''}`} inert={covered && open !== 'menu'}
-            aria-label={open === 'menu' ? 'Close the menu' : open === 'remove' ? 'Done' : 'Options'} aria-expanded={open === 'remove' ? undefined : open === 'menu'}
+            ref={plus} type="button" className={`glass plus${open === 'menu' ? ' open' : ''}${choosing ? ' done' : ''}`} inert={covered && open !== 'menu'}
+            aria-label={open === 'menu' ? 'Close the menu' : choosing ? 'Done' : 'Options'} aria-expanded={choosing ? undefined : open === 'menu'}
             onClick={() => (open ? back('profile') : go('profile/menu'))}
           >
             <PlusIcon />
@@ -162,6 +171,9 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
             <button type="button" onClick={pick}><ReceiptIcon />Snap a receipt</button>
             {moreShops(state).length > 0 && (
               <button type="button" onClick={() => go('profile/shops', { replace: true })}><ShopIcon />More shops</button>
+            )}
+            {state.map.length > 0 && (
+              <button type="button" onClick={() => go('profile/rename', { replace: true })}><PencilIcon />Rename a shop</button>
             )}
             {state.map.length > 0 && (
               <button type="button" onClick={() => go('profile/remove', { replace: true })}><ShopIcon minus />Remove a shop</button>
@@ -182,6 +194,15 @@ export function Profile({ open, at: visiting, receipt, asking = false }: Profile
           </div>
         )}
         {open === 'shops' && <MoreShops onPick={bring} />}
+        {naming !== undefined && (
+          <RenameShop
+            key={naming} id={naming}
+            onSaved={before => {
+              setLanded(naming);
+              setNews(`${before} is now ${seenShop(naming).name}`);
+            }}
+          />
+        )}
         {open === 'animals' && <Animals />}
         {open === 'delete' && <DeleteAccount />}
         <p className="spoken" role="status">{news}</p>
@@ -204,13 +225,15 @@ interface MapProps {
   size: Size & { unit: number };
   /** Each shop has a minus. */
   removing: boolean;
+  /** Each shop has a pencil, and a tap on it opens the sheet with its name. */
+  renaming: boolean;
   onRemove(id: ShopId): void;
   landed: ShopId | null;
   setLanded(id: ShopId | null): void;
   setNews(text: string): void;
 }
 
-function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProps) {
+function Shops({ size, removing, renaming, onRemove, landed, setLanded, setNews }: MapProps) {
   const pick = useContext(PickPhoto);
   const state = useApp();
   const drag = useDrag();
@@ -237,7 +260,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
     const timer = setTimeout(() => {
       update(s => seenArrivals(keepPlaces(s, size)));
       setLanded(arrived.at(-1)!);
-      setNews(`${arrived.map(id => shop(id).name).join(' and ')} is on the map`);
+      setNews(`${arrived.map(id => seenShop(id).name).join(' and ')} is on the map`);
     }, calm() ? 0 : ARRIVE);
     return () => clearTimeout(timer);
   }, [arrived, size]);
@@ -254,6 +277,7 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
     setLanded(null);
     if (removing) return hop(el.querySelector('.lift')!);
     // Only the first of two quick taps opens something
+    if (renaming) return void (isAt('profile/rename') && go(`profile/rename/${encodeURIComponent(id)}`));
     if (!isAt('profile')) return;
     const [first, more] = receiptsFrom(state, id);
     if (first) go(shopRoute(id, more ? undefined : first.id));
@@ -308,7 +332,8 @@ function Shops({ size, removing, onRemove, landed, setLanded, setNews }: MapProp
             style={{ ...at(spot ?? plusSpot(size)), '--wait': `${0.3 + i * 0.12}s` } as CSSProperties}
             onPointerDown={spot && grab(id)} onClick={e => spot && !drag.isEcho() && tapShop(id, e.currentTarget)} onKeyDown={spot && pressKey(id)}
           >
-            <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} />
+            <MapShop colour={colour} held={isHeld} minus={removing && !isHeld && spot !== undefined} pencil={renaming && !isHeld && spot !== undefined} />
+            {renaming && <span className="spoken">Rename </span>}
             <PlaceName id={id} on="map" />
           </button>
         );

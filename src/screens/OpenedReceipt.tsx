@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { BinIcon } from '../art/Icons';
-import { shop } from '../data';
 import { go, isAt, returnTo, type Route } from '../router';
-import { deleteReceipt, shortDate, update, type Earned } from '../store';
+import { deleteReceipt, seenShop, shortDate, update, type Earned } from '../store';
 import { ResultList } from './ResultList';
 import { BackArrow, Screen } from './Screen';
 import { DeleteReceipt } from './Sheets';
@@ -30,7 +29,7 @@ export function OpenedReceipt({ receipt, at, home, after = home, asking }: Opene
     asked.current = asking;
   }, [asking]);
   const { result } = receipt;
-  const from = shop(receipt.shop).name;
+  const from = seenShop(receipt.shop).name;
   const date = shortDate(receipt.date);
   const upload = receipt.dateSource === 'upload';
   const year = receipt.date.slice(0, 4);

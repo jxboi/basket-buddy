@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameFor, pictureFor, shop, SHOPS, titleFor, type Bought } from '../data';
+import { nameFor, pictureFor, titleFor, type Bought } from '../data';
 import { oneLine, twoLines, useLetters, widthOf } from '../names';
 import { amount, biggestFirst, dollars, howFar, itemCount, less, money, readableCount, savingOf, type Found, type Other, type Result } from '../savings';
-import { isLiked, shortDate, toggleLike, update, useApp } from '../store';
+import { isLiked, seenShop, shortDate, toggleLike, update, useApp } from '../store';
+import { isShort } from './ShopName';
 
 const Change = ({ from, to }: { from: number; to: number }) => (
   <span className="change">
@@ -51,13 +52,14 @@ const TAG = 20;
 /** The name on two lines, with what was paid under it, and beside them how much and where. Real names have any length, so they are measured. */
 export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
   useLetters();
-  const { name: at } = shop(item.shop);
-  const real = item.name !== undefined;
+  const { name: at } = seenShop(item.shop);
+  const known = isShort(item.shop);
+  // Names of any length are measured
+  const real = item.name !== undefined || !known;
   const width = widthOf(letters, 600);
   const [saved, where] = [widthOf(25, 600)(money), widthOf(16, 400)(`at ${at}`)];
   const way = howFar(item);
   const wide = !way ? 0 : item.far ? widthOf(15, 600)(way) + TAG : widthOf(16, 400)(way);
-  const known = SHOPS.some(s => s.id === item.shop);
   const kept = Math.max(known ? where : Math.min(where, SHOP), wide);
   const second = room - GAP - Math.max(kept, saved);
   const priced = paid !== undefined;
@@ -84,7 +86,7 @@ const BESIDE = 244;
 
 /** All of a name that may be shortened. */
 const spoken = ({ old, paid, ...item }: Other) =>
-  [titleFor(item), amount(paid), old && `${amount(old.price)} at ${shop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
+  [titleFor(item), amount(paid), old && `${amount(old.price)} at ${seenShop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
 
 function Rest({ item, purchases }: { item: Other; purchases: boolean }) {
   useLetters();
@@ -97,7 +99,7 @@ function Rest({ item, purchases }: { item: Other; purchases: boolean }) {
       <Grocery id={pictureFor(item)} />
       <span className={item.name === undefined ? 'what' : 'what real'}>
         {item.name === undefined ? title : lines.map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}
-        {item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{shop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
+        {item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{seenShop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
       </span>{' '}
       <span className="paid">{amount(item.paid)}</span>
     </>
@@ -227,7 +229,7 @@ export function ResultList({ result, printing = false, pegged = false, again = f
               <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
                   type="button" className="item" aria-pressed={liked} onClick={() => like(item)}
-                  aria-label={`Like ${nameFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${shop(at).name}${way && `, ${way}`}`}
+                  aria-label={`Like ${nameFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
                 >
                   <span className="pic"><Grocery id={pictureFor(item)} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
                   <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} paid={paid} />

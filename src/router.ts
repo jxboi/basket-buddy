@@ -5,7 +5,7 @@ import { calm } from './motion';
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
   | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
-  | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/delete' | `profile/shop/${string}`
+  | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/rename' | `profile/rename/${string}` | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/delete' | `profile/shop/${string}`
   | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `jar/reward/${string}` | `receipt/${string}`;
 
@@ -125,9 +125,12 @@ export function keepFocus() {
   }, true);
 }
 
-/** Marks the page while a finger or a mouse is used, and takes the mark away with the first key. */
+/** Marks the page while a finger or a mouse is used, and takes the mark away with the first key. What is typed in a field can come from the keyboard on the screen, so it says nothing. */
 export function watchHand() {
-  const mark = (byHand: boolean) => () => document.documentElement.classList.toggle('by-hand', byHand);
+  const mark = (byHand: boolean) => (e: Event) => {
+    if (!byHand && (e as KeyboardEvent).key !== 'Tab' && e.target instanceof HTMLInputElement) return;
+    document.documentElement.classList.toggle('by-hand', byHand);
+  };
   window.addEventListener('pointerdown', mark(true), true);
   window.addEventListener('keydown', mark(false), true);
 }

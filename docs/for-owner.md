@@ -2,6 +2,7 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
+- **Try renaming a shop on your iPhone.** The sheet follows the height of the keyboard, but this was only tested with a stand-in. Check that the keyboard comes up by itself, and that the field and "Save" stay visible above it, also with "On the receipt" under the field.
 - **Cat unlock rolled back.** Reload any Basket Buddy tabs left open from before the fix so they pick up the new save behavior. Coins, animals and receipts live in Safari, so the receipt server has no copy of an unlock or receipt that a tab already overwrote.
 - **Older replacement receipts.** If an older whole photo replaced a cut-off receipt and only the first photo had a readable date, the app kept the day without remembering where it came from. Those older receipts keep their day without a badge. Replacements saved now remember the date source.
 - **Setting up the server.** Only you can do it, because it needs your key, your Mac and real receipts: [mac-mini.md](mac-mini.md). Start with step 4, about 20 real receipts, before you invite anybody.

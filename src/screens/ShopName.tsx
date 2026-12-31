@@ -1,13 +1,15 @@
-import { shop, SHOPS, type ShopId } from '../data';
+import { SHOPS, type ShopId } from '../data';
 import { fitName, placeName, start, useLetters, widthOf } from '../names';
+import { seenShop, yourName } from '../store';
 
-const isKnown = (id: ShopId) => SHOPS.some(s => s.id === id);
+/** The app's own names are short and always fit. */
+export const isShort = (id: ShopId) => yourName(id) === undefined && SHOPS.some(s => s.id === id);
 
 /** "Giant, 17 Dec". When it does not fit, only the shop gets shorter. The room and the letters are in design pixels. */
 export function ShopDay({ id, day, room, letters, weight }: { id: ShopId; day: string; room: number; letters: number; weight: number }) {
   useLetters();
-  const { name } = shop(id);
-  if (isKnown(id)) return <>{`${name}, ${day}`}</>;
+  const { name } = seenShop(id);
+  if (isShort(id)) return <>{`${name}, ${day}`}</>;
   const fits = widthOf(letters, weight)(`${name}, ${day}`) <= room;
   // Smaller, so that more of the name stays
   const size = fits ? letters : Math.max(16, letters - 4);
@@ -26,10 +28,11 @@ const PLACES = {
 /** The shop on the map, and at the top of its receipts. A screen reader hears all of a name that is shortened. */
 export function PlaceName({ id, on }: { id: ShopId; on: keyof typeof PLACES }) {
   useLetters();
-  const { name } = shop(id);
+  const { name } = seenShop(id);
   const { one, more, weight, room } = PLACES[on];
-  const short = placeName(name);
-  if (isKnown(id) || (short === name && widthOf(one, weight)(name) <= room)) return <span>{name}</span>;
+  // Brackets that the shopper typed stay
+  const short = yourName(id) === undefined ? placeName(name) : name;
+  if (isShort(id) || (short === name && widthOf(one, weight)(name) <= room)) return <span>{name}</span>;
   const { size, lines } = widthOf(one, weight)(short) <= room ? { size: one, lines: [short] } : fitName(short, room, more, size => widthOf(size, weight));
   const whole = lines.join(' ') === name;
   return (
