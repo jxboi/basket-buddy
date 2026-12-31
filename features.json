@@ -1133,6 +1133,6 @@
       "With a keyboard over the lower part of the screen, the field and \"Save\" stay visible above it, also with the message and \"On the receipt\" there. When the keyboard goes, the sheet comes down",
       "Shops can still be dragged while the pencils are there, a quick double tap opens one sheet, and it works with the keyboard, a screen reader and reduced motion"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
