@@ -123,7 +123,7 @@ test('poke: grocery and words always match, however quick', async ({ page }) => 
   }
   await page.waitForTimeout(300);
   await page.locator('.animal-button').tap();
-  await heading(page, 'Shops I visited');
+  await heading(page, 'My receipts');
   await page.goBack();
   await heading(page, HELLO);
 });
@@ -134,7 +134,7 @@ test('opening-corners: the jar and the dog', async ({ page }) => {
   await heading(page, '120 coins');
   await page.getByRole('button', { name: 'Back' }).tap();
   await page.locator('.animal-button').tap();
-  await heading(page, 'Shops I visited');
+  await heading(page, 'My receipts');
 });
 
 test('camera: a picture of the receipt, and the way out', async ({ page }) => {
@@ -274,6 +274,7 @@ test('take-off: into the plus button, and back to the same place', async ({ page
 
 test('plus-menu: opens, closes four ways, and leads on', async ({ page }) => {
   await page.locator('.animal-button').tap();
+  await tap(page, 'Shops');
   await page.waitForTimeout(300);
   const plus = page.locator('.plus');
   const menu = page.locator('.menu');
@@ -1243,10 +1244,12 @@ test('new-start, new-profile: a tip first, and no name', async ({ page }) => {
   await expect(page.locator('.coin-tag')).toHaveText('0');
   await page.waitForTimeout(300);
   await page.locator('.animal-button').tap();
+  await expect(page.getByText('No receipts yet')).toBeVisible();
+  await tap(page, 'Shops');
   await heading(page, 'Shops I visited');
   await expect(page.locator('.coin-tag')).toHaveText('0');
   await expect(onMap(page)).toHaveText(['+?']);
-  await main(page, 'Options').tap();
+  await tap(page, 'Options');
   await expect(page.locator('.menu').getByRole('button')).toHaveText(['Snap a receipt']);
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape');
@@ -1319,6 +1322,7 @@ test('accessible: the whole flow by keyboard', async ({ page }) => {
   await press('Skip to the result');
   await press('Done');
   await press(/Open your profile/);
+  await press('Shops');
   await press('Options');
   await press('Remove a shop');
   await press('Remove Cold Storage');
@@ -1461,14 +1465,40 @@ test('items-i-like: the tabs keep the map in place', async ({ page }) => {
   await tap(page, 'Likes');
   await expect(liked(page)).toHaveCount(4);
   await page.waitForTimeout(500);
-  await page.goBack();
-  await expect(main(page, 'Options')).toBeVisible();
-  await tap(page, 'Likes');
   await tap(page, 'Back');
   await expect(main(page, 'Snap my receipt')).toBeVisible();
   await page.goto('/?test#/receipt/sample-2026-12-22');
   await expect(row(page, /Milk/)).toHaveAttribute('aria-pressed', 'false');
   await expect(row(page, /Rice/)).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('profile: it opens on Receipts, the phone\'s own back leads there, and a new shop waits to be seen', async ({ page }) => {
+  await choose(page, 'Don Don Donki');
+  await takePhoto(page);
+  await tap(page, 'Yes');
+  await tap(page, 'Done');
+  await tap(page, /Open your profile/);
+  await heading(page, 'My receipts');
+  await expect(page.getByRole('navigation', { name: 'Profile' }).getByRole('button')).toHaveText(['Receipts', 'Likes', 'Shops']);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(1200);
+  await heading(page, 'My receipts');
+  await tap(page, 'Shops');
+  await expect(shopButton(page, 'Don Don Donki')).toHaveCount(0);
+  await expect(shopButton(page, 'Don Don Donki')).toHaveClass(/landed/);
+  await tap(page, 'Likes');
+  await heading(page, 'Items I like');
+  await page.goBack();
+  await heading(page, 'My receipts');
+  await tap(page, 'Shops');
+  await tap(page, 'Receipts');
+  await page.waitForTimeout(300);
+  await page.goBack();
+  await heading(page, HELLO);
+  await tap(page, /Open your profile/);
+  await tap(page, 'Shops');
+  await tap(page, 'Back');
+  await heading(page, HELLO);
 });
 async function toHome(page: Page) {
   await page.goto('/?test#/');
@@ -1569,7 +1599,7 @@ test('my-menu: closes three ways, signs out and in, and deletes', async ({ page 
     await expect(menu.getByRole('button')).toHaveText(['Pick your animal', 'Sign in']);
     await tap(page, 'Sign in');
     await tap(page, 'Continue with Google');
-    await heading(page, 'Shops I visited');
+    await heading(page, 'My receipts'); // Where the menu was opened
   };
   await tap(page, /Animals and account/);
   await tap(page, 'Sign out');

@@ -95,7 +95,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
-- **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
+- **Profile:** three tabs in a row, "Receipts", "Likes" and "Shops". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Receipts opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
 - **Rename a shop:** "Rename this shop", "On the receipt: Giant", "Save". For a name that another shop has: "You already have a shop with this name".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.

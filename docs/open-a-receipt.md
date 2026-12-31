@@ -6,7 +6,7 @@ The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/
 
 ## My receipts
 
-The owner chose [option B, the compact list](../public/receipt-ideas.html). The profile always opens on Shops. Tapping Receipts opens a blue sheet headed "My receipts". The tabs and title stay still as the papers scroll. Each day gets one white paper with a torn bottom edge.
+The owner chose [option B, the compact list](../public/receipt-ideas.html). The profile always opens on Receipts, the first tab: a blue sheet headed "My receipts". The phone's own back leads there from Likes and Shops. The tabs and title stay still as the papers scroll. Each day gets one white paper with a torn bottom edge.
 
 - All receipts saved on this phone appear, including "Shop?" and shops off the map. A new shopper sees a receipt outline and "No receipts yet".
 - Use the purchase day printed on the receipt, including for earlier receipts where the phone kept it. If missing or unreadable, use the local day it was first scanned. A clearer photo replacing a cut-off receipt can fill in a missing day. The same day appears at the shop and on the opened receipt. My receipts and the shop show the newest purchase first, with the latest scan first on the same day. Headings say "Today", "Yesterday" or "22 Dec", with the year added for an earlier year.

@@ -1087,7 +1087,7 @@ b.what > span {
   flex: none;
   margin-left: auto;
 }
-/* The selected tab joins its sheet. The map stays measured behind the other two. */
+/* The selected tab joins its sheet. The map stays measured behind the other two, and its shops hop when it is first seen. */
 .profile-tabs {
   display: flex;
   gap: calc(4 * var(--u));
@@ -1109,16 +1109,16 @@ b.what > span {
 .day-paper button:focus-visible {
   outline-offset: -3px;
 }
-.profile-tabs button:first-child,
+.profile-tabs button:nth-child(2),
 .likes,
 .phone:has(.likes) + .outside {
   background: var(--yellow);
 }
-.profile-tabs button:nth-child(2),
+.profile-tabs button:last-child,
 .map {
   background: #bfe8cf;
 }
-.profile-tabs button:last-child,
+.profile-tabs button:first-child,
 .my-receipts,
 .phone:has(.my-receipts) + .outside {
   background: #bfe6f5;
@@ -1374,7 +1374,7 @@ b.what > span {
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
-.hello .lift {
+.map:not([inert]) .hello .lift {
   animation: hop 0.6s ease-out var(--wait);
 }
 .landed .lift {
