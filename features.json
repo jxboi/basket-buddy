@@ -1112,6 +1112,6 @@
       "For a tester: a cut-off receipt that is deleted earns only what was missing when the whole one is sent",
       "At 320×568 long shop names and the two lines of an upload day stay clear of the arrow, the bin and the rope. It works with the keyboard and a screen reader, which hears \"Delete receipt\", and a quick double tap deletes nothing by itself"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
