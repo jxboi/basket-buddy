@@ -93,6 +93,7 @@ a{color:#4A1030}a:hover{color:#2A0519}
 <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 236px; background: #FF9DB9"></div>
 <button type="button" onClick="{{ shut }}" aria-label="Back" style="position: absolute; left: 22px; top: 42px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4A1030" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button>
 <div style="position: absolute; left: 80px; right: 80px; top: 42px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 600; white-space: nowrap">{{ p.title }}</div>
+<button type="button" onClick="{{ p.bin }}" aria-label="Delete receipt" style="position: absolute; z-index: 1; right: 22px; top: 42px; width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer"><svg aria-hidden="true" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#4A1030" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"></path></svg></button>
 <svg aria-hidden="true" width="390" height="40" viewBox="0 0 390 40" fill="none" style="position: absolute; left: 0; top: 112px"><path d="M-4 6Q195 28 394 6" stroke="#4A1030" stroke-width="3"></path></svg>
 <div class="unroll" style="position: absolute; left: 22px; width: 346px; top: 134px; transform-origin: 50% 0">
 <div style="box-sizing: border-box; padding: 20px 18px 12px; border-radius: 16px 16px 0 0; background: #FFD34E">
@@ -104,6 +105,10 @@ a{color:#4A1030}a:hover{color:#2A0519}
 <svg aria-hidden="true" width="346" height="18" viewBox="0 0 346 18" fill="none" style="display: block; margin-top: -1px"><path d="M0 0H346V4L328.7 16L311.4 4L294.1 16L276.8 4L259.5 16L242.2 4L224.9 16L207.6 4L190.3 16L173.0 4L155.7 16L138.4 4L121.1 16L103.8 4L86.5 16L69.2 4L51.9 16L34.6 4L17.3 16L0.0 4Z" fill="#FFD34E"></path></svg>
 <div aria-hidden="true" style="position: absolute; left: 165px; top: -20px; width: 16px; height: 34px; border-radius: 6px; background: #F2455B"></div>
 </div>
+<sc-for list="{{ p.asking }}" as="y" hint-placeholder-count="0"><div style="position: absolute; z-index: 2; left: 0; top: 0; right: 0; bottom: 0"><button type="button" class="dim" onClick="{{ y.no }}" aria-label="Close" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; padding: 0; border: 0; background: rgba(74,16,48,.35); cursor: pointer"></button>
+<div class="rise" role="alertdialog" aria-label="Delete this receipt? You keep your coins" style="position: absolute; left: 0; right: 0; bottom: 0; height: 278px; border-radius: 32px 32px 0 0; background: #FFF6E6; text-align: center"><h2 style="position: absolute; left: 22px; right: 22px; top: 32px; margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700">Delete this receipt?</h2><p style="position: absolute; left: 22px; right: 22px; top: 72px; margin: 0; font-size: 19px; line-height: 1.35; font-weight: 500">You keep your coins</p>
+<button type="button" onClick="{{ y.no }}" style="position: absolute; left: 22px; top: 116px; width: 346px; height: 60px; border: 0; border-radius: 30px; background: #4A1030; color: #FFFFFF; font: 600 20px 'Fredoka', sans-serif; cursor: pointer">Keep it</button>
+<button type="button" onClick="{{ y.yes }}" style="position: absolute; left: 22px; top: 188px; width: 346px; height: 60px; border: 0; border-radius: 30px; background: #FFFFFF; color: #C2263D; font: 600 20px 'Fredoka', sans-serif; cursor: pointer">Delete</button></div></div></sc-for>
 </div>
 </sc-for>
 </div>
@@ -138,7 +143,7 @@ rows: items.map(([k, at, was, now]) => ({ name: FULL[k], title: FULL[k].replace(
 const NEW = false;
 const PRICE = {"dog": 0, "cat": 60, "rabbit": 90, "otter": 120, "panda": 200, "penguin": 300};
 class Component extends DCLogic {
-state = { map: { 'FairPrice': SLOTS[0], 'Sheng Siong': SLOTS[1], 'Giant': SLOTS[2], 'Cold Storage': SLOTS[3] }, hidden: NAMES.filter(n => !['FairPrice', 'Sheng Siong', 'Giant', 'Cold Storage'].includes(n) && !(NEW && n === 'Prime')), last: {}, open: false, menu: false, held: null, landed: null, fed: 0, pet: 'dog', own: ["dog"], asked: null, fresh: null, signed: true, sureOpen: false, menuOpen: false, petsOpen: false, total: 120, picking: false, lost: {}, tab: 'Shops', paper: null, liked: {}, beat: null };
+state = { map: { 'FairPrice': SLOTS[0], 'Sheng Siong': SLOTS[1], 'Giant': SLOTS[2], 'Cold Storage': SLOTS[3] }, hidden: NAMES.filter(n => !['FairPrice', 'Sheng Siong', 'Giant', 'Cold Storage'].includes(n) && !(NEW && n === 'Prime')), last: {}, open: false, menu: false, held: null, landed: null, fed: 0, pet: 'dog', own: ["dog"], asked: null, fresh: null, signed: true, sureOpen: false, menuOpen: false, petsOpen: false, total: 120, picking: false, lost: {}, tab: 'Shops', paper: null, gone: [], asking: false, liked: {}, beat: null };
 petVals() {
 const { pet, own, asked, fresh, total, petsOpen } = this.state, v = {};
 for (const k in PRICE) {
@@ -156,6 +161,12 @@ v.pets = petsOpen ? [{ close: () => this.setState({ petsOpen: false, asked: null
 buy: asked && left <= 0 ? [{ word: `Unlock for ${PRICE[asked]} coins`, go: () => this.setState({ total: total - PRICE[asked], own: [...own, asked], pet: asked, fresh: asked, asked: null }) }] : [],
 wait: asked && left > 0 ? [{ word: `${left} more coins to go` }] : [] }] : [];
 return v;
+}
+// The receipt goes for good, and its shop leaves the map with the last one
+erase(i) {
+const gone = [...this.state.gone, i], name = LISTS[i][0], map = { ...this.state.map };
+if (LISTS.every((l, j) => l[0] !== name || gone.includes(j))) delete map[name];
+this.setState({ gone, map, paper: null, asking: false });
 }
 liked() { const v = {}; for (let i = 0; i < 5; i++) { const g = !!this.state.lost[i]; v['p' + i] = g ? 'false' : 'true'; v['o' + i] = g ? .3 : 1; v['t' + i] = () => this.setState({ lost: { ...this.state.lost, [i]: !g } }); } return v; }
 // Tap an item to like it, tap again to take it back
@@ -238,8 +249,9 @@ const { tab, paper } = this.state, on = t => tab === t ? 'visible' : 'hidden', t
 const { signed, menuOpen, asked } = this.state, out = () => this.setState({ signed: false, menuOpen: false, sureOpen: false }), ask = () => this.setState({ sureOpen: true, menuOpen: false });
 const who = { inn: signed && !asked ? [{ out, ask }] : [], off: signed || asked ? [] : [{}] };
 return { sure: this.state.sureOpen ? [{ no: () => this.setState({ sureOpen: false }), yes: out }] : [], who: () => this.setState({ menuOpen: !menuOpen }), whoWide: menuOpen ? 'true' : 'false', mine: menuOpen ? [{ ...who, close: () => this.setState({ menuOpen: false }), swap: () => this.setState({ menuOpen: false, petsOpen: true, fresh: null }) }] : [], ...who, ...this.petVals(), ...this.liked(), toLikes: to('Likes'), toShops: to('Shops'), toReceipts: to('Receipts'), isLikes: String(tab === 'Likes'), isShops: String(tab === 'Shops'), isReceipts: String(tab === 'Receipts'), seen: on('Likes'), mapOn: tab === 'Shops' ? 'block' : 'none', seenReceipts: on('Receipts'), plusV: on('Shops'),
-receipts: LISTS.map(([name, day, paid, items, rest], i) => { const count = `${items.length + rest.length} items`; return { name, day, count, paid: '$' + money(paid), awn: SHOPS[name][0], label: `${name}, ${count}, $${money(paid)}`, go: () => this.setState({ paper: i }) }; }),
-opened: paper === null ? [] : [page(paper)].map(p => ({ ...p, rows: p.rows.map(r => this.heart(r)) })), shut: () => this.setState({ paper: null }),
+receipts: LISTS.map(([name, day, paid, items, rest], i) => { const count = `${items.length + rest.length} items`; return { name, day, count, paid: '$' + money(paid), awn: SHOPS[name][0], label: `${name}, ${count}, $${money(paid)}`, go: () => this.setState({ paper: i }) }; }).filter((_, i) => !this.state.gone.includes(i)),
+opened: paper === null ? [] : [page(paper)].map(p => ({ ...p, rows: p.rows.map(r => this.heart(r)), bin: () => this.setState({ asking: true }),
+asking: this.state.asking ? [{ no: () => this.setState({ asking: false }), yes: () => this.erase(paper) }] : [] })), shut: () => this.setState({ paper: null }),
 shops, road: this.road(), roadClass: held ? '' : 'road',
 menu: menu ? [{ gone: Object.keys(map).length ? [{ open: () => this.setState({ menu: false, picking: true }) }] : [], close: () => this.setState({ menu: false }), shops: hidden.length ? [{ open: () => this.setState({ menu: false, open: true }) }] : [] }] : [],
 minus: this.state.picking ? NAMES.filter(n => map[n] && held !== n).map(n => ({ label: `Remove ${n}`, x: map[n][0] - 7 + 'px', y: map[n][1] - 14 + 'px', go: () => { this.from = null; this.hide(n); if (Object.keys(map).length < 2) this.setState({ picking: false }); } })) : [],

@@ -3,7 +3,7 @@ import { Animal } from '../art/Animal';
 import { DownIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
 import { ANIMAL_IDS, ANIMALS, type AnimalId, type ShopId } from '../data';
-import { back, returnTo } from '../router';
+import { back, returnTo, type Route } from '../router';
 import { PlaceName } from './ShopName';
 import { chooseAnimal, deleteAccount, getState, hasAnimal, moreShops, totalCoins, unlock, update, useApp } from '../store';
 
@@ -14,15 +14,17 @@ interface SheetProps {
   label: string;
   /** For a question that should not be missed. */
   alert?: boolean;
+  /** The page under it. */
+  home?: Route;
   children: ReactNode;
 }
 
-function Sheet({ name, label, alert = false, children }: SheetProps) {
+function Sheet({ name, label, alert = false, home = 'profile', children }: SheetProps) {
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => sheet.current!.focus({ preventScroll: true }), []);
   return (
     <>
-      <button type="button" className="cover dim" tabIndex={-1} aria-label="Close" onClick={() => back('profile')} />
+      <button type="button" className="cover dim" tabIndex={-1} aria-label="Close" onClick={() => back(home)} />
       <div ref={sheet} className={`from-below ${name}`} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={label} tabIndex={-1}>
         {children}
       </div>
@@ -119,6 +121,28 @@ export function DeleteAccount() {
       <p>Your receipts, coins and likes are deleted too</p>
       <button type="button" className="main-button" onClick={() => back('profile')}>Keep it</button>
       <button type="button" className="main-button danger" onClick={() => returnTo('', () => update(deleteAccount, { resetDrafts: true }))}>Delete</button>
+    </Sheet>
+  );
+}
+
+/** Over an opened receipt, which is at `home`. */
+export function DeleteReceipt({ home, onDelete }: { home: Route; onDelete(): void }) {
+  useEffect(() => {
+    // Only the sheet closes, not also the receipt under it
+    const close = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopImmediatePropagation();
+      back(home);
+    };
+    window.addEventListener('keydown', close, true);
+    return () => window.removeEventListener('keydown', close, true);
+  }, [home]);
+  return (
+    <Sheet name="delete-receipt" label="Delete this receipt? You keep your coins" home={home} alert>
+      <h2>Delete this receipt?</h2>
+      <p>You keep your coins</p>
+      <button type="button" className="main-button" onClick={() => back(home)}>Keep it</button>
+      <button type="button" className="main-button danger" onClick={onDelete}>Delete</button>
     </Sheet>
   );
 }

@@ -24,7 +24,7 @@ const spacing = (width: number) => {
 const animalName = (id: AnimalId) => id[0]!.toUpperCase() + id.slice(1);
 
 /** Old receipt links still open the saved result over the jar. */
-export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId }) {
+export function CoinJar({ opened, asking = false, reward }: { opened?: string; asking?: boolean; reward?: AnimalId }) {
   const state = useApp();
   const total = totalCoins(state);
   const open = state.receipts.find(r => r.id === opened);
@@ -62,7 +62,7 @@ export function CoinJar({ opened, reward }: { opened?: string; reward?: AnimalId
         <Jar key={total} total={total} />
       </Screen>
       {reward && <Reward key={reward} id={reward} />}
-      {open && <OpenedReceipt key={open.id} receipt={open} home="jar" />}
+      {open && <OpenedReceipt key={open.id} receipt={open} at={`receipt/${open.id}`} home="jar" asking={asking} />}
     </div>
   );
 }

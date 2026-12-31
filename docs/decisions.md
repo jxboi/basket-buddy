@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner chose how to [delete a saved receipt](delete-a-receipt-design.md): a small bin on the opened receipt and a sheet that asks first. The coins and likes stay, the same receipt again earns nothing, and a shop leaves the map with its only receipt. It is for a receipt the app read wrong, or one that was only a test.
+- 2026-12-31: The owner agreed that a shop taken off the map counts as never visited once its only receipt is deleted. Otherwise there would be no way to bring it back.
+- 2026-12-31: Claude chose, for deleting a receipt: the shopper lands where the receipt was opened, without a message. The day of an upload stands on two lines, because the bin takes the room, and its check says so. An unclear item is asked about again, because the first answer may be why it was deleted. A receipt deleted while signed out does not come back from the account.
 - 2026-12-31: The owner chose [one list that scrolls](see-everything-design.md), without the arrow, because a tap was needed before everything could be seen. The price that was paid is under the name, so each row can be checked against the paper. The biggest saving comes first, whatever the shop, so the one or two things to remember are at the top. This replaces the arrow of 27 December and the grouping by shop.
 - 2026-12-31: The owner settled that only the exact same brand and size counts as cheaper, and that every saving shows, however small.
 - 2026-12-31: The owner agreed to these proposals by Claude: far shops stay after all near ones, how far a shop is stays under the shop, an old price keeps its line, receipts saved earlier are shown in the new order, and with nothing but savings there is no dotted line inside the list.

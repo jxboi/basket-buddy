@@ -7,7 +7,7 @@ import { NO_SHOP, shop, type ShopId } from '../data';
 import { useDrag } from '../drag';
 import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spotsFor, toShare, type Size, type Spots } from '../map';
 import { calm, hop, useGlide } from '../motion';
-import { back, go, isAt, leaveScreen, returnTo, underOverlay } from '../router';
+import { back, go, isAt, isBelow, leaveScreen, returnTo, underOverlay } from '../router';
 import { useSize } from '../size';
 import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
@@ -37,9 +37,11 @@ interface ProfileProps {
   at?: ShopId;
   /** The id of the receipt that lies open over those. */
   receipt?: string;
+  /** The sheet that asks before deleting that one is open. */
+  asking?: boolean;
 }
 
-export function Profile({ open, at: visiting, receipt }: ProfileProps) {
+export function Profile({ open, at: visiting, receipt, asking = false }: ProfileProps) {
   const pick = useContext(PickPhoto);
   const state = useApp();
   const [map, size] = useSize<HTMLElement>();
@@ -70,7 +72,8 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
   }, [open]);
   const wasVisiting = useRef(visiting);
   useEffect(() => {
-    if (wasVisiting.current && !visiting) map.current!.querySelector<HTMLElement>(`[data-shop="${CSS.escape(wasVisiting.current)}"]`)?.focus({ preventScroll: true });
+    // Its shop is gone from the map when the only receipt from there was deleted
+    if (wasVisiting.current && !visiting && state.map.includes(wasVisiting.current)) map.current!.querySelector<HTMLElement>(`[data-shop="${CSS.escape(wasVisiting.current)}"]`)?.focus({ preventScroll: true });
     wasVisiting.current = visiting;
   }, [visiting]);
   useEffect(() => {
@@ -108,6 +111,11 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
 
   const from = visiting === undefined ? [] : receiptsFrom(state, visiting);
   const opened = (receipts ? state.receipts : from).find(r => r.id === receipt);
+
+  const shopPage = visiting === undefined ? undefined : shopRoute(visiting);
+  // With only one receipt there is no page to choose from, unless the others were just deleted there
+  const paged = shopPage !== undefined && (from.length > 1 || !receipt || isBelow(shopPage));
+  const home = receipts ? 'profile/receipts' : paged ? shopPage : 'profile';
 
   return (
     <>
@@ -166,7 +174,7 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
             {state.signedIn ? (
               <>
                 <button type="button" onClick={() => returnTo('', () => update(signOut, { resetDrafts: true }))}><SignOutIcon />Sign out</button>
-                <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon />Delete account</button>
+                <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon red />Delete account</button>
               </>
             ) : !TESTER && (
               <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
@@ -178,9 +186,8 @@ export function Profile({ open, at: visiting, receipt }: ProfileProps) {
         {open === 'delete' && <DeleteAccount />}
         <p className="spoken" role="status">{news}</p>
       </Screen>
-      {/* With only one receipt there is no page to choose from */}
-      {visiting !== undefined && from.length > 1 && <ShopReceipts key={visiting} id={visiting} opened={opened?.id} />}
-      {opened && <OpenedReceipt key={opened.id} receipt={opened} home={receipts ? 'profile/receipts' : from.length > 1 ? shopRoute(opened.shop) : 'profile'} />}
+      {visiting !== undefined && paged && <ShopReceipts key={visiting} id={visiting} opened={opened?.id} />}
+      {opened && <OpenedReceipt key={opened.id} receipt={opened} at={receipts ? `profile/receipts/${opened.id}` : shopRoute(opened.shop, opened.id)} home={home} after={paged && from.length < 2 ? 'profile' : home} asking={asking} />}
     </>
   );
 }

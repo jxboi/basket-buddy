@@ -29,8 +29,8 @@ Real accounts need a server, people's data and the owner's decision. They are in
 - The shopper's animal is back in the top row of the profile, beside the back arrow, because it now does something. Tap it, and a small glass menu opens under it, like the one from the plus button. It closes the same ways.
 - **Signed in:** "Pick your animal", "Sign out" and, in red, "Delete account".
 - **Not signed in:** "Pick your animal" and "Sign in".
-- **Sign out:** the account keeps everything, and this phone starts again as for a new shopper. Signing in brings it all back. When the phone has new receipts by then, both are kept and each receipt counts once.
-- **Delete account** always asks first, with "Delete your account?", "Your receipts, coins and likes are deleted too", "Keep it" as the main button and "Delete" under it. After "Delete" the phone starts again as for a new shopper, and signing in later brings nothing back. Apple requires a way to delete an account inside the app.
+- **Sign out:** the account keeps everything, and this phone starts again as for a new shopper. Signing in brings it all back. When the phone has new receipts by then, both are kept and each receipt counts once. A receipt that was deleted stays away, and its coins count once too.
+- **Delete account** always asks first, with "Delete your account?", "Your receipts, coins and likes are deleted too", "Keep it" as the main button and "Delete" under it. After "Delete" the phone starts again as for a new shopper, also without the notes about deleted receipts, and signing in later brings nothing back. Apple requires a way to delete an account inside the app.
 
 ## The animals
 

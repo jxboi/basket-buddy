@@ -13,7 +13,7 @@ The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.pn
 | Never visited | no | yes | its name, like any other |
 | Taken off by the shopper | in "More shops" | never | not there |
 
-- **Visited** means that a receipt from that shop has earned its coins.
+- **Visited** means that a receipt from that shop is saved. When the shopper deletes the only one, the shop leaves the map and "More shops", and counts as never visited, also when they had taken it off. So it can be suggested. It comes back by itself with the next receipt from there.
 - **Never suggested** covers everything new: the savings, the items, the opening tips and the shops on the loading screen. A shopper takes a shop off because it is too far to go to, so a cheaper price there is no use.
 - **The total counts every saving in the list,** also at a shop the shopper has never been to. "All together" is always their sum.
 - **Nothing marks a shop the shopper has never been to.** Somebody who has not been there knows it.
@@ -38,7 +38,7 @@ See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
 
 - **What it shows:** the name of the shop at the top with the back arrow, every receipt from it on a line, three in a row, and the shop itself standing below. Each paper has its day and what was paid. The newest comes first.
 - **Tap a receipt:** it opens as from My receipts, see [open-a-receipt.md](open-a-receipt.md). Going back leads to this page, at the same place, and then to the map.
-- **Only one receipt:** this page is skipped. The receipt opens at once, and going back leads to the map.
+- **Only one receipt:** this page is skipped. The receipt opens at once, and going back leads to the map. Only when the others were just deleted on this page does it stay, with the one that is left.
 - **More than six:** the lines scroll under the title. The shop stays where it is, and half a paper shows that there is more.
 - **A cut-off receipt** shows the count and sum of its visible items, with “End cut off”.
 - **Dragging a shop** and the minuses work as before. Neither ever opens this page.

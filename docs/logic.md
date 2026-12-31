@@ -67,7 +67,7 @@ flowchart TD
 | A5 | The end is cut off, with some whole items | The result opens at once with the visible items, comparison count and a choice to pick another photo | One per whole item |
 | A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
-| A8 | The same receipt again | The result again. With no coins this time | No |
+| A8 | The same receipt again, also one that was deleted from the phone | The result again. With no coins this time | No |
 | A9 | No receipt, or no item with a name and a price | New photo | No |
 | A10 | Any item, even with an unsure name | A picture to recognise it. The price file wins, then the AI’s pick. If both are missing, the phone looks for familiar food and drink names on new and saved receipts. Otherwise it shows a plain packet. The picture decides nothing | Unchanged |
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ANIMAL_IDS, type AnimalId, RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { FAKE_IDS, FAKES } from './fakes';
 import { photo } from './reading';
-import { go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
+import { cameFromApp, go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Items } from './screens/Items';
@@ -13,15 +13,26 @@ import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, hasAnimal, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { firstState, hasAnimal, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
 const HISTORY = 'profile/receipts/';
 const REWARD = 'jar/reward/';
+/** After the address of an opened receipt: the sheet that asks before it is deleted. */
+const ASKING = '/delete';
+
+/** The address without that end, when a saved receipt is open there. */
+function readAsking(path: string, state: State): Route | null {
+  if (!path.endsWith(ASKING)) return null;
+  const under = path.slice(0, -ASKING.length);
+  const opened = under.startsWith(HISTORY) || under.startsWith(RECEIPT) || readShopRoute(under, state)?.receipt !== undefined;
+  return opened && allowed(under, state) === under ? (under as Route) : null;
+}
 
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
+  if (readAsking(path, state)) return path as Route;
   switch (path) {
     case 'camera': return TESTER ? '' : path;
     case 'profile':
@@ -70,14 +81,21 @@ function allowed(path: string, state: State): Route {
   }
   if (path.startsWith(HISTORY)) return state.receipts.some(r => HISTORY + r.id === path) ? (path as Route) : 'profile/receipts';
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
-  return path.startsWith('profile/shop/') ? (readShopRoute(path, state) ? (path as Route) : 'profile') : '';
+  if (!path.startsWith('profile/shop/')) return '';
+  const shop = readShopRoute(path, state);
+  // The page of a shop with one receipt is only there after the others were deleted on it
+  const shown = shop && (shop.receipt !== undefined || receiptsFrom(state, shop.at).length > 1 || cameFromApp());
+  return shown ? (path as Route) : 'profile';
 }
 
-function Current({ route, state }: { route: Route; state: State }) {
+function Current({ route: address, state }: { route: Route; state: State }) {
+  const under = readAsking(address, state);
+  const route = under ?? address;
+  const asking = under !== null;
   if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as AnimalId} />;
-  if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} />;
+  if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} asking={asking} />;
   const shop = readShopRoute(route, state);
-  if (shop) return <Profile {...shop} />;
+  if (shop) return <Profile {...shop} asking={asking} />;
   switch (route) {
     case '': return <Opening />;
     case 'camera': return <Camera />;
@@ -100,7 +118,7 @@ function Current({ route, state }: { route: Route; state: State }) {
     case 'sign-in/code': return <Code />;
     case 'sign-in/terms': return <Terms />;
     case 'jar': return <CoinJar />;
-    default: return <CoinJar opened={route.slice(RECEIPT.length)} />;
+    default: return <CoinJar opened={route.slice(RECEIPT.length)} asking={asking} />;
   }
 }
 

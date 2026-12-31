@@ -45,6 +45,14 @@ export interface Earned {
   off: ShopId[];
 }
 
+/** What stays of receipts the shopper deleted: the coins they earned, so that none earns them twice. Nothing of what was bought is shown. */
+export interface Deleted {
+  /** Which receipt it was. The ones from the start have none, because they can never be snapped. */
+  receipt?: string;
+  shop: ShopId;
+  coins: number;
+}
+
 /** How the next photo comes out. Only the test control can make it a bad one. */
 export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
@@ -59,6 +67,7 @@ export interface Like extends About {
 export interface Belongings {
   /** Newest first. */
   receipts: Earned[];
+  deleted: Deleted[];
   /** The shops on the map, five at most. The one that came last is at the end. */
   map: ShopId[];
   /** Shops the shopper took off the map. They are never suggested. */
@@ -158,6 +167,7 @@ const EARLIER: Partial<Record<ReceiptId, Partial<Record<GroceryId, number>>>> = 
 
 export const firstState = (): State => ({
   receipts: [...SAMPLES],
+  deleted: [],
   map: ['fairprice', 'shengsiong', 'giant', 'coldstorage'],
   off: [],
   places: { fairprice: SLOTS[0], shengsiong: SLOTS[1], giant: SLOTS[2], coldstorage: SLOTS[3] },
@@ -178,10 +188,12 @@ export const newShopper = (): State => ({ ...firstState(), receipts: [], map: []
 /** A tester at the start. There is no account for them, so nobody offers one. */
 export const newTester = (): State => ({ ...newShopper(), asked: true });
 
-const earnedCoins = (receipts: Earned[]) => receipts.reduce((sum, r) => sum + r.coins, 0);
+const sumOf = (list: { coins: number }[]) => list.reduce((sum, { coins }) => sum + coins, 0);
+/** Deleting a receipt never takes its coins away. */
+const earnedCoins = ({ receipts, deleted }: Pick<Belongings, 'receipts' | 'deleted'>) => sumOf(receipts) + sumOf(deleted);
 
 /** The coins that are left. */
-export const totalCoins = (state: Belongings) => earnedCoins(state.receipts) - state.spent;
+export const totalCoins = (state: Belongings) => earnedCoins(state) - state.spent;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -211,8 +223,7 @@ export function readShopRoute(path: string, state: Belongings): { at: ShopId; re
   const from = path.slice(SHOP_ROUTE.length);
   const r = state.receipts.find(r => r.shop !== NO_SHOP && [shopRoute(r.shop), shopRoute(r.shop, r.id)].includes(path as Route));
   if (!r) return null;
-  if (from.includes('/')) return { at: r.shop, receipt: r.id };
-  return receiptsFrom(state, r.shop).length > 1 ? { at: r.shop } : null;
+  return from.includes('/') ? { at: r.shop, receipt: r.id } : { at: r.shop };
 }
 
 /** Every shop that can be on the map: the ones with a drawing, and then others from real receipts. */
@@ -251,6 +262,22 @@ function earnedBefore({ receipts }: State, id: string, shopId?: ShopId, sampleCu
     if (part) return { was: r, more: part === 'more' };
   }
   return undefined;
+}
+
+/** The notes with one more in them. Notes about the same receipt become one, about the part of it that shows most. */
+function remember(deleted: Deleted[], { receipt, shop: at, coins }: Deleted): Deleted[] {
+  const others: Deleted[] = [];
+  const note = { shop: at, coins, ...(receipt !== undefined && { receipt }) };
+  for (const old of deleted) {
+    const same = !note.receipt || !old.receipt || old.shop !== at ? undefined
+      : old.receipt === note.receipt ? 'same' : partOf(note.receipt, old.receipt, shop(at).name);
+    if (!same) others.push(old);
+    else {
+      note.coins += old.coins;
+      if (same === 'same') note.receipt = old.receipt;
+    }
+  }
+  return [note, ...others];
 }
 
 /** What is known from before about the receipt being looked at, until this photo has earned its coins itself. */
@@ -317,7 +344,8 @@ export function earned(state: State): number | undefined {
 /**
  * Adds the coins of the current trip, and a shop never visited before to the map.
  * Doing it again, or with a receipt that was sent before, changes nothing. When less of it was on the photo before,
- * it takes the place of that one and earns only the coins that were missing.
+ * it takes the place of that one and earns only the coins that were missing. One that was deleted is saved again,
+ * and also earns only what it had not earned before.
  */
 export function earn(state: State): State {
   const { trip } = state;
@@ -327,18 +355,22 @@ export function earn(state: State): State {
   const day = trip.real && printedDay(trip.receipt, shop(receipt.shop).name);
   const dateSource = day ? 'purchase' : was ? was.dateSource : 'upload';
   const { shop: at } = receipt;
+  const [note, ...others] = remember(state.deleted, { receipt: trip.receipt, shop: at, coins: 0 });
+  const already = note!.coins;
+  // Without coins there was no note about it, so none is made
+  const deleted = already ? [note!, ...others] : state.deleted;
   const mine: Earned = {
-    id: trip.id, date: day ?? was?.date ?? trip.date, shop: at, coins: coinsFor(receipt), receipt: trip.receipt, off: state.off, result: tripResult(state),
+    id: trip.id, date: day ?? was?.date ?? trip.date, shop: at, coins: Math.max(coinsFor(receipt) - already, 0), receipt: trip.receipt, off: state.off, result: tripResult(state),
     ...(trip.real && dateSource && { dateSource }),
     ...(trip.sure !== null && { sure: trip.sure, ...(receipt.real && receipt.unclear && { asked: receipt.unclear.id }) }),
   };
   if (was) {
     // A clearer photo can supply a missing day while keeping the same position in the saved scans.
     const whole = { ...mine, coins: Math.max(mine.coins, was.coins), before: was.coins };
-    return { ...state, receipts: state.receipts.map(r => (r === was ? whole : r)) };
+    return { ...state, deleted, receipts: state.receipts.map(r => (r === was ? whole : r)) };
   }
   const receipts = [mine, ...state.receipts];
-  return at === NO_SHOP || visited(state, at) ? { ...state, receipts } : arrive({ ...state, receipts }, at);
+  return at === NO_SHOP || visited(state, at) ? { ...state, deleted, receipts } : arrive({ ...state, deleted, receipts }, at);
 }
 
 /** A shop comes to the map by itself. */
@@ -350,6 +382,30 @@ function arrive(state: State, shop: ShopId): State {
     // The place of the shop that left always fits
     places: madeRoom ? { ...next.places, [shop]: next.places[madeRoom] } : next.places,
   };
+}
+
+/** A shop without receipts was never visited: it is not on the map, and it can be suggested. Its place waits for the next receipt. */
+function forgetEmpty(state: State, id: ShopId): State {
+  if (visited(state, id)) return state;
+  const stays = (shop: ShopId) => shop !== id;
+  return { ...state, map: state.map.filter(stays), off: state.off.filter(stays), arrived: state.arrived.filter(stays) };
+}
+
+/** Its list was on the screen, so it was saved. When it is no longer there, going back to that list must not save it again. */
+function dropDeleted(state: State): State {
+  const { trip } = state;
+  const gone = trip?.seen && trip.real?.real?.foreign === undefined &&
+    !state.receipts.some(r => r.id === trip.id) && !earnedBefore(state, trip.receipt, trip.real?.shop, trip.sampleCut);
+  return gone ? { ...state, trip: null } : state;
+}
+
+/** Takes one saved receipt away for good. Its coins and the likes stay. */
+export function deleteReceipt(state: State, id: string): State {
+  const gone = state.receipts.find(r => r.id === id);
+  if (!gone) return state;
+  const receipts = state.receipts.filter(r => r !== gone);
+  const trip = state.trip?.id === id ? null : state.trip;
+  return dropDeleted(forgetEmpty({ ...state, trip, receipts, deleted: remember(state.deleted, gone) }, gone.shop));
 }
 
 /** The shopper removed a shop: it is off the map and never suggested, until they bring it back. */
@@ -395,8 +451,8 @@ export function unlock(state: State, animal: AnimalId): State {
   return { ...state, animal, animals: [...state.animals, animal], spent: state.spent + ANIMALS[animal] };
 }
 
-const belongings = ({ receipts, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
-  ({ receipts, map, off, places, arrived, likes, animals, animal, spent });
+const belongings = ({ receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
+  ({ receipts, deleted, map, off, places, arrived, likes, animals, animal, spent });
 
 /** Someone without an account, with a first receipt, who was not asked before. */
 export const shouldAsk = (state: State) => !state.signedIn && !state.asked && state.receipts.length > 0;
@@ -409,18 +465,29 @@ export const signOut = (state: State): State => ({ ...newShopper(), account: bel
 export function signIn(state: State): State {
   const { account, ...phone } = { ...state, signedIn: true, asked: true };
   if (!account) return { ...phone, account };
+  // What the shopper did on this phone came later. A receipt they deleted here does not come back from the account.
+  const about = (receipt?: string) => (r: { receipt?: string }) => receipt !== undefined && r.receipt === receipt;
+  const kept = account.receipts.filter(({ receipt }) => !phone.deleted.some(about(receipt)) || phone.receipts.some(about(receipt)));
   // Each receipt counts once, and the first time is the one that stays
-  const fresh = phone.receipts.filter(r => !account.receipts.some(old => old.id === r.id || (r.receipt && old.receipt === r.receipt)));
-  const receipts = [...fresh, ...account.receipts];
+  const fresh = phone.receipts.filter(r => !kept.some(old => old.id === r.id || about(r.receipt)(old)));
+  const receipts = [...fresh, ...kept];
+  // Also when it was deleted: a note has what the receipt earned and the saved one does not count
+  const notes = [...phone.deleted, ...account.deleted];
+  const deleted = notes.filter((note, i) => note.receipt === undefined || notes.findIndex(about(note.receipt)) === i).map(note => {
+    if (note.receipt === undefined) return note;
+    const its = ({ receipts, deleted }: Belongings) => sumOf([...receipts, ...deleted].filter(about(note.receipt)));
+    return { ...note, coins: Math.max(0, Math.max(its(account), its(phone)) - sumOf(receipts.filter(about(note.receipt)))) };
+  });
   const animals = [...new Set([...account.animals, ...phone.animals])];
   // An animal that was unlocked twice is paid once. Coins never go below nothing.
   const twice = phone.animals.filter(id => account.animals.includes(id)).reduce((sum, id) => sum + ANIMALS[id], 0);
   const off = SHOPS.map((s): ShopId => s.id).filter(id => account.off.includes(id) || phone.off.includes(id));
   const stays = (id: ShopId) => !off.includes(id);
-  const both: State = {
+  const joined: State = {
     ...phone,
     account: null,
     receipts,
+    deleted,
     off,
     map: account.map.filter(stays),
     places: { ...phone.places, ...account.places },
@@ -428,9 +495,10 @@ export function signIn(state: State): State {
     likes: [...phone.likes, ...account.likes.filter(like => !phone.likes.some(same(like)))],
     animals,
     animal: phone.animal === 'dog' ? account.animal : phone.animal,
-    spent: Math.min(earnedCoins(receipts), account.spent + phone.spent - twice),
+    spent: Math.min(earnedCoins({ receipts, deleted }), account.spent + phone.spent - twice),
   };
-  return phone.map.filter(id => stays(id) && !visited({ ...both, receipts: account.receipts }, id)).reduce(arrive, both);
+  const both = account.receipts.filter(r => !kept.includes(r)).reduce((state, r) => forgetEmpty(state, r.shop), joined);
+  return phone.map.filter(id => stays(id) && !both.map.includes(id) && !visited({ ...both, receipts: kept }, id)).reduce(arrive, both);
 }
 
 /** Nothing is left, neither here nor in the account. */
@@ -458,6 +526,9 @@ const isEarned = (r: any): r is Earned =>
   (r.receipt === undefined || isReceipt(r.receipt) || (real && isWord(r.receipt))) && [undefined, true, false].includes(r.sure) &&
   (r.asked === undefined || isWord(r.asked)) && (r.before === undefined || Number.isFinite(r.before)) &&
   isShopList(r.off) && isResult(r.result);
+
+const isNote = (v: any): v is Deleted =>
+  isShop(v?.shop) && Number.isFinite(v.coins) && v.coins >= 0 && (v.receipt === undefined || isReceipt(v.receipt) || (real && isWord(v.receipt)));
 
 const isPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every(Number.isFinite);
 const isOldPrices = (v: any) => typeof v === 'object' && v !== null && Object.values(v).every((o: any) => Number.isFinite(o?.price) && isDate(o.seen));
@@ -507,6 +578,9 @@ function upgrade(s: any) {
   s.animal ??= 'dog';
   s.spent ??= 0;
   s.account ??= null;
+  // The ones before 31 December 2026 could not delete a receipt
+  s.deleted ??= [];
+  if (s.account) s.account.deleted ??= [];
   if (!Array.isArray(s.receipts)) return;
   s.signedIn ??= s.receipts.some((r: any) => String(r?.id).startsWith('sample-'));
   s.asked ??= s.receipts.length > 0;
@@ -541,6 +615,7 @@ const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
 const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price);
 const isBelongings = (v: any): boolean =>
   Array.isArray(v?.receipts) && v.receipts.every(isEarned) &&
+  Array.isArray(v.deleted) && v.deleted.every(isNote) &&
   isShopList(v.map) && v.map.length <= MOST && isShopList(v.off) && !v.off.some((id: ShopId) => v.map.includes(id)) && isShopList(v.arrived) &&
   v.places && Object.entries(v.places).every(([id, place]) => isShop(id) && isPlace(place)) &&
   Array.isArray(v.likes) && v.likes.every(isLike) &&
@@ -595,7 +670,7 @@ function keepDraft(state: State): boolean {
 function restoreDraft(state: State): State {
   try {
     const draft = JSON.parse(read('sessionStorage') ?? 'null');
-    if (draft && draft.resetId === state.resetId && isDraft(draft, TESTER)) return { ...state, ...draftOf(draft) };
+    if (draft && draft.resetId === state.resetId && isDraft(draft, TESTER)) return dropDeleted({ ...state, ...draftOf(draft) });
   } catch {
     // The older save can still have the current receipt.
   }
@@ -619,8 +694,10 @@ function refresh(): boolean {
   saved = latest;
   const shared = parse(latest, TESTER);
   const keep = latest !== null && shared.resetId === state.resetId;
-  state = keep ? { ...shared, ...draftOf(state) } : shared;
-  if (!keep) keepDraft(state);
+  const { trip } = state;
+  // Another tab can have deleted the receipt that is open here
+  state = keep ? dropDeleted({ ...shared, ...draftOf(state) }) : shared;
+  if (!keep || state.trip !== trip) keepDraft(state);
   return true;
 }
 

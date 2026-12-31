@@ -26,6 +26,11 @@ const step = (): Step => ({ trail: history.state?.trail ?? [here()], home: histo
 /** The page under an overlay. Replacing the overlay keeps that page underneath. */
 export const underOverlay = () => step().trail.at(-2);
 
+/** Whether a page was open on the way to this one, so that going back leads to it. */
+export const isBelow = (route: Route) => step().trail.slice(0, -1).includes(route);
+/** Opened inside the app, not straight from its address. */
+export const cameFromApp = () => step().trail.length > 1;
+
 /** Where the sign-in pages lead to when they are done. */
 export const homeOfSignIn = (): Route => step().home;
 

@@ -632,7 +632,7 @@ test('open-receipt: at once, and back to receipt history', async ({ page }) => {
     'Seng Choon Eggs 30s 8.50', 'Scott Kitchen Towel 8s 6.70', 'Top Detergent 3L 9.90', 'Dole Bananas 2.30',
   ]);
   await expect(page.locator('.total')).toContainText('All together−$1.5557.2555.70');
-  await expect(page.locator('.phone').getByRole('button')).toHaveCount(4); // Back, and three items to like
+  await expect(page.locator('.phone').getByRole('button')).toHaveCount(5); // Back, the bin, and three items to like
   await page.goBack();
   await heading(page, 'My receipts');
   await expect(slips.nth(1)).toBeFocused();
