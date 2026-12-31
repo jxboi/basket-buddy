@@ -29,14 +29,14 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Whole receipt | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
-| Profile | [Option B](../public/receipt-ideas.html) and the maps from `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
 | My receipts | [Option B, compact list](../public/receipt-ideas.html) | Find a saved receipt across shops |
 | Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |
 | Items I like | `18-items-i-like.png` | Show what the shopper wants to remember, and where |
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
-| Coin jar | [Option A](../jar-ideas.html), `28-jar-shaken.png` for shaking | Show the balance and animals it can unlock |
+| Coin jar | `8-coin-jar.png`, `28-jar-shaken.png` for shaking | Show the balance and animals it can unlock |
 | Sign in | `20-sign-in.png` | Offer to keep the receipts |
 | Email and code | `21-email.png`, `22-code.png` | Ask for one thing at a time |
 | Menu from the animal | `23-my-menu.png`, `24-delete-account.png` | Lead to the animals and the account |

@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner had the profile and coin jar mock-ups redrawn to match the app: 7, 8, 11 to 13, 18, 19 and 23 to 28, with their playable pages. Receipts now open from the Receipts tab of `mockups/play/7-profile.html`. Number 31 is gone, because the [newer cut-off mock-ups](cut-off-receipts-design.md) replace its question.
+
 - 2026-12-30: Tabs read the latest saved receipts, coins, animals and shop choices before writing, and pick up saves from other tabs. The receipt and camera in progress stay with their own tab. This keeps a shop change in an older tab from undoing a newer receipt or animal unlock.
 
 - 2026-12-30: The owner chose [ownership option B](../jar-ideas.html?ownership#b). The mint checkmark shows an animal is owned, and the padlock shows it still needs unlocking. The icons let shoppers tell the two apart when both animals are in colour.

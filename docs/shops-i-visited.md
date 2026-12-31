@@ -2,7 +2,7 @@
 
 The profile map is a record of the shops a shopper has been to, and it decides which shops the app suggests. It replaces the map with sleeping shops and the walking dog. The owner chose it on 2026-12-26.
 
-The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.png`, `13-more-shops.png`, `19-remove-shop.png` and `9-opened-receipt.png`. Play with them in `mockups/play/7-profile.html`, `11-new-shop.html` and `8-coin-jar.html`. The mock-up of "More shops" shows more shops than the app has, to try a long list.
+The approved screens are `mockups/7-profile.png`, `11-new-shop.png`, `12-menu.png`, `13-more-shops.png`, `19-remove-shop.png` and `9-opened-receipt.png`. Play with them in `mockups/play/7-profile.html` and `11-new-shop.html`. The mock-up of "More shops" shows more shops than the app has, to try a long list.
 
 ## Which shops are suggested
 
