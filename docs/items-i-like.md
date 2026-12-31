@@ -2,7 +2,7 @@
 
 The seventh item on the roadmap. A shopper who went to Sheng Siong and saw that the milk really is 25 cents less wants to remember it. A tap on the item keeps it. The owner chose it on 2026-12-27.
 
-The approved screens are `mockups/6-items.png`, `17-liked.png`, `18-items-i-like.png` and `7-profile.png`. Play with them in `mockups/play/6-items.html`, `8-coin-jar.html` and `7-profile.html`. The mock-ups do not share likes, and the profile there always starts with five. The app does share them.
+The approved screens are `mockups/6-items.png`, `17-liked.png`, `18-items-i-like.png` and `7-profile.png`. Play with them in `mockups/play/6-items.html` and `7-profile.html`. The mock-ups do not share likes, and the profile there always starts with five. The app does share them.
 
 ## Liking
 

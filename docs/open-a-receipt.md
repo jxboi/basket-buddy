@@ -2,7 +2,7 @@
 
 The fifth item on the roadmap. After "Done", a shopper could never see again which items were cheaper, or where. Now they tap the receipt in My receipts and its result opens.
 
-The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/play/8-coin-jar.html`.
+The approved screen is `mockups/9-opened-receipt.png`. Play with it in `mockups/play/7-profile.html`, under Receipts.
 
 ## My receipts
 
