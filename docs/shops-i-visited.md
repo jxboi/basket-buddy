@@ -62,10 +62,10 @@ See `37-shop-receipts.png`, and play with `37-shop-receipts.html`.
 ## Sample data
 
 - **A sixth shop, U Stars, #5FC4C0.** It is listed last. Its prices: Soy sauce 3.10, Noodles 3.30, Kopi 8.00, Bread 3.15. Only the soy sauce is the cheapest anywhere.
-- **A sixth sample receipt, from U Stars:** Soy sauce and Noodles with new prices, Kopi and Bread. 10 coins, paid 17.55, could pay 16.40, saving 1.15: Bread −0.20 at FairPrice, Kopi −0.50 and Noodles −0.45 at Sheng Siong.
+- **A sixth sample receipt, from U Stars:** Soy sauce and Noodles with new prices, Kopi and Bread. 10 coins, paid 17.55, could pay 16.40, saving 1.15: Kopi −0.50 and Noodles −0.45 at Sheng Siong, Bread −0.20 at FairPrice.
 - **Mei at the start:** FairPrice, Sheng Siong, Giant and Cold Storage are on the map, because she has receipts from them. Don Don Donki and U Stars are new to her. Nothing is taken off.
 - **A new shopper:** no shop on the map, and every shop is compared.
-- **Giant's sample receipt** now saves 4.70 and could cost 103.25, with Soy sauce −0.30 at U Stars as the 13th item.
+- **Giant's sample receipt** now saves 4.70 and could cost 103.25, with Soy sauce −0.30 at U Stars as one of 13 items.
 
 | Taken off | FairPrice receipt says |
 |---|---|

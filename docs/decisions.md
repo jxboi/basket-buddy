@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner chose [one list that scrolls](see-everything-design.md), without the arrow, because a tap was needed before everything could be seen. The price that was paid is under the name, so each row can be checked against the paper. The biggest saving comes first, whatever the shop, so the one or two things to remember are at the top. This replaces the arrow of 27 December and the grouping by shop.
+- 2026-12-31: The owner settled that only the exact same brand and size counts as cheaper, and that every saving shows, however small.
+- 2026-12-31: The owner agreed to these proposals by Claude: far shops stay after all near ones, how far a shop is stays under the shop, an old price keeps its line, receipts saved earlier are shown in the new order, and with nothing but savings there is no dotted line inside the list.
+- 2026-12-31: Claude chose: when everything fits with rows that are a little lower, it all shows instead of being cut in half, as the list did before. Two items that save the same are in the order of the receipt.
 - 2026-12-31: The owner had the profile and coin jar mock-ups redrawn to match the app: 7, 8, 11 to 13, 18, 19 and 23 to 28, with their playable pages. Receipts now open from the Receipts tab of `mockups/play/7-profile.html`. Number 31 is gone, because the [newer cut-off mock-ups](cut-off-receipts-design.md) replace its question.
 
 - 2026-12-30: Tabs read the latest saved receipts, coins, animals and shop choices before writing, and pick up saves from other tabs. The receipt and camera in progress stay with their own tab. This keeps a shop change in an older tab from undoing a newer receipt or animal unlock.

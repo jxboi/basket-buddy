@@ -22,7 +22,7 @@ export interface Other extends Bought {
 export interface Result {
   /** The whole bill, also what is not cheaper anywhere. */
   paid: number;
-  /** Grouped by shop, biggest saving first within a shop. Far ones are last. */
+  /** Biggest saving first, whatever the shop. Far ones are last. Older saved ones are still grouped by shop. */
   items: Found[];
   /** Everything else that was bought, in the order of the receipt. */
   rest: Other[];
@@ -36,6 +36,10 @@ export interface Result {
   /** The receipt is not from Singapore, so nothing can be compared. This is its currency, as printed. */
   foreign?: string;
 }
+
+/** The order of the list: the biggest saving first, whatever the shop, and the far ones after all others. */
+export const biggestFirst = (items: readonly Found[]) =>
+  [...items].sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || b.paid - b.price - (a.paid - a.price));
 
 /** Without what is far away. */
 export const savingOf = ({ items }: Result) => items.reduce((sum, i) => (i.far ? sum : sum + i.paid - i.price), 0);
@@ -96,9 +100,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false, 
     }
     rest.push({ ...about, paid, ...(old && { old }) });
   }
-  const order = (id: ShopId) => shops.indexOf(id);
-  items.sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || order(a.shop) - order(b.shop) || b.paid - b.price - (a.paid - a.price));
-  return { paid: paidTotal(receipt), items, rest, ...(receipt.real && !compared && { unknown: true as const, newPrices: receipt.real.newPrices }), ...(cut && { cut: true as const, compared }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
+  return { paid: paidTotal(receipt), items: biggestFirst(items), rest, ...(receipt.real && !compared && { unknown: true as const, newPrices: receipt.real.newPrices }), ...(cut && { cut: true as const, compared }), ...(receipt.real?.foreign !== undefined && { foreign: receipt.real.foreign }) };
 }
 
 /** The item to ask about, when the answer would change the saving. */
