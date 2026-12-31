@@ -881,11 +881,11 @@
     "checks": [
       "With the server off, the walk ends within 30 seconds with \"I can't read it right now\", and \"Try again\" sends the same photo",
       "The cross leads to the opening screen, with no coins and no receipt added",
-      "A photo of something else says \"I can't find a receipt\", and photo 21 says \"That's all for today\"",
+      "A photo of something else says \"No receipt in the photo\", and photo 21 says \"That's all for today\"",
       "A slow answer keeps the walk going, and leaving the screen meanwhile adds nothing",
       "It works at 320×568 and with a screen reader"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "any-shop",
@@ -893,12 +893,12 @@
     "description": "A receipt from any shop is accepted",
     "checks": [
       "The words sent to the real reader ask for a receipt from any shop or place to eat, and say that the kind of shop is never a reason for `not-a-receipt`. A test with a stand-in for OpenRouter shows it",
-      "With the fake reader on \"Clothes shop\", a photo leads to the yellow list with the bill of $102.60 and \"Nothing to compare yet\", and never \"I can't find a receipt\" or \"You got the best price\"",
+      "With the fake reader on \"Clothes shop\", a photo leads to the yellow list with the bill of $102.60 and \"Nothing to compare yet\", and never \"No receipt in the photo\" or \"You got the best price\"",
       "It earns 3 coins, one for each line, and nothing when it is sent again. Uniqlo is on the map and the receipt opens from My receipts",
       "None of its prices are kept on the server",
-      "A photo with no receipt still says \"I can't find a receipt\""
+      "A photo with no receipt still says \"No receipt in the photo\""
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "cut-off",

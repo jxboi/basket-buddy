@@ -23,7 +23,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.
 - **The saving can need several trips.** The total adds up the cheapest shop for every item. The owner has parked this one.
 - Is 28 days right for a price that is too old to count? The server works this way until you say otherwise.
-- **Choose how people sign in.** On branch `claude/project-thread-5rjcqq`, not approved and nothing built yet: `46-email-only` and `47-three-ways` in `docs/mockups/`, both with sign up, sign in and sign out. Recommended: email only, because it needs one mailbox to send the codes. Apple needs a paid membership, and Google a setup of its own.
+- **Sign up, sign in and sign out are being built** on branch `claude/project-thread-5rjcqq`, with email only, as in `docs/mockups/46-email-only.png`. The owner chose it over `47-three-ways.png` on 2026-12-31. It needs one mailbox that sends the codes, and the steps come with it.
 - **Real accounts.** The sign-in screens are a try-out. To make them real you need to choose a server and who pays for it, set up Apple and Google, and write the terms and the privacy page under Singapore's PDPA. Nothing of this starts before you say so.
 - Are the prices of the animals right? Cat 60, rabbit 90, otter 120, panda 200, penguin 300. A receipt earns about 5 to 30 coins, so the cat takes a few receipts and the penguin some months of weekly shops.
 - Should coins ever be worth something outside the app, such as vouchers, and who pays for it? Until this is settled the app promises nothing.
