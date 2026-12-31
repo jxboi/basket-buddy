@@ -121,7 +121,7 @@
       "With any sample receipt, no item saves less than 10 cents or more than $1",
       "Every item has its full name from docs/more-receipts.md, such as \"SongHe Thai Rice 5kg\", on two lines at most at 390 px, and no name is cut off or touches a price at 320 px"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "whole-receipt",
@@ -138,7 +138,7 @@
       "Bread, Bananas and Tofu have thinner letters, smaller rows and no heart, and tapping them does nothing",
       "A screen reader hears the price that was paid, the saving and the shop of each item, and every item of the rest"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "like-item",
@@ -153,7 +153,7 @@
       "With the keyboard alone an item can be liked, and a screen reader says the item, its saving, its shop and whether it is liked",
       "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "profile-map",
@@ -369,7 +369,7 @@
       "A real item is written as printed, the size of a long name stays, and no name touches a price at 320 px",
       "At 320×568 nothing overlaps, with 1 item and with 20. It works with the keyboard, a screen reader and reduced motion"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "scroll-receipt",
@@ -381,7 +381,7 @@
       "All purchases are available to a screen reader immediately. With keyboard focus on the list, End and Home reach the last and first items",
       "With savings and other purchases, the same list scrolls from the savings to the last of the other items, and the total is not a button"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "nothing-cheaper",
@@ -467,7 +467,7 @@
       "Receipts sent in an earlier version also show everything on them, under the dotted line",
       "With two tabs open, earn and unlock the cat in one tab, then remove a shop in the older tab. Both tabs keep the cat, the latest receipts, the remaining coins and the shop change, including after reload"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "accessible",
@@ -551,7 +551,7 @@
       "With FairPrice, Sheng Siong and Giant taken off the map, and with every other receipt, it does not ask",
       "Reloading the question keeps it. The 15 coins are earned once, and the list shows \"+15\" after either answer"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "old-price",
@@ -563,7 +563,7 @@
       "With Giant taken off the map, Green tea has only its 5.90",
       "With FairPrice, Sheng Siong and Cold Storage taken off, Green tea adds nothing: −$0.80 after \"Yes\" and −$0.65 after \"No\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "no-other-price",
@@ -573,7 +573,7 @@
       "Mochi is on the Don Don Donki receipt in the camera and counts in the $35.70 paid",
       "With no shop taken off, Mochi is only under the dotted line, with 4.80"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "bad-photo",
@@ -712,7 +712,7 @@
       "The back arrow and the phone back both return to My receipts, with the list at the same place",
       "Swiping My receipts never opens a receipt"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "tap-receipt",
@@ -753,7 +753,7 @@
       "On each of them the rest in docs/open-a-receipt.md is under the dotted line, as in `16-opened-whole.png`, and all prices paid add up to the total",
       "Each item with a saving has the outline of a heart, as in `9-opened-receipt.png`"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "result-kept",
@@ -789,7 +789,7 @@
       "At 320×568 nothing is clipped or overlaps",
       "The list scrolls with the keyboard, and the end of the longest receipt can be reached"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-reads",
@@ -872,7 +872,7 @@
       "The same receipt again earns nothing, also from another photo",
       "The line outside the phone speaks of checked prices, not of made-up ones"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "server-trouble",
