@@ -176,6 +176,7 @@ test('account: without a mailbox nobody is offered one', async ({ page }) => {
 });
 
 test('account: a slow server, and somebody who changes their mind', async ({ page }) => {
+  test.slow();
   const mei = someone();
   await openApp(page);
   await send(page, 'fairprice');
@@ -208,7 +209,7 @@ test('account: a slow server, and somebody who changes their mind', async ({ pag
   await tap(page, 'Sign out');
   await sheet(page).getByRole('button', { name: 'Sign out' }).tap();
   await tab.getByRole('button', { name: 'Save' }).click();
-  await heading(page, HELLO);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(HELLO, { timeout: 15_000 }); // Each of its requests takes 1.5 seconds
   await page.unroute(`${SERVER}/account`);
   await tab.close();
   await fromMenu(page, mei);

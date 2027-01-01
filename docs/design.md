@@ -88,7 +88,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 
 - **Opening:** "I'll find where it's cheaper" and nothing under it, because the button already asks for the receipt. The words stand in the middle, straight on the pink, without a speech bubble. There is a receipt in the basket. Each poke then brings a tip: "Psst! Eggs are $8.50 today" with "Seng Choon 30s at Giant", "Rice is 80¢ off its usual" with "SongHe 5kg at Sheng Siong", "Skip Meiji milk at FairPrice" with "25¢ less at Sheng Siong".
 - **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. Under the name is the price that was paid, small and without a label, such as "14.90", so every row can be checked against the paper receipt. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
-- **When there are savings and other purchases:** one list that scrolls. The savings come first, the biggest at the top, then a dotted line with no words, then everything else. The other items are calmer: thinner letters, smaller rows, their name and the price that was paid, no minus and no heart.
+- **When there are savings and other purchases:** one list that scrolls. The savings come first, the biggest at the top, then a dotted line with no words, then everything else. The other items are calmer: thinner letters, smaller rows, their name and the price that was paid, no minus, and a smaller heart.
 - **Opening button:** "Snap my receipt".
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
@@ -98,7 +98,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Profile:** three tabs in a row, "Receipts", "Likes" and "Shops". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Receipts opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
 - **Rename a shop:** "Rename this shop", "On the receipt: Giant", "Save". For a name that another shop has: "You already have a shop with this name".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
-- **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
+- **Items I like:** "Items I like" as the title. Each item with its newest price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Your email", "Send me a code". Then "Check your email" and "Send it again". After it, once: "Your receipts are safe now" or "Welcome back!". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Sign out:** "Sign out?", "Your receipts are safe with" and the address, "Sign out", "Stay".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".

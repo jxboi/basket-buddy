@@ -4,9 +4,9 @@ import { CoinPile, COIN, STILL } from './coinPhysics';
 import { pictureFor, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { fitName, oneLine, placeName, start, twoLines } from './names';
-import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
+import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
 import {
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, nameTaken, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
@@ -277,15 +277,17 @@ describe('state', () => {
   const milk: Like = { id: 'milk', shop: 'shengsiong', price: 670 };
   const eggs: Like = { id: 'eggs', shop: 'giant', price: 850 };
 
-  it('keeps one like for a product at a shop, newest first', () => {
+  it('keeps one like for a product, newest first', () => {
     const both = toggleLike(toggleLike(firstState(), milk), eggs);
     expect(both.likes).toEqual([eggs, milk]);
-    expect(isLiked(both, { ...eggs, shop: 'ustars' })).toBe(false);
     expect(toggleLike(both, { ...milk, price: 1 }).likes).toEqual([eggs]);
     // On the list it can be taken back, and then has its old place again
     const without = toggleListed(both, both.likes, eggs);
     expect(without.likes).toEqual([milk]);
     expect(toggleListed(without, both.likes, eggs).likes).toEqual([eggs, milk]);
+    // Before, there was one for each shop
+    const more = JSON.stringify({ ...both, likes: [eggs, milk, { ...eggs, shop: 'ustars', price: 835 }], account: { ...belongings(both), likes: [milk, milk] } });
+    expect([parse(more).likes, parse(more).account!.likes]).toEqual([[eggs, milk], [milk]]);
   });
 
   it('takes coins for an animal once, and only when there are enough', () => {
@@ -655,6 +657,38 @@ describe('a real receipt', () => {
     expect(parse(JSON.stringify(next), true)).toEqual(next);
   });
 
+  it('gives a like the price on the receipt with the latest day', () => {
+    const on = (day: string, paid: number, cheaper?: number, quantity = 1, more = {}): Answer => ({
+      ...answer, day, total: paid, items: [item('MILK', 'Milk 2L', paid, { quantity, price: paid / quantity })], prices: cheaper ? { 'Milk 2L': { Giant: now(cheaper) } } : {}, ...more,
+    });
+    const milk: Like = { id: 'Milk 2L', name: 'Milk 2L', shop: 'FairPrice', price: 1 };
+    const shows = (state: State, like = milk) => [newest(state, like).price, newest(state, like).shop];
+    let state = toggleLike(newTester(), milk);
+    expect(shows(state)).toEqual([1, 'FairPrice']);
+    state = sent(state, on('2026-12-20', 1400, undefined, 2));
+    expect(shows(state)).toEqual([700, 'Corner Minimart']);
+    state = sent(state, on('2026-12-22', 720, 650));
+    expect(shows(state)).toEqual([650, 'giant']);
+    // An old one from a drawer changes nothing, and of the same day the last one counts
+    state = sent(state, on('2026-12-01', 500));
+    expect(shows(state)).toEqual([650, 'giant']);
+    state = sent(state, on('2026-12-22', 690, undefined, 1, { shop: 'Giant' }));
+    expect(shows(state)).toEqual([690, 'giant']);
+    // Without its receipts it keeps the last price it had
+    while (state.receipts.length > 1) state = deleteReceipt(state, state.receipts[0]!.id);
+    expect(shows(state)).toEqual([700, 'Corner Minimart']);
+    state = deleteReceipt(state, state.receipts[0]!.id);
+    expect([state.receipts, state.likes]).toEqual([[], [{ ...milk, shop: 'Corner Minimart', price: 700 }]]);
+    // One from abroad is not saved, and the like keeps its currency
+    const abroad = sent(newTester(), on('2026-12-24', 800, undefined, 1, { foreign: 'RM' }));
+    const result = tripResult(abroad);
+    const like = { ...milk, ...priceOf(result.rest[0]!, 'Corner Minimart', result.foreign) };
+    const kept = toggleLike(abroad, like);
+    expect(newest(kept, kept.likes[0]!)).toMatchObject({ price: 800, foreign: 'RM' });
+    expect(parse(JSON.stringify(kept), true)).toEqual(kept);
+    expect(newest(sent(kept, on('2026-12-20', 700)), like)).toEqual({ ...milk, shop: 'Corner Minimart', price: 700 });
+  });
+
   it('is read back, and never as a sample', () => {
     const state = toggleLike(sent(), { id: 'Rice 5kg', name: 'Rice 5kg', picture: 'rice', shop: 'Other Shop', price: 950 });
     const kept = JSON.stringify({ ...state, told: true });
@@ -921,6 +955,11 @@ describe('an account on two phones', () => {
     const was = belongings(liked);
     expect(rebase(toggleLike(liked, like), was, belongings(add(liked, 'Giant', 400))).likes).toEqual([]);
     expect(rebase(add(liked, 'Giant', 400), was, belongings(toggleLike(liked, like))).likes).toEqual([]);
+    // A deleted receipt leaves its price with the like, also on the other phone
+    const keep = toggleLike(both, { id: 'X 100', name: 'X 100', shop: 'Old Shop', price: 1 });
+    const without = deleteReceipt(keep, idOf(keep, 100));
+    expect(without.likes).toMatchObject([{ shop: 'giant', price: 100 }]);
+    expect(rebase(without, belongings(keep), belongings(add(keep, 'Giant', 500))).likes).toEqual(without.likes);
   });
 
   it('shops come off and back, animals are paid once, and the one picked last here is used', () => {

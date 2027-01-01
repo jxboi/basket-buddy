@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameFor, pictureFor } from '../data';
-import { amount } from '../savings';
-import { getState, isLiked, seenShop, toggleListed, update, useApp } from '../store';
+import { nameFor, NO_SHOP, pictureFor } from '../data';
+import { amount, money } from '../savings';
+import { getState, isLiked, newest, seenShop, toggleListed, update, useApp } from '../store';
 import { NameAndMoney } from './ResultList';
 import { isShort } from './ShopName';
 
@@ -36,24 +36,28 @@ function useItemHeight(count: number) {
 /** What the shopper wants to remember, and where. An item that is taken off fades and stays until the list opens again. */
 export function LikedItems() {
   const state = useApp();
-  const [list] = useState(() => getState().likes);
+  const [list] = useState(() => getState().likes.map(like => newest(getState(), like)));
   const [ul, height] = useItemHeight(list.length);
   if (!list.length) return <span className="no-likes" role="img" aria-label="Nothing liked yet. Tap an item on a receipt to keep it here"><Heart /></span>;
   return (
     <ul ref={ul} className="liked">
-      {list.map(like => (
-        <li key={`${nameFor(like)} ${like.shop}`}>
-          <button
-            type="button" style={{ height }} aria-pressed={isLiked(state, like)} onClick={() => update(s => toggleListed(s, list, like))}
-            aria-label={`Like ${nameFor(like)}, ${amount(like.price)} at ${seenShop(like.shop).name}`}
-          >
-            <Grocery id={pictureFor(like)} />
-            {like.name === undefined && isShort(like.shop) && nameFor(like).length <= SHORT ? (
-              <><b className="what">{nameFor(like)}</b> <span className="money"><b>{amount(like.price)}</b> <span className="where">at {seenShop(like.shop).name}</span></span></>
-            ) : <NameAndMoney item={like} money={amount(like.price)} room={BESIDE} letters={19} />}
-          </button>
-        </li>
-      ))}
+      {list.map(like => {
+        // Only a price from abroad says its currency
+        const price = like.foreign === undefined ? amount(like.price) : money(like.price, like.foreign);
+        return (
+          <li key={nameFor(like)}>
+            <button
+              type="button" style={{ height }} aria-pressed={isLiked(state, like)} onClick={() => update(s => toggleListed(s, list, like))}
+              aria-label={`Like ${nameFor(like)}, ${price}${like.shop === NO_SHOP ? '' : ` at ${seenShop(like.shop).name}`}`}
+            >
+              <Grocery id={pictureFor(like)} />
+              {like.name === undefined && isShort(like.shop) && nameFor(like).length <= SHORT ? (
+                <><b className="what">{nameFor(like)}</b> <span className="money"><b>{price}</b> <span className="where">at {seenShop(like.shop).name}</span></span></>
+              ) : <NameAndMoney item={like} money={price} room={BESIDE} letters={19} />}
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

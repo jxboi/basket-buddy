@@ -135,7 +135,7 @@
       "The Cold Storage receipt has only savings, so there is no dotted line inside the list",
       "A receipt that was saved in the old order, by shop, opens with the biggest saving first. Its prices and savings are the same",
       "A shop that is far stays after all near ones and out of \"All together\", also when it saves more. How far a shop is stands under it",
-      "Bread, Bananas and Tofu have thinner letters, smaller rows and no heart, and tapping them does nothing",
+      "Bread, Bananas and Tofu have thinner letters, smaller rows and a smaller heart",
       "A screen reader hears the price that was paid, the saving and the shop of each item, and every item of the rest"
     ],
     "status": "passing"
@@ -145,12 +145,12 @@
     "screen": "items",
     "description": "A tap on an item likes it",
     "checks": [
-      "On the list, each item with a saving has a small outline of a heart on the corner of its picture. Names and savings are where they were before",
+      "On every receipt, every item has a small outline of a heart on the corner of its picture, above and under the dotted line, and also when nothing is cheaper. Names, savings and prices are where they were before",
       "Tap anywhere on the milk: its heart turns red with a white edge and pops once, as in `17-liked.png`. The same tap takes it back",
       "It works the same on the list of a repeat and on a receipt opened from My receipts",
-      "Like the milk at Sheng Siong on the list after a photo, then open \"FairPrice, 22 Dec\" in My receipts: its milk has a red heart too. The eggs there are at U Stars, so liking the eggs at Giant leaves them as they were",
+      "One like for each product: like the milk, the eggs and the bread on the list after a photo, then open \"FairPrice, 22 Dec\" in My receipts. All three have a red heart there, also the eggs, which are cheaper at another shop there. Taking one back there takes it back everywhere",
       "Scrolling a long list never likes an item, and scrolling to the rest and back keeps the likes",
-      "With the keyboard alone an item can be liked, and a screen reader says the item, its saving, its shop and whether it is liked",
+      "With the keyboard alone every item can be liked, and a screen reader says the item, what was paid, its saving and shop if it has them, and whether it is liked",
       "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
     ],
     "status": "passing"
@@ -264,6 +264,10 @@
       "Tap the milk: it fades and stays. A second tap brings it back. Faded and then opened again, the list is without it, and its heart on the receipts is an outline",
       "With more items than fit, the list scrolls and the tabs stay in view, also at 320×568",
       "With Sheng Siong removed from the map, the milk liked there is still on the list",
+      "The price and the shop come from the receipt with the latest day that has the item: the cheaper shop, or else what was paid and where, such as \"2.95 at FairPrice\". An older receipt snapped later changes nothing. It is the price of one, also when two were bought",
+      "With that receipt deleted, the next newest counts. With none left, the line stays with the last price it had",
+      "A liked item keeps its line when its price changes, and the same product is never there twice, also with likes from before 1 January 2027 and after signing in with likes of its own",
+      "For a tester: an item liked on a receipt from abroad shows its price with the currency, such as \"RM 4.50\", and one from a receipt without a shop shows only its price",
       "Before the first like there is one large outline of a heart, no words, and a spoken label",
       "With reduced motion nothing slides"
     ],
@@ -751,7 +755,7 @@
       "The eight receipts from the start show the new prices also for a shopper who used the app before this version",
       "Items on opened receipts have their full names",
       "On each of them the rest in docs/open-a-receipt.md is under the dotted line, as in `16-opened-whole.png`, and all prices paid add up to the total",
-      "Each item with a saving has the outline of a heart, as in `9-opened-receipt.png`"
+      "Each item has the outline of a heart, as in `9-opened-receipt.png`"
     ],
     "status": "passing"
   },

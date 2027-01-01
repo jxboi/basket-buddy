@@ -430,7 +430,7 @@ test('answer: a shop and items without a drawing', async ({ page }) => {
   await send(page, 'mixed');
   await expect(page.locator('.item')).toHaveCount(3);
   await expect(page.locator('.item').filter({ hasText: '2 × Koka' })).toContainText('−$0.50');
-  await expect(page.locator('.other > svg')).toHaveCount(3);
+  await expect(page.locator('.other .pic > svg:first-child')).toHaveCount(3);
   await expect(page.locator('.other')).toHaveText([/HL ROSELLE JAM 340G ?4\.80/, /BANANAS 0\.62KG ?2\.15/, /PLASTIC BAG ?0\.10/]);
   await main(page, 'Done').tap();
   await page.goto('/?test#/profile');
@@ -472,7 +472,7 @@ test('answer: names of any length fit, and keep the size and the day', async ({ 
     await expect(drawing.locator('ellipse')).toHaveCount(picture === 'packet' ? 0 : 2);
   }
   await expect(page.locator('.other')).toHaveText(/15 x 38g ?9\.00$/);
-  await expect(page.locator('.other > svg')).toHaveAttribute('data-picture', 'kopi');
+  await expect(page.locator('.other .pic > svg:first-child')).toHaveAttribute('data-picture', 'kopi');
   await main(page, 'Done').tap();
 
   await page.goto('/?test#/profile/receipts');
@@ -602,8 +602,15 @@ test('answer: from abroad there is no comparison and no coin, and nothing is kep
   await expect(page.locator('.purchases li')).toHaveCount(6);
   await page.reload();
   await expect(page.locator('.adds')).toHaveText('I only know Singapore prices');
+  // An item can be liked, and its price says the currency
+  const first = page.locator('.purchases li button').first();
+  await expect(first).toHaveAccessibleName(/^Like .+, paid RM \d+\.\d\d$/);
+  await first.tap();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('0');
+  await page.goto('/?test#/profile/likes');
+  await expect(page.locator('.liked button')).toHaveText(/ RM \d+\.\d\d at Lotus’s$/);
   await page.goto('/?test#/profile/receipts');
   await expect(page.locator('.day-paper [data-receipt]')).toHaveCount(0);
 });
@@ -611,8 +618,11 @@ test('answer: from abroad there is no comparison and no coin, and nothing is kep
 test('answer: without a shop it is called "Shop?" and is not on the map', async ({ page }) => {
   await send(page, 'no-shop');
   await expect(page.locator('.item')).toHaveCount(3);
+  await page.locator('.other').last().evaluate(el => (el as HTMLElement).click());
   await main(page, 'Done').tap();
   await expect(coins(page)).toHaveText('6');
+  await page.goto('/?test#/profile/likes');
+  await expect(page.locator('.liked button')).toHaveText(/\d+\.\d\d$/);
   await page.goto('/?test#/profile');
   await expect(page.locator('.map .shop:not(.away):not(.first)')).toHaveCount(0);
   await expect(page.locator('.map .shop.first')).toBeVisible();
@@ -734,9 +744,9 @@ test('every-item: real items as they are printed, few and many, long and short',
     }
     const rows = bill.getByRole('listitem');
     await expect(rows).toHaveCount(count);
-    await expect(rows.locator('svg')).toHaveCount(count);
+    await expect(rows.locator('.pic > svg:first-child')).toHaveCount(count);
     await expect(rows.first().locator('.what')).toHaveText(/^KANG KANG.*5KG$/);
-    await expect(rows.first()).toHaveAccessibleName(names[0] + ', 123.45');
+    await expect(rows.first().getByRole('button')).toHaveAccessibleName(`Like ${names[0]}, paid $123.45`);
     if (count > 1) await expect(rows.nth(1)).toHaveText('2 × OAT DRINK 1L 246.90');
     const wrong = await bill.evaluate(bill => {
       const paper = bill.getBoundingClientRect();
@@ -749,7 +759,7 @@ test('every-item: real items as they are printed, few and many, long and short',
       return [
         paper.top < 0 || paper.bottom > document.querySelector('.main-button')!.getBoundingClientRect().top,
         sum.left < paper.left || sum.right > paper.right,
-        ...[...bill.querySelectorAll('li')].map(row => text(row.querySelector('.what')!).right + 4 > text(row.lastElementChild!).left),
+        ...[...bill.querySelectorAll('li')].map(row => text(row.querySelector('.what')!).right + 4 > text(row.querySelector('.paid')!).left),
       ];
     });
     expect(wrong).not.toContain(true);

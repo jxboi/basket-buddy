@@ -63,7 +63,7 @@ On the sample receipt the order is: Rice 0.80, Eggs 0.40, Kopi 0.30, Milk 0.25, 
 - **What the screen is for:** remembering one or two things for next week's shop. Not a verdict on the last shop, and not a plan for a trip.
 - **What counts as cheaper:** only the exact same brand and size.
 - **Small savings:** every saving is shown, however small.
-- **Between the savings and the rest:** a dotted line, without words. The rest keeps its calmer look: thinner letters, smaller rows, the plain price, no minus and no heart.
+- **Between the savings and the rest:** a dotted line, without words. The rest keeps its calmer look: thinner letters, smaller rows, the plain price, no minus and no heart. Since 1 January 2027 it has a [smaller heart](like-any-item-design.md).
 - **More below:** the last row in view is cut in half, as in the other long lists. Rows get a little taller or lower to make that fit.
 - **Saved receipts:** the same list, on a receipt opened from My receipts.
 
