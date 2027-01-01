@@ -52,23 +52,24 @@ const game = {
     glad = Math.max(0, glad - h);
     for (const t of tower) t.t += h;
     this.topple(h);
+    let push = 0;
     for (const l of loose) {
       const half = () => (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.wide) / 2;
       // On the bench, or beside it on the floor
       const ground = BASE + view + (Math.abs(l.x - 195) < 125 && l.y + half() < BASE + view + 8 ? 0 : 46);
       l.vy += 1900 * h; l.y += l.vy * h; l.x += l.vx * h; l.turn += l.spin * h;
-      // What still stands pushes it aside
       const aside = (Math.abs(Math.cos(l.turn)) * l.wide + Math.abs(Math.sin(l.turn)) * l.h) / 2;
       for (const t of tower) {
         const foot = BASE - t.y + view;
         if (l.y + half() < foot - t.h || l.y - half() > foot) continue;
-        const into = aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x);
-        if (into > 0) l.x += l.way * Math.min(into, 420 * h);
+        push = Math.max(push, aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x));
       }
       if (l.y + half() < ground) continue;
       l.y = ground - half(); l.vy *= -.3; l.vx *= 1 - 5 * h;
       l.spin = (Math.round(l.turn / (Math.PI / 2)) * (Math.PI / 2) - l.turn) * 12;
     }
+    // What still stands pushes them aside, all by the same, so that they don't slide into each other
+    for (const l of loose) l.x += l.way * Math.min(push, 420 * h);
     loose = loose.filter(l => l.y < 1000);
     if (!now) return;
     if (!now.falls) { now.x = 195 + Math.sin(swing) * mix(104, 132, pace); return; }
@@ -119,6 +120,7 @@ const game = {
     for (const t of tower) {
       const y = BASE - t.y + view; if (y < -20 || y - t.h > H + 20) continue;
       const q = Math.max(0, 1 - t.t / .22) * Math.sin(Math.min(1, t.t / .22) * Math.PI) * .22;
+      oval(g, 195 + bend(t.y) + t.x, y - 1, t.w * .46, 3, INK, .2);
       sprite(g, t.key, 195 + bend(t.y) + t.x, y, ZOOM, lean * .8, t.cx, t.foot, 1 + q, 1 - q);
     }
     // The line with its peg, as on the coin jar page

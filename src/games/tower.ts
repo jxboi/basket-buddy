@@ -192,6 +192,7 @@ export function towerGame(stage: Stage): Game & { off(): number } {
       view += (Math.max(0, high - shows()) - view) * (1 - Math.exp(-5 * h));
       for (const t of tower) t.t += h;
       topple(h);
+      let push = 0;
       for (const l of loose) {
         const held = halves(l)[1];
         // On the bench, or beside it on the floor
@@ -201,12 +202,10 @@ export function towerGame(stage: Stage): Game & { off(): number } {
         l.x += l.vx * h;
         l.turn += l.spin * h;
         const [aside, half] = halves(l);
-        // What still stands pushes it aside
         for (const t of tower) {
           const foot = base() - t.y + view;
           if (l.y + half < foot - t.h || l.y - half > foot) continue;
-          const into = aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x);
-          if (into > 0) l.x += l.way * Math.min(into, 420 * h);
+          push = Math.max(push, aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x));
         }
         if (l.y + half < ground) continue;
         // There it bounces a bit, and comes to lie on a side
@@ -215,6 +214,8 @@ export function towerGame(stage: Stage): Game & { off(): number } {
         l.vx *= 1 - 5 * h;
         l.spin = (Math.round(l.turn / (Math.PI / 2)) * (Math.PI / 2) - l.turn) * 12;
       }
+      // What still stands pushes them aside, all by the same, so that they don't slide into each other
+      for (const l of loose) l.x += l.way * Math.min(push, 420 * h);
       loose = loose.filter(l => l.y < stage.high + 200);
       if (!now) return;
       if (!now.falls) return void (peg = now.x = 195 + Math.sin(swing) * mix(104, 132, pace));
@@ -246,6 +247,8 @@ export function towerGame(stage: Stage): Game & { off(): number } {
         const y = base() - t.y + view;
         if (y - t.h > tall + 20) continue;
         const give = t.t < 0.22 ? Math.sin((t.t / 0.22) * Math.PI) * (1 - t.t / 0.22) * 0.22 : 0;
+        // A shadow where it stands, because the pale foot of a can looks like the sky
+        oval(g, 195 + bend(t.y) + t.x, y - 1, t.w * 0.46, 3, INK, 0.2);
         stage.sprite(g, t.id, 195 + bend(t.y) + t.x, y, ZOOM, { turn: lean * 0.8, cx: t.cx, cy: t.cy, sx: 1 + give, sy: 1 - give });
       }
       // The line with its peg, as on the coin jar page
