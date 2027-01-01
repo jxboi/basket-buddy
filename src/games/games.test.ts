@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PictureId } from '../data';
 import { catchGame } from './catch';
 import { clamp, type Stage } from './stage';
-import { towerGame } from './tower';
+import { tips, towerGame } from './tower';
 
 const STEP = 1 / 240;
 /** A stage without a screen. */
@@ -105,5 +105,44 @@ describe('Tall tower', () => {
       game.step(STEP);
     }
     expect([stage.over, game.score()]).toEqual([true, 1]);
+  });
+
+  describe('stands as a real tower would', () => {
+    const at = (...xs: number[]) => xs.map(x => ({ x, w: 70, top: 70, h: 100 }));
+
+    it('holds one that lies with its middle on the one below, and not further out', () => {
+      expect(tips(at(0, 34))).toBeUndefined();
+      expect(tips(at(0, 40))).toEqual({ at: 1, way: 1, edge: 35 });
+      expect(tips(at(0, -40))).toEqual({ at: 1, way: -1, edge: -35 });
+    });
+
+    it('tips a staircase over, though each step alone would hold', () => {
+      expect(tips(at(0, -30))).toBeUndefined();
+      expect(tips(at(0, -30, -60))).toEqual({ at: 1, way: -1, edge: -35 });
+    });
+
+    it('can be balanced again with weight on the other side', () => {
+      expect(tips(at(0, 24, 48))).toBeUndefined();
+      expect(tips(at(0, 24, 48, 72))).toMatchObject({ at: 1, way: 1 });
+      expect(tips(at(0, 24, 48, 20))).toBeUndefined();
+    });
+
+    it('has less room on a narrow top', () => {
+      expect(tips([{ x: 0, w: 60, top: 34, h: 100 }, { x: 25, w: 70, top: 70, h: 100 }])).toMatchObject({ at: 1, way: 1, edge: 17 });
+    });
+
+    it('a staircase in the game ends it, and only what stood counts', () => {
+      const { stage, ends } = quiet();
+      const game = towerGame(stage);
+      while (!stage.over && stage.time < 60) {
+        stage.time += STEP;
+        const off = game.off();
+        if (game.score() ? off > 14 && off < 17 : Math.abs(off) < 5) game.down!(195);
+        game.step(STEP);
+      }
+      expect([stage.over, ends.length]).toEqual([true, 1]);
+      expect(game.score()).toBeLessThan(7);
+      expect(game.score()).toBeGreaterThan(1);
+    });
   });
 });
