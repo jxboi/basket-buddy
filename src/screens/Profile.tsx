@@ -26,7 +26,7 @@ const ARRIVE = 700;
 /** Two shakes. */
 const SHAKE = 650;
 
-/** The profile opens on Shops. Likes and Receipts share the same header and tabs. */
+/** The profile opens on Receipts. Without `open` it is the map of Shops, which its menus and sheets belong to. */
 type Open = 'likes' | 'receipts' | 'remove' | 'rename' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
 const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
 const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
@@ -86,7 +86,7 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
     wasVisiting.current = visiting;
   }, [visiting]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || (open === 'receipts' && !receipt)) return;
     const close = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && back(receipt ? 'profile/receipts' : naming ? 'profile/rename' : 'profile');
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
@@ -137,9 +137,10 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
           <CoinTag coins={totalCoins(state)} />
         </header>
         <nav className="profile-tabs" aria-label="Profile" ref={tabs} inert={covered || choosing}>
-          <button type="button" aria-pressed={likes} onClick={() => !likes && go('profile/likes', { replace: receipts })}>Likes</button>
-          <button type="button" aria-pressed={onMap} onClick={() => !onMap && returnTo('profile')}>Shops</button>
-          <button type="button" aria-pressed={receipts} onClick={() => !receipts && go('profile/receipts', { replace: likes })}>Receipts</button>
+          {/* The phone's own back leads from the other two to Receipts */}
+          <button type="button" aria-pressed={receipts} onClick={() => !receipts && returnTo('profile/receipts')}>Receipts</button>
+          <button type="button" aria-pressed={likes} onClick={() => !likes && go('profile/likes', { replace: !receipts })}>Likes</button>
+          <button type="button" aria-pressed={onMap} onClick={() => !onMap && go('profile', { replace: !receipts })}>Shops</button>
         </nav>
         <div className="layers" inert={covered}>
           {likes && (
@@ -150,7 +151,7 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
           )}
           {receipts && <MyReceipts opened={opened?.id} />}
           <section ref={map} className="map" aria-labelledby="shops-title" inert={!onMap}>
-            {size && <Shops size={size} removing={open === 'remove'} renaming={open === 'rename'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
+            {size && <Shops size={size} shown={onMap} removing={open === 'remove'} renaming={open === 'rename'} onRemove={remove} landed={landed} setLanded={setLanded} setNews={setNews} />}
             <h1 id="shops-title">Shops I visited</h1>
           </section>
         </div>
@@ -189,7 +190,7 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
                 <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon red />Delete account</button>
               </>
             ) : !TESTER && (
-              <button type="button" onClick={() => go('sign-in', { replace: true, home: 'profile' })}><SignInIcon />Sign in</button>
+              <button type="button" onClick={() => go('sign-in', { replace: true, home: receipts ? 'profile/receipts' : likes ? 'profile/likes' : 'profile' })}><SignInIcon />Sign in</button>
             )}
           </div>
         )}
@@ -223,6 +224,8 @@ const at = ({ x, y }: Place) => ({ '--x': x.toFixed(2), '--y': y.toFixed(2) }) a
 
 interface MapProps {
   size: Size & { unit: number };
+  /** The map is the open tab. A new shop waits until somebody can see it arrive. */
+  shown: boolean;
   /** Each shop has a minus. */
   removing: boolean;
   /** Each shop has a pencil, and a tap on it opens the sheet with its name. */
@@ -233,7 +236,7 @@ interface MapProps {
   setNews(text: string): void;
 }
 
-function Shops({ size, removing, renaming, onRemove, landed, setLanded, setNews }: MapProps) {
+function Shops({ size, shown, removing, renaming, onRemove, landed, setLanded, setNews }: MapProps) {
   const pick = useContext(PickPhoto);
   const state = useApp();
   const drag = useDrag();
@@ -251,19 +254,26 @@ function Shops({ size, removing, renaming, onRemove, landed, setLanded, setNews 
     };
   }, [removing]);
 
+  // They say hello once, not each time the tab opens
+  const wasShown = useRef(shown);
+  useEffect(() => {
+    if (wasShown.current && !shown) setGreeted(true);
+    wasShown.current = shown;
+  }, [shown]);
+
   // With reduced motion a new shop is simply there
   const shops = allShops(state);
   const { arrived } = state;
   const waiting = (id: ShopId) => !calm() && arrived.includes(id);
   useEffect(() => {
-    if (!arrived.length) return;
+    if (!shown || !arrived.length) return;
     const timer = setTimeout(() => {
       update(s => seenArrivals(keepPlaces(s, size)));
       setLanded(arrived.at(-1)!);
       setNews(`${arrived.map(id => seenShop(id).name).join(' and ')} is on the map`);
     }, calm() ? 0 : ARRIVE);
     return () => clearTimeout(timer);
-  }, [arrived, size]);
+  }, [shown, arrived, size]);
 
   const placed = spotsFor(state.map, state.places, size);
   const spots: Spots = {};
@@ -325,7 +335,8 @@ function Shops({ size, removing, renaming, onRemove, landed, setLanded, setNews 
         // A shop that is not on the map waits out of sight in the plus button. It shrinks into it, and comes out of it again.
         const spot = spots[id];
         const isHeld = held?.id === id;
-        const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed ? '' : 'hello';
+        // While a new one is on its way the others stand still, so that no hop is cut off
+        const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed || arrived.length ? '' : 'hello';
         return (
           <button
             key={id} type="button" className={`shop ${mood}`} data-shop={id} aria-describedby="shop-help"

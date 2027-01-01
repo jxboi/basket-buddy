@@ -29,7 +29,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | The same list, scrolled to the end | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
-| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Profile | `7-profile.png`, `11-new-shop.png` | Show earlier receipts, likes and the shops visited |
 | My receipts | [Option B, compact list](../public/receipt-ideas.html) | Find a saved receipt across shops |
 | Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |
@@ -95,14 +95,14 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.
 - **Question:** "Is this the 2 litre milk?" Buttons: "Yes", "No".
 - **Items:** "All together". For an old price: "5.60 at Giant on 3 Nov". Button: "Done".
-- **Profile:** three tabs in a row, "Likes", "Shops" and "Receipts". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Shops opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
+- **Profile:** three tabs in a row, "Receipts", "Likes" and "Shops". The selected one joins the sheet of the same colour. The headings are "Items I like", "Shops I visited" and "My receipts". Receipts opens first. The coin tag starts at 120 on samples. No greeting and no name. Menu: "Snap a receipt", "More shops", "Rename a shop", "Remove a shop". While renaming or removing: "Done".
 - **Rename a shop:** "Rename this shop", "On the receipt: Giant", "Save". For a name that another shop has: "You already have a shop with this name".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
 - **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
 - **Adding a receipt, for testers:** "Take a photo" and "Pick from my photos".
-- **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "I can't find a receipt", "That's all for today".
+- **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "No receipt in the photo", "That's all for today".
 - **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button. After a tap on the bin: "Delete this receipt?", "You keep your coins", "Keep it", "Delete".
 - **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. Six animal prizes hang right under it, and the big jar fills the rest of the page. The line swipes sideways. The animal being used says "In use". Other owned animals say "Use". Owned animals have a mint checkmark. Locked animals have a padlock and show their coin price. See [ownership option B](../jar-ideas.html?ownership#b). An animal that costs more than the balance is grey. The price and paper keep their usual colours, and the slip can still be tapped. Before the first receipt the same prizes hang above an empty jar with "0 coins".

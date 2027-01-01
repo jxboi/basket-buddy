@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner chose that the profile opens on Receipts, with that tab at the front, because people mostly go there to check something they just bought. This replaces "Shops still opens first" below. The map is one tap away.
+- 2026-12-31: Claude chose, for that: the order is Receipts, Likes, Shops. The phone's own back leads from the other two to Receipts, as it led to Shops before. A new shop waits to pop up until the Shops tab is open, so nobody misses it. Signing in from the profile returns to the tab it was opened from.
+- 2026-12-31: The owner changed the words for a photo without a receipt to "No receipt in the photo". They replace "I can't find a receipt", also where older lines below quote it. When it shows stays the same.
 - 2026-12-31: The owner chose how to [rename a visited shop](rename-a-shop-design.md): "Rename a shop" in the plus menu, then a tap on the shop. The new name shows everywhere, every shop on the map can have one, and two shops cannot have the same. A printed name can be long or ugly, or read wrong. The shop is still recognised by its printed name.
 - 2026-12-31: The owner agreed to the proposals by Claude in that page, also that the name goes when the only receipt of a shop is deleted.
 - 2026-12-31: Claude chose, for renaming a shop: "everywhere" also means the tips and the signs on the loading screen, where a long name is shortened. The sample paper in the camera keeps its printed name, because it is the receipt. When a name given while signed out is the same as one in the account, the later one stays.

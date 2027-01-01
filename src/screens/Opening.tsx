@@ -39,7 +39,7 @@ export function Opening() {
     <Screen name="opening floor" label="Basket Buddy">
       <header>
         <CoinTag coins={totalCoins(state)} />
-        <button type="button" className="animal-button" aria-label={`Your ${state.animal}. Open your profile`} onClick={() => go('profile')}>
+        <button type="button" className="animal-button" aria-label={`Your ${state.animal}. Open your profile`} onClick={() => go('profile/receipts')}>
           <Animal id={state.animal} />
         </button>
       </header>

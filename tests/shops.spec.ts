@@ -272,7 +272,7 @@ test('my-receipts: grouped across shops, scroll back and reopen without changing
   await page.clock.setFixedTime(new Date(2026, 11, 28, 14));
   await visit(page, { fairprice: 12, giant: 8 });
   const tabs = page.getByRole('navigation', { name: 'Profile' });
-  await expect(tabs.getByRole('button')).toHaveText(['Likes', 'Shops', 'Receipts']);
+  await expect(tabs.getByRole('button')).toHaveText(['Receipts', 'Likes', 'Shops']);
   await expect(tabs.getByRole('button', { pressed: true })).toHaveText('Shops');
   await tabs.getByText('Receipts').tap();
   await heading(page, 'My receipts');
@@ -308,8 +308,6 @@ test('my-receipts: grouped across shops, scroll back and reopen without changing
   await page.goBack();
   await expect(rows.last()).toBeInViewport();
   await expect(page.locator('.coin-tag')).toHaveText('100');
-  await page.goBack();
-  await heading(page, 'Shops I visited');
 });
 
 test('my-receipts: unknown and long shop names stay findable, empty accounts show no samples', async ({ page }) => {

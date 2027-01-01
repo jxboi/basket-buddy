@@ -14,7 +14,7 @@ The approved screens are `mockups/6-items.png`, `17-liked.png`, `18-items-i-like
 
 ## Finding them again
 
-- **On the profile:** the yellow Likes tab opens "Items I like". See [the profile tabs](open-a-receipt.md#my-receipts). Tap Shops or use the phone’s back to return to the map. The back arrow leaves the profile.
+- **On the profile:** the yellow Likes tab opens "Items I like". See [the profile tabs](open-a-receipt.md#my-receipts). The phone’s back leads to Receipts, the first tab. The back arrow leaves the profile.
 - **The list:** the newest like first. Each item has its picture, its name, the price at that shop and "at Sheng Siong" under it. No hearts here: everything on it is liked. A long list scrolls, and all three tabs stay in view.
 - **The price** is the one the shopper liked, from that receipt. Whether it should follow newer prices is in [for-owner.md](for-owner.md).
 - **Tap an item** to take the like back. It fades and stays in place, so a second tap brings it back. It is gone the next time the list opens.

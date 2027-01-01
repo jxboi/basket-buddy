@@ -810,7 +810,7 @@ test('trouble: the cross, no receipt, and enough for today', async ({ page }) =>
   await main(page, 'Close').tap();
   await expect(coins(page)).toHaveText('0');
   await send(page, 'not-a-receipt');
-  await heading(page, "I can't find a receipt");
+  await heading(page, 'No receipt in the photo');
   await page.waitForTimeout(300);
 
   await (await album(page, 'Try again')).setFiles([]);

@@ -13,6 +13,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Cut-off receipt review.** The [agreed design](cut-off-receipts-design.md) goes straight to the result, saves immediately and shows what could be compared. Implemented and independently verified at both phone sizes. Earlier saved cut-off receipts show the visible sum and “End cut off”. They show a comparison count only if it was recorded.
 - **Are these pictures right?** There were no approved ones: [a receipt from abroad](pictures/abroad.png) and [when all cheaper shops are far](pictures/all-far.png). The app uses them until you say otherwise.
 - **Prices by hand.** About 50 things people buy often, at three or four shops, in `server/data/prices.csv`. Without them the app can read a receipt but has nothing to compare it with.
+- **Should the basket be empty when there is no receipt in the photo?** It now holds a smiling receipt right under "No receipt in the photo". Recommended: an empty basket with the same surprised face. It stays as it is until you say so.
 - **Is this picture right for the question about an unclear item?** There was no approved one: [question.png](pictures/question.png). The same goes for a [blurred](pictures/blurred.png) photo. The app uses them until you say otherwise.
 - **Is this picture right for someone with no shops yet?** The app uses [this profile](pictures/new-profile.png) with a dashed outline where the first shop will stand.
 - **Is this picture right for an earlier receipt with nothing cheaper?** There is no approved one. It is the yellow list of `41-best-price.png`, with the shop and day at the top. The same goes for one with nothing to compare. The app uses them until you say otherwise.
@@ -23,6 +24,7 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.
 - **The saving can need several trips.** The total adds up the cheapest shop for every item. The owner has parked this one.
 - Is 28 days right for a price that is too old to count? The server works this way until you say otherwise.
+- **Sign up, sign in and sign out are being built** on branch `claude/project-thread-5rjcqq`, with email only, as in `docs/mockups/46-email-only.png`. The owner chose it over `47-three-ways.png` on 2026-12-31. It needs one mailbox that sends the codes, and the steps come with it.
 - **Real accounts.** The sign-in screens are a try-out. To make them real you need to choose a server and who pays for it, set up Apple and Google, and write the terms and the privacy page under Singapore's PDPA. Nothing of this starts before you say so.
 - Are the prices of the animals right? Cat 60, rabbit 90, otter 120, panda 200, penguin 300. A receipt earns about 5 to 30 coins, so the cat takes a few receipts and the penguin some months of weekly shops.
 - Should coins ever be worth something outside the app, such as vouchers, and who pays for it? Until this is settled the app promises nothing.

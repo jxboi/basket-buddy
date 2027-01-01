@@ -12,7 +12,7 @@ const WORDS: Record<Kind, string> = {
   'cut-off': 'Oops, the end is cut off',
   failed: "I can't read it right now",
   unopened: "I can't open this photo",
-  'not-a-receipt': "I can't find a receipt",
+  'not-a-receipt': 'No receipt in the photo',
   'too-many': "That's all for today",
 };
 
