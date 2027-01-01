@@ -1209,6 +1209,6 @@
       "None of its prices are kept on the server",
       "A photo of something else still says \"No receipt in the photo\""
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
