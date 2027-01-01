@@ -133,16 +133,16 @@ export const fakeSecond: Second = {
 
 /** Nothing here is in the price file, and never will be. */
 const CLOTHES: Row[] = [
-  { picture: 'Clothes', line: 'U AIRISM COTTON T-SHIRT', name: 'Uniqlo U Airism Cotton T-Shirt', quantity: 2, cents: 3980 },
-  { picture: 'Clothes', line: 'W LINEN SHIRT L/S', cents: 4990 },
-  { picture: 'Clothes', line: 'SOCKS 3 PAIRS', cents: 1290 },
+  { picture: 'Shirts', line: 'U AIRISM COTTON T-SHIRT', name: 'Uniqlo U Airism Cotton T-Shirt', quantity: 2, cents: 3980 },
+  { picture: 'Shirts', line: 'W LINEN SHIRT L/S', cents: 4990 },
+  { picture: 'Socks', line: 'SOCKS 3 PAIRS', cents: 1290 },
 ];
 
 /** An order confirmation for the home: a free gift without a price, and a total that has the delivery in it. */
 const ORDER: Row[] = [
-  { picture: 'Electronics', line: 'SAMPLE WASHER FRONT LOAD 9KG', cents: 104_700 },
+  { picture: 'Washer', line: 'SAMPLE WASHER FRONT LOAD 9KG', cents: 104_700 },
   { line: 'FREE GIFT DETERGENT 3KG', cents: 0 },
-  { picture: 'Electronics', line: 'SAMPLE FRIDGE 3 DOOR 365L', cents: 138_000 },
+  { picture: 'Fridge', line: 'SAMPLE FRIDGE 3 DOOR 365L', cents: 138_000 },
 ];
 
 function answerFor(fake: Fake, list: PriceList, today: string) {

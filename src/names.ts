@@ -30,8 +30,30 @@ function firstWords(words: string[], room: number, measure: Measure): string {
   return measure(text) <= room ? text : clip(words[0]!, room, measure);
 }
 
+/** Part of a model number that stays, at least. */
+const LEAST = 3;
+/** Letters and digits in one word, such as "EWF9024P5WB", and not a size at its end, such as "GARLIC200G". */
+const isModel = (word: string) =>
+  word.length > 5 && /[a-z]/i.test(word) && (word.match(/\d/g) ?? []).length > 1 && !/\d(k?g|m?l|[cm]?m|s|pcs?|pk)$/i.test(word);
+
+/**
+ * The name with its model numbers as long as they fit, because the other words say what it is. When even the
+ * start of them does not fit, they are left out. A name without one, or with nothing else, stays as it is.
+ */
+function shortModel(name: string, fits: (text: string) => boolean): string {
+  const words = name.split(' ');
+  if (fits(name) || !words.some(isModel) || words.every(isModel)) return name;
+  const longest = Math.max(...words.filter(isModel).map(word => word.length));
+  for (let letters = longest - 1; letters >= LEAST; letters--) {
+    const text = words.map(word => (isModel(word) && word.length > letters ? `${word.slice(0, letters)}...` : word)).join(' ');
+    if (fits(text)) return text;
+  }
+  return words.filter(word => !isModel(word)).join(' ');
+}
+
 /** The name on one line, or shortened in the middle. */
 export function oneLine(name: string, room: number, measure: Measure): string {
+  name = shortModel(name, text => measure(text) <= room);
   if (measure(name) <= room) return name;
   const words = name.split(' ');
   if (words.length < 2) return clip(name, room, measure);
@@ -42,10 +64,8 @@ export function oneLine(name: string, room: number, measure: Measure): string {
   return left > measure('Ab...') ? `${firstWords(words.slice(0, -size), left, measure)} ${end}` : clip(end, room, measure);
 }
 
-/** The name on two lines, as even as they can be. Each line has its own room. */
-export function twoLines(name: string, first: number, second: number, measure: Measure): [string, string] {
-  const words = name.split(' ');
-  if (words.length < 2) return [clip(name, first, measure), ''];
+/** All of the name on two lines, as even as they can be, when that fits. */
+function evenLines(words: string[], first: number, second: number, measure: Measure): [string, string] | undefined {
   let best: [string, string] | undefined;
   let widest = Infinity;
   for (let n = 1; n < words.length; n++) {
@@ -56,6 +76,14 @@ export function twoLines(name: string, first: number, second: number, measure: M
       widest = Math.max(a, b);
     }
   }
+  return best;
+}
+
+/** The name on two lines. Each line has its own room. */
+export function twoLines(name: string, first: number, second: number, measure: Measure): [string, string] {
+  const words = shortModel(name, text => evenLines(text.split(' '), first, second, measure) !== undefined).split(' ');
+  if (words.length < 2) return [clip(words[0]!, first, measure), ''];
+  const best = evenLines(words, first, second, measure);
   if (best) return best;
   let last = Math.min(words.length - 1, wordsOfSize(words));
   while (last < words.length - 1 && measure(words.slice(-last - 1).join(' ')) <= second) last++;

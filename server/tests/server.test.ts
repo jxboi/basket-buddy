@@ -80,8 +80,9 @@ describe('reading', () => {
     expect(got).toHaveLength(1);
     const line = got[0]!.body.response_format.json_schema.schema.properties.items.items;
     expect(line.required).toContain('picture');
-    expect(line.properties.picture.enum).toEqual([...Object.keys(PICTURES), 'none']);
-    expect(new Set(Object.values(PICTURES)).size).toBe(96);
+    // Gemini can turn a request away when the shape has a long fixed list, so the names stand in the question
+    expect(line.properties.picture).toEqual({ type: 'string', description: expect.any(String) });
+    expect(new Set(Object.values(PICTURES)).size).toBe(288);
     await openRouter({ key: 'k', model: 'some/model', zdr: false, url })(ask);
     stand.stop(true);
     const [first, second] = got;
@@ -96,7 +97,8 @@ describe('reading', () => {
     expect(Object.keys(first!.body.response_format.json_schema.schema.properties)).toEqual(expect.arrayContaining(['currency', 'abroad', 'address', 'postal_code', 'groceries']));
     // A receipt from Uniqlo was once turned away because only supermarkets were asked for
     expect(words.text).toContain('any shop');
-    expect(words.text).toContain('A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning or Meals, is only for what has none of its own');
+    expect(words.text).toContain(`\nThe drawings: ${Object.keys(PICTURES).join(', ')}.\n`);
+    expect(words.text).toContain('A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning, Medicine, Clothes, Electronics or Toys, is only for what has none of its own');
     expect(words.text).not.toContain('supermarket receipt');
     // An order confirmation was turned away once, because it is not called a receipt
     for (const asked of ['an order confirmation or an invoice, whatever its title says', 'no paper that lists what was bought or ordered with its prices', 'delivery or installation charges', 'a free gift without a price', "is often the customer's", 'never the one of the printing or the delivery']) expect(words.text).toContain(asked);

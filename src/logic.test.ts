@@ -496,6 +496,13 @@ describe('a real receipt', () => {
     expect(savingOf(older)).toBe(savingOf(drawn));
   });
 
+  it('keeps everything when a page that was open before a new drawing meets it', () => {
+    const state = sent(newTester(), { ...answer, items: [...answer.items.slice(0, 3), item('JAM', null, 200, { picture: 'from-a-later-version' as 'jam' })] });
+    const opened = parse(JSON.stringify(state), true);
+    expect(opened).toEqual(state);
+    expect(tripResult(opened).rest.map(pictureFor)).toEqual(['milk', 'jam']);
+  });
+
   it('A10 shows missing food pictures on new and saved receipts without changing what was read', () => {
     const lines = ['炒面 - 加蛋', 'Rice noodles', 'Fish with rice - no egg', '1 鸡饭', 'Fried rice', '加蛋', '- Add egg',
       '柠檬茶', 'Iced tea', 'Apple juice', 'Canned drink', '汽水', 'Steamer', 'Plastic bag', 'Tea towel', '加蛋 Add Egg +1.00', 'Tea'];
@@ -902,6 +909,11 @@ describe('A name of any length', () => {
     ['Old Town White Coffee Classic 15 x 38g', 14, 10, ['Old Town...', '15 x 38g']],
     ['Coke 1.5 L', 5, 5, ['Coke', '1.5 L']],
     ['Supercalifragilistic', 10, 10, ['Superca...', '']],
+    // A model number gives way to the word that says what it is
+    ['SAMPLEBRAND WASHER AB1234C5DE', 12, 14, ['SAMPLEBRAND', 'WASHER AB12...']],
+    ['SAMPLEBRAND FRIDGE AB-CD12EF-GH-P', 12, 12, ['SAMPLEBRAND', 'FRIDGE']],
+    ['AB1234C5DE', 8, 8, ['AB123...', '']],
+    ['Garlic Powder Original GARLIC200G', 12, 12, ['Garlic...', 'GARLIC200G']],
   ])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
 
   it('is shortened in the middle on one line, and a shop at the end', () => {

@@ -72,7 +72,8 @@ export const SHAPE = object({
       name: { type: 'string', description: 'What the short name most likely stands for: brand, kind and size, such as "Meiji Hello Panda Milk 50g". Empty when you cannot tell' },
       product: { type: 'integer', description: 'The number of the product in the list, or 0 when none fits' },
       sure: { type: 'boolean', description: 'False when you hesitate, for example between two sizes' },
-      picture: { type: 'string', enum: [...Object.keys(PICTURES), 'none'], description: 'One drawing for this item even when its name is unsure, or none when nothing fits' },
+      // Not as a fixed list here: Gemini can turn the whole request away when that is long
+      picture: { type: 'string', description: 'The name of one drawing from the list in the question, exactly as written there, even when the name of the item is unsure. "none" when nothing fits' },
       quantity: { type: 'integer', description: 'How many were bought. 1 for goods sold by weight' },
       amount: { type: 'number', description: 'What was paid for all of them together, after the discount of this item. 0 when it cannot be read' },
       deal: { type: 'boolean', description: 'True when the price needs more than one, as in "2 for 5.00"' },

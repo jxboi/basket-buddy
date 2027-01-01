@@ -84,20 +84,77 @@ export const PRODUCTS = {
 
 export type GroceryId = keyof typeof PRODUCTS;
 
-/** The names in the approved picture sheet, in the same order. Saved receipts keep the drawing IDs, so never change or drop one. */
+/** The names in the approved picture sheet, in the same order. Saved receipts keep the drawing IDs, so never change or drop one. The reader gets these names in its question. */
 export const PICTURES = {
-  Broccoli: 'greens', 'Leafy greens': 'leafy', Vegetables: 'carrots', Tomatoes: 'tomatoes', Potatoes: 'potatoes', Onions: 'onions', Garlic: 'garlic', Mushrooms: 'mushrooms',
-  Corn: 'corn', Cucumber: 'cucumber', Chilli: 'chilli', Pumpkin: 'pumpkin', Eggplant: 'eggplant', Fruit: 'apples', Bananas: 'bananas', Oranges: 'oranges',
-  Grapes: 'grapes', Strawberries: 'strawberries', Watermelon: 'watermelon', Mangoes: 'mangoes', Pineapple: 'pineapple', Pears: 'pears', Avocado: 'avocado', Lemons: 'lemons',
-  Durian: 'durian', Meat: 'chicken', Pork: 'pork', Beef: 'beef', Sausages: 'sausages', Fish: 'fish', Prawns: 'prawns', Dumplings: 'dumplings',
-  Rice: 'rice', Noodles: 'noodles', Pasta: 'pasta', Bread: 'bread', Pastries: 'pastries', Cereal: 'cereal', Flour: 'flour', Sugar: 'sugar',
-  Eggs: 'eggs', Milk: 'milk', Cheese: 'cheese', Yogurt: 'yogurt', Butter: 'butter', Tofu: 'tofu', Seaweed: 'seaweed', Nuts: 'nuts',
-  Oil: 'oil', Sauce: 'soy', Ketchup: 'ketchup', Spices: 'spices', Jam: 'jam', Honey: 'honey', Cans: 'cans', Snacks: 'snacks',
-  Biscuits: 'biscuits', Chocolate: 'chocolate', Candy: 'candy', Desserts: 'mochi', Cake: 'cake', 'Ice cream': 'icecream', Coffee: 'kopi', Tea: 'tea',
-  Water: 'water', Drinks: 'drinks', Juice: 'juice', 'Bubble tea': 'bubbletea', Beer: 'beer', Wine: 'wine', Meals: 'meals', Pizza: 'pizza',
-  Burger: 'burger', Fries: 'fries', Sushi: 'sushi', 'Kitchen towel': 'towel', Tissues: 'tissues', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Soap: 'soap',
-  Shampoo: 'shampoo', Toothpaste: 'toothpaste', 'Make-up': 'makeup', Pads: 'pads', Diapers: 'nappies', Medicine: 'medicine', 'Pet food': 'petfood', Flowers: 'flowers',
-  Clothes: 'clothes', Shoes: 'shoes', Kitchenware: 'kitchenware', Batteries: 'batteries', Electronics: 'electronics', Stationery: 'stationery', Books: 'books', Toys: 'toys',
+  // Vegetables
+  Broccoli: 'greens', 'Leafy greens': 'leafy', Cabbage: 'cabbage', Vegetables: 'carrots', Tomatoes: 'tomatoes', Potatoes: 'potatoes', 'Sweet potatoes': 'sweetpotatoes',
+  Onions: 'onions', 'Spring onions': 'springonions', Garlic: 'garlic', Ginger: 'ginger', Mushrooms: 'mushrooms', Corn: 'corn', Cucumber: 'cucumber', Beans: 'beans',
+  Chilli: 'chilli', Peppers: 'peppers', Pumpkin: 'pumpkin', Eggplant: 'eggplant',
+  // Fruit
+  Fruit: 'apples', Bananas: 'bananas', Oranges: 'oranges', Grapes: 'grapes', Strawberries: 'strawberries', Blueberries: 'blueberries', Cherries: 'cherries',
+  Peaches: 'peaches', Pears: 'pears', Kiwi: 'kiwi', Mangoes: 'mangoes', Papaya: 'papaya', Pineapple: 'pineapple', Watermelon: 'watermelon',
+  'Dragon fruit': 'dragonfruit', Durian: 'durian', Coconut: 'coconut', Avocado: 'avocado', Lemons: 'lemons',
+  // Meat and fish
+  Meat: 'chicken', Pork: 'pork', Beef: 'beef', Bacon: 'bacon', Sausages: 'sausages', Fish: 'fish', Prawns: 'prawns', Crab: 'crab', Clams: 'clams', Squid: 'squid',
+  Dumplings: 'dumplings',
+  // Basics
+  Rice: 'rice', Noodles: 'noodles', Pasta: 'pasta', Bread: 'bread', Buns: 'buns', Pastries: 'pastries', Cereal: 'cereal', Flour: 'flour', Sugar: 'sugar', Salt: 'salt',
+  Eggs: 'eggs', Milk: 'milk', Cheese: 'cheese', Yogurt: 'yogurt', Butter: 'butter', Tofu: 'tofu', Seaweed: 'seaweed', Nuts: 'nuts', Oil: 'oil', Sauce: 'soy',
+  Ketchup: 'ketchup', Spices: 'spices', Jam: 'jam', Honey: 'honey', Cans: 'cans',
+  // Treats
+  Snacks: 'snacks', Popcorn: 'popcorn', Biscuits: 'biscuits', Chocolate: 'chocolate', Candy: 'candy', Desserts: 'mochi', Cake: 'cake', Doughnuts: 'doughnuts',
+  Waffles: 'waffles', 'Ice cream': 'icecream',
+  // Drinks
+  Coffee: 'kopi', Tea: 'tea', Water: 'water', Drinks: 'drinks', Juice: 'juice', 'Bubble tea': 'bubbletea', Beer: 'beer', Wine: 'wine', Spirits: 'spirits',
+  // Food that is ready to eat
+  Meals: 'meals', Pizza: 'pizza', Burger: 'burger', 'Hot dog': 'hotdog', Sandwich: 'sandwich', Fries: 'fries', Salad: 'salad', Sushi: 'sushi', Satay: 'satay',
+  'Roast chicken': 'roastchicken',
+  // Cleaning
+  'Kitchen towel': 'towel', Tissues: 'tissues', 'Toilet rolls': 'rolls', Cleaning: 'detergent', 'Laundry powder': 'laundrypowder', Sponges: 'sponges',
+  'Rubber gloves': 'rubbergloves', 'Bin bags': 'binbags', Brooms: 'brooms', Mops: 'mops', Buckets: 'buckets', 'Insect spray': 'insectspray',
+  'Air freshener': 'airfreshener', Hangers: 'hangers',
+  // Care
+  Soap: 'soap', Shampoo: 'shampoo', Lotion: 'lotion', Sunscreen: 'sunscreen', Toothpaste: 'toothpaste', Toothbrush: 'toothbrush', Mouthwash: 'mouthwash', Razor: 'razor',
+  Deodorant: 'deodorant', Perfume: 'perfume', 'Make-up': 'makeup', 'Nail polish': 'nailpolish', Hairbrush: 'hairbrush', 'Cotton buds': 'cottonbuds', Pads: 'pads',
+  'Hand sanitiser': 'handsanitiser',
+  // Pharmacy
+  Medicine: 'medicine', Vitamins: 'vitamins', Syrup: 'syrup', 'Eye drops': 'eyedrops', Plasters: 'plasters', Bandages: 'bandages', Thermometer: 'thermometer',
+  'Face masks': 'facemasks',
+  // Baby
+  Diapers: 'nappies', 'Wet wipes': 'wetwipes', 'Baby bottle': 'babybottle', 'Baby formula': 'babyformula', 'Baby food': 'babyfood', 'Baby clothes': 'babyclothes',
+  Pacifier: 'pacifier', Pram: 'pram', Cot: 'cot',
+  // Pets and plants
+  'Pet food': 'petfood', 'Pet collar': 'petcollar', 'Pet toys': 'pettoys', 'Cat litter': 'catlitter', 'Fish tank': 'fishtank', Flowers: 'flowers', Plants: 'plants',
+  'Potting soil': 'pottingsoil', 'Watering can': 'wateringcan',
+  // Kitchen
+  Kitchenware: 'kitchenware', 'Frying pan': 'fryingpan', Knives: 'knives', 'Chopping board': 'choppingboard', Cutlery: 'cutlery', Plates: 'plates', Mugs: 'mugs',
+  Flask: 'flask', 'Food containers': 'foodcontainers', Foil: 'foil',
+  // Appliances
+  Fridge: 'fridge', Washer: 'washer', Dishwasher: 'dishwasher', Stove: 'stove', Oven: 'oven', Microwave: 'microwave', 'Air fryer': 'airfryer',
+  'Rice cooker': 'ricecooker', Kettle: 'kettle', Toaster: 'toaster', Blender: 'blender', 'Coffee machine': 'coffeemachine', 'Air-con': 'aircon', Fan: 'fan',
+  'Air purifier': 'airpurifier', 'Water heater': 'waterheater', 'Vacuum cleaner': 'vacuumcleaner', Iron: 'iron', 'Hair dryer': 'hairdryer',
+  // Electronics
+  Electronics: 'electronics', TV: 'tv', Laptop: 'laptop', Tablet: 'tablet', 'Computer mouse': 'computermouse', Keyboard: 'keyboard', Printer: 'printer',
+  Router: 'router', 'Memory card': 'memorycard', Charger: 'charger', Batteries: 'batteries', Camera: 'camera', Headphones: 'headphones', Speaker: 'speaker',
+  'Video games': 'videogames',
+  // Furniture
+  Sofa: 'sofa', Bed: 'bed', Pillow: 'pillow', Blanket: 'blanket', Table: 'table', Chair: 'chair', Wardrobe: 'wardrobe', Shelves: 'shelves', 'Storage box': 'storagebox',
+  Curtains: 'curtains', Rug: 'rug', Lamp: 'lamp', Mirror: 'mirror', Clock: 'clock', Candles: 'candles', Towels: 'towels',
+  // Tools
+  Hammer: 'hammer', Screwdriver: 'screwdriver', Drill: 'drill', Saw: 'saw', Spanner: 'spanner', Screws: 'screws', Toolbox: 'toolbox', Ladder: 'ladder', Paint: 'paint',
+  Tape: 'tape', Glue: 'glue', 'Light bulbs': 'lightbulbs', 'Power strip': 'powerstrip', Locks: 'locks', Taps: 'taps', Petrol: 'petrol', Tyres: 'tyres',
+  // Clothes
+  Clothes: 'clothes', Shirts: 'shirts', Trousers: 'trousers', Shorts: 'shorts', Skirts: 'skirts', Dresses: 'dresses', Jackets: 'jackets', Socks: 'socks',
+  Underwear: 'underwear', Swimwear: 'swimwear', Shoes: 'shoes', Sandals: 'sandals', Heels: 'heels', Caps: 'caps', Scarves: 'scarves', Belts: 'belts',
+  Handbags: 'handbags', Backpacks: 'backpacks', Wallets: 'wallets', Suitcases: 'suitcases', Glasses: 'glasses', Watches: 'watches', Jewellery: 'jewellery',
+  Umbrellas: 'umbrellas',
+  // Sports
+  Football: 'football', Basketball: 'basketball', Badminton: 'badminton', Tennis: 'tennis', Goggles: 'goggles', Dumbbells: 'dumbbells', 'Yoga mat': 'yogamat',
+  Bicycles: 'bicycles', Scooter: 'scooter', Helmet: 'helmet', Tent: 'tent',
+  // Paper, play and gifts
+  Stationery: 'stationery', Pens: 'pens', Notebooks: 'notebooks', Scissors: 'scissors', Calculator: 'calculator', 'Art supplies': 'artsupplies', Books: 'books',
+  Magazines: 'magazines', 'Greeting cards': 'greetingcards', Gifts: 'gifts', Balloons: 'balloons', Tickets: 'tickets', Toys: 'toys', 'Toy cars': 'toycars',
+  'Building blocks': 'buildingblocks', Puzzles: 'puzzles', 'Musical instruments': 'musicalinstruments',
 } as const;
 
 export type PictureId = (typeof PICTURES)[keyof typeof PICTURES];
@@ -144,7 +201,7 @@ function foodPicture(name: string): PictureId | undefined {
 }
 
 export const pictureFor = ({ id, name, picture }: About): PictureId | undefined =>
-  name === undefined ? (id as GroceryId) : picture ?? foodPicture(name);
+  name === undefined ? (id as GroceryId) : isPicture(picture) ? picture : foodPicture(name);
 
 export interface ReceiptItem extends Bought {
   /** As printed on the receipt. */
