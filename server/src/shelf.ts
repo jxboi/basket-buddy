@@ -41,7 +41,7 @@ export const SHELF_SHAPE = object({
       barcode: { type: 'string', description: 'The digits of the bar code as you read them, also without the bars. With several, only the first whole one. Empty if there are none' },
       price: { type: 'number', description: 'The normal price for one. 0 if it is not on the label' },
       offer: { type: 'number', description: 'A lower price that anybody pays for a single one now. 0 if there is none' },
-      offer_until: { type: 'string', description: 'The last day of that offer as YYYY-MM-DD. Empty if it is not printed' },
+      offer_until: { type: 'string', description: 'The last day that the label prints for its price or offer, as YYYY-MM-DD, also when only one price is printed. Empty if there is none' },
       by_weight: { type: 'boolean', description: 'True for loose goods priced by weight, such as per 100 g' },
     }),
   },
@@ -55,7 +55,7 @@ The answer is "none", with no labels, only when there is no price label on the p
 The name: give brand, kind and size in full. Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
-The offer: only a lower price that everybody pays for a single one. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
+The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
 Today is ${today}. The labels print the day before the month.
 The same product can have several labels. Give each of them.
 
@@ -140,12 +140,14 @@ export function checkShelf(answer: unknown, list: PriceList, today: string, uncl
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
     const clear = flag(label!.clear, 'clear') && !flag(label!.by_weight, 'by_weight');
+    // With one price only, the day is about that one, and nobody knows what it costs after it
+    const over = !offer && until !== null && until < today;
     const wrong = misread(printed, whole(label!.barcode, 'barcode'));
-    if (!clear || wrong || !line || line.length > LONGEST || price <= 0) {
-      unclear.push(`${line || 'no name'}${wrong ? ' (the bar code does not fit, so it was misread)' : ''}`);
+    if (!clear || wrong || over || !line || line.length > LONGEST || price <= 0) {
+      unclear.push(`${line || 'no name'}${wrong ? ' (the bar code does not fit, so it was misread)' : over ? ' (the offer is over)' : ''}`);
       return [];
     }
-    return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered ? until : null, ...(picture && { picture }) }];
+    return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
 }
 

@@ -337,7 +337,7 @@ flowchart TD
 | G5 | The same product on two labels, both $5.90 | One price, and one coin |
 | G6 | The same product on two labels, $5.90 and $4.90 | Neither counts |
 | G7 | "2 for $5", or a price only for members | It does not count. If the label also has the normal price for one, that one does |
-| G8 | $4.90 in place of $5.90 for everybody, until 30 Dec | $4.90 counts up to and on 30 Dec. From 31 Dec it is gone. Without a day on the label it counts for 28 days |
+| G8 | $4.90 in place of $5.90 for everybody, until 30 Dec | $4.90 counts up to and on 30 Dec. From 31 Dec it is gone. Without a day on the label it counts for 28 days. When the label has only the $4.90 and a day, the same goes for it |
 | G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
 | G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |
 | G11 | $6.30 on the shelf at Giant, Suntec City, and $6.50 on a receipt from any Giant on the same day | $6.50 counts, whichever came first. A shelf from the day after counts again, until a newer receipt says otherwise |
