@@ -1747,6 +1747,8 @@ test('sign-in-email: an address, six numbers, and nothing kept or sent', async (
   await email.fill(address);
   await next.tap();
   await heading(page, 'Check your email');
+  // The tap can scroll to the drawings under the app, which only `?test` has
+  await page.evaluate(() => scrollTo(0, 0));
   await expect(page.getByText(address)).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('.phone')).toContainText('any six numbers work');

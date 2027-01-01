@@ -1148,7 +1148,7 @@
       "\"Terms and privacy\" fits at 320×568 and says what is kept, what is never kept or done, and how to delete all of it",
       "A public visitor without an invite still has the try-out, and no request leaves the app"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "account-trouble",

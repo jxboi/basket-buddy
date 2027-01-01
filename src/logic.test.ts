@@ -763,8 +763,9 @@ describe('map', () => {
   it('draws a path of the same length whichever shops are on the map, through the ones that are', () => {
     const size = sizes[0]!;
     const { places } = firstState();
-    const all = spotsFor(five, places, size);
-    for (const ids of [[], ['giant'], ['donki', 'fairprice'], five] as ShopId[][]) {
+    const own = ['Corner Minimart', 'giant', 'Ah Huat', 'donki', 'Mama Shop'];
+    const all = { ...spotsFor(five, places, size), ...spotsFor(own, places, size) };
+    for (const ids of [[], ['giant'], ['donki', 'fairprice'], five, ['Corner Minimart', 'giant'], own] as ShopId[][]) {
       const points = road(Object.fromEntries(ids.map(id => [id, all[id]!])), places, size);
       expect(points).toHaveLength(road({}, places, size).length);
       for (const id of ids) {

@@ -244,7 +244,7 @@ Today is 28 Dec, and somebody paid $1.16 at a FairPrice with a postal code. Othe
 
 ## 5. Who gets into an account, and what is in it?
 
-Status: Planned
+Status: Built
 
 Only invited testers can have one, and nobody needs one. There is no password: whoever can read the mail gets in.
 
