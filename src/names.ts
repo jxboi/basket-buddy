@@ -32,13 +32,23 @@ function firstWords(words: string[], room: number, measure: Measure): string {
 
 /** Part of a model number that stays, at least. */
 const LEAST = 3;
-/** Letters and digits in one word, such as "EWF9024P5WB", and not a size at its end, such as "GARLIC200G". */
-const isModel = (word: string) =>
-  word.length > 5 && /[a-z]/i.test(word) && (word.match(/\d/g) ?? []).length > 1 && !/\d(k?g|m?l|[cm]?m|s|pcs?|pk)$/i.test(word);
+/** A size or a number at the end of a word, such as "GARLIC200G" and "E27-9W". */
+const SIZE_AT_END = /\d(k?g|gms?|m?l|ltr|m?c?g|[cm]?m|s|w|v|mah|[gt]b|pcs?|pkt?s?|packs?)$/i;
+/**
+ * A model number: letters and digits in one word, such as "EWF9024P5WB" or "43UQ7500PSF", or a long number. Not a
+ * size, such as "600MLX24" or "12ROLLS", and not a name with a number in it, such as "100PLUS", "OMEGA369" or "SPF50+".
+ */
+function isModel(word: string): boolean {
+  if (/^\d{7,}$/.test(word)) return true;
+  if (word.length < 6 || (word.match(/\d/g) ?? []).length < 2 || !/[a-z]/i.test(word)) return false;
+  if (/[a-z]{5}|\+|^spf|\din\d|\d[a-z]*x\d/i.test(word) || SIZE_AT_END.test(word)) return false;
+  return /^[a-z]/i.test(word) || /^\d+[a-z]+\d+[a-z]*$/i.test(word);
+}
 
 /**
  * The name with its model numbers as long as they fit, because the other words say what it is. When even the
- * start of them does not fit, they are left out. A name without one, or with nothing else, stays as it is.
+ * start of them does not fit, they are left out, and then the words after them too, such as a colour, but never
+ * the size. A name without one, or with nothing else, stays as it is.
  */
 function shortModel(name: string, fits: (text: string) => boolean): string {
   const words = name.split(' ');
@@ -48,20 +58,27 @@ function shortModel(name: string, fits: (text: string) => boolean): string {
     const text = words.map(word => (isModel(word) && word.length > letters ? `${word.slice(0, letters)}...` : word)).join(' ');
     if (fits(text)) return text;
   }
-  return words.filter(word => !isModel(word)).join(' ');
+  const rest = words.filter(word => !isModel(word));
+  const before = words.slice(0, words.findIndex(isModel));
+  if (fits(rest.join(' ')) || before.length < 2) return rest.join(' ');
+  const size = /^\d/.test(rest.at(-wordsOfSize(rest))!) ? rest.slice(Math.max(before.length, rest.length - wordsOfSize(rest))) : [];
+  return [...before, ...size].join(' ');
 }
 
 /** The name on one line, or shortened in the middle. */
 export function oneLine(name: string, room: number, measure: Measure): string {
-  name = shortModel(name, text => measure(text) <= room);
-  if (measure(name) <= room) return name;
-  const words = name.split(' ');
-  if (words.length < 2) return clip(name, room, measure);
-  const size = wordsOfSize(words);
-  if (size === words.length) return clip(name, room, measure);
-  const end = words.slice(-size).join(' ');
-  const left = room - measure(` ${end}`);
-  return left > measure('Ab...') ? `${firstWords(words.slice(0, -size), left, measure)} ${end}` : clip(end, room, measure);
+  const short = shortModel(name, text => measure(text) <= room);
+  if (measure(short) <= room) return short;
+  const words = short.split(' ');
+  if (words.length < 2) return clip(short, room, measure);
+  let last = wordsOfSize(words);
+  if (last === words.length) return clip(short, room, measure);
+  const roomBefore = (count: number) => room - measure(` ${words.slice(-count).join(' ')}`);
+  // Where a model number went, the word before the size says what the item is
+  if (short !== name && last + 1 < words.length && roomBefore(last + 1) > measure('Ab...')) last++;
+  const end = words.slice(-last).join(' ');
+  const left = roomBefore(last);
+  return left > measure('Ab...') ? `${firstWords(words.slice(0, -last), left, measure)} ${end}` : clip(end, room, measure);
 }
 
 /** All of the name on two lines, as even as they can be, when that fits. */

@@ -913,12 +913,20 @@ describe('A name of any length', () => {
     ['SAMPLEBRAND WASHER AB1234C5DE', 12, 14, ['SAMPLEBRAND', 'WASHER AB12...']],
     ['SAMPLEBRAND FRIDGE AB-CD12EF-GH-P', 12, 12, ['SAMPLEBRAND', 'FRIDGE']],
     ['AB1234C5DE', 8, 8, ['AB123...', '']],
-    ['Garlic Powder Original GARLIC200G', 12, 12, ['Garlic...', 'GARLIC200G']],
-  ])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
+    ['SAMPLEBRAND TV 43AB7500CDE', 11, 11, ['SAMPLEBRAND', 'TV 43AB7...']],
+    ['SAMPLEBRAND WASHER 9024587612', 12, 14, ['SAMPLEBRAND', 'WASHER 9024...']],
+    ['SAMPLEBRAND HEADPHONES AB1000CD99 BLACK', 12, 12, ['SAMPLEBRAND', 'HEADPHONES']],
+    ['SAMPLEBRAND FRONT LOAD WASHER AB1234C5DE WHITE', 14, 12, ['SAMPLEBRAND...', 'LOAD WASHER']],
+    // A size, or a name with a number in it, is no model number
+    ...['GARLIC200G', '1000GM', '425GMS', '600MLX24', '1.5KG/PKT', '12ROLLS', '80SHEETS', '10+2ROLLS', '200SX5', '2.5LTR', '750ML/BTL', '20000MAH', '24X325ML', 'SPF50PA+++', 'E27-9W', 'OMEGA369', 'MILO3IN1']
+      .map(size => [`Sample Powder Original ${size}`, 12, 12, ['Sample...', size]] as const),
+    ['F&N 100PLUS ZERO SUGAR CAN 320ML', 10, 10, ['F&N...', 'CAN 320ML']],
+  ] as [string, number, number, [string, string]][])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
 
   it('is shortened in the middle on one line, and a shop at the end', () => {
     expect(oneLine('Meiji Fresh Milk 2L', 19, long)).toBe('Meiji Fresh Milk 2L');
     expect(oneLine('Meiji Fresh Milk 2L', 15, long)).toBe('Meiji... 2L');
+    expect(oneLine('SAMPLEBRAND WASHER AB1234C5DE 9KG', 21, long)).toBe('SAMPLEB... WASHER 9KG');
     expect(start('Mustafa Centre Shopping Mall', 18, long)).toBe('Mustafa Centre...');
   });
 });

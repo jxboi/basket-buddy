@@ -1267,7 +1267,7 @@
       "A receipt saved before this version opens with the pictures it had. Names, amounts, savings and coins stay as they were",
       "A stored receipt with a picture that this version does not know opens with the packet or a drawing it knows, and nothing else is lost"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "model-numbers",
@@ -1276,7 +1276,7 @@
     "checks": [
       "A name such as \"SAMPLEBRAND WASHER ABC9024D5EF\" keeps \"WASHER\" at 390×844 and 320×568. Its model number is shortened with \"...\", or left out when not even three letters fit",
       "It holds on a new receipt, on a saved one and in Items I like, and no name touches a price or is cut off",
-      "Names without a model number, and sizes such as \"5kg\" or \"15 x 38g\", show as they did before"
+      "Names without a model number, such as \"100PLUS\", and sizes such as \"5kg\", \"1000GM\" or \"12ROLLS\", show as they did before"
     ],
     "status": "failing"
   }
