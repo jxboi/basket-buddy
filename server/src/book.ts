@@ -5,7 +5,7 @@ import type { Answer, Known, ShelfAnswer } from '../../src/answer';
 import { isOld } from './days';
 import { inSteps, metres, type Point } from './map';
 import type { PriceList, Product } from './priceFile';
-import { byOtherName, keyOf, sizesIn } from './product';
+import { byOtherName, keyOf, numbersIn, sizesIn } from './product';
 import type { Read } from './receipt';
 import type { Label } from './shelf';
 import { lineOf, plain, type Where } from '../../src/shopLine';
@@ -91,6 +91,8 @@ export interface NewLine {
   key: string;
   line: string;
   guess: string;
+  /** Only from a shelf: the first AI says that such a thing never has a pack size. */
+  sizeless?: boolean;
 }
 
 /** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
@@ -515,19 +517,21 @@ export class Book {
     const row = barcode && (this.db.query('SELECT product FROM barcodes WHERE code = $barcode').get({ barcode }) as { product: string } | null);
     const product = row && list.products.find(p => typed(p.name) === typed(row.product));
     // One digit of the number and the last one can both be read wrong. Then the sizes mostly differ
-    return product && (!sizesIn(line) || sizesIn(line) === sizesIn(product.name)) ? product : undefined;
+    if (!product || (sizesIn(line) && sizesIn(line) !== sizesIn(product.name))) return undefined;
+    // The same for the tip of a pen
+    return numbersIn(line) && numbersIn(line) !== numbersIn(product.name) ? undefined : product;
   }
 
   /** The labels that the two AIs should name. One with a bar code that we know gets its name here. `list` is the price file. */
   unnamedLabels(shop: string, labels: Label[], list: PriceList, today: string): NewLine[] {
     const all = this.whole(list);
     const lines = new Map<string, NewLine>();
-    for (const { line, guess, barcode } of labels) {
+    for (const { line, guess, sizeless, barcode } of labels) {
       const key = keyOf(line);
       if (lines.has(key) || this.productFor(shop, line, all) || (this.nameRow(shop, key)?.state ?? 'waiting') !== 'waiting') continue;
       const product = this.productAt(barcode, line, all);
       if (product) this.setNamed(shop, { key, line, guess }, product.name, list, today);
-      else lines.set(key, { key, line, guess });
+      else lines.set(key, { key, line, guess, sizeless });
     }
     return [...lines.values()];
   }
