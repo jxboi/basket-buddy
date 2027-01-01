@@ -2,7 +2,7 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
-- **Five photos of shelves, before testers can snap them.** It was built with the fake reader only. Not known yet: how well small labels are read, what one photo costs, whether a full shelf is read within 30 seconds, and how many labels are left out because no size is printed, as on many pens and books. Step 16 in [mac-mini.md](mac-mini.md) shows how to try it and how to turn it on.
+- **Photos of shelves, before testers can snap them.** The first three pictures, all of walls of pens taken from far away, brought no labels at all. The question to the AI was changed since, and that was not tried with the real one yet. Not known: how well small labels are read, how close the photo has to be, what a photo with many labels costs, and whether it is read within 30 seconds. Step 16 in [mac-mini.md](mac-mini.md) shows how to try it and how to turn it on.
 - **Does the keyboard leave "Next" free on your iPhone?** When you tap "or snap a shelf", the keyboard should come up by itself, with the field, the shops and "Next" above it. It was only tried with a stand-in.
 - **Are the mini games too easy or too hard on your iPhone?** They were only tried in a test browser. Three more that you played, Trolley dash, Three alike and Make a melon, are kept with the project's files, in case you want them later.
 - **Try renaming a shop on your iPhone.** The sheet follows the height of the keyboard, but this was only tested with a stand-in. Check that the keyboard comes up by itself, and that the field and "Save" stay visible above it, also with "On the receipt" under the field.

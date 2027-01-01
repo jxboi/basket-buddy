@@ -2,7 +2,7 @@ import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
 import type { PriceList } from './priceFile';
-import { BadAnswer, LONGEST, object, shopNames } from './receipt';
+import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
 
 // A photo of the price labels on a shelf. Section 6 of docs/logic.md. Change that page in the same commit.
 
@@ -12,6 +12,8 @@ export interface Label {
   line: string;
   /** What the reader thinks the product is. Only the first of two opinions, as on a receipt. */
   guess: string;
+  /** The reader says that such a thing never has a pack size, like a pen. */
+  sizeless: boolean;
   /** The number of the bar code, when it is a real one. */
   barcode: string | null;
   /** What anybody pays for one, in cents. */
@@ -23,13 +25,14 @@ export interface Label {
 
 /** The fixed shape of an answer about a shelf. */
 export const SHELF_SHAPE = object({
-  kind: { type: 'string', enum: ['labels', 'none'], description: '"none" when the photo shows no price label that can be read' },
+  kind: { type: 'string', enum: ['labels', 'none'], description: '"none" only when there is no price label on the photo' },
   labels: {
     type: 'array',
     items: object({
       line: { type: 'string', description: 'The name of the product with its size, exactly as printed on the label' },
       clear: { type: 'boolean', description: 'True only when every letter of the name and every digit of the size and the price can be read for certain' },
       name: { type: 'string', description: 'Brand, kind and size in full, such as "Meiji Hello Panda Milk 50g". Empty when you cannot tell' },
+      no_pack_size: { type: 'boolean', description: SIZELESS },
       product: { type: 'integer', description: 'The number of the product in the list, or 0 when none fits' },
       sure: { type: 'boolean', description: 'False when you hesitate, for example between two sizes' },
       picture: { type: 'string', description: 'The name of one drawing from the list, or none when nothing fits' },
@@ -44,10 +47,10 @@ export const SHELF_SHAPE = object({
 
 export const shelfWords = (products: string, today: string) => `This should be a photo of price labels on the shelves of a shop in Singapore. It can be any shop, such as a supermarket, a bookshop, a pharmacy or an electronics shop. Read each label.
 
-Only labels that are whole on the photo. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, it is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts.
-When no label can be read, the answer is "none", with no labels.
+Give every label that is whole on the photo, also one whose name you cannot read for certain. It can be a photo of many small labels: go through them row by row. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, give what you can read and say that it is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts.
+The answer is "none", with no labels, only when there is no price label on the photo at all.
 
-The name: give brand, kind and size in full. Never make up a size that is not printed. Leave it empty when you cannot tell.
+The name: give brand, kind and size in full. Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
 The offer: only a lower price that everybody pays for a single one. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
@@ -91,6 +94,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Lab
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
     const guess = (flag(label!.sure, 'sure') && inList) || text(label!.name, 'name');
+    const sizeless = flag(label!.no_pack_size, 'no_pack_size');
     const [normal, offer] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
     const end = text(label!.offer_until, 'offer_until');
     const until = isDay(end) ? end : null;
@@ -100,7 +104,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Lab
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
     const clear = flag(label!.clear, 'clear') && !flag(label!.by_weight, 'by_weight');
-    return clear && line && price > 0 ? [{ line, guess, barcode: barcodeOf(text(label!.barcode, 'barcode')), price, until: offered ? until : null, ...(picture && { picture }) }] : [];
+    return clear && line && price > 0 ? [{ line, guess, sizeless, barcode: barcodeOf(text(label!.barcode, 'barcode')), price, until: offered ? until : null, ...(picture && { picture }) }] : [];
   });
 }
 

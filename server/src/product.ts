@@ -35,6 +35,10 @@ export function sizesIn(text: string): string {
   return [...new Set(sizes)].sort().join(', ');
 }
 
+/** The numbers that stand alone in a name or on a label, such as the tip of a pen: 0.7mm is 0.7. A long one is an article number. */
+export const numbersIn = (text: string) =>
+  [...new Set([...text.matchAll(/(?<![\p{L}\p{N}.,/-])(\d{0,3}\.?\d+)\s*(?:mm)?(?![\p{L}\p{N}/-]|[.,]\d)/giu)].map(([, n]) => n!).filter(n => !/\d{4}/.test(n)).map(Number))].sort((a, b) => a - b).join(', ');
+
 /** Brand and kind, without the size. */
 export const wordsIn = (name: string) => plain(name.replace(SIZE, ' '));
 

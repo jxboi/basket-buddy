@@ -23,7 +23,7 @@ const POPULAR = 'Popular at Bedok Mall';
 const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
 
 const label = (line: string, price: number, more: object = {}) =>
-  ({ line, clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', price, offer: 0, offer_until: '', by_weight: false, ...more });
+  ({ line, clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
 const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
 
 const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
@@ -31,12 +31,12 @@ const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop
 /** A server, and testers who snap shelves. The second AI says what is printed, unless a test says otherwise. */
 function shopper({ text = FILE } = {}) {
   let said: object = {};
-  const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][] };
+  const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][], sizeless: true };
   const second: Second = {
     async names({ lines }) {
       other.asked.push(lines);
       if (other.down) throw new Error('down');
-      return { names: lines.map(line => other.names[line] ?? line), dollars: 0 };
+      return { names: lines.map(line => other.names[line] ?? line), sizeless: lines.map(() => other.sizeless), dollars: 0 };
     },
     same: async ({ questions }) => ({ answers: questions.map(() => ({ same: false, known: null })), dollars: 0 }),
   };
@@ -82,10 +82,10 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap(POPULAR, label(PEN, 5.9, { clear: false }))).toEqual({ problem: 'unreadable' });
     expect(it.db('SELECT * FROM shelf')).toEqual([]);
   });
-  test('G4 the two AIs do not agree, or there is no size', async () => {
+  test('G4 the two AIs do not agree, or a size is missing', async () => {
     const it = shopper();
     it.other.names[PEN] = 'Sample Ball Pen 0.5 3s';
-    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Roller Pen', 2.9))).toEqual({ added: 0, coins: 0, products: [], tips: [] });
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Fish Crackers', 2.9))).toEqual({ added: 0, coins: 0, products: [], tips: [] });
   });
   test('G5 the same product on two labels, with one price', async () => {
     expect(await shopper().snap(POPULAR, label(PEN, 5.9), label(PEN, 5.9))).toMatchObject({ added: 1, coins: 1, products: [PEN] });
@@ -213,6 +213,33 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
     // It is not asked again, and waits for the owner
     expect(await it.snap('Giant', label(PEN, 4.9))).toMatchObject({ added: 0 });
+  });
+  test('G17 a thing that never has a pack size', async () => {
+    const it = shopper();
+    const single = (line: string, price: number, more = {}) => label(line, price, { no_pack_size: true, ...more });
+    expect(await it.snap(POPULAR, single('Sample Roller Pen 0.7 Red', 2.9), single('Sample Roller Pen 0.5 Red', 2.7))).toMatchObject({ added: 2, products: ['Sample Roller Pen 0.7 Red', 'Sample Roller Pen 0.5 Red'] });
+    // Printed in another way elsewhere, it is the same one
+    expect(await it.snap('Giant', single('SAMPLE ROLLER PEN 0.7 RED', 3.4))).toMatchObject({ added: 1, tips: ['−$0.50 at Popular, Bedok Mall'] });
+  });
+  test('G17 only when both AIs say so, and both names have the numbers of the label', async () => {
+    const it = shopper();
+    const single = (line: string, name = line) => label(line, 2.9, { no_pack_size: true, name });
+    it.other.sizeless = false;
+    expect(await it.snap(POPULAR, single('Sample Ball Pen 0.7'))).toMatchObject({ added: 0 });
+    it.other.sizeless = true;
+    expect(await it.snap(POPULAR, label('Sample Ink Pen 0.7', 2.9))).toMatchObject({ added: 0 });
+    // Both lost the number, one made one up, or they read two different ones
+    it.other.names = { 'Sample Fine Pen 0.38': 'Sample Fine Pen', 'Sample Soft Pen 0.5': 'Sample Soft Pen 0.7' };
+    expect(await it.snap(POPULAR, single('Sample Fine Pen 0.38', 'Sample Fine Pen'), single('Sample Soft Pen 0.5'), single('Sample Bold Pen', 'Sample Bold Pen 1.0'))).toMatchObject({ added: 0 });
+    expect(await it.snap(POPULAR, single('UNI SXN-150-07 Sample Jet Pen (0.7MM) 4902778000000', 'Sample Jet Pen 0.7'))).toMatchObject({ added: 0 });
+    it.other.names = { 'UNI SXN-151-07 Sample Jet Pen (0.7MM) 4902778000000': 'Sample Jet Pen 0.7' };
+    expect(await it.snap(POPULAR, single('UNI SXN-151-07 Sample Jet Pen (0.7MM) 4902778000000', 'Sample Jet Pen 0.7'))).toMatchObject({ added: 1, products: ['Sample Jet Pen 0.7'] });
+  });
+  test('G17 a bar code that we know, on a label with another tip', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, label('Sample Roller Pen 0.7', 2.9, { no_pack_size: true, barcode: CODE }));
+    expect(await it.snap('Giant', label('S. ROLLER 0.7', 3, { barcode: CODE }))).toMatchObject({ products: ['Sample Roller Pen 0.7'] });
+    expect(await it.snap('Giant', label('S. ROLLER 0.5', 3, { barcode: CODE }))).toMatchObject({ products: [] });
   });
 });
 

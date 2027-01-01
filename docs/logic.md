@@ -320,20 +320,20 @@ flowchart TD
 ```
 
 - **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
-- **Names** go the way of section 2, with two differences. Shops of every kind count, not only those that sell groceries. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
+- **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. The numbers on its label, such as the 0.7 of a pen's tip, have to be in both names. Food with no size printed stays left out. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
 - **The suggestions** while somebody types are their own shops, and those where testers have snapped a shelf in the last 28 days. Nothing says who was there.
 
 <details>
-<summary>Examples G1 to G16, tested</summary>
+<summary>Examples G1 to G17, tested</summary>
 
 | | What is on the photo | What happens |
 |---|---|---|
 | G1 | Two clear labels at Giant. Both AIs agree on both names, and the milk is cheaper at Sheng Siong | "2 prices added", 2 coins, and the milk with "at Sheng Siong" |
 | G2 | One clear label, and one with a digit that cannot be read | Only the clear one counts |
 | G3 | No label that can be read | "I can't read these labels. Go a bit closer". Nothing is kept, and no coins |
-| G4 | The two AIs do not agree on a name, or no size is printed | Left out. The owner can fix the name on his page |
+| G4 | The two AIs do not agree on a name, or no size is printed on something that has one, such as crackers | Left out. The owner can fix the name on his page |
 | G5 | The same product on two labels, both $5.90 | One price, and one coin |
 | G6 | The same product on two labels, $5.90 and $4.90 | Neither counts |
 | G7 | "2 for $5", or a price only for members | It does not count. If the label also has the normal price for one, that one does |
@@ -341,11 +341,12 @@ flowchart TD
 | G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
 | G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |
 | G11 | $6.30 on the shelf at Giant, Suntec City, and $6.50 on a receipt from any Giant on the same day | $6.50 counts, whichever came first. A shelf from the day after counts again, until a newer receipt says otherwise |
-| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, the number does not count. A printed name that was left out before stays left out, as in B11 |
+| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, or the tip of a pen, the number does not count. A printed name that was left out before stays left out, as in B11 |
 | G13 | 30 new prices | "30 prices added" and 20 coins, the most for one photo |
 | G14 | Cheaper at another Giant | No tip. Each Giant keeps its own price, and at other shops the cheaper one is the tip, "at Giant, Suntec City" |
 | G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice". Never on a receipt from Popular itself, also when it prints "POPULAR" |
 | G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
+| G17 | "Sample Roller Pen 0.7 Red", with no pack size. Both AIs say that such a pen never has one, and give the same full name | It counts, and a 0.5 is another product. When one of them leaves out the 0.7, or says another number, it is left out |
 
 </details>
 
