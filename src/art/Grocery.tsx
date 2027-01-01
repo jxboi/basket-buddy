@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import type { PictureId } from '../data';
 import { Face } from './Face';
 import { THINGS } from './Things';
@@ -1007,9 +1007,22 @@ const LABEL = (
   </>
 );
 
+/** Where the top of a grocery in the basket is, and where it stands. */
+const LEVEL = 76;
+const FLOOR = 243.2;
+
 /** With `asking` it looks up at the grocery and wonders. */
 export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | PictureId | 'label' | undefined; pokes: number; asking?: boolean }) {
   const g = SEATED[isSeated(holds) ? holds : 'receipt'];
+  const small = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    // A tall one, such as a pen, gets a little smaller, so that its top is level with the others
+    const el = small.current;
+    if (!el) return;
+    const { y } = el.getBBox();
+    const scale = Math.min(1.4, (FLOOR - LEVEL) / (138 - y));
+    el.setAttribute('transform', `translate(${170 - 60 * scale} ${FLOOR - 138 * scale}) scale(${scale})`);
+  }, [holds]);
   return (
     // The box starts at the top of the grocery and ends under the shadow
     <svg aria-hidden="true" viewBox="0 74.4 340 350.6" preserveAspectRatio="xMidYMin meet" fill="none">
@@ -1017,7 +1030,7 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | Pic
       {BASKET_BACK}
       <g key={pokes} className="jump" data-grocery={holds}>
         {/* Any other grocery is its small drawing, a little higher so that its face clears the rim */}
-        {!isSeated(holds) && <g transform="translate(86 50) scale(1.4)">{holds === 'label' ? LABEL : holds ? SMALL[holds] : <>{PACKET}<Face y={78} /></>}</g>}
+        {!isSeated(holds) && <g ref={small}>{holds === 'label' ? LABEL : holds ? SMALL[holds] : <>{PACKET}<Face y={78} /></>}</g>}
         {isSeated(holds) && <g transform={`translate(86 ${g.top}) scale(1.4)`}>
           <clipPath id={`seated-${holds}`}><path d={g.body} /></clipPath>
           <path d={g.body} fill={g.shade} />

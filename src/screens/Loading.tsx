@@ -135,7 +135,7 @@ export function Reading() {
 }
 
 /** What walks: a receipt, or the price label of a shelf. */
-const PAPER = { receipt: ['M56 14H144Q152 14 152 22V184L141 174L130 184L119 174L108 184L97 174L86 184L75 174L64 184L48 174V22Q48 14 56 14Z', 'M66 36H112M124 36H134M66 52H100M124 52H134'], shelf: ['M52 30H148Q160 30 160 42V160Q160 172 148 172H52Q40 172 40 160V42Q40 30 52 30Z', 'M58 148H92M116 148H142'] };
+const PAPER = { receipt: ['M56 14H144Q152 14 152 22V184L141 174L130 184L119 174L108 184L97 174L86 184L75 174L64 184L48 174V22Q48 14 56 14Z', 'M66 36H112M124 36H134M66 52H100M124 52H134'], shelf: ['M52 30H148Q160 30 160 42V160Q160 172 148 172H52Q40 172 40 160V42Q40 30 52 30Z', 'M84 152H112M128 152H144'] };
 
 function Walk({ street, onSkip, shelf = false }: { shelf?: boolean; street: ReactNode; onSkip: (() => void) | null }) {
   const [paper, lines] = PAPER[shelf ? 'shelf' : 'receipt'];
@@ -148,7 +148,7 @@ function Walk({ street, onSkip, shelf = false }: { shelf?: boolean; street: Reac
         <g className="bob">
           <Leg x={84} swing="swing-a" />
           <Leg x={116} swing="swing-b" />
-          <Arm x={142} swing="swing-b" />
+          <Arm x={shelf ? 157 : 142} swing="swing-b" />
           <g transform="rotate(5 100 100)">
             <path d={paper} fill="#FFFFFF" />
             {shelf && <path d="M40 58V42Q40 30 52 30H148Q160 30 160 42V58Z" fill="#FFD34E" />}
@@ -159,7 +159,7 @@ function Walk({ street, onSkip, shelf = false }: { shelf?: boolean; street: Reac
             <circle cx="124.5" cy="88" r="3.2" fill="#FFFFFF" />
             <path d="M91 112Q102 116 113 112Q112 128 102 128Q92 128 91 112Z" fill="#4A1030" />
           </g>
-          <Arm x={58} swing="swing-a" />
+          <Arm x={shelf ? 44 : 58} swing="swing-a" />
         </g>
       </svg>
       {onSkip && <button type="button" className="cover" aria-label="Skip to the result" onClick={onSkip} />}

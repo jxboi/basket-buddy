@@ -10,6 +10,7 @@ import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
+import { sampleResult, sampleShelf } from './shelf';
 import { lineOf, readLine } from './shopLine';
 
 const ALL = SHOPS.map(s => s.id);
@@ -492,6 +493,14 @@ describe('a shelf', () => {
     expect(visitNow(state, 2000 + HOUR)).toBeUndefined();
     expect(visitShop(state, 'giant at suntec city', 3000).visit!.lines).toEqual(['giant at suntec city', 'Popular at Bedok Mall']);
     expect(parse(JSON.stringify(state), true)).toEqual(state);
+  });
+  it('shows no picture twice on a sample shelf', () => {
+    for (const line of ['Giant', 'Popular at Bedok Mall']) {
+      const first = sampleShelf(line, newShopper());
+      const second = sampleShelf(line, earnShelf(newShopper(), 1, sampleResult(line, newShopper()).name));
+      expect([first.goods.length, second.goods.length, second.name === first.name]).toEqual([18, 15, false]);
+      for (const { goods } of [first, second]) expect(new Set(goods.map(g => g.picture)).size).toBe(goods.length);
+    }
   });
   it('tells the shop from its place', () => {
     const chains = SHOPS.map(s => s.name);
