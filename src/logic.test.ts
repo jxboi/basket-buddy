@@ -887,6 +887,24 @@ describe('an account on two phones', () => {
     expect(totals(meet(add(both, 'Giant', 300), add(both, 'Giant', 300)))).toEqual([100, 200, 300]);
   });
 
+  it('F8: a cut-off one on one phone and the whole one on the other are one receipt', () => {
+    const items = [2, 3, 4, 5].map(price => ({ line: `X ${price}`, quantity: 1, price, paid: price, sure: false }));
+    const whole = { ...receipt('Giant', 14), items } as Answer;
+    const cut = { ...whole, cut: true, total: 5, items: items.slice(0, 2) } as Answer;
+    const snap = (state: State, answer: Answer) => earn(snapReal({ ...state, trip: null }, at, answer));
+    const coins = totalCoins(snap(both, whole));
+    expect(totalCoins(snap(snap(both, cut), whole))).toBe(coins);
+    const [a, b] = [snap(both, cut), snap(both, whole)];
+    const gone = deleteReceipt(a, a.receipts[0]!.id);
+    for (const [here, there] of [[a, b], [b, a], [gone, b], [b, gone]] as const) {
+      const met = meet(here, there);
+      expect([met.receipts.length, met.receipts.filter(r => r.result.cut).length, totalCoins(met)]).toEqual([3, 0, coins]);
+    }
+    // Also when the second phone signs in only now, with a receipt of its own
+    const signed = signIn({ ...snap(newTester(), whole), account: belongings(a) });
+    expect([signed.receipts.length, totalCoins(signed)]).toEqual([3, coins]);
+  });
+
   it('what one phone took away stays away', () => {
     const gone = deleteReceipt(both, idOf(both, 100));
     for (const met of [meet(gone, add(both, 'Giant', 400)), meet(add(both, 'Giant', 400), gone)]) {

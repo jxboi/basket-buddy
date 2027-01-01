@@ -174,3 +174,57 @@ test('account: without a mailbox nobody is offered one', async ({ page }) => {
   await page.goto('/?test#/profile/me');
   await expect(page.locator('.menu button')).toHaveText(['Pick your animal']);
 });
+
+test('account: a slow server, and somebody who changes their mind', async ({ page }) => {
+  const mei = someone();
+  await openApp(page);
+  await send(page, 'fairprice');
+  await email(page).fill(mei);
+  await tap(page, 'Terms and privacy');
+  await tap(page, 'Back');
+  await expect(email(page)).toHaveValue(mei); // What was typed is still there
+  await signIn(page, mei);
+  await heading(page, 'Your receipts are safe now');
+  const had = await coins(page).innerText();
+  await settled(page);
+  await page.route(`${SERVER}/account`, async route => {
+    await new Promise(done => setTimeout(done, 1500));
+    await route.continue().catch(() => {});
+  });
+  // "Stay" stops a sign-out that is on its way
+  await page.goto('/?test#/profile/me');
+  await tap(page, 'Sign out');
+  await sheet(page).getByRole('button', { name: 'Sign out' }).tap();
+  await expect(sheet(page).getByRole('button', { name: 'Sign out' })).toHaveAttribute('aria-disabled', 'true');
+  await sheet(page).getByRole('button', { name: 'Stay' }).tap();
+  await page.waitForTimeout(2500);
+  await expect(coins(page)).toHaveText(had);
+  // A name given in another tab meanwhile reaches the account too
+  const tab = await page.context().newPage();
+  await tab.goto('/?test#/profile/rename/fairprice');
+  await tab.getByRole('textbox').fill('Near home');
+  await page.bringToFront();
+  await tap(page, /Animals and account/);
+  await tap(page, 'Sign out');
+  await sheet(page).getByRole('button', { name: 'Sign out' }).tap();
+  await tab.getByRole('button', { name: 'Save' }).click();
+  await heading(page, HELLO);
+  await page.unroute(`${SERVER}/account`);
+  await tab.close();
+  await fromMenu(page, mei);
+  await expect(page.locator('.map')).toContainText('Near home');
+  // A deletion cannot be called back, so the sheet waits for it
+  await page.route(`${SERVER}/account`, async route => {
+    await new Promise(done => setTimeout(done, 1500));
+    await route.continue().catch(() => {});
+  });
+  await tap(page, /Animals and account/);
+  await tap(page, 'Delete account');
+  await sheet(page).getByRole('button', { name: 'Delete' }).tap();
+  await sheet(page).getByRole('button', { name: 'Keep it' }).dispatchEvent('click');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  await expect(sheet(page)).toBeVisible();
+  await heading(page, HELLO);
+  await expect(coins(page)).toHaveText('0');
+});

@@ -18,7 +18,7 @@ The approved screens are `mockups/46-email-only.png`, `22-code.png`, `48-sign-ou
 - **When:** once, for someone who is not signed in, after "Done" on their first receipt. Never before the first result, because value comes first. After that it only opens from the menu on the profile.
 - **The cross** closes it. The app works without an account, and it never asks again by itself.
 - **After signing in** the shopper is where they were going. After a first receipt that is the opening screen, and the basket says once "Your receipts are safe now", or "Welcome back!" to somebody who had an account. From the menu it is the tab of the profile where the menu was opened.
-- **When something goes wrong,** one short line under the field says so, and nothing is lost: "That's not it. Try again", "That code is too old. Send it again", "Too many tries. Send it again", "That's enough codes for now. Try again in an hour", "I can't send it right now", "I can't check it right now. Try again".
+- **When something goes wrong,** one short line under the button or the six boxes says so, and nothing is lost: "That's not it. Try again", "That code is too old. Send it again", "Too many tries. Send it again", "That's enough codes for now. Try again in an hour", "I can't send it right now", "I can't check it right now. Try again".
 
 ## The menu from your animal
 

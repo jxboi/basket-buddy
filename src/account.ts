@@ -151,7 +151,11 @@ export const sync = (): Promise<boolean> => alone(async () => {
         if (text(refreshed()) === text(mine)) return true;
         continue;
       }
-      if (version === phone.version) return true;
+      if (version === phone.version) {
+        // Another tab can have changed something while it was on its way
+        if (text(refreshed()) === text(mine)) return true;
+        continue;
+      }
       const theirs = data === null ? null : readBelongings(JSON.parse(data));
       if (!theirs) return false;
       update(state => rebase(state, phone.base, theirs));

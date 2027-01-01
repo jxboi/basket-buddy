@@ -488,22 +488,41 @@ export const askOnce = (state: State): State => ({ ...state, asked: true });
 /** The account keeps everything, and this phone starts again. */
 export const signOut = (state: State): State => ({ ...newShopper(), account: belongings(state) });
 
+/** Whether both are about one receipt: 'more' when `now` shows more of it than `before`, one of them being cut off. */
+function shows(now: Deleted & { result?: Result }, before: Deleted & { result?: Result }): 'more' | 'same' | undefined {
+  if (now.receipt === undefined || before.receipt === undefined || now.shop !== before.shop) return undefined;
+  if (now.receipt === before.receipt) return before.result?.cut && now.result && !now.result.cut ? 'more' : 'same';
+  return partOf(now.receipt, before.receipt, shop(now.shop).name);
+}
+
 /** Brings back what the account kept, together with what this phone got meanwhile. */
 export function signIn(state: State): State {
   const { account, ...phone } = { ...state, signedIn: true, asked: true };
   if (!account) return { ...phone, account };
   // What the shopper did on this phone came later. A receipt they deleted here does not come back from the account.
-  const about = (receipt?: string) => (r: { receipt?: string }) => receipt !== undefined && r.receipt === receipt;
-  const kept = account.receipts.filter(({ receipt }) => !phone.deleted.some(about(receipt)) || phone.receipts.some(about(receipt)));
-  // Each receipt counts once, and the first time is the one that stays
-  const fresh = phone.receipts.filter(r => !kept.some(old => old.id === r.id || about(r.receipt)(old)));
-  const receipts = [...fresh, ...kept];
+  const kept = account.receipts.filter(r => !phone.deleted.some(note => shows(r, note) === 'same') || phone.receipts.some(mine => shows(mine, r)));
+  // Each receipt counts once, and the first time is the one that stays. Only a whole one takes the place of a cut-off one.
+  const fresh: Earned[] = [];
+  const joint = [...kept];
+  for (const mine of phone.receipts) {
+    const at = joint.findIndex(old => old.id === mine.id || shows(mine, old));
+    const old = joint[at];
+    if (!old) fresh.push(mine);
+    else if (old.id !== mine.id && shows(mine, old) === 'more') joint[at] = { ...mine, coins: Math.max(mine.coins, old.coins), before: old.coins };
+    else if (old.receipt !== mine.receipt) joint[at] = { ...old, coins: Math.max(mine.coins, old.coins) };
+  }
+  const receipts = [...fresh, ...joint];
   // Also when it was deleted: a note has what the receipt earned and the saved one does not count
-  const notes = [...phone.deleted, ...account.deleted];
-  const deleted = notes.filter((note, i) => note.receipt === undefined || notes.findIndex(about(note.receipt)) === i).map(note => {
+  const notes: Deleted[] = [];
+  for (const note of [...phone.deleted, ...account.deleted]) {
+    const at = notes.findIndex(other => shows(note, other));
+    if (at < 0) notes.push(note);
+    else if (shows(note, notes[at]!) === 'more') notes[at] = note;
+  }
+  const deleted = notes.map(note => {
     if (note.receipt === undefined) return note;
-    const its = ({ receipts, deleted }: Belongings) => sumOf([...receipts, ...deleted].filter(about(note.receipt)));
-    return { ...note, coins: Math.max(0, Math.max(its(account), its(phone)) - sumOf(receipts.filter(about(note.receipt)))) };
+    const its = (list: Deleted[]) => sumOf(list.filter(r => shows(r, note)));
+    return { ...note, coins: Math.max(0, Math.max(its([...account.receipts, ...account.deleted]), its([...phone.receipts, ...phone.deleted])) - its(receipts)) };
   });
   const animals = [...new Set([...account.animals, ...phone.animals])];
   // An animal that was unlocked twice is paid once. Coins never go below nothing.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { enter, sendCode, type Problem } from '../account';
 import { Animal } from '../art/Animal';
 import { CrossIcon } from '../art/Icons';
@@ -13,7 +13,7 @@ import { BackArrow, Screen } from './Screen';
 export const TRY_OUT = 'This is a try-out. Nothing is sent, and any six numbers work';
 
 /** What was typed, only for as long as the app is open. */
-export const typed = { address: '' };
+export const typed = { address: '', draft: '' };
 
 /** What the basket says next, once. */
 export const greeting = { say: '' };
@@ -34,7 +34,7 @@ const TRYING: Record<Problem, string> = {
 function done(known: boolean, join: () => void) {
   const home = homeOfSignIn();
   returnTo(home, () => {
-    typed.address = '';
+    typed.address = typed.draft = '';
     if (home === '') greeting.say = known ? 'Welcome back!' : 'Your receipts are safe now';
     join();
   });
@@ -42,11 +42,14 @@ function done(known: boolean, join: () => void) {
 
 /** One page for signing in and signing up. */
 export function SignIn() {
-  const [address, setAddress] = useState(typed.address);
+  const [address, setAddress] = useState(typed.draft);
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<Problem | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const { lift } = useKeyboard(field);
+  // Sending puts the keyboard away. The page stays as it is until it is clear where it goes next.
+  const high = useRef(false);
+  if (!busy) high.current = lift > 0;
   const ready = isAddress(address.trim()) && !busy;
   const send = async () => {
     if (!ready) return;
@@ -62,7 +65,7 @@ export function SignIn() {
     go('sign-in/code');
   };
   return (
-    <Screen name={`sign-in floor${lift ? ' typing' : ''}`} label="Keep your receipts">
+    <Screen name={`sign-in floor${high.current ? ' typing' : ''}`} label="Keep your receipts">
       <button type="button" className="icon-button" aria-label="Close" onClick={() => returnTo(homeOfSignIn())}><CrossIcon /></button>
       <span className="hello-animal" role="img" aria-label="A dog with a receipt in its mouth"><Animal id="dog" /></span>
       <h1>Keep your receipts</h1>
@@ -76,14 +79,25 @@ export function SignIn() {
       >
         <input
           ref={field} type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254}
-          aria-label="Your email" placeholder="Your email" value={address} onChange={e => setAddress(e.target.value)}
+          aria-label="Your email" placeholder="Your email" value={address} onChange={e => setAddress(typed.draft = e.target.value)}
         />
         <button type="submit" className="main-button" aria-disabled={!ready}>Send me a code</button>
       </form>
-      <p className="trouble" role="status">{trouble && SENDING[trouble]}</p>
+      <Trouble say={trouble ? SENDING[trouble] : ''} />
       <button type="button" className="link" onClick={() => go('sign-in/terms')}>Terms and privacy</button>
     </Screen>
   );
+}
+
+/** One short line, or one for each sentence when it does not fit. */
+const Trouble = ({ say }: { say: string }) => (
+  <p className="trouble" role="status">{say.split(/(?:\. )/).map((part, i, all) => <Fragment key={i}>{i > 0 && ' '}<span>{i < all.length - 1 ? `${part}.` : part}</span></Fragment>)}</p>
+);
+
+/** A long address breaks before the @ when it can. */
+export function Address({ of }: { of: string }) {
+  const at = of.lastIndexOf('@');
+  return <span className="address">{of.slice(0, at)}<wbr />{of.slice(at)}</span>;
 }
 
 export function Code() {
@@ -91,6 +105,7 @@ export function Code() {
   const [code, setCode] = useState('');
   const [again, setAgain] = useState<'' | 'sending' | 'sent'>('');
   const [trouble, setTrouble] = useState('');
+  const [checking, setChecking] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current!.focus({ preventScroll: true }), []);
   useEffect(() => {
@@ -98,10 +113,13 @@ export function Code() {
     let here = true;
     const timer = setTimeout(async () => {
       if (!TESTER) return done(getState().account !== null, () => update(signIn));
+      setChecking(true);
       const answer = await enter(address, code);
       // The code is used up now, so it counts also when the shopper is on the way out
       if ('join' in answer) return isAt('sign-in/code') ? done(answer.known, answer.join) : answer.join();
       if (!here) return;
+      setChecking(false);
+      setAgain('');
       setTrouble(TRYING[answer.problem]);
       setCode('');
     }, LAST_NUMBER);
@@ -128,8 +146,8 @@ export function Code() {
     <Screen name="sign-in step floor" label="Check your email">
       <BackArrow home="sign-in" />
       <h1>Check your email</h1>
-      <p>We sent six numbers to <span className="address">{address}</span></p>
-      <div className="code">
+      <p>We sent six numbers to <Address of={address} /></p>
+      <div className={`code${checking ? ' checking' : ''}`}>
         {Array.from({ length: 6 }, (_, i) => <span key={i} aria-hidden="true" className={i === code.length ? 'next' : undefined}>{code[i]}</span>)}
         {/* One field over all six, so that a phone can fill them in at once */}
         <input
@@ -137,12 +155,13 @@ export function Code() {
           value={code}
           onChange={e => {
             setTrouble('');
+            setAgain(was => (was === 'sent' ? '' : was));
             setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
           }}
         />
       </div>
-      <p className="trouble" role="status">{trouble}</p>
-      <button type="button" className="link" onClick={resend}><span aria-live="polite">{again === 'sent' ? 'Sent' : 'Send it again'}</span></button>
+      {TESTER && <Trouble say={trouble} />}
+      <button type="button" className="link" aria-disabled={again === 'sending'} onClick={resend}><span aria-live="polite">{again === 'sent' ? 'Sent' : 'Send it again'}</span></button>
       {!TESTER && <p className="small">{TRY_OUT}</p>}
     </Screen>
   );
@@ -152,7 +171,7 @@ const TERMS = [
   ['What we keep', 'Your email, your receipts, coins and likes, so that they come back when you sign in.'],
   ['What we never keep', "The photo of a receipt. AI reads it, and we don't keep it."],
   ['What we never do', 'Sell it, or send you ads.'],
-  ['Your choice', 'Delete your account, and all of it is deleted. The prices stay, and nothing says whose receipt they came from. So does the mail with your code, in our mailbox.'],
+  ['Your choice', 'Delete your account, and all of it is deleted. The prices stay, but nothing says whose receipt they came from. The mail with your code stays in our mailbox.'],
 ] as const;
 
 export function Terms() {
