@@ -24,8 +24,8 @@ const LEVELS = [
   [[O, G, T], p => { p.up(216, FLOOR, 'Books', 'Books', 'Books'); p.durian(312, p.up(312, FLOOR, 'Cans')); p.durian(216, FLOOR - 130 * Z * 3); }],
   [[O, T, O, T], p => { p.up(246, FLOOR, 'Milk'); const t = p.plank(293, p.up(340, FLOOR, 'Milk'), 134); p.durian(293, FLOOR); p.durian(293, t); }],
   [[T, O, G, O, T], p => { p.up(244, FLOOR, 'Cereal'); let t = p.plank(293, p.up(342, FLOOR, 'Cereal'), 142); p.durian(293, FLOOR); p.up(248, t, 'Milk'); p.durian(293, t); t = p.plank(293, p.up(338, t, 'Milk'), 126); p.durian(293, t); }],
-  [[G, O, T, G, O], p => { p.shelf(300, 392, 136); p.durian(262, 392); p.durian(330, p.up(330, 392, 'Butter')); p.durian(300, p.up(300, FLOOR, 'Rice', 'Rice')); }],
   [[O, G, T, G, O, T], p => { p.up(200, FLOOR, 'Drinks'); p.up(282, FLOOR, 'Drinks'); let t = p.plank(282, p.up(364, FLOOR, 'Drinks'), 200); p.durian(241, FLOOR); p.durian(323, FLOOR); p.up(226, t, 'Flour'); p.durian(282, t); t = p.plank(282, p.up(338, t, 'Flour'), 154); p.durian(282, p.up(282, t, 'Tofu')); }],
+  [[G, O, T, G, O], p => { p.shelf(300, 392, 136); p.durian(262, 392); p.durian(330, p.up(330, 392, 'Butter')); p.durian(300, p.up(300, FLOOR, 'Rice', 'Rice')); }],
 ];
 let s, level = 0, engine, things, ready, hopped, queue, aim, grip, live, quiet, flown, seen, path, old, won, downed, keys;
 const world = () => engine.world;

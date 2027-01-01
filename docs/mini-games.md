@@ -40,5 +40,5 @@ Pull back the slingshot, let go, and knock every durian off the stacks of grocer
 - **Levels:** six, each with a few throws. The fruits that are left stand in front. "Level 3" is at the top in place of a score.
 - **Grapes** split in three at a tap while they fly. A hand shows it in the first levels.
 - **Out of throws:** the card says "Level 3", "2 durians left", "Try again" and "Done". The same level starts again.
-- **A cleared level stays cleared,** also after leaving. The game opens at the next one. After all six the card says "All clear!", and it starts from the first again.
+- **A cleared level stays cleared,** also after leaving. The game opens at the next one. After all six the card says "All clear!", and it starts from the first again. That second time is only for fun and is not saved.
 - Falling and stacking is done by [Matter.js](https://brm.io/matter-js/), which is free to use (MIT).

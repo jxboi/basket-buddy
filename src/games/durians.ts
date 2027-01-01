@@ -68,15 +68,6 @@ export const LEVELS: { fruit: Fruit[]; build(b: Builder): void }[] = [
     },
   },
   {
-    fruit: [G, O, T, G, O],
-    build(b) {
-      b.shelf(300, 392, 136);
-      b.durian(262, 392);
-      b.durian(330, b.up(330, 392, 'butter'));
-      b.durian(300, b.up(300, FLOOR, 'rice', 'rice'));
-    },
-  },
-  {
     fruit: [O, G, T, G, O, T],
     build(b) {
       b.up(200, FLOOR, 'drinks');
@@ -88,6 +79,15 @@ export const LEVELS: { fruit: Fruit[]; build(b: Builder): void }[] = [
       b.durian(282, first);
       const second = b.plank(282, b.up(338, first, 'flour'), 154);
       b.durian(282, b.up(282, second, 'tofu'));
+    },
+  },
+  {
+    fruit: [G, O, T, G, O],
+    build(b) {
+      b.shelf(300, 392, 136);
+      b.durian(262, 392);
+      b.durian(330, b.up(330, 392, 'butter'));
+      b.durian(300, b.up(300, FLOOR, 'rice', 'rice'));
     },
   },
 ];

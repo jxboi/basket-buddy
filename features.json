@@ -1225,7 +1225,7 @@
       "Animals work as before, in the jar and on the profile, which shows no games",
       "The version before these two games, open in another tab on the same browser, keeps its receipts and coins when one is unlocked here"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "game-catch",
@@ -1267,7 +1267,7 @@
       "It gets busier for about a minute. A first round is not over in a few seconds. Another app in between does not cost a life",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "game-durians",
@@ -1282,7 +1282,7 @@
       "A cleared level stays cleared after leaving, a reload, and signing out and in. The game opens at the next one",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "even-more-item-pictures",
