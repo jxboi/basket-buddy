@@ -33,8 +33,30 @@ describe('Catch!', () => {
     return { game, stage, ends };
   };
 
-  it('can be kept up by a quick thumb for two minutes, on a low and a tall phone', () => {
-    for (const high of [690, 844]) expect(play(high, 120, 900).game.score(), String(high)).toBeGreaterThan(100);
+  it('is never impossible: a perfect thumb keeps up for a minute, on a low and a tall phone', () => {
+    for (const high of [690, 844]) expect(play(high, 60, 2000).stage.over, String(high)).toBe(false);
+  });
+
+  it('is over within a minute for a slow thumb, and not at once', () => {
+    const times = Array.from({ length: 9 }, () => play(844, 120, 250).stage.time).sort((a, b) => a - b);
+    expect(times[4]).toBeGreaterThan(8);
+    expect(times[4]).toBeLessThan(60);
+  });
+
+  it('never lets the basket stay: each grocery falls away from the last, on the screen', () => {
+    const { stage } = quiet();
+    stage.end = () => {};
+    const game = catchGame(stage);
+    const at = new Map<object, number>();
+    for (let i = 0; i < 60 / STEP; i++) {
+      game.step(STEP);
+      for (const f of game.falling()) if (!at.has(f) && !f.out) at.set(f, f.x);
+    }
+    const xs = [...at.values()];
+    expect(xs.length).toBeGreaterThan(80);
+    expect(Math.min(...xs)).toBeGreaterThanOrEqual(46);
+    expect(Math.max(...xs)).toBeLessThanOrEqual(344);
+    for (let i = 1; i < xs.length; i++) expect(Math.abs(xs[i]! - xs[i - 1]!)).toBeGreaterThan(40);
   });
 
   it('ends at the third grocery on the floor, once', () => {

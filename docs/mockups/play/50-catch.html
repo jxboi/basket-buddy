@@ -14,12 +14,12 @@
 // The basket follows the finger. Three groceries on the floor and it is over. A durian hurts, so let that one fall
 const FOOD = ['Strawberries', 'Milk', 'Oranges', 'Bread', 'Eggs', 'Cheese', 'Carrot', 'Tomatoes', 'Bananas', 'Fish', 'Broccoli', 'Mushrooms', 'Pineapple', 'Biscuits', 'Avocado', 'Juice', 'Grapes', 'Pears', 'Eggplant', 'Corn', 'Cake'];
 const FLOOR = 742, RIM = 560, SIZE = .56;
-let clock, s, x, aim, squash, sad, falling, floor, got, next, row, bagful, run;
+let clock, s, x, aim, squash, sad, falling, floor, got, next, gap, last, row, bagful, run;
 const game = {
   name: 'Catch the groceries', art: [...FOOD, 'Durian'],
   extra: [['back', BASKET, [0, 90, 340, 160]], ['front', BASKET_FRONT(false), [0, 195, 340, 225]], ['cry', BASKET_FRONT(true), [0, 195, 340, 225]]],
   score: () => got,
-  start(stage) { s = stage; x = aim = 195; squash = sad = 0; falling = []; floor = []; got = row = run = 0; next = .25; clock = 0; bagful = shuffle([...FOOD]); },
+  start(stage) { s = stage; x = aim = 195; squash = sad = 0; falling = []; floor = []; got = row = run = 0; next = .25; gap = 1; last = { x: 195 }; clock = 0; bagful = shuffle([...FOOD]); },
   down(px) { aim = clamp(px, 64, 326); }, move(px) { aim = clamp(px, 64, 326); },
   key(k, down) { run = down && k === 'ArrowLeft' ? -1 : down && k === 'ArrowRight' ? 1 : 0; },
   step(h) {
@@ -43,12 +43,13 @@ const game = {
     if (s.over || !s.touched) return;
     next -= h; clock += h;
     if (next > 0) return;
-    const pace = Math.min(1, clock / 75), thorn = got > 5 && Math.random() < .1 + pace * .12;
+    const pace = 1 - Math.exp(-clock / 26), thorn = got > 4 && last.key !== 'Durian' && Math.random() < .2 + pace * .15;
     if (!bagful.length) bagful = shuffle([...FOOD]);
-    // Never further from the last one than a thumb can go in time
-    const from = falling.at(-1)?.x ?? 195, reach = 150 + pace * 90;
-    falling.push({ key: thorn ? 'Durian' : bagful.pop(), x: clamp(from + (Math.random() * 2 - 1) * reach, 46, 344), y: 88, v: 150 + pace * 210, turn: (Math.random() - .5) * .6, spin: (Math.random() - .5) * 1.6 });
-    next = mix(1.15, .5, pace) * (.85 + Math.random() * .3);
+    // Always a bit away from the last one, so the basket can't stay, and never further than a thumb can go in time
+    const from = last.x, far = Math.min(220, gap * 600) * (.3 + Math.random() * .7), room = [from - far, from + far].filter(at => at >= 46 && at <= 344);
+    last = { key: thorn ? 'Durian' : bagful.pop(), x: room.length ? any(room) : from < 195 ? 344 : 46, y: 88, v: 250 + pace * 320, turn: (Math.random() - .5) * .6, spin: (Math.random() - .5) * 1.6 };
+    falling.push({ ...last });
+    next = gap = mix(.95, .32, pace) * (.85 + Math.random() * .3);
   },
   catch(f) {
     if (f.key === 'Durian') { sad = .8; s.pop(x, RIM - 50, 'Ouch!', 32); row = 0; s.freeze(.06); falling.push({ ...f, gone: false, out: f.x < 195 ? -160 : 160, v: -420, y: RIM }); floor.push({ hurt: true, x: 0, t: 0 }); this.lose(x); return; }
