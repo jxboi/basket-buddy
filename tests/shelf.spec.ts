@@ -157,6 +157,13 @@ test.describe('testers', () => {
     await snap(page, 'shelf-none');
     await heading(page, '5 prices added');
     await expect(page.locator('.shelf-answer .receipt')).toHaveCount(0);
+    // A poke makes it jump, and it lands where it was
+    await page.waitForTimeout(700);
+    const held = page.locator('.jump > g');
+    const before = await held.boundingBox();
+    await main(page, 'The basket').tap();
+    await page.waitForTimeout(900);
+    expect(await held.boundingBox()).toEqual(before);
   });
 
   test('shelf-unreadable: go a bit closer', async ({ page }) => {

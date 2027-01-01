@@ -1022,7 +1022,8 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | Pic
     const { y } = el.getBBox();
     const scale = Math.min(1.4, (FLOOR - LEVEL) / (138 - y));
     el.setAttribute('transform', `translate(${170 - 60 * scale} ${FLOOR - 138 * scale}) scale(${scale})`);
-  }, [holds]);
+    // A poke draws it anew
+  }, [holds, pokes]);
   return (
     // The box starts at the top of the grocery and ends under the shadow
     <svg aria-hidden="true" viewBox="0 74.4 340 350.6" preserveAspectRatio="xMidYMin meet" fill="none">
