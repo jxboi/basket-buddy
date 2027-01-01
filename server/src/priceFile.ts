@@ -2,11 +2,11 @@ import { statSync, readFileSync } from 'node:fs';
 import { PICTURES, type PictureId } from '../../src/data';
 import { isDay } from './days';
 
-// Earlier price files use the names of the sample groceries.
+// Names from earlier price files and picture sheets.
 const FILE_PICTURES = {
   ...PICTURES, Kopi: PICTURES.Coffee, 'Kitchen towel': PICTURES.Paper, 'Cooking oil': PICTURES.Oil,
   Chicken: PICTURES.Meat, Apples: PICTURES.Fruit, Carrots: PICTURES.Vegetables, 'Soy sauce': PICTURES.Sauce,
-  Detergent: PICTURES.Cleaning, 'Green tea': PICTURES.Tea, Mochi: PICTURES.Sweets,
+  Detergent: PICTURES.Cleaning, 'Green tea': PICTURES.Tea, Mochi: PICTURES.Sweets, Greens: PICTURES.Broccoli,
 };
 
 export interface Product {

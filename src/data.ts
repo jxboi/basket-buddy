@@ -73,12 +73,20 @@ export const PRODUCTS = {
 
 export type GroceryId = keyof typeof PRODUCTS;
 
-/** The names in the approved picture sheet. Keep the original drawing IDs for saved receipts. */
+/** The names in the approved picture sheet, in the same order. Saved receipts keep the drawing IDs, so never change or drop one. */
 export const PICTURES = {
-  Rice: 'rice', Eggs: 'eggs', Milk: 'milk', Bread: 'bread', Noodles: 'noodles', Meat: 'chicken', Fish: 'fish', Tofu: 'tofu',
-  Greens: 'greens', Vegetables: 'carrots', Fruit: 'apples', Bananas: 'bananas', Cheese: 'cheese', Yogurt: 'yogurt', Oil: 'oil', Sauce: 'soy',
-  Cans: 'cans', Jam: 'jam', Snacks: 'snacks', Biscuits: 'biscuits', Sweets: 'mochi', 'Ice cream': 'icecream', Drinks: 'drinks', Coffee: 'kopi',
-  Tea: 'tea', Paper: 'towel', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Shampoo: 'shampoo', Medicine: 'medicine', Clothes: 'clothes', Meals: 'meals',
+  Broccoli: 'greens', 'Leafy greens': 'leafy', Vegetables: 'carrots', Tomatoes: 'tomatoes', Potatoes: 'potatoes', Onions: 'onions', Garlic: 'garlic', Mushrooms: 'mushrooms',
+  Corn: 'corn', Cucumber: 'cucumber', Chilli: 'chilli', Pumpkin: 'pumpkin', Eggplant: 'eggplant', Fruit: 'apples', Bananas: 'bananas', Oranges: 'oranges',
+  Grapes: 'grapes', Strawberries: 'strawberries', Watermelon: 'watermelon', Mangoes: 'mangoes', Pineapple: 'pineapple', Pears: 'pears', Avocado: 'avocado', Lemons: 'lemons',
+  Durian: 'durian', Meat: 'chicken', Pork: 'pork', Beef: 'beef', Sausages: 'sausages', Fish: 'fish', Prawns: 'prawns', Dumplings: 'dumplings',
+  Rice: 'rice', Noodles: 'noodles', Pasta: 'pasta', Bread: 'bread', Pastries: 'pastries', Cereal: 'cereal', Flour: 'flour', Sugar: 'sugar',
+  Eggs: 'eggs', Milk: 'milk', Cheese: 'cheese', Yogurt: 'yogurt', Butter: 'butter', Tofu: 'tofu', Seaweed: 'seaweed', Nuts: 'nuts',
+  Oil: 'oil', Sauce: 'soy', Ketchup: 'ketchup', Spices: 'spices', Jam: 'jam', Honey: 'honey', Cans: 'cans', Snacks: 'snacks',
+  Biscuits: 'biscuits', Chocolate: 'chocolate', Candy: 'candy', Sweets: 'mochi', Cake: 'cake', 'Ice cream': 'icecream', Coffee: 'kopi', Tea: 'tea',
+  Water: 'water', Drinks: 'drinks', Juice: 'juice', 'Bubble tea': 'bubbletea', Beer: 'beer', Wine: 'wine', Meals: 'meals', Pizza: 'pizza',
+  Burger: 'burger', Fries: 'fries', Sushi: 'sushi', Paper: 'towel', Tissues: 'tissues', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Soap: 'soap',
+  Shampoo: 'shampoo', Toothpaste: 'toothpaste', 'Make-up': 'makeup', Pads: 'pads', Nappies: 'nappies', Medicine: 'medicine', 'Pet food': 'petfood', Flowers: 'flowers',
+  Clothes: 'clothes', Shoes: 'shoes', Kitchenware: 'kitchenware', Batteries: 'batteries', Electronics: 'electronics', Stationery: 'stationery', Books: 'books', Toys: 'toys',
 } as const;
 
 export type PictureId = (typeof PICTURES)[keyof typeof PICTURES];
@@ -117,7 +125,8 @@ function foodPicture(name: string): PictureId | undefined {
   if (/\brice\b|大米|香米/i.test(name)) return 'rice';
   if (/\btea\b|茶/i.test(name)) return 'tea';
   if (/\b(coffee|kopi)\b|咖啡/i.test(name)) return 'kopi';
-  if (/\b(drinks?|soda|juice)\b|汽水|饮料|飲料|果汁/i.test(name)) return 'drinks';
+  if (/\bjuice\b|果汁/i.test(name)) return 'juice';
+  if (/\b(drinks?|soda)\b|汽水|饮料|飲料/i.test(name)) return 'drinks';
   if (/^[-\d\s]*(?:[加鸡雞]?蛋(?:\s+add egg)?|(?:add )?eggs?)[\s+\d.]*$/i.test(name)) return 'eggs';
   if (/\bmilk\b|牛奶/i.test(name)) return 'milk';
   if (/\bjam\b|果酱|果醬/i.test(name)) return 'jam';

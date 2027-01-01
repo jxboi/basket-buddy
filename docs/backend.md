@@ -70,7 +70,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 
 **Reading and matching in one request.** The model gets the photo and the list of products from the price file, and answers in a fixed JSON shape. For every line it gives the full name with brand, kind and size, the number of the product in the list when all three fit, and whether it is sure.
 
-**A picture for every item.** In the same request the AI picks one picture for each line from the fixed list in `42-item-pictures.png`, or none when nothing fits, such as for a plastic bag. It is one short word more for each line. A picture from the price file wins over the AI’s choice. An unknown choice counts as none. When neither gives a picture, the phone looks for familiar food and drink names in English or Chinese, even on saved receipts. A dish with an extra egg keeps the dish picture. An egg on its own gets the egg. Anything the phone cannot recognise gets the plain packet. The picture is only for show: it never decides a product, a name or a price. An unsure name still gets its picture.
+**A picture for every item.** In the same request the AI picks one picture for each line from the fixed list in `42-item-pictures.png`, or none when nothing fits, such as for a plastic bag. It is one short word more for each line. There are 96, for food, the home and things from other shops. The AI takes the one for that very product, such as Tomatoes, and a general one, such as Vegetables, only when the product has none of its own. A picture from the price file wins over the AI’s choice. An unknown choice counts as none. When neither gives a picture, the phone looks for familiar food and drink names in English or Chinese, even on saved receipts. A dish with an extra egg keeps the dish picture. An egg on its own gets the egg. Anything the phone cannot recognise gets the plain packet. The picture is only for show: it never decides a product, a name or a price. An unsure name still gets its picture.
 
 **Short names** then go the way that is drawn in [logic.md](logic.md):
 
@@ -133,7 +133,7 @@ product,size,picture,other names,checked,FairPrice,Sheng Siong,Giant,Cold Storag
 SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 ```
 
-- `picture` is one of the drawings the app has, such as Rice or Milk. When it is empty, the picture that the AI picked is used.
+- `picture` is one of the drawings the app has, such as Rice or Milk, with the names in `42-item-pictures.png`. Names from before, such as Kopi and Greens, still work. When it is empty, the picture that the AI picked is used.
 - `server/data/` is not in the repo. `server/prices.start.csv` is, with products and no prices, for the owner to start from. So is `server/prices.example.csv`, with the invented sample prices. They say `example` in place of a day, and such a line is never used as real.
 - The server reads the file again within seconds when it changes, and names the line when something in it is wrong.
 - For each product and shop the newest price counts, from the file or from a receipt. A price older than 28 days counts as old, see [when-unsure.md](when-unsure.md).
