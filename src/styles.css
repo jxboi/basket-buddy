@@ -1969,7 +1969,7 @@ b.what > span {
 }
 .reward-confirm.game-end {
   gap: 0;
-  animation: rise 0.28s cubic-bezier(0.2, 1.3, 0.5, 1);
+  animation: game-card 0.28s cubic-bezier(0.2, 1.3, 0.5, 1);
 }
 .game-end h2 {
   margin-top: 8px;
@@ -1979,7 +1979,7 @@ b.what > span {
 .game-end p {
   margin-bottom: 18px;
 }
-@keyframes rise {
+@keyframes game-card {
   from {
     transform: translateY(40px) scale(0.94);
     opacity: 0;
