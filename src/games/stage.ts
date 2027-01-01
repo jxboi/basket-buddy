@@ -23,7 +23,7 @@ export function shuffled<T>(list: readonly T[]): T[] {
 }
 
 type Pen = CanvasRenderingContext2D;
-export type SpriteId = PictureId | 'basket back' | 'basket front' | 'basket hurt' | 'hand';
+export type SpriteId = PictureId | 'basket back' | 'basket front' | 'basket hurt' | 'hand' | `cut ${PictureId}`;
 /** A drawing as a picture, with the part of its sheet that it shows. Moving a picture is much quicker than drawing it again. */
 export interface Sprite {
   picture: CanvasImageSource;
@@ -41,6 +41,13 @@ interface Put {
   sy?: number;
 }
 
+/** What the card says at the end, in place of the score, the best one and "Play again". */
+export interface Card {
+  head: string;
+  line: string;
+  again?: string;
+}
+
 /** What a game can ask of the stage. */
 export interface Stage {
   /** Seconds since this round began. */
@@ -50,25 +57,35 @@ export interface Stage {
   over: boolean;
   /** Somebody has played already, so the hand that shows how is gone. */
   touched: boolean;
+  /** The best score so far. */
+  best: number;
   burst(x: number, y: number, colours: string[], count?: number, force?: number): void;
   say(x: number, y: number, words: string, ink?: string): void;
   shake(force: number): void;
   /** Holds everything for a moment, so that a hit can be felt. */
   hold(seconds: number): void;
-  /** Ends the round. The card comes a moment later, or `after` more seconds. */
-  end(art: PictureId, after?: number): void;
+  /** Ends the round. The card comes a moment later, or `after` more seconds. It shows the score, or the words of `card`. */
+  end(art: PictureId, after?: number, card?: Card): void;
   sprite(g: Pen, id: SpriteId, x: number, y: number, zoom: number, put?: Put): void;
   hint(g: Pen, x: number, y: number, way: 'drag' | 'tap'): void;
+  /** From where to where a grocery reaches along a line through its middle, on its sheet. */
+  across(id: SpriteId, turn: number): [from: number, to: number];
 }
 
 export interface Game {
   score(): number;
+  /** What stands at the top in place of the score. */
+  title?(): string;
+  /** Where the next round goes on, for a game with levels. */
+  next?(): number;
   /** The colour of the score and the back arrow. */
   ink?(): string;
   step(seconds: number): void;
   draw(g: Pen): void;
-  down?(x: number): void;
-  move?(x: number): void;
+  down?(x: number, y: number): void;
+  move?(x: number, y: number): void;
+  /** The finger is lifted, or the phone took it away. */
+  up?(taken: boolean): void;
   key?(key: string, down: boolean, again: boolean): void;
 }
 
@@ -87,19 +104,21 @@ export const oval = (g: Pen, x: number, y: number, rx: number, ry: number, fill:
   g.globalAlpha = 1;
 };
 
-const KEYS = [' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowDown'];
+const KEYS = [' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
 const STEP = 1 / 240;
 
 interface Hooks {
   onScore(score: number): void;
+  onTitle(title: string): void;
   onInk(ink: string): void;
-  onEnd(score: number, art: PictureId, after: number): void;
+  onEnd(score: number, art: PictureId, after: number, card?: Card): void;
 }
 
 /** Runs a game on a canvas until `stop`. `again` starts a new round. */
-export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite>, make: (stage: Stage) => Game, { onScore, onInk, onEnd }: Hooks) {
+export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite>, make: (stage: Stage, from?: number) => Game, best: number, { onScore, onTitle, onInk, onEnd }: Hooks) {
   const g = canvas.getContext('2d')!;
   const still = calm();
+  const masks = new Map<SpriteId, Uint8ClampedArray>();
   let crumbs: { x: number; y: number; vx: number; vy: number; r: number; t: number; life: number; fill: string }[] = [];
   let words: { x: number; y: number; text: string; ink: string; t: number }[] = [];
   let shaking = 0;
@@ -110,11 +129,12 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
   let side = 0;
   let finger: number | null = null;
   let shown = -1;
+  let titled = '';
   let inked = '';
   let frame = 0;
 
   const stage: Stage = {
-    time: 0, high: LOW, over: false, touched: false,
+    time: 0, high: LOW, over: false, touched: false, best,
     burst(x, y, colours, count = 9, force = 210) {
       for (let i = 0; !still && i < count && crumbs.length < 70; i++) {
         const way = Math.random() * TAU;
@@ -125,11 +145,12 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
     say: (x, y, text, ink = INK) => void words.push({ x, y, text, ink, t: 0 }),
     shake: force => void (shaking = still ? 0 : Math.max(shaking, force)),
     hold: seconds => void (held = still ? 0 : Math.max(held, seconds)),
-    end(art, after = 0) {
+    end(art, after = 0, card) {
       if (this.over) return;
       this.over = true;
       finger = null;
-      onEnd(game.score(), art, after);
+      this.best = Math.max(this.best, game.score());
+      onEnd(game.score(), art, after, card);
     },
     sprite(g, id, x, y, zoom, { turn = 0, cx = 60, cy = 80, sx = 1, sy = 1 } = {}) {
       const s = sprites.get(id);
@@ -155,6 +176,28 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
         g.globalAlpha = 1;
       }
       this.sprite(g, 'hand', x + (way === 'drag' ? Math.sin(this.time * 2.4) * 74 : 0), y, 0.72 * press, { turn: -0.12, cx: 34, cy: 14 });
+    },
+    across(id, turn) {
+      const s = sprites.get(id);
+      if (!s) return [-40, 40];
+      let mask = masks.get(id);
+      if (!mask) {
+        const small = document.createElement('canvas');
+        small.width = s.w;
+        small.height = s.h;
+        const pen = small.getContext('2d')!;
+        pen.drawImage(s.picture, 0, 0, s.w, s.h);
+        masks.set(id, (mask = pen.getImageData(0, 0, s.w, s.h).data));
+      }
+      let [from, to] = [0, 0];
+      for (let d = -75; d <= 75; d++) {
+        const x = Math.round(60 - s.x + Math.cos(turn) * d);
+        const y = Math.round(80 - s.y + Math.sin(turn) * d);
+        if (x < 0 || y < 0 || x >= s.w || y >= s.h || mask[(y * s.w + x) * 4 + 3]! < 90) continue;
+        from = Math.min(from, d);
+        to = Math.max(to, d);
+      }
+      return [from, to];
     },
   };
 
@@ -208,29 +251,40 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
       g.globalAlpha = w.t > 0.5 ? Math.max(0, 1 - (w.t - 0.5) / 0.4) : 1;
       g.fillStyle = w.ink;
       g.font = `700 ${30 * (0.6 + 0.4 * Math.min(1, w.t / 0.1))}px Fredoka, sans-serif`;
-      g.fillText(w.text, clamp(w.x, 70, WIDE - 70), w.y - w.t * 46);
+      const half = g.measureText(w.text).width / 2 + 16;
+      g.fillText(w.text, clamp(w.x, half, WIDE - half), w.y - w.t * 46);
     }
     g.globalAlpha = 1;
 
     if (game.score() !== shown) onScore((shown = game.score()));
+    const title = game.title?.() ?? String(shown);
+    if (title !== titled) onTitle((titled = title));
     const ink = game.ink?.() ?? INK;
     if (ink !== inked) onInk((inked = ink));
     frame = requestAnimationFrame(tick);
   };
   frame = requestAnimationFrame(tick);
 
-  const at = (e: PointerEvent) => ((e.clientX - canvas.getBoundingClientRect().left) * canvas.width) / canvas.getBoundingClientRect().width / scale - side;
+  const at = (e: PointerEvent): [x: number, y: number] => {
+    const { left, top, width } = canvas.getBoundingClientRect();
+    const zoom = canvas.width / width / scale;
+    return [(e.clientX - left) * zoom - side, (e.clientY - top) * zoom];
+  };
   const press = (e: PointerEvent) => {
     if (e.button > 0 || finger !== null || stage.over) return;
     finger = e.pointerId;
     canvas.setPointerCapture(finger);
-    game.down?.(at(e));
     stage.touched = true;
+    game.down?.(...at(e));
   };
   const drag = (e: PointerEvent) => {
-    if (!stage.over && e.pointerId === finger) game.move?.(at(e));
+    if (!stage.over && e.pointerId === finger) game.move?.(...at(e));
   };
-  const lift = (e: PointerEvent) => void (e.pointerId === finger && (finger = null));
+  const lift = (e: PointerEvent) => {
+    if (e.pointerId !== finger) return;
+    finger = null;
+    if (!stage.over) game.up?.(e.type === 'pointercancel');
+  };
   // Otherwise Safari zooms after two quick taps, and shows its magnifying glass
   const keepStill = (e: Event) => e.preventDefault();
   const key = (e: KeyboardEvent) => {
@@ -255,7 +309,7 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
       words = [];
       shaking = held = left = stage.time = 0;
       stage.over = false;
-      game = make(stage);
+      game = make(stage, game.next?.());
     },
     stop() {
       cancelAnimationFrame(frame);

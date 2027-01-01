@@ -121,6 +121,9 @@ function Reward({ id }: { id: PrizeId }) {
   );
 }
 
+/** How far the line was swiped, so that it stands there on the way back from a game. */
+let swiped = 0;
+
 function WashingLine() {
   const state = useApp();
   const balance = totalCoins(state);
@@ -139,6 +142,8 @@ function WashingLine() {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+
+  useLayoutEffect(() => void (line.current!.scrollLeft = swiped), [width]);
 
   const gap = spacing(width);
   const long = Math.max(width, EDGE * 2 + (PRIZE_IDS.length - 1) * gap + SLIP);
@@ -201,7 +206,7 @@ function WashingLine() {
   };
 
   return (
-    <div ref={line} className="line" role="group" aria-label="Animals and games" onPointerDown={pull}>
+    <div ref={line} className="line" role="group" aria-label="Animals and games" onPointerDown={pull} onScroll={e => void (swiped = e.currentTarget.scrollLeft)}>
       <div style={{ width: `calc(${long} * var(--u))` }}>
         <svg className="rope" aria-hidden="true" viewBox={`0 0 ${long} 60`} fill="none">
           <path d={`M${rope.join('L')}`} stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />

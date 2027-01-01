@@ -32,7 +32,12 @@ export type AnimalId = keyof typeof ANIMALS;
 export const ANIMAL_IDS = Object.keys(ANIMALS) as AnimalId[];
 
 /** The games, with what they cost in coins. Each is paid once. */
-export const GAMES = { catch: { name: 'Catch!', price: 30 }, tower: { name: 'Tall tower', price: 80 } };
+export const GAMES = {
+  catch: { name: 'Catch!', price: 30 },
+  tower: { name: 'Tall tower', price: 80 },
+  chop: { name: 'Chop chop!', price: 100 },
+  durians: { name: 'Durian down!', price: 150 },
+};
 export type GameId = keyof typeof GAMES;
 export const GAME_IDS = Object.keys(GAMES) as GameId[];
 export const isGame = (v: unknown): v is GameId => GAME_IDS.some(id => id === v);

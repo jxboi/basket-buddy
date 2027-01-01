@@ -123,7 +123,7 @@ function Current({ route: address, state }: { route: Route; state: State }) {
   const route = under ?? address;
   const asking = under !== null;
   if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as PrizeId} />;
-  if (route.startsWith(GAME)) return <Game id={route.slice(GAME.length) as GameId} />;
+  if (route.startsWith(GAME)) return <Game key={route} id={route.slice(GAME.length) as GameId} />;
   if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} asking={asking} />;
   if (route.startsWith(RENAME)) return <Profile open="rename" naming={readRename(route, state)} />;
   const shop = readShopRoute(route, state);

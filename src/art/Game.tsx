@@ -28,6 +28,33 @@ const ART: Record<GameId, { ground: string; scene: ReactNode }> = {
       </>
     ),
   },
+  chop: {
+    ground: '#FFE9A8',
+    scene: (
+      <>
+        <g transform="rotate(-24 50 54)">
+          <path d="M22 47A28 28 0 0 1 78 47Z" fill="#F58222" />
+          <ellipse cx="50" cy="47" rx="28" ry="5" fill="#FFD08A" />
+          <path d="M22 62A28 28 0 0 0 78 62Z" fill="#F58222" />
+          <ellipse cx="50" cy="62" rx="28" ry="6" fill="#FFD08A" />
+          <path d="M8 54.5L92 51.5V57.5Z" fill="#FFFFFF" stroke="#4A1030" strokeWidth="1.5" strokeLinejoin="round" />
+        </g>
+      </>
+    ),
+  },
+  durians: {
+    ground: '#BFE8CF',
+    scene: (
+      <>
+        <Put id="durian" x={65} y={47} wide={42} turn={10} />
+        <g strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M34 76Q47 70 47 52" stroke="#8A4B2A" />
+          <path d="M21 54L47 54" stroke="#F2455B" strokeWidth="4" />
+          <path d="M34 110V76Q21 70 21 52" stroke="#B5723F" />
+        </g>
+      </>
+    ),
+  },
 };
 
 /** What a game looks like on the coin jar page. It is square, and the animals are round. */

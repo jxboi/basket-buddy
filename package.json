@@ -13,11 +13,13 @@
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^6.0.0",
+    "matter-js": "^0.20.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
+    "@types/matter-js": "^0.20.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chop chop!</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script>
+// Groceries jump up from behind the counter, and a swipe cuts them. Three that get away and it is over.
+// A durian is too hard to cut and costs one too. Three or more in one swipe count double.
+// The name, the colour inside and the colour of the splash
+const FOOD = [['Strawberries', '#FFD0C4', '#F2455B'], ['Oranges', '#FFD08A', '#F58222'], ['Bread', '#FFF0D2', '#C97B45'], ['Cheese', '#FFF3C9', '#F6B042'], ['Carrot', '#FFC48A', '#F07F2E'], ['Tomatoes', '#FFB09E', '#E8533F'], ['Bananas', '#FFFBE0', '#F6D24A'], ['Broccoli', '#DDF0C0', '#2F9E6A'], ['Mushrooms', '#FFFBEF', '#B5683A'], ['Pineapple', '#FFE27A', '#E8902A'], ['Avocado', '#F0F7C4', '#3E7D4C'], ['Grapes', '#D9C8FF', '#7A56C8'], ['Pears', '#F3F8D8', '#A9CC5C'], ['Eggplant', '#F4EBD0', '#8A5CC2'], ['Corn', '#FFF6C0', '#E8B030'], ['Cake', '#FFF3DC', '#FF8FB0']];
+const INSIDE = Object.fromEntries(FOOD.map(f => [f[0], f[1]])), SPLASH = Object.fromEntries(FOOD.map(f => [f[0], f[2]]));
+const COUNTER = 768, FROM = 830, SIZE = .68, REACH = 37;
+// A cut grocery is food, so the pieces have no face
+const plain = key => { const at = ART[key].lastIndexOf('<g transform="translate(', ART[key].indexOf('<ellipse cx="47"')), outer = ART[key].search(/<g transform="translate\([^)]*\)"><g transform/); return ART[key].slice(0, outer >= 0 ? outer : at); };
+// How wide a grocery is along a cut, so that the inside fits it
+const masks = {};
+const across = (key, a) => {
+  try {
+    const m = masks[key] ??= (() => { const c = document.createElement('canvas'); c.width = 140; c.height = 166; const q = c.getContext('2d'); q.drawImage(pictures[key + ' cut'].c, 0, 0, 140, 166); return q.getImageData(0, 0, 140, 166).data; })();
+    let lo = 0, hi = 0;
+    for (let d = -75; d <= 75; d++) { const x = Math.round(70 + Math.cos(a) * d), y = Math.round(94 + Math.sin(a) * d); if (x >= 0 && y >= 0 && x < 140 && y < 166 && m[(y * 140 + x) * 4 + 3] > 90) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
+    return [lo, hi];
+  } catch (err) { return [-40, 40]; }
+};
+let s, got, lost, items, halves, splats, trail, from, chain, next, queue, bagful, clock, waiting, last;
+const pull = () => mix(900, 1350, Math.min(1, clock / 70));
+const game = {
+  name: 'Chop the groceries', art: [...FOOD.map(f => f[0]), 'Durian'], extra: FOOD.map(f => [f[0] + ' cut', plain(f[0]), [-10, -14, 140, 166]]),
+  score: () => got,
+  start(stage) { s = stage; got = lost = clock = 0; items = [{ key: 'Oranges', x: 195, y: 400, vx: 0, vy: 0, turn: 0, spin: 0, still: true }]; halves = []; splats = []; trail = []; queue = []; from = chain = null; next = .5; bagful = shuffle(FOOD.map(f => f[0])); waiting = true; last = 'Oranges'; },
+  down(x, y) { from = [x, y]; trail = [{ x, y, t: s.time }]; },
+  move(x, y) {
+    if (!from) return;
+    const [ax, ay] = from, dx = x - ax, dy = y - ay, far = Math.hypot(dx, dy);
+    if (far < 3) return;
+    from = [x, y]; trail.push({ x, y, t: s.time });
+    for (const i of items) {
+      if (i.gone || i.hit > 0) continue;
+      const t = clamp(((i.x - ax) * dx + (i.y - ay) * dy) / (far * far), 0, 1);
+      if (i.y < COUNTER + 10 && Math.hypot(ax + dx * t - i.x, ay + dy * t - i.y) < (i.key === 'Durian' ? 27 : REACH)) this.cut(i, Math.atan2(dy, dx));
+    }
+  },
+  up() { from = null; this.count(); if (waiting) s.touched = false; },
+  key() {},
+  cut(i, a) {
+    if (i.key === 'Durian') {
+      i.hit = 1; i.vy = -260; i.vx = i.x < 195 ? -190 : 190; i.spin = i.vx / 30; from = null; chain = null;
+      s.pop(i.x, i.y - 50, 'Ouch!', 34); s.burst(i.x, i.y, ['#94A83C', '#6C7F22', '#FFFFFF'], 14, 260); s.freeze(.09); s.shake(8); last = 'Durian'; this.lose(); return;
+    }
+    i.gone = true; got++;
+    // The cut is kept the way the grocery lay, so that the two pieces fit together
+    const local = a - i.turn, [lo, hi] = across(i.key, local), nx = -Math.sin(a), ny = Math.cos(a);
+    for (const side of [-1, 1]) halves.push({ key: i.key, x: i.x + nx * side * 3, y: i.y + ny * side * 3, vx: i.vx * .5 + nx * side * 105, vy: Math.min(i.vy * .35, 40) - 130 + ny * side * 60, turn: i.turn, spin: side * (1.6 + Math.random() * 2), a: local, side, lo, hi });
+    splats.push({ x: i.x, y: i.y, c: SPLASH[i.key], t: 0, blobs: Array.from({ length: 7 }, (_, n) => { const w = a + (n % 2 ? Math.PI : 0) + (Math.random() - .5) * 1.1, d = n ? 18 + Math.random() * 40 : 0; return [Math.cos(w) * d, Math.sin(w) * d, n ? 4 + Math.random() * 9 : 24]; }) });
+    if (splats.length > 10) splats.shift();
+    s.burst(i.x, i.y, [SPLASH[i.key], INSIDE[i.key]], 9, 270); s.freeze(.025);
+    if (waiting) { waiting = false; s.touched = true; }
+    chain = { n: (chain?.n || 0) + 1, t: 0, x: i.x, y: i.y };
+  },
+  count() {
+    if (chain?.n >= 3) { const n = chain.n; got += n; s.pop(clamp(chain.x, 90, 300), chain.y - 54, `${n > 4 ? 'Chop chop!' : n > 3 ? 'Great!' : 'Nice!'} +${n}`, n > 4 ? 32 : 30); s.shake(Math.min(5, n)); }
+    chain = null;
+  },
+  lose() { if (s.over) return; lost++; if (lost >= 3) { this.count(); from = null; s.end({ art: last }); } },
+  throw(key) {
+    const g = pull(), top = 150 + Math.random() * 230, vy = -Math.sqrt(2 * g * (FROM - top)), x = 50 + Math.random() * 290, to = clamp(x + (x < 195 ? 1 : -1) * Math.random() * 190, 50, 340);
+    items.push({ key, x, y: FROM, vx: (to - x) / (-2 * vy / g), vy, turn: (Math.random() - .5) * .8, spin: (Math.random() - .5) * 4 });
+  },
+  step(h) {
+    const g = pull();
+    for (const i of items) {
+      if (i.still) { i.y = 400 + Math.sin(s.time * 2.6) * 9; i.turn = Math.sin(s.time * 1.9) * .1; continue; }
+      i.vy += g * h; i.x += i.vx * h; i.y += i.vy * h; i.turn += i.spin * h;
+      if (i.y > FROM + 15 && i.vy > 0) { i.gone = true; if (i.key !== 'Durian' && !s.over) { last = i.key; s.burst(i.x, COUNTER, ['#FFFFFF', '#FFC2D4'], 9, 190); s.shake(6); this.lose(); } }
+    }
+    items = items.filter(i => !i.gone);
+    for (const p of halves) { p.vy += 1150 * h; p.x += p.vx * h; p.y += p.vy * h; p.turn += p.spin * h; }
+    halves = halves.filter(p => p.y < 920);
+    for (const p of splats) p.t += h;
+    splats = splats.filter(p => p.t < 2.4);
+    if (chain && (chain.t += h) > .3) this.count();
+    if (s.over || waiting) return;
+    clock += h;
+    for (const q of queue) if ((q.t -= h) <= 0) this.throw(q.key);
+    queue = queue.filter(q => q.t > 0);
+    if ((next -= h) > 0) return;
+    const pace = Math.min(1, clock / 70), n = clock < 4 ? 1 : 1 + Math.floor(Math.random() * (1.9 + pace * 3.3)), gap = Math.random() < .5 ? .05 : .24 - pace * .08;
+    for (let k = 0; k < n; k++) { if (!bagful.length) bagful = shuffle(FOOD.map(f => f[0])); queue.push({ key: bagful.pop(), t: .01 + k * gap }); }
+    if (clock > 9 && Math.random() < .28 + pace * .42) queue.push({ key: 'Durian', t: .01 + Math.random() * n * gap });
+    if (clock > 50 && Math.random() < .35) queue.push({ key: 'Durian', t: .3 });
+    next = mix(1.5, .95, pace) + n * gap;
+  },
+  draw(g) {
+    box(g, -20, -20, W + 40, H + 40, 0, '#FFC2D4');
+    for (const p of splats) { const a = .34 * Math.min(1, (2.4 - p.t) / 1.2), grow = Math.min(1, .6 + p.t * 6); for (const [x, y, r] of p.blobs) oval(g, p.x + x * grow, p.y + y * grow, r * grow, r * grow, p.c, a); }
+    for (let i = 0; i < 3; i++) oval(g, 171 + i * 24, 108, 7, 7, i >= 3 - lost ? '#FF9DB9' : INK);
+    for (const p of halves) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.turn); g.scale(SIZE, SIZE);
+      g.save(); g.rotate(p.a); g.beginPath(); g.rect(-110, p.side < 0 ? -110 : 0, 220, 110); g.clip(); g.rotate(-p.a);
+      const q = pictures[p.key + ' cut']; g.drawImage(q.c, q.x - 60, q.y - 80, q.w, q.h); g.restore();
+      g.rotate(p.a); oval(g, (p.lo + p.hi) / 2, 0, (p.hi - p.lo) / 2, 9, SPLASH[p.key]); oval(g, (p.lo + p.hi) / 2, 0, (p.hi - p.lo) / 2 - 3, 6.5, INSIDE[p.key]); g.restore();
+    }
+    for (const i of items) sprite(g, i.key, i.x, i.y, SIZE, i.turn);
+    // The counter with its chopping board
+    box(g, -20, COUNTER, W + 40, 200, 0, '#FF9DB9'); box(g, 75, COUNTER + 18, 240, 26, 13, '#D9A47C'); oval(g, 295, COUNTER + 31, 6, 6, '#FF9DB9');
+    this.blade(g);
+    if (waiting && !s.touched) { const t = s.time % 1.7 / 1.7, x = mix(-95, 95, clamp((t - .15) / .5, 0, 1)); g.globalAlpha = t > .8 ? (1 - t) / .2 : Math.min(1, t / .1); sprite(g, 'hand', 195 + x, 425 - x * .35, .72, -.12, 34, 14); g.globalAlpha = 1; }
+  },
+  // White and sharp at the tail, wide at the finger, with a dark edge so that it shows on pink
+  blade(g) {
+    trail = trail.filter(p => s.time - p.t < .13);
+    if (trail.length < 2) return;
+    for (const [edge, fill] of [[2.5, INK], [0, '#FFFFFF']]) {
+      const one = [], two = [];
+      trail.forEach((p, k) => { const a = trail[Math.max(0, k - 1)], b = trail[Math.min(trail.length - 1, k + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1, w = k / (trail.length - 1) * 6 + edge * (k ? 1 : 0), nx = -(b.y - a.y) / d * w, ny = (b.x - a.x) / d * w; one.push([p.x + nx, p.y + ny]); two.unshift([p.x - nx, p.y - ny]); });
+      g.fillStyle = fill; g.beginPath(); [...one, ...two].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill();
+      const e = trail.at(-1); oval(g, e.x, e.y, 6 + edge, 6 + edge, fill);
+    }
+  },
+};
+if (/[?&]test/.test(location.search)) window.peek = () => ({ items, halves, got, lost, clock, waiting, over: s.over, touched: s.touched });
+play(game);
+</script>
+</body>
+</html>
