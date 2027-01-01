@@ -1324,7 +1324,7 @@
     "screen": "server",
     "description": "Section 6 of docs/logic.md holds in the running server",
     "checks": [
-      "Every arrow of the drawing and the rows G1 to G16 hold, compared with the running server and not only with its tests",
+      "Every arrow of the drawing and the rows G1 to G17 hold, compared with the running server and not only with its tests",
       "A price from a shelf appears on somebody's receipt with its place, such as \"at Popular, Bedok Mall\", and FairPrice without one",
       "Undo on the owner's page takes the shelf prices of that name back",
       "The rows of sections 1 to 5 hold as before",

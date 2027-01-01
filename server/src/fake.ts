@@ -123,7 +123,7 @@ export const fakeSecond: Second = {
     if (fake === 'names-late') await wait(6_000, signal);
     // It says Milk or Choco for the same line, so that both can be tried
     const panda = `Meiji Hello Panda ${fake === 'new-names' || fake === 'names-giant' ? 'Choco' : 'Milk'} 50g`;
-    return { names: lines.map(line => (line === 'MJ HELLO P/DA.MLK50G' ? panda : SECOND[line] ?? (fake?.startsWith('shelf') ? line : ''))), dollars: 0 };
+    return { names: lines.map(line => (line === 'MJ HELLO P/DA.MLK50G' ? panda : SECOND[line] ?? (fake?.startsWith('shelf') ? line : ''))), sizeless: lines.map(line => /\bpen\b/i.test(line)), dollars: 0 };
   },
   async same({ questions }) {
     const one = (name: string) => ALSO[name] ?? name;
@@ -203,6 +203,7 @@ interface FakeLabel {
   barcode?: string;
   clear?: boolean;
   name?: string;
+  sizeless?: boolean;
 }
 
 /** Food at a shop that is a little dearer than others, and things for a desk. Nothing that a sample receipt has no other price for, or it would get one. */
@@ -217,8 +218,9 @@ const FOOD: FakeLabel[] = [
 const DESK: FakeLabel[] = [
   { picture: 'Pens', line: 'Sample Gel Pen 0.5 Blue 3s', cents: 590, barcode: '4006381333931' }, { picture: 'Notebooks', line: 'Sample Notebook 80 sheets', cents: 450 },
   { picture: 'Batteries', line: 'Sample AA Batteries 4s', cents: 795 },
-  // Without a size nobody can tell what it is
-  { picture: 'Pens', line: 'Sample Roller Pen', cents: 290 },
+  // Such a pen has no pack size, so it counts. Crackers have one, and nobody can tell which
+  { picture: 'Pens', line: 'Sample Roller Pen 0.7 Red', cents: 290, sizeless: true },
+  { picture: 'Biscuits', line: 'Sample Fish Crackers', cents: 320 },
 ];
 
 function shelfFor(fake: string | undefined, list: PriceList, today: string) {
@@ -235,8 +237,8 @@ function shelfFor(fake: string | undefined, list: PriceList, today: string) {
   } as Record<string, FakeLabel[]>)[fake ?? ''] ?? FOOD;
   return {
     kind: 'labels',
-    labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line }) => ({
-      line, clear, name, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
+    labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line, sizeless = false }) => ({
+      line, clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
     })),
   };
 }

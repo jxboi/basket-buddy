@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner chose that shelf prices also count for things with no pack size, such as pens, when both AIs agree on the full name with the tip size. Food with no size printed stays left out. Claude chose how: both AIs say whether such a thing ever has a pack size, and every number on the label has to be in both names. Receipts keep the stricter rule.
+- 2027-01-01: Claude chose, after the first try-out on three real pictures of shelves gave no labels at all: the AI is asked for every whole label, and says which ones it cannot read for certain, in place of leaving them out by itself. What counts stays the same, because only clear labels do. The try-out now prints whether the AI saw labels.
 - 2027-01-01: The owner played Catch! and found it "simple but too easy". Claude chose: the rules stay as they are. Groceries fall faster and closer together, always a bit away from the last one, and a durian comes more often. In a simulation with made-up thumbs a usual round takes about 45 seconds instead of 87. Best scores from before stay.
 - 2027-01-01: The owner chose to let testers snap the price labels on a shelf, because receipts bring prices too slowly at the start. It stays an extra beside receipts. They type the shop in one line, see what is cheaper elsewhere, and earn 1 coin for each new or changed price, 20 at most. Every kind of shop counts, and only clear labels that both AIs agree on.
 - 2027-01-01: Claude chose, for shelves, and told the owner: "Go close" before the photo, two different prices for one product cancel each other, 28 days as for receipts, an offer ends on its day, a receipt of the same day wins, and the place is shown in tips, except for FairPrice.

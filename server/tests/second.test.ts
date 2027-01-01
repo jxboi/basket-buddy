@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Book } from '../src/book';
 import { fakeSecond } from '../src/fake';
-import { isSame, sizesIn } from '../src/product';
+import { isSame, numbersIn, sizesIn } from '../src/product';
 import { readPrices } from '../src/priceFile';
 import { noSecond, secondFrom, type Second } from '../src/second';
 import { HOME, settingsFrom } from '../src/settings';
@@ -86,6 +86,19 @@ test('sizes are compared by rule', () => {
   for (const none of ['SGR340', 'UIC N/P DW S/F+RF&KT', '7UP', 'MILO 3IN1', 'NO.3 S/F', '']) expect(sizesIn(none), none).toBe('');
   expect(isSame('Pokka Green Tea 1L', 'POKKA Green-Tea 1000 ml')).toBe(true);
   expect(isSame('Pokka Green Tea 1L', 'Pokka Oolong Tea 1L')).toBe(false);
+  expect(isSame('Sample Marker 1.0', 'Sample Marker 10')).toBe(false);
+  expect(isSame('Sample Toy 1 23', 'Sample Toy 12 3')).toBe(false);
+  expect(isSame('Sample Milk, 2L', 'sample-milk 2 l')).toBe(true);
+});
+
+test('the numbers on a thing without a size', () => {
+  const pens: [string, string][] = [
+    ['UNI JETSTREAM 0.7 RED', '0.7'], ['UNI JETS SPORT BP 1.0MM BLACK', '1'], ['Energel Kawaii (0.5mm)', '0.5'], ['UNI SIGNO GEL PEN BLUE', ''], ['PEN .7mm', '0.7'],
+    ['PEN0.7 RED', '0.7'], ['PEN-0.7 RED', '0.7'], ['PEN 0.7MMRED', '0.7'], ['PEN 0.7/RED', '0.7'], ['PEN 0,7 RED', '0.7'], ['PEN 0.5/0.7 RED', '0.5, 0.7'],
+    ['PENCIL NO.2', '2'], ['PENCIL-2B', '2'], ['PENCIL2B', '2'], ['MARKER 1-2MM', '1, 2'], ['RULER-30CM', '30'], ['NOVEL 1984', '1984'], ['BLOCKS 10698', '10698'],
+    ['GEL 0.7 3s', '0.7'], ['LEAD 0.5 4902505521447', '0.5'], ['SXN-150 0.7', '0.7, 150'],
+  ];
+  for (const [line, numbers] of pens) expect(numbersIn(line), line).toBe(numbers.split(', ').sort((a, b) => Number(a) - Number(b)).join(', '));
 });
 
 describe('when there is none', () => {
