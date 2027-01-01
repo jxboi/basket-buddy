@@ -46,7 +46,7 @@ const ART: Record<GameId, { ground: string; scene: ReactNode }> = {
     ground: '#BFE8CF',
     scene: (
       <>
-        <Put id="durian" x={66} y={38} wide={42} turn={10} />
+        <Put id="durian" x={65} y={47} wide={42} turn={10} />
         <g strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M34 76Q47 70 47 52" stroke="#8A4B2A" />
           <path d="M21 54L47 54" stroke="#F2455B" strokeWidth="4" />

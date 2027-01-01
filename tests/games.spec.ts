@@ -186,9 +186,10 @@ test('game-durians: throws, goes on after a cleared level, and tries again', asy
   };
   await pull(-84, 22);
   await expect(title).toHaveText('Durian down!, Level 2');
-  // Leaving keeps the level
+  // Leaving keeps the level, and the line stands where it was
   await page.getByRole('button', { name: 'Back' }).tap();
   await settle(page);
+  await expect(prize(page, 'durians')).toBeInViewport({ ratio: 1 });
   await page.reload();
   await prize(page, 'durians').tap();
   await expect(title).toHaveText('Durian down!, Level 2');

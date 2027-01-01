@@ -68,11 +68,14 @@ export function chopGame(stage: Stage): Game & { flying(): Flying[]; lost(): num
   let trail: { x: number; y: number; t: number }[] = [];
   let row: { count: number; t: number; x: number; y: number } | null = null;
 
+  const dots = () => 0.143 * (stage.high - 690) + 88;
+  /** Words rise as they go, and stay clear of the dots. */
+  const say = (x: number, y: number, words: string) => stage.say(x, Math.max(y, dots() + 72), words);
   const coloursOf = (id: PictureId) => FOOD.find(f => f[0] === id)!;
   const endRow = () => {
     if (row && row.count > 2) {
       score += row.count;
-      stage.say(row.x, row.y - 54, `${row.count > 4 ? 'Chop chop!' : row.count > 3 ? 'Great!' : 'Nice!'} +${row.count}`);
+      say(row.x, row.y - 54, `${row.count > 4 ? 'Chop chop!' : row.count > 3 ? 'Great!' : 'Nice!'} +${row.count}`);
       stage.shake(Math.min(5, row.count));
     }
     row = null;
@@ -91,7 +94,7 @@ export function chopGame(stage: Stage): Game & { flying(): Flying[]; lost(): num
       // The finger has to come down again
       finger = null;
       last = 'durian';
-      stage.say(f.x, f.y - 50, 'Ouch!');
+      say(f.x, f.y - 50, 'Ouch!');
       stage.burst(f.x, f.y, ['#94A83C', '#6C7F22', '#FFFFFF'], 14, 260);
       stage.hold(0.09);
       stage.shake(8);
@@ -250,7 +253,7 @@ export function chopGame(stage: Stage): Game & { flying(): Flying[]; lost(): num
         const grown = Math.min(1, 0.6 + s.t * 6);
         for (const [x, y, r] of s.drops) oval(g, s.x + x * grown, s.y + y * grown, r * grown, r * grown, s.fill, 0.34 * Math.min(1, (2.4 - s.t) / 1.2));
       }
-      for (let i = 0; i < LIVES; i++) oval(g, 171 + i * 24, 0.143 * (high - 690) + 88, 7, 7, i < LIVES - lost ? INK : '#FF9DB9');
+      for (let i = 0; i < LIVES; i++) oval(g, 171 + i * 24, dots(), 7, 7, i < LIVES - lost ? INK : '#FF9DB9');
       for (const p of halves) {
         const [id, inside, splash] = coloursOf(p.id);
         g.save();

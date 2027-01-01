@@ -17,6 +17,8 @@ const PULL = 84;
 const FAST = 960;
 /** A shorter pull is no throw. */
 const LEAST = 16;
+/** The fruit is drawn a bit less far back than it is pulled, so that all of it stays on the screen. */
+const SHOWN = 72 / PULL;
 const ZOOM = 0.44;
 const ROUND = 23;
 /** Where each box lies on its sheet. */
@@ -336,8 +338,8 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
       const demo = shows && t < 1.9 ? (1 - Math.cos(Math.min(1, t / 1.3) * Math.PI)) / 2 : 0;
       const p = shows ? { x: -58 * demo, y: 34 * demo, far: 67 * demo } : pulled();
       const hop = clamp((stage.time - hopped) / 0.28, 0, 1);
-      const x = ready ? mix(44, SX, hop) + p.x : SX;
-      const y = ready ? mix(760, SY, hop) - Math.sin(hop * Math.PI) * 60 + p.y : SY + 6;
+      const x = ready ? mix(44, SX, hop) + p.x * SHOWN : SX;
+      const y = ready ? mix(760, SY, hop) - Math.sin(hop * Math.PI) * 60 + p.y * SHOWN : SY + 6;
       const line = (colour: string, wide: number, draw: () => void) => {
         g.strokeStyle = colour;
         g.lineWidth = wide;
@@ -352,6 +354,12 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
         else g.lineTo(x - (p.far ? 12 : 0), y + 4);
       });
       const prong = (side: number) => g.quadraticCurveTo(SX + side * 24, FLOOR - 78, SX + side * 23, SY - 4);
+      // Those that wait move up one place while the first hops onto the sling in front of them
+      queue.forEach((id, i) => {
+        const at = 44 + (i + (ready ? (1 - hop) ** 2 : 0)) * 46;
+        oval(g, at, 783, 17, 4, INK, 0.14);
+        stage.sprite(g, id, at, 760, 0.4, { cy: 84 });
+      });
       oval(g, SX, FLOOR + 3, 34, 7, INK, 0.14);
       line('#8A4B2A', 15, () => {
         g.moveTo(SX, FLOOR - 62);
@@ -396,10 +404,6 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
       }
       g.restore();
       for (const { body, ...f } of things) if (f.kind === 'fruit') stage.sprite(g, f.id, body.position.x, body.position.y, f.r / 50, { turn: body.angle, cy: 84 });
-      queue.forEach((id, i) => {
-        oval(g, 44 + i * 46, 783, 17, 4, INK, 0.14);
-        stage.sprite(g, id, 44 + i * 46, 760, 0.4, { cy: 84 });
-      });
       const hand = { turn: -0.12, cx: 34, cy: 14 };
       if (shows) stage.sprite(g, 'hand', x, y + 4, 0.72, hand);
       // The first grapes in the air wait for a tap
