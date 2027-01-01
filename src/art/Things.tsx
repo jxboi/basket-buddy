@@ -147,12 +147,17 @@ export const THINGS = {
   ),
   vacuumcleaner: (
     <>
-      <path d="M60 8V50" stroke="#A9B4CC" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M44 7H76" stroke="#4A4468" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="30" y="38" width="60" height="78" rx="18" fill="#F2455B" />
-      <path d="M42 52V64" stroke="#FF9DA8" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 112H108V126Q108 133 102 133H18Q12 133 12 126Z" fill="#4A4468" />
-      <Face y={78} />
+      <path d="M44 62C40 24 62 8 84 14Q100 18 98 40L104 118" stroke="#A9B4CC" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M84 114H112Q118 114 118 122V130H80V122Q80 114 84 114Z" fill="#4A4468" />
+      <path d="M4 100C4 70 20 56 42 56C66 56 78 74 78 100V110H4Z" fill="#F2455B" />
+      <path d="M4 106H78V112Q78 120 70 120H12Q4 120 4 112Z" fill="#C92B47" />
+      <circle cx="22" cy="122" r="11" fill="#4A4468" />
+      <circle cx="60" cy="122" r="11" fill="#4A4468" />
+      <circle cx="22" cy="122" r="4" fill="#D3DCEE" />
+      <circle cx="60" cy="122" r="4" fill="#D3DCEE" />
+      <g transform="translate(-19 0)">
+        <Face y={80} />
+      </g>
     </>
   ),
   iron: (
@@ -174,11 +179,12 @@ export const THINGS = {
   ),
   airfryer: (
     <>
-      <path d="M22 28Q24 6 60 6Q96 6 98 28L106 124Q106 134 96 134H24Q14 134 14 124Z" fill="#4A4468" />
-      <path d="M23 30Q25 14 60 14Q95 14 97 30L100 64H20Z" fill="#A9B4CC" />
-      <path d="M19 76H101L104 120H16Z" fill="#6E678F" />
-      <rect x="44" y="88" width="32" height="13" rx="5" fill="#F3F6FC" />
-      <Face y={38} />
+      <path d="M20 30Q22 6 60 6Q98 6 100 30L106 124Q106 134 96 134H24Q14 134 14 124Z" fill="#4A4468" />
+      <circle cx="60" cy="24" r="11" fill="#F3F6FC" />
+      <path d="M60 24L65 18" stroke="#F2455B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M20 46H100L104 120Q104 124 100 124H20Q16 124 16 120Z" fill="#A9B4CC" />
+      <rect x="40" y="94" width="40" height="16" rx="7" fill="#4A4468" />
+      <Face y={66} />
     </>
   ),
   stove: (
@@ -194,11 +200,13 @@ export const THINGS = {
   ),
   airpurifier: (
     <>
-      <rect x="22" y="6" width="76" height="128" rx="16" fill="#F3F6FC" />
-      <path d="M40 18H80M40 27H80" stroke="#A9B4CC" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M50 50Q50 34 70 34Q70 50 50 50Z" fill="#2F9E6A" />
-      <path d="M36 96H84M36 107H84M36 118H84" stroke="#D3DCEE" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <Face y={68} />
+      <path d="M36 24Q30 18 36 13T36 3M60 24Q54 18 60 13T60 3M84 24Q78 18 84 13T84 3" stroke="#6FA8F5" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M32 126H46V136H32ZM74 126H88V136H74Z" fill="#4A4468" />
+      <rect x="20" y="30" width="80" height="100" rx="14" fill="#F3F6FC" />
+      <path d="M20 44Q20 30 34 30H86Q100 30 100 44Z" fill="#A9B4CC" />
+      <rect x="32" y="88" width="56" height="32" rx="7" fill="#D3DCEE" />
+      <path d="M42 96V112M51 96V112M60 96V112M69 96V112M78 96V112" stroke="#A9B4CC" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <Face y={62} />
     </>
   ),
   waterheater: (
@@ -504,8 +512,8 @@ export const THINGS = {
     <>
       <path d="M53 72H67V122L63 137H57L53 122Z" fill="#A9B4CC" />
       <path d="M34 12Q34 2 46 2H74Q86 2 86 12V64Q86 78 72 80H48Q34 78 34 64Z" fill="#F2455B" />
-      <path d="M44 64V62M52 68V66M60 69V67M68 68V66M76 64V62" stroke="#FFB0BA" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      <Face y={32} />
+      <path d="M48 58V70M60 58V70M72 58V70" stroke="#C92B47" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <Face y={28} />
     </>
   ),
   drill: (
@@ -1035,10 +1043,11 @@ export const THINGS = {
   ),
   pacifier: (
     <>
-      <path d="M46 54Q34 6 60 6Q86 6 74 54Z" fill="#F0A57A" />
-      <circle cx="60" cy="114" r="17" stroke="#FF9DB9" strokeWidth="9" />
-      <path d="M60 50C100 38 116 58 114 76C110 102 84 106 60 100C36 106 10 102 6 76C4 58 20 38 60 50Z" fill="#6FA8F5" />
-      <Face y={73} />
+      <circle cx="60" cy="110" r="21" stroke="#FF9DB9" strokeWidth="9" />
+      <path d="M48 54C48 44 34 40 34 26C34 12 46 6 60 6C74 6 86 12 86 26C86 40 72 44 72 54Z" fill="#FFF3D6" />
+      <path d="M45 26Q46 17 55 15" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M60 48C96 38 118 52 118 72C118 94 92 102 60 96C28 102 2 94 2 72C2 52 24 38 60 48Z" fill="#6FA8F5" />
+      <Face y={68} />
     </>
   ),
   wetwipes: (
@@ -1060,11 +1069,13 @@ export const THINGS = {
   ),
   cot: (
     <>
-      <path d="M10 42H110M10 112H110M28 42V112M92 42V112" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="12" y="88" width="96" height="20" rx="3" fill="#6FA8F5" />
-      <path d="M9 22V132M111 22V132" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M34 46Q60 12 86 46V110H34Z" fill="#FFC2D4" />
-      <Face y={68} />
+      <rect x="12" y="84" width="96" height="18" rx="4" fill="#6FA8F5" />
+      <path d="M16 86Q14 70 30 70H40Q50 70 48 86Z" fill="#FFC2D4" />
+      <path d="M26 62V108M43 62V108M60 62V108M77 62V108M94 62V108" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 20V130M111 20V130" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="6" y="28" width="108" height="36" rx="8" fill="#FFFFFF" />
+      <rect x="6" y="100" width="108" height="14" rx="5" fill="#FFFFFF" />
+      <Face y={42} />
     </>
   ),
   football: (
@@ -1445,11 +1456,15 @@ export const THINGS = {
   ),
   foil: (
     <>
-      <path d="M14 74V36Q60 26 106 36V74Z" fill="#F3F6FC" />
-      <path d="M26 50H62M72 60H96" stroke="#A9B4CC" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="4" y="68" width="112" height="62" rx="6" fill="#4C7DE0" />
-      <path d="M4 74L11 66L18 74L25 66L32 74L39 66L46 74L53 66L60 74L67 66L74 74L81 66L88 74L95 66L102 74L109 66L116 74V80H4Z" fill="#FFFFFF" />
-      <Face y={98} />
+      <path d="M12 72V34Q12 24 22 24H98Q108 24 108 34V72Z" fill="#A9B4CC" />
+      <path d="M30 24H46L26 72H12V66ZM64 24H74L54 72H44ZM92 24H100L80 72H72Z" fill="#E6ECF7" />
+      <path d="M4 76L12 66L20 76L28 66L36 76L44 66L52 76L60 66L68 76L76 66L84 76L92 66L100 76L108 66L116 76V84H4Z" fill="#6E678F" />
+      <rect x="2" y="78" width="116" height="48" rx="6" fill="#4C7DE0" />
+      <circle cx="104" cy="102" r="11" fill="#D3DCEE" />
+      <circle cx="104" cy="102" r="4.5" fill="#6E678F" />
+      <g transform="translate(-10 0)">
+        <Face y={96} />
+      </g>
     </>
   ),
   foodcontainers: (
@@ -1567,10 +1582,13 @@ export const THINGS = {
   ),
   beans: (
     <>
-      <path d="M1 82Q18 32 60 32Q102 32 119 82Q102 126 60 126Q18 126 1 82Z" fill="#2F9E6A" />
-      <circle cx="28" cy="80" r="17" fill="#8CC78A" />
-      <circle cx="92" cy="80" r="17" fill="#8CC78A" />
-      <circle cx="60" cy="80" r="25" fill="#B5DB96" />
+      <g transform="rotate(-24 60 76)">
+        <path d="M112 72Q122 66 124 56" stroke="#2F9E6A" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M-6 66Q14 54 60 54Q106 54 120 70Q108 104 60 106Q10 104 -6 66Z" fill="#2F9E6A" />
+        <circle cx="20" cy="76" r="12" fill="#B5DB96" />
+        <circle cx="100" cy="76" r="11" fill="#B5DB96" />
+      </g>
+      <circle cx="60" cy="80" r="23" fill="#B5DB96" />
       <Face y={77} />
     </>
   ),

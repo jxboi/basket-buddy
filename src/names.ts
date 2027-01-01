@@ -32,18 +32,33 @@ function firstWords(words: string[], room: number, measure: Measure): string {
 
 /** Part of a model number that stays, at least. */
 const LEAST = 3;
-/** A size or a number at the end of a word, such as "GARLIC200G" and "E27-9W". */
-const SIZE_AT_END = /\d(k?g|gms?|m?l|ltr|m?c?g|[cm]?m|s|w|v|mah|[gt]b|pcs?|pkt?s?|packs?)$/i;
+/** What can stand after the number of a size. */
+const UNIT = '(?:k?g|gms?|gsm|m?l|ltr|m?c?g|[cm]?m|s|w|v|ah|mah|[gt]b|ply|cans|tabs|caps|bags|rolls|sheets|sticks|pcs?|pkt?s?|packs?)';
+const isSize = (text: string) => {
+  const [, number] = new RegExp(`^[a-z]*?(\\d+)${UNIT}$`, 'i').exec(text) ?? [];
+  // "MILK900ML" and "RICE1000G", but not "AB9024W". No item has 247 litres in it, but the name of a fridge can
+  return number !== undefined && (number.length < 4 || number.endsWith('00')) && !(number.length > 2 && /\dl$/i.test(text));
+};
+/** A part too short for a model number, such as in "VIT-B12", "KN95/N95" and "A4/80GSM". */
+const isShort = (part: string) => /^([a-z]*|\d+|[a-z]{1,3}\d{1,2})$/i.test(part) || isSize(part);
+/** A model number without brackets around it or a label before it, such as "MODEL:". */
+const bare = (word: string) => word.replace(/^\(|\)$/g, '').replace(/^(model|no)[.:]+/i, '');
 /**
  * A model number: letters and digits in one word, such as "EWF9024P5WB" or "43UQ7500PSF", or a long number. Not a
- * size, such as "600MLX24" or "12ROLLS", and not a name with a number in it, such as "100PLUS", "OMEGA369" or "SPF50+".
+ * size, such as "600MLX24" or "12ROLLS", not a name with a number in it, such as "100PLUS", "OMEGA369" or "SPF50+",
+ * and not the code of a battery, which is what one looks for.
  */
 function isModel(word: string): boolean {
-  if (/^\d{7,}$/.test(word)) return true;
-  if (word.length < 6 || (word.match(/\d/g) ?? []).length < 2 || !/[a-z]/i.test(word)) return false;
-  if (/[a-z]{5}|\+|^spf|\din\d|\d[a-z]*x\d/i.test(word) || SIZE_AT_END.test(word)) return false;
-  return /^[a-z]/i.test(word) || /^\d+[a-z]+\d+[a-z]*$/i.test(word);
+  const code = bare(word);
+  if (/^\d{7,}$/.test(code)) return true;
+  if (code.length < 6 || !/\d\d/.test(code) || !/[a-z]/i.test(code)) return false;
+  if (/^[a-z]{5}|[+.]|^spf|\din\d|\d[a-z]*x\d|^[clsr]r\d+$/i.test(code) || code.split(/[-/]/).every(isShort)) return false;
+  return /^[a-z]/i.test(code) || (/^\d{2}[a-z]{1,4}\d{2}/i.test(code) && !new RegExp(`^\\d+${UNIT}\\d`, 'i').test(code));
 }
+/** The start of a model number with "..." after it, never with a hyphen before the dots. */
+const cutModel = (word: string, letters: number) =>
+  bare(word).length > letters ? `${bare(word).slice(0, letters).replace(/[^a-z0-9]+$/i, '')}...` : word;
+const lettersIn = (word: string) => word.replace(/[^a-z0-9]/gi, '').length;
 
 /**
  * The name with its model numbers as long as they fit, because the other words say what it is. When even the
@@ -55,8 +70,8 @@ function shortModel(name: string, fits: (text: string) => boolean): string {
   if (fits(name) || !words.some(isModel) || words.every(isModel)) return name;
   const longest = Math.max(...words.filter(isModel).map(word => word.length));
   for (let letters = longest - 1; letters >= LEAST; letters--) {
-    const text = words.map(word => (isModel(word) && word.length > letters ? `${word.slice(0, letters)}...` : word)).join(' ');
-    if (fits(text)) return text;
+    const cut = words.map(word => (isModel(word) ? cutModel(word, letters) : word));
+    if (cut.every((word, i) => !isModel(words[i]!) || lettersIn(word) >= LEAST) && fits(cut.join(' '))) return cut.join(' ');
   }
   const rest = words.filter(word => !isModel(word));
   const before = words.slice(0, words.findIndex(isModel));
