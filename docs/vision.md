@@ -36,7 +36,7 @@ Like play, never like a spreadsheet, a document or a form. Simple, polished and 
 - **Never a long price list to search through.** One photo, one answer.
 - **Never a guess presented as a fact.** When it is not sure, it says so or leaves the item out.
 - **Never an app people open only for the coins.**
-- **Never dependent on volunteers photographing shelves.** Prices come from normal shopping.
+- **Never dependent on volunteers photographing shelves.** Prices come from normal shopping. Snapping a shelf is an extra for those who like to, and the app has to work without it.
 
 ## Why Singapore, why now
 

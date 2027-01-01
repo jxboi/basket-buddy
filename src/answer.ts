@@ -9,6 +9,19 @@ export interface Known {
   old?: true;
   /** How far the shop is from the one on the receipt, in metres. Only where both places are known. */
   away?: number;
+  /** The mall or the street, for a price from a shelf. */
+  place?: string;
+}
+
+/** What the server says about a photo of a shelf. */
+export interface ShelfAnswer {
+  shop: string;
+  place: string;
+  /** How many prices are new, or not the ones from before. */
+  added: number;
+  /** Each product once, with what one costs on this shelf. */
+  items: { product: string; picture: PictureId | null; price: number }[];
+  prices: Record<string, Record<string, Known>>;
 }
 
 /** What the server says about a photo of a receipt. */
@@ -42,7 +55,7 @@ export interface Answer {
   newPrices: number;
 }
 
-const shopId = (name: string | null): ShopId => SHOPS.find(shop => shop.name === name)?.id ?? name ?? NO_SHOP;
+export const shopId = (name: string | null): ShopId => SHOPS.find(shop => shop.name === name)?.id ?? name ?? NO_SHOP;
 
 /**
  * The same receipt gives the same key, also from another photo. Words can be read a little
@@ -96,15 +109,17 @@ export function receiptFrom({ shop, total, cut, foreign, items, prices, far, new
     const now: ReceiptItem['prices'] = {};
     const old: ReceiptItem['old'] = {};
     const away: NonNullable<ReceiptItem['away']> = {};
+    const places: NonNullable<ReceiptItem['places']> = {};
     for (const [name, known] of Object.entries(prices[product] ?? {})) {
       if (known.old) old[shopId(name)] = { price: known.price * quantity, seen: known.day };
       else now[shopId(name)] = known.price * quantity;
       if (known.away !== undefined) away[shopId(name)] = known.away;
+      if (known.place) places[shopId(name)] = known.place;
     }
     const distant = Object.entries(far?.[product] ?? {}).map(([name, { price, away = 0 }]) => [shopId(name), { price: price * quantity, away }]);
     return {
       id: product, name: product, ...details, prices: now, old,
-      ...(Object.keys(away).length && { away }), ...(distant.length && { far: Object.fromEntries(distant) }),
+      ...(Object.keys(away).length && { away }), ...(Object.keys(places).length && { places }), ...(distant.length && { far: Object.fromEntries(distant) }),
     };
   });
   return { shop: shopId(shop), items: list, real: { total, newPrices, ...(cut && { cut }), ...(foreign !== undefined && { foreign }) } };

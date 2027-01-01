@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
 import { forget, getAccount, useAccount } from './account';
 import { type GameId, isGame, PRIZE_IDS, type PrizeId, RECEIPT_IDS, RECEIPTS, shop } from './data';
-import { FAKE_IDS, FAKES } from './fakes';
+import { FAKE_IDS, FAKES, SHELF_FAKE_IDS, SHELF_FAKES } from './fakes';
 import { photo } from './reading';
+import { shelf } from './shelf';
 import { cameFromApp, go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Game } from './screens/Game';
 import { Items } from './screens/Items';
-import { Loading, Reading } from './screens/Loading';
+import { Loading, Reading, ShelfWalk } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { PhotoPicker } from './screens/PhotoPicker';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
+import { ShelfAnswer, ShelfCamera, ShelfClose, ShelfShop } from './screens/Shelf';
 import { Code, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, visitNow, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
@@ -72,7 +74,18 @@ function allowed(path: string, state: State): Route {
     case 'camera/cut-off':
       return TESTER ? '' : 'camera';
     case 'loading':
-      return (TESTER ? photo.taken : state.trip) ? path : '';
+      return (TESTER ? photo.taken && photo.shelf === undefined : state.trip) ? path : '';
+    case 'shelf-shop':
+      return getAccount().shelves ? path : '';
+    case 'shelf':
+    case 'shelf-camera':
+      if (!getAccount().shelves) return '';
+      if (!visitNow(state)) return 'shelf-shop';
+      return TESTER ? 'shelf' : path;
+    case 'shelf-loading':
+      return TESTER ? (photo.taken && photo.shelf !== undefined ? path : '') : visitNow(state) ? path : '';
+    case 'shelf-answer':
+      return shelf.result ? path : '';
     case 'trouble':
       return photo.trouble ? path : '';
     case 'invite':
@@ -119,6 +132,11 @@ function Current({ route: address, state }: { route: Route; state: State }) {
     case '': return <Opening />;
     case 'camera': return <Camera />;
     case 'loading': return TESTER ? <Reading /> : <Loading />;
+    case 'shelf-shop': return <ShelfShop />;
+    case 'shelf': return <ShelfClose />;
+    case 'shelf-camera': return <ShelfCamera />;
+    case 'shelf-loading': return TESTER ? <Reading /> : <ShelfWalk />;
+    case 'shelf-answer': return <ShelfAnswer />;
     case 'trouble': return <Trouble />;
     case 'invite': return <Invite />;
     case 'question': return <Question />;
@@ -185,6 +203,7 @@ export function App() {
 /** The same for a tester. It says what the server's fake reader should pretend, and a real server does not listen. */
 function TesterControl({ open }: { open(route: Route, change: (state: State) => State): void }) {
   const [fake, setFake] = useState(pretend.fake);
+  const [shelf, setShelf] = useState(pretend.shelf);
   return (
     <aside className="test-control" aria-label="Test control">
       <h2>Test control</h2>
@@ -192,6 +211,14 @@ function TesterControl({ open }: { open(route: Route, change: (state: State) => 
       <div role="group" aria-labelledby="fake">
         {FAKE_IDS.map(id => <button key={id} type="button" aria-pressed={fake === id} onClick={() => setFake((pretend.fake = id))}>{FAKES[id]}</button>)}
       </div>
+      {getAccount().shelves && (
+        <>
+          <h3 id="fake-shelf">What it sees on a shelf</h3>
+          <div role="group" aria-labelledby="fake-shelf">
+            {SHELF_FAKE_IDS.map(id => <button key={id} type="button" aria-pressed={shelf === id} onClick={() => setShelf((pretend.shelf = id))}>{SHELF_FAKES[id]}</button>)}
+          </div>
+        </>
+      )}
       <button type="button" onClick={() => {
         forget();
         open('', newTester);

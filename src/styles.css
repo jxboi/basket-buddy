@@ -435,6 +435,205 @@ h2 {
   margin-inline: 0;
 }
 
+/* ---- Snapping a shelf ---- */
+
+/* The line under the button takes its room from above the words, so that a tip stays clear of the basket */
+.opening:has(.or-shelf) .opening-message {
+  margin-top: calc(11 * var(--u) + var(--spare) * 0.208);
+}
+.opening .main-button:has(+ .or-shelf) {
+  margin-bottom: 0;
+}
+.or-shelf {
+  flex: none;
+  align-self: center;
+  height: max(44px, 48 * var(--u));
+  margin-bottom: calc(var(--spare) * 0.05);
+  padding: 0 24px;
+  font-size: max(16px, 18 * var(--u));
+  font-weight: 500;
+}
+.or-shelf u,
+.shop-line u {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+/* Everything to use is in the top 300 pixels, clear of a keyboard */
+.shelf-shop .top {
+  flex: none;
+  height: max(44px, 48 * var(--u));
+  margin-top: calc(8 * var(--u) + var(--spare) * 0.12);
+  padding: 0 calc(22 * var(--u));
+  display: grid;
+  place-items: center;
+}
+.shelf-shop .icon-button {
+  position: absolute;
+  top: calc(8 * var(--u) + var(--spare) * 0.12);
+}
+.shelf-shop h1 {
+  font-size: max(22px, 27 * var(--u));
+}
+.shelf-shop .form {
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: max(6px, 10 * var(--u));
+  margin: max(4px, 8 * var(--u)) calc(22 * var(--u)) 0;
+}
+/* At least 16px, or Safari zooms in */
+.shelf-shop input {
+  display: block;
+  width: 100%;
+  height: max(48px, 60 * var(--u));
+  margin: 0;
+  padding: 0 calc(20 * var(--u));
+  border: 0;
+  border-radius: 40px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: max(16px, 19 * var(--u));
+  font-weight: 500;
+  text-overflow: ellipsis;
+  user-select: text;
+  -webkit-user-select: text;
+  appearance: none;
+}
+.shelf-shop input::placeholder {
+  color: var(--plum);
+  opacity: 0.6;
+}
+.shelf-shop input:focus {
+  outline: 3px solid var(--plum);
+  outline-offset: -3px;
+}
+.known {
+  height: 96px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  overflow: hidden;
+}
+.known button {
+  flex: none;
+  max-width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 22px;
+  background: #fff6e6;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shelf-shop .main-button {
+  margin: 0;
+  min-height: max(48px, 58 * var(--u));
+}
+.shelf-shop .main-button[aria-disabled='true'] {
+  opacity: 0.4;
+  transform: none;
+  cursor: default;
+}
+.screen > .front {
+  position: absolute;
+  left: 50%;
+  bottom: 6cqh;
+  width: min(62cqw, 44cqh);
+  transform: translateX(-50%);
+}
+@container (max-height: 580px) {
+  .known {
+    height: 44px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(-22 * var(--u));
+    padding: 0 calc(22 * var(--u));
+  }
+  .known::-webkit-scrollbar {
+    display: none;
+  }
+}
+.shelf-close > .icon-button,
+.shelf-answer > .icon-button {
+  position: absolute;
+}
+.shelf-close h1,
+.shelf-close p {
+  text-align: center;
+}
+.shelf-close h1 {
+  margin-top: calc(20 * var(--u) + var(--spare) * 0.22);
+  font-size: calc(40 * var(--u));
+  line-height: 1.08;
+}
+.shelf-close p {
+  margin-top: calc(6 * var(--u));
+  font-size: max(16px, 20 * var(--u));
+  line-height: 1.25;
+  font-weight: 500;
+}
+.close-up {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: calc(18 * var(--u) + var(--spare) * 0.1) 0;
+}
+.shop-line {
+  flex: none;
+  min-height: max(52px, 60 * var(--u));
+  margin: 0 calc(22 * var(--u)) calc(10 * var(--u));
+  padding: 6px calc(22 * var(--u));
+  border-radius: 32px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.shop-line b {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: max(16px, 19 * var(--u));
+  line-height: 1.2;
+  font-weight: 600;
+}
+.shop-line u {
+  flex: none;
+  font-size: max(16px, 17 * var(--u));
+  font-weight: 500;
+}
+.shelf-close .main-button {
+  margin-top: 0;
+}
+.sheet.only-shutter {
+  align-content: center;
+}
+.shelf-answer > .icon-button {
+  top: calc(17 * var(--u) + var(--spare) * 0.143);
+}
+.shelf-answer.no-coins > .room {
+  margin-top: calc(72 * var(--u) + var(--spare) * 0.234);
+}
+.shelf-answer .coin-tag + .bubble {
+  margin-top: calc(14 * var(--u) + var(--spare) * 0.2);
+}
+.total > .added {
+  font-size: max(17px, 21 * var(--u));
+  font-weight: 600;
+}
+
 /* ---- Camera ---- */
 
 .camera {

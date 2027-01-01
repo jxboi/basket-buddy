@@ -17,7 +17,7 @@ async function visit(page: Page, counts: Record<string, number>, tester = false)
       return { id: `${Object.keys(counts).indexOf(shop)}-${i}`, shop, coins: 5, date: `2026-12-${String(28 - i).padStart(2, '0')}`, off: [], result: { paid, items: [{ id: 'rice', shop: 'shengsiong', paid, price: paid - 80 }], rest: [], ...(i === 1 && { cut: true as const }) } };
     }));
   const state: State = {
-    names: {}, receipts, deleted: [], map: Object.keys(counts).slice(0, 5), off: [], places: {}, arrived: [], likes: [], animals: [], animal: 'dog', games: {}, spent: 0,
+    names: {}, receipts, deleted: [], map: Object.keys(counts).slice(0, 5), off: [], places: {}, arrived: [], likes: [], animals: [], animal: 'dog', games: {}, spent: 0, shelves: {},
     signedIn: false, asked: true, account: null, trip: null, inView: 'fairprice', nextPhoto: 'clear',
   };
   await page.goto(tester ? '/?try=test' : '/');

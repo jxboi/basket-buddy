@@ -11,11 +11,11 @@ function wordsOfSize(words: string[]): number {
 }
 
 /** As many letters as fit, with "..." after them. Only for a single word that is too long by itself. */
-function clip(text: string, room: number, measure: Measure): string {
+export function clip(text: string, room: number, measure: Measure): string {
   if (measure(text) <= room) return text;
   let end = text.length - 1;
   while (end > 1 && measure(`${text.slice(0, end)}...`) > room) end--;
-  return `${text.slice(0, end)}...`;
+  return `${text.slice(0, end).trimEnd()}...`;
 }
 
 /** The start of a name that has no size, such as a shop, on one line. */

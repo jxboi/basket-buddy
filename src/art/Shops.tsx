@@ -1,5 +1,8 @@
-import type { KnownShopId, ShopId } from '../data';
+import type { ReactNode } from 'react';
+import { shopId } from '../answer';
+import { shop, type KnownShopId, type ShopId } from '../data';
 import { start, useLetters, widthOf } from '../names';
+import type { Where } from '../shopLine';
 import { seenShop } from '../store';
 
 const DOORS: Record<KnownShopId, string> = {
@@ -18,11 +21,27 @@ const SIGN = 244;
 export function ShopFront({ id, x }: { id: ShopId; x: number }) {
   useLetters();
   const { name, colour } = seenShop(id);
+  return <Front x={x} id={id} colour={colour} sign={<text x="138" y="93" textAnchor="middle" fill="#4A1030" fontSize="30" fontWeight="600">{start(name, SIGN, widthOf(30, 600))}</text>} />;
+}
+
+/** The same with what somebody types on its sign, and a question mark before that. */
+export function TypedFront({ shop: name, place }: Where) {
+  useLetters();
+  // Smaller letters for a long name, and then only its start
+  const line = (text: string, most: number, weight: number, y: number) => {
+    const size = [most, most * 0.85, most * 0.7].find(size => widthOf(size, weight)(text) <= SIGN) ?? most * 0.7;
+    return <text x="138" y={y} textAnchor="middle" fill="#4A1030" fontSize={size} fontWeight={weight}>{start(text, SIGN, widthOf(size, weight))}</text>;
+  };
+  const id = shopId(name);
+  return <Front x={0} id={id} colour={shop(id).colour} sign={!name ? line('?', 34, 700, 95) : place ? <>{line(name, 27, 600, 82)}{line(place, 18, 500, 106)}</> : line(name, 30, 600, 93)} />;
+}
+
+function Front({ id, x, colour, sign }: { id: ShopId; x: number; colour: string; sign: ReactNode }) {
   return (
     <g transform={`translate(${x} 0)`}>
       <rect x="12" y="70" width="252" height="250" rx="10" fill="#FFF6E6" />
       <rect x="0" y="46" width="276" height="74" rx="18" fill={colour} />
-      <text x="138" y="93" textAnchor="middle" fill="#4A1030" fontSize="30" fontWeight="600">{start(name, SIGN, widthOf(30, 600))}</text>
+      {sign}
       {Array.from({ length: 6 }, (_, i) => (
         <path key={i} d={`M${i * 46} 118h46v24a23 23 0 0 1-46 0Z`} fill={i % 2 ? '#FFFFFF' : colour} />
       ))}

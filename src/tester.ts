@@ -1,4 +1,4 @@
-import { FAKE_IDS, type Fake } from './fakes';
+import { FAKE_IDS, SHELF_FAKE_IDS, type Fake, type ShelfFake } from './fakes';
 
 // An invite link, `?try=CODE`, turns on real receipts. Without a code the app never sends anything.
 
@@ -64,7 +64,21 @@ export function lookAround() {
 }
 
 /** What the fake reader has to pretend. Only the test control changes it, and a real server does not listen. */
-export const pretend = { fake: FAKE_IDS[0]! as Fake, on: typeof location !== 'undefined' && new URLSearchParams(location.search).has('test') };
+export const pretend = { fake: FAKE_IDS[0]! as Fake, shelf: SHELF_FAKE_IDS[0]! as ShelfFake, on: typeof location !== 'undefined' && new URLSearchParams(location.search).has('test') };
 
 export const sendPhoto = (photo: Blob, signal: AbortSignal) =>
   ask(`/receipts${pretend.on ? `?fake=${pretend.fake}` : ''}`, { method: 'POST', body: photo, signal });
+
+/** A photo of a shelf, with the shop that somebody typed. It is not in the address, because addresses end up in logs. */
+export const sendShelf = (photo: Blob, line: string, signal: AbortSignal) =>
+  ask(`/shelves${pretend.on ? `?fake=${pretend.shelf}` : ''}`, { method: 'POST', body: photo, signal }, { 'X-Shop': encodeURIComponent(line) });
+
+/** The shops and places that testers snapped before, to suggest them. Without an answer there are none. */
+export async function knownShops(signal: AbortSignal): Promise<string[]> {
+  try {
+    const { shops } = await (await ask('/shops', { signal })).json();
+    return Array.isArray(shops) ? shops.filter(shop => typeof shop === 'string' && shop !== '') : [];
+  } catch {
+    return [];
+  }
+}

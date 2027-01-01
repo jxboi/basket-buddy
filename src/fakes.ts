@@ -23,3 +23,11 @@ export const FAKES = {
 export type Fake = keyof typeof FAKES;
 export const FAKE_IDS = Object.keys(FAKES) as Fake[];
 export const isFake = (v: unknown): v is Fake => typeof v === 'string' && Object.hasOwn(FAKES, v);
+
+/** The same for a photo of a shelf. */
+export const SHELF_FAKES = {
+  shelf: 'A shelf', 'shelf-none': 'Nothing cheaper', 'shelf-pens': 'New products', 'shelf-offers': 'Offers', 'shelf-twice': 'Same product twice',
+  'shelf-long': 'Long names', unread: 'No clear label', 'shelf-down': 'Second AI broken', broken: 'Broken', stuck: 'No answer', 'too-many': 'Too many photos',
+} as const;
+export type ShelfFake = keyof typeof SHELF_FAKES;
+export const SHELF_FAKE_IDS = Object.keys(SHELF_FAKES) as ShelfFake[];

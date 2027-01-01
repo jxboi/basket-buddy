@@ -22,6 +22,9 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Opening | `1-open.png` | Say what the app does for you |
 | Camera, on the samples | `2-camera.png` | Take the photo |
 | Adding a receipt, for testers | `38-add-receipt.png`, `39-before-first-photo.png` | Choose the camera or a photo |
+| Which shop? | [shelf.png](pictures/shelf.png), or play with `55-snap-a-shelf.html` | Say where the shelf is, in one line |
+| Go close | the same | Show what a good photo of a shelf looks like |
+| Shelf answer | the same | Show what is cheaper elsewhere before paying, and how many prices were added |
 | Loading | `3-loading.png` | Make the wait fun |
 | Question | none approved yet, see [question.png](pictures/question.png) | Ask about one unclear item |
 | Items, nothing cheaper or nothing to compare | `40-every-item.png`, `41-best-price.png` | Show what was bought, and whether the price was good |
@@ -62,7 +65,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Brown | #6B3420 | Small words on yellow |
 | White | #FFFFFF | Speech bubble, receipts, jar |
 | Sky and street | #BFE6F5, #8CCBE3 | Loading screen, sky blue also for My receipts |
-| Table | #D9A47C | Camera screen only |
+| Table and shelf | #D9A47C | Camera screen, and the drawn phone on "Go close" |
 | Grass and path | #BFE8CF, #F6E2B0 | Profile map, and the grass behind the receipts of a shop |
 | Dark grass | #A6DDB8 | The ground a shop stands on with its receipts |
 
@@ -92,6 +95,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. When it does not fit, a model number is shortened first, so that "WASHER" or "FRIDGE" stays. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. Under the name is the price that was paid, small and without a label, such as "14.90", so every row can be checked against the paper receipt. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
 - **When there are savings and other purchases:** one list that scrolls. The savings come first, the biggest at the top, then a dotted line with no words, then everything else. The other items are calmer: thinner letters, smaller rows, their name and the price that was paid, no minus, and a smaller heart.
 - **Opening button:** "Snap my receipt".
+- **Snap a shelf:** "or snap a shelf" in small letters under the opening button. "Which shop?" with "Popular bookstore at Bedok Mall" as the example in the field, and "Next". "Go close" with "Two or three shelves at a time", the shop with "Change", and "Snap the shelf". The answer is the yellow list with a heart on each picture, "18 prices added" under it and "+18" by the little jar. With nothing cheaper the basket says "15 prices added". The same shelf again: "No new prices" and no jar. "Snap the next shelf" keeps the shop. "I can't read these labels" with "Go a bit closer". A label takes the place of the receipt on the street. Never push anybody to take photos in a shop.
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.

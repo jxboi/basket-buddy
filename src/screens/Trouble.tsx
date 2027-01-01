@@ -1,6 +1,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { Basket } from '../art/Grocery';
 import { CrossIcon } from '../art/Icons';
+import type { PictureId } from '../data';
 import { forgetPhoto, photo, type Trouble as Kind } from '../reading';
 import { go, returnTo } from '../router';
 import { lookAround } from '../tester';
@@ -14,6 +15,7 @@ const WORDS: Record<Kind, string> = {
   unopened: "I can't open this photo",
   'not-a-receipt': 'No receipt in the photo',
   'too-many': "That's all for today",
+  unreadable: "I can't read these labels",
 };
 
 const leave = () => returnTo('', forgetPhoto);
@@ -22,12 +24,13 @@ const leave = () => returnTo('', forgetPhoto);
 export function Trouble() {
   const pickAnother = useContext(PickPhoto);
   const kind = photo.trouble ?? 'failed';
+  const ofShelf = photo.shelf !== undefined;
   // The same photo would only fail again when it cannot be opened, or has no receipt on it
-  const again = kind === 'failed' ? () => go('loading', { replace: true }) : pickAnother;
+  const again = kind === 'failed' ? () => go(ofShelf ? 'shelf-loading' : 'loading', { replace: true }) : ofShelf ? () => returnTo('shelf', forgetPhoto) : pickAnother;
   return (
     <Screen name="question trouble floor" label={WORDS[kind]}>
       {kind !== 'too-many' && <button type="button" className="icon-button" aria-label="Close" onClick={leave}><CrossIcon /></button>}
-      <Says title={WORDS[kind]} />
+      <Says title={WORDS[kind]} {...(ofShelf && { holds: 'label', sub: kind === 'unreadable' && 'Go a bit closer' })} />
       {kind === 'too-many' ? <MainButton onClick={leave}>Done</MainButton> : <MainButton onClick={again}>Try again</MainButton>}
     </Screen>
   );
@@ -41,7 +44,7 @@ export const Invite = () => (
   </Screen>
 );
 
-function Says({ title, sub }: { title: string; sub?: ReactNode }) {
+export function Says({ title, sub, holds = 'receipt', asking = true }: { title: string; sub?: ReactNode; holds?: 'receipt' | 'label' | PictureId; asking?: boolean }) {
   const [pokes, setPokes] = useState(0);
   return (
     <>
@@ -51,8 +54,8 @@ function Says({ title, sub }: { title: string; sub?: ReactNode }) {
         <svg aria-hidden="true" viewBox="0 0 54 40"><path d="M4 0H46Q34 14 44 38Q12 28 4 0Z" fill="#FFFFFF" /></svg>
       </div>
       <i className="gap" />
-      <button type="button" className="poke" aria-label="The basket, holding your receipt" onClick={() => setPokes(n => n + 1)}>
-        <Basket holds="receipt" pokes={pokes} asking />
+      <button type="button" className="poke" aria-label={`The basket${holds === 'receipt' ? ', holding your receipt' : ''}`} onClick={() => setPokes(n => n + 1)}>
+        <Basket holds={holds} pokes={pokes} asking={asking} />
       </button>
       <i className="gap last" />
     </>

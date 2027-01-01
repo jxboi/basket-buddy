@@ -5,7 +5,8 @@ import { Basket } from '../art/Grocery';
 import { shop, tipsFor } from '../data';
 import { start, useLetters, widthOf } from '../names';
 import { go } from '../router';
-import { seenShop, totalCoins, useApp } from '../store';
+import { getState, seenShop, totalCoins, useApp, visitNow } from '../store';
+import { useAccount } from '../account';
 import { TESTER } from '../tester';
 import { CoinTag } from './CoinTag';
 import { MainButton, Screen } from './Screen';
@@ -21,6 +22,7 @@ export function Opening() {
   const pick = useContext(PickPhoto);
   useLetters();
   const state = useApp();
+  const { shelves } = useAccount();
   const [pokes, setPokes] = useState(0);
   // Once, right after signing in
   const [welcome] = useState(() => greeting.say);
@@ -55,6 +57,7 @@ export function Opening() {
         <Basket holds={tip.grocery} pokes={pokes} />
       </button>
       <MainButton onClick={pick}>Snap my receipt</MainButton>
+      {shelves && <button type="button" className="or-shelf" onClick={() => go(visitNow(getState()) ? 'shelf' : 'shelf-shop')}>or <u>snap a shelf</u></button>}
     </Screen>
   );
 }

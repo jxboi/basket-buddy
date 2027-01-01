@@ -1,12 +1,15 @@
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Answer, Known } from '../../src/answer';
+import type { Answer, Known, ShelfAnswer } from '../../src/answer';
 import { isOld } from './days';
 import { inSteps, metres, type Point } from './map';
 import type { PriceList, Product } from './priceFile';
-import { byOtherName, keyOf } from './product';
+import { byOtherName, keyOf, sizesIn } from './product';
 import type { Read } from './receipt';
+import type { Label } from './shelf';
+import { lineOf, plain, type Where } from '../../src/shopLine';
+import type { PictureId } from '../../src/data';
 
 // The rules in here are drawn in docs/logic.md. Change that page in the same commit.
 
@@ -35,8 +38,18 @@ interface Seen {
 interface Trusted {
   shop: string;
   postal: string;
+  /** The mall or the street, as somebody typed it for a photo of a shelf. */
+  place?: string;
   price: number;
   day: string;
+}
+
+/** What came of a photo of a shelf. */
+export interface Shelf {
+  /** Prices that are new, or not the ones we knew. */
+  added: number;
+  /** The products that can be compared, each once. */
+  items: { product: string; picture?: PictureId; price: number }[];
 }
 
 interface NameRow {
@@ -93,6 +106,16 @@ const STEPS = 100;
 /** The same product, however it was typed. A space between two digits stays, because it can part a number from a size. */
 const typed = (name: string) => name.replace(/(?<!\d)\s+|\s+(?!\d)/g, '').toLowerCase();
 
+/** One shop at one place. */
+const atOf = ({ shop, postal, place = '' }: Omit<Trusted, 'price' | 'day'>) => [postal || plain(place), shop].join(' ');
+
+/**
+ * A receipt or the owner said otherwise on that day or later. Nobody knows whether a receipt is from the place
+ * that was typed for the shelf, so it counts for the whole chain: its total was checked, and a label has none.
+ */
+const isOverruled = (shelf: Omit<Trusted, 'postal'>, checked: Trusted[]) =>
+  checked.some(one => plain(one.shop) === plain(shelf.shop) && one.day >= shelf.day && one.price !== shelf.price);
+
 /** What receipts and the owner taught, and how many photos came today. Nothing in it says who paid a price, or what was bought together. */
 export class Book {
   private db: Database;
@@ -117,6 +140,9 @@ export class Book {
     // Also the prices of automatic names, so that they can be taken back with their name
     table('waiting', 'shop TEXT, key TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'shop, key, postal, day, price, got, why');
     table('branches', 'shop TEXT, postal TEXT, lat REAL, lon REAL, tried TEXT', 'shop, postal');
+    // From photos of shelves. Each keeps the line of its label, so that it goes when that name is undone. `until` is the last day of an offer, or empty
+    table('shelf', 'product TEXT, shop TEXT, place TEXT, price INTEGER, day TEXT, until TEXT, key TEXT', 'product, shop, place');
+    table('barcodes', 'code TEXT, product TEXT, shop TEXT, key TEXT', 'code');
     table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
   }
 
@@ -192,6 +218,7 @@ export class Book {
     if (name?.state !== 'automatic') return;
     this.db.transaction(() => {
       this.dropAutomatic(shop, key);
+      this.dropShelf(shop, key);
       // It is compared again when the name is right
       this.db.query("UPDATE OR REPLACE waiting SET why = '' WHERE shop = $shop AND key = $key AND why = 'odd price'").run({ shop, key });
       this.setName({ ...name, guess: name.product, state: 'left', product: '' });
@@ -203,6 +230,11 @@ export class Book {
   private dropAutomatic(shop: string, key: string) {
     this.db.query('DELETE FROM automatic WHERE shop = $shop AND key = $key').run({ shop, key });
     this.lately.delete(`${shop} ${key}`);
+  }
+
+  /** What came from the shelf through a name that is taken back. */
+  private dropShelf(shop: string, key: string) {
+    for (const table of ['shelf', 'barcodes']) this.db.query(`DELETE FROM ${table} WHERE shop = $shop AND key = $key`).run({ shop, key });
   }
 
   /** The names that the owner can check: all that are not known. The ones that were seen most often come first. */
@@ -280,19 +312,24 @@ export class Book {
         }
       }
       this.setName(step.name);
+      this.dropShelf(step.name.shop, step.name.key);
       for (const price of step.waited) this.wait(step.name.key, price);
     })();
   }
 
   // ---- Prices: section 3 of docs/logic.md
 
-  private trusted(product: string, list: PriceList): Trusted[] {
+  /** In the order of their days. Of one day the last one counts. */
+  private trusted(product: string, list: PriceList, today: string): Trusted[] {
     const inFile = list.products.find(p => p.name === product);
-    return [
+    const checked: Trusted[] = [
       ...Object.entries(inFile?.prices ?? {}).map(([shop, price]) => ({ shop, postal: '', price, day: inFile!.checked })),
       ...(this.db.query(`SELECT shop, '' AS postal, price, day FROM prices WHERE product = $product UNION ALL SELECT shop, postal, price, day FROM placed WHERE product = $product
         UNION ALL SELECT w.shop, iif(w.shop = $everywhere, '', w.postal), w.price, w.day FROM names n JOIN waiting w ON w.shop = n.shop AND w.key = n.key WHERE n.state = 'automatic' AND n.product = $product AND w.why = '' ORDER BY day`).all({ product, everywhere: SAME_EVERYWHERE }) as Trusted[]),
     ];
+    // After its last day an offer is gone, as if nobody had seen it
+    const shelves = this.db.query("SELECT shop, '' AS postal, place, price, day FROM shelf WHERE product = $product AND (until = '' OR until >= $today)").all({ product, today }) as Trusted[];
+    return [...shelves.filter(one => !isOverruled(one, checked)), ...checked];
   }
 
   private tableFor = (postal: string) => (postal ? { table: 'placed', at: ' AND postal = $postal' } : { table: 'prices', at: '' });
@@ -319,7 +356,7 @@ export class Book {
     if (!day) return 'no day';
     if (isOld(day, today)) return 'too old';
     if (why) return why;
-    const like = this.trusted(product, list).filter(one => !isOld(one.day, today)).reduce<Trusted | null>((newest, one) => (!newest || one.day >= newest.day ? one : newest), null);
+    const like = this.trusted(product, list, today).filter(one => !isOld(one.day, today)).reduce<Trusted | null>((newest, one) => (!newest || one.day >= newest.day ? one : newest), null);
     return like && (price * 2 < like.price || price > like.price * 2) ? 'odd price' : '';
   }
 
@@ -333,7 +370,7 @@ export class Book {
       return false;
     }
     const price = { ...seen, postal: seen.shop === SAME_EVERYWHERE ? '' : seen.postal };
-    const fresh = !this.trusted(product, list).some(one => one.shop === seen.shop && !isOld(one.day, today));
+    const fresh = !this.trusted(product, list, today).some(one => one.shop === seen.shop && !isOld(one.day, today));
     step?.wrote.push({ product, price, doubted: false, was: this.priceOn(product, price) });
     this.put(product, price);
     return fresh;
@@ -342,7 +379,7 @@ export class Book {
   /** Keeps the price of a product with an automatic name. It stays with its name, so that both can be taken back. Says whether it is new for its shop. */
   private keepAutomatic(product: string, key: string, seen: Seen, list: PriceList, today: string): boolean {
     const why = this.doubt(product, seen, list, today);
-    const fresh = !why && !this.trusted(product, list).some(one => one.shop === seen.shop && !isOld(one.day, today));
+    const fresh = !why && !this.trusted(product, list, today).some(one => one.shop === seen.shop && !isOld(one.day, today));
     // As everywhere, the last one of a day counts
     if (!why) this.db.query("DELETE FROM waiting WHERE shop = $shop AND key = $key AND postal = $postal AND day = $day AND why = ''").run({ shop: seen.shop, key, postal: seen.postal, day: seen.day });
     this.wait(key, { ...seen, why });
@@ -408,7 +445,7 @@ export class Book {
     if (postal === null || foreign !== undefined) return [];
     const all = this.whole(list);
     const products = items.flatMap(({ line, byWeight }) => (byWeight ? [] : this.productFor(shop, line, all)?.name ?? []));
-    const others = products.flatMap(product => this.newest(product, shop, list).filter(one => !isOld(one.day, today)).map(one => one.postal));
+    const others = products.flatMap(product => this.newest(product, shop, list, today).filter(one => !isOld(one.day, today)).map(one => one.postal));
     return [...new Set([postal, ...others])].filter(Boolean);
   }
 
@@ -426,11 +463,12 @@ export class Book {
   }
 
   /** The newest price of each other shop with its place, and of each other chain without one. */
-  private newest(product: string, not: string | null, list: PriceList): Trusted[] {
+  private newest(product: string, not: string | null, list: PriceList, today: string): Trusted[] {
     const newest = new Map<string, Trusted>();
-    for (const one of this.trusted(product, list)) {
-      const at = `${one.postal} ${one.shop}`;
-      if (one.shop !== not && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
+    for (const one of this.trusted(product, list, today)) {
+      const at = atOf(one);
+      // A receipt prints "POPULAR" where somebody typed "Popular" for a shelf
+      if ((not === null || plain(one.shop) !== plain(not)) && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
     }
     return [...newest.values()];
   }
@@ -444,7 +482,7 @@ export class Book {
     const prices: Record<string, Known> = {};
     const far: Record<string, Known> = {};
     const old: Record<string, Known> = {};
-    for (const { shop, postal, price, day } of this.newest(product, from.shop, list)) {
+    for (const { shop, postal, place, price, day } of this.newest(product, from.shop, list, today)) {
       if (isOld(day, today)) {
         if (!old[shop] || day > old[shop].day) old[shop] = { price, day, old: true };
         continue;
@@ -453,9 +491,83 @@ export class Book {
       const away = there ? inSteps(metres(here, there)) : undefined;
       const into = away !== undefined && away > nearKm * 1000 ? far : prices;
       const best = into[shop];
-      if (!best || price < best.price || (price === best.price && (away ?? Infinity) < (best.away ?? Infinity))) into[shop] = { price, day, ...(away !== undefined && { away }) };
+      if (!best || price < best.price || (price === best.price && (away ?? Infinity) < (best.away ?? Infinity))) into[shop] = { price, day, ...(away !== undefined && { away }), ...(place && { place }) };
     }
     return { prices: { ...old, ...prices }, far };
+  }
+
+  // ---- Shelves: section 6 of docs/logic.md
+
+  /** The shop and the place in the words that we know already, so that one place does not become two. */
+  known({ shop, place }: Where): Where {
+    const alike = (words: string, rows: unknown[]) => (rows as { is: string }[]).find(({ is }) => plain(is) === plain(words))?.is ?? words;
+    const name = alike(shop, this.db.query('SELECT shop AS "is" FROM prices UNION SELECT shop FROM placed UNION SELECT shop FROM shelf').all());
+    return { shop: name, place: name === SAME_EVERYWHERE ? '' : alike(place, this.db.query('SELECT DISTINCT place AS "is" FROM shelf WHERE shop = $name').all({ name })) };
+  }
+
+  /** The shops and places of the prices from shelves that still count, to suggest them while somebody types. */
+  shelves(today: string): string[] {
+    const rows = this.db.query('SELECT shop, place, max(day) AS day FROM shelf GROUP BY shop, place ORDER BY shop, place').all() as (Where & { day: string })[];
+    return rows.filter(({ day }) => !isOld(day, today)).map(lineOf);
+  }
+
+  private productAt(barcode: string | null, line: string, list: PriceList): Product | undefined {
+    const row = barcode && (this.db.query('SELECT product FROM barcodes WHERE code = $barcode').get({ barcode }) as { product: string } | null);
+    const product = row && list.products.find(p => typed(p.name) === typed(row.product));
+    // One digit of the number and the last one can both be read wrong. Then the sizes mostly differ
+    return product && (!sizesIn(line) || sizesIn(line) === sizesIn(product.name)) ? product : undefined;
+  }
+
+  /** The labels that the two AIs should name. One with a bar code that we know gets its name here. `list` is the price file. */
+  unnamedLabels(shop: string, labels: Label[], list: PriceList, today: string): NewLine[] {
+    const all = this.whole(list);
+    const lines = new Map<string, NewLine>();
+    for (const { line, guess, barcode } of labels) {
+      const key = keyOf(line);
+      if (lines.has(key) || this.productFor(shop, line, all) || (this.nameRow(shop, key)?.state ?? 'waiting') !== 'waiting') continue;
+      const product = this.productAt(barcode, line, all);
+      if (product) this.setNamed(shop, { key, line, guess }, product.name, list, today);
+      else lines.set(key, { key, line, guess });
+    }
+    return [...lines.values()];
+  }
+
+  /** Keeps the prices of a shelf, and says what can be compared. */
+  learnShelf({ shop, place }: Where, labels: Label[], list: PriceList, today: string): Shelf {
+    return this.db.transaction(() => {
+      const all = this.whole(list);
+      const found = new Map<string, { label: Label; product: Product; clash: boolean }>();
+      for (const label of labels) {
+        const product = this.productFor(shop, label.line, all);
+        if (!product) continue;
+        const before = found.get(product.name);
+        // The same product again is one price. Two prices for it cannot both be right
+        if (before) before.clash ||= before.label.price !== label.price;
+        else found.set(product.name, { label, product, clash: false });
+      }
+      let added = 0;
+      const items: Shelf['items'] = [];
+      for (const { label: { line, barcode, price, until, picture }, product, clash } of found.values()) {
+        if (clash) continue;
+        const seen = { shop, postal: '', place, price, day: today };
+        if (this.doubt(product.name, { ...seen, got: today, why: '' }, list, today)) continue;
+        const key = keyOf(line);
+        const shown = product.picture ?? picture;
+        items.push({ product: product.name, ...(shown && { picture: shown }), price });
+        if (barcode) this.db.query('INSERT OR IGNORE INTO barcodes VALUES ($barcode, $product, $shop, $key)').run({ barcode, product: product.name, shop, key });
+        if (isOverruled(seen, this.trusted(product.name, list, today).filter(one => one.place === undefined))) continue;
+        const now = this.newest(product.name, null, list, today).find(one => atOf(one) === atOf(seen) && !isOld(one.day, today));
+        if (now?.price !== price) added++;
+        this.db.query('INSERT OR REPLACE INTO shelf VALUES ($product, $shop, $place, $price, $today, $until, $key)').run({ product: product.name, shop, place, price, today, until: until ?? '', key });
+      }
+      return { added, items };
+    })();
+  }
+
+  /** What the app gets for a shelf. */
+  answerShelf(where: Where, { added, items }: Shelf, list: PriceList, today: string, nearKm: number): ShelfAnswer {
+    const prices = Object.fromEntries(items.map(({ product }) => [product, this.others(product, { shop: where.shop, postal: null }, list, today, nearKm).prices]));
+    return { ...where, added, items: items.map(({ product, picture, price }) => ({ product, picture: picture ?? null, price })), prices };
   }
 
   /** What the app gets for a receipt. */

@@ -42,6 +42,9 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | The six numbers, and how many were sent | In the memory of the server | A day at most |
 | The mail with the six numbers | In the Sent folder of the owner's mailbox | Until the owner deletes it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
+| A price from a shelf: product, shop, the mall or street as typed, price, day, the last day of an offer | The SQLite file | Until the owner deletes it, or undoes its name |
+| A bar code number with its product | The SQLite file | The same |
+| The shop that a tester typed last, and up to 11 before it | On the tester's phone | Until they clear it or sign out |
 | A branch: shop, if the receipt names it, postal code, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen, and the day it became automatic | The SQLite file | Until the owner deletes it |
 | A price whose name is not known | The SQLite file, beside its name | Until the name is known, or the owner skips it |
@@ -111,6 +114,19 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - 20 photos a day for each code, and 100 a day in all.
 - Only JPEG, PNG or WebP up to 8 MB. Only the app's own address and localhost may call it from a browser.
 - The OpenRouter key is only in `server/.env` on the Mac Mini. It never reaches the app, a log or this repo.
+
+## Photos of shelves
+
+Price labels in any kind of shop, in place of a receipt. What counts is drawn in section 6 of [logic.md](logic.md). This is what is around it.
+
+- **Off until it was tried.** `SHELVES=on` in `.env` turns it on, and `/health` then says `shelves`. Without it a tester never sees "or snap a shelf", and both requests below do not exist. With the fake reader it is on. The samples always have it.
+- `POST /shelves` takes one photo, with the line that was typed in the header `X-Shop`, encoded, and never in the address. It answers with the shop, its place, how many prices were added, each product with its price and picture, and the prices at other shops as for a receipt. Or with `unreadable`, or `no-shop`.
+- `GET /shops` gives the shops to suggest. It needs a code like the others.
+- Both kinds of photos count together: 20 a day for each code.
+- The reader gets its own question and its own answer shape: for each label the name as printed, whether every letter and digit is clear, the full name, the number in the list, a picture, the bar code, the price for one, an offer for everybody and its last day, and whether it is by weight.
+- On a receipt the phone waits at most 5 seconds for new names. Here it waits for as long as the walk lasts, because on a first shelf every name is new. When the second AI fails and nothing is known, the app says "I can't read it right now", and the same photo can go again.
+- The server counts new prices, and the phone keeps the coins. Each phone has a number of its own in the account, so that two phones add up and nothing counts twice.
+- `bun run try --shelf "Popular at Bedok Mall" <folder>` shows what both AIs make of real photos, with seconds and cost. It keeps nothing, and works while `SHELVES` is off.
 
 ## Accounts
 

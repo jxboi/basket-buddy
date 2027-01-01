@@ -23,6 +23,8 @@ export interface Account {
   open: boolean;
   /** The address that is signed in on this phone. */
   email: string | null;
+  /** The server reads shelves too. What it said last is kept, so that the line for it does not come late on the opening screen. */
+  shelves: boolean;
 }
 
 /** What can go wrong, as the server names it. `failed` is everything else. */
@@ -54,7 +56,25 @@ function write(phone: Phone | null) {
   show({ email: phone?.email ?? null });
 }
 
-let account: Account = { open: false, email: TESTER ? read()?.email ?? null : null };
+const SHELVES = 'basket-buddy/shelves';
+function keepShelves(on: boolean) {
+  try {
+    if (on) localStorage.setItem(SHELVES, 'on');
+    else localStorage.removeItem(SHELVES);
+  } catch {
+    // Then it comes a moment after the app opens
+  }
+  show({ shelves: on });
+}
+const hadShelves = () => {
+  try {
+    return localStorage.getItem(SHELVES) === 'on';
+  } catch {
+    return false;
+  }
+};
+
+let account: Account = { open: false, email: TESTER ? read()?.email ?? null : null, shelves: TESTER ? hadShelves() : true };
 const listeners = new Set<() => void>();
 function show(change: Partial<Account>) {
   if (Object.entries(change).every(([key, value]) => account[key as keyof Account] === value)) return;
@@ -208,10 +228,15 @@ export const forget = () => write(null);
 /** When the app opens: are there accounts, and did another phone change something? */
 export function startAccount(subscribe: (tell: () => void) => () => void) {
   if (!TESTER) return;
+  let answered = false;
   const look = async () => {
-    if (!account.open) {
+    if (!account.open || !answered) {
       const said = await fetchHealth();
-      if (said) show({ open: true });
+      if (said) {
+        answered = true;
+        if (said.accounts === true) show({ open: true });
+        keepShelves(said.shelves === true);
+      }
     }
     if (account.email !== null) await sync();
   };
@@ -229,10 +254,11 @@ export function startAccount(subscribe: (tell: () => void) => () => void) {
   look();
 }
 
-const fetchHealth = async (): Promise<boolean> => {
+const fetchHealth = async (): Promise<{ accounts?: unknown; shelves?: unknown } | null> => {
   try {
-    return (await (await send('GET', '/health')).json()).accounts === true;
+    const response = await send('GET', '/health');
+    return response.ok ? await response.json() : null;
   } catch {
-    return false;
+    return null;
   }
 };

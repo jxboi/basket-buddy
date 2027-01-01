@@ -9,9 +9,9 @@ export const CoinTag = ({ coins }: { coins: number }) => (
   </button>
 );
 
-/** The same with what one receipt earned. */
-export const EarnedTag = ({ coins }: { coins: number }) => (
-  <button type="button" className="coin-tag" aria-label={`${coins} coins for this receipt. Open the coin jar`} onClick={() => go('jar')}>
+/** The same with what one receipt or shelf earned. */
+export const EarnedTag = ({ coins, from = 'receipt' }: { coins: number; from?: 'receipt' | 'shelf' }) => (
+  <button type="button" className="coin-tag" aria-label={`${coins} coins for this ${from}. Open the coin jar`} onClick={() => go('jar')}>
     <JarIcon empty={false} />
     +{coins}
   </button>
