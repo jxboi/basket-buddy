@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: Claude chose: amounts from a thousand on have a comma, "$2,460.00", because orders for the home are often that big and are easier to read with it.
 - 2027-01-01: The owner chose that any paper that lists what was bought with prices is accepted, such as an order confirmation or an invoice. One was turned away with "No receipt in the photo".
 - 2027-01-01: Claude chose, for that: a delivery charge and a free gift without a price are no items, and the total stays as printed. The items then miss the total, so the prices of such a paper are kept only for history, as for any other receipt. The day is the one of the order, not of the delivery.
 - 2027-01-01: The owner asked for three times as many item pictures, to cover more products. There are 96 now: the 32 from before, unchanged, and 64 new ones.

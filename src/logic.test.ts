@@ -4,7 +4,7 @@ import { CoinPile, COIN, STILL } from './coinPhysics';
 import { pictureFor, RECEIPT_IDS, RECEIPTS, SHOPS, tipsFor, type ReceiptId, type ShopId } from './data';
 import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from './map';
 import { fitName, oneLine, placeName, start, twoLines } from './names';
-import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
+import { amount, biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
@@ -12,6 +12,10 @@ import {
 
 const ALL = SHOPS.map(s => s.id);
 const names = (result: Result) => result.items.map(i => i.id).join(' ');
+
+it('writes amounts from a thousand on with a comma', () => {
+  expect([0, 640, 99_999, 100_000, 246_000, 123_456_789].map(amount)).toEqual(['0.00', '6.40', '999.99', '1,000.00', '2,460.00', '1,234,567.89']);
+});
 
 describe('savings', () => {
   it.each([
