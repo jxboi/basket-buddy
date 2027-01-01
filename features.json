@@ -1238,7 +1238,7 @@
       "It starts slowly and gets quicker. Another app in between does not cost a life",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "game-tower",
@@ -1252,6 +1252,6 @@
       "A tap right as the card comes does not start the next round. Your best yet! shows only when an earlier best was beaten",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
