@@ -240,7 +240,7 @@ describe('6. What does a photo of a shelf bring?', () => {
       expect(await it.snap(POPULAR, single(line, 'Sample Pencil')), line).toMatchObject({ added: 0 });
     }
     const line = `SMPL JET PEN (0.7MM) ${CODE}`;
-    it.other.names[line] = 'Sample Jet Pen 0.7';
+    it.other.names['SMPL JET PEN (0.7MM)'] = 'Sample Jet Pen 0.7';
     expect(await it.snap(POPULAR, single(line, 'Sample Jet Pen 0.7'))).toMatchObject({ added: 1, products: ['Sample Jet Pen 0.7'] });
   });
   test('G17 a bar code that we know, on a label with another tip', async () => {
