@@ -86,12 +86,17 @@ test('sizes are compared by rule', () => {
   for (const none of ['SGR340', 'UIC N/P DW S/F+RF&KT', '7UP', 'MILO 3IN1', 'NO.3 S/F', '']) expect(sizesIn(none), none).toBe('');
   expect(isSame('Pokka Green Tea 1L', 'POKKA Green-Tea 1000 ml')).toBe(true);
   expect(isSame('Pokka Green Tea 1L', 'Pokka Oolong Tea 1L')).toBe(false);
+  expect(isSame('Sample Marker 1.0', 'Sample Marker 10')).toBe(false);
+  expect(isSame('Sample Toy 1 23', 'Sample Toy 12 3')).toBe(false);
+  expect(isSame('Sample Milk, 2L', 'sample-milk 2 l')).toBe(true);
 });
 
 test('the numbers on a thing without a size', () => {
   const pens: [string, string][] = [
     ['UNI JETSTREAM 0.7 RED', '0.7'], ['UNI JETS SPORT BP 1.0MM BLACK', '1'], ['Energel Kawaii (0.5mm)', '0.5'], ['UMN-155-38 SIGNO 0.38 mm BLACK', '0.38'],
-    ['PILOT HCR-197-L LEAD 0.5 2B 4902505521447', '0.5'], ['BL107-A/C Energel Gel Ink .7mm', '0.7'], ['UNI SIGNO GEL PEN BLUE', ''],
+    ['PILOT HCR-197-L LEAD 0.5 2B 4902505521447', '0.5, 2'], ['BL107-A/C Energel Gel Ink .7mm', '0.7'], ['UNI SIGNO GEL PEN BLUE', ''],
+    ['PEN0.7 RED', '0.7'], ['PEN-0.7 RED', '0.7'], ['PEN 0.7RED', '0.7'], ['PEN 0.7MMRED', '0.7'], ['PEN 0.7/RED', '0.7'], ['PEN 0,7 RED', '0.7'], ['PEN 0.5/0.7 RED', '0.5, 0.7'],
+    ['PENCIL NO.2', '2'], ['PENCIL 2B', '2'], ['NOVEL 1984', '1984'], ['GEL 0.7 3s', '0.7'], ['LJP20S4-B/BB/L JUICE UP 0.4', '0.4'],
   ];
   for (const [line, numbers] of pens) expect(numbersIn(line), line).toBe(numbers.split(', ').sort((a, b) => Number(a) - Number(b)).join(', '));
 });

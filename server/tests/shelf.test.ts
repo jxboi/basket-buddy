@@ -228,6 +228,9 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap(POPULAR, single('Sample Ball Pen 0.7'))).toMatchObject({ added: 0 });
     it.other.sizeless = true;
     expect(await it.snap(POPULAR, label('Sample Ink Pen 0.7', 2.9))).toMatchObject({ added: 0 });
+    // A point is not lost either
+    expect(await it.snap(POPULAR, single('Sample Marker 1.0'))).toMatchObject({ added: 1 });
+    expect(await it.snap('Giant', single('Sample Marker 10'))).toMatchObject({ products: ['Sample Marker 10'], tips: [] });
     // Both lost the number, one made one up, or they read two different ones
     it.other.names = { 'Sample Fine Pen 0.38': 'Sample Fine Pen', 'Sample Soft Pen 0.5': 'Sample Soft Pen 0.7' };
     expect(await it.snap(POPULAR, single('Sample Fine Pen 0.38', 'Sample Fine Pen'), single('Sample Soft Pen 0.5'), single('Sample Bold Pen', 'Sample Bold Pen 1.0'))).toMatchObject({ added: 0 });
@@ -239,7 +242,12 @@ describe('6. What does a photo of a shelf bring?', () => {
     const it = shopper();
     await it.snap(POPULAR, label('Sample Roller Pen 0.7', 2.9, { no_pack_size: true, barcode: CODE }));
     expect(await it.snap('Giant', label('S. ROLLER 0.7', 3, { barcode: CODE }))).toMatchObject({ products: ['Sample Roller Pen 0.7'] });
-    expect(await it.snap('Giant', label('S. ROLLER 0.5', 3, { barcode: CODE }))).toMatchObject({ products: [] });
+    for (const line of ['S. ROLLER 0.5', 'SP0.5', 'SP 0.5/BLK']) expect(await it.snap('Giant', label(line, 3, { barcode: CODE })), line).toMatchObject({ products: [] });
+    // Also in a pack
+    const packs = shopper();
+    await packs.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
+    packs.other.names['SMPL GEL 0.7 3s'] = '';
+    expect(await packs.snap('Giant', label('SMPL GEL 0.7 3s', 5.9, { barcode: CODE }))).toMatchObject({ products: [] });
   });
 });
 

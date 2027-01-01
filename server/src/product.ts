@@ -35,12 +35,17 @@ export function sizesIn(text: string): string {
   return [...new Set(sizes)].sort().join(', ');
 }
 
-/** The numbers that stand alone in a name or on a label, such as the tip of a pen: 0.7mm is 0.7. A long one is an article number. */
-export const numbersIn = (text: string) =>
-  [...new Set([...text.matchAll(/(?<![\p{L}\p{N}.,/-])(\d{0,3}\.?\d+)\s*(?:mm)?(?![\p{L}\p{N}/-]|[.,]\d)/giu)].map(([, n]) => n!).filter(n => !/\d{4}/.test(n)).map(Number))].sort((a, b) => a - b).join(', ');
+/** A number with a point, wherever it is printed, or a short whole one. Whole numbers inside an article number, such as SXN-150-07, and long ones, such as a bar code, are none. */
+const NUMBERS = /(?<![\d.,])\d*[.,]\d+(?![\d.,]*\d)|(?<![\p{L}\p{N}/,.-]|\d\s?[.,])\d{1,4}(?![\d.,]*\d|[-/][\p{L}\p{N}])|(?<=\p{L}\.\s?)\d{1,4}(?!\d)/giu;
 
-/** Brand and kind, without the size. */
-export const wordsIn = (name: string) => plain(name.replace(SIZE, ' '));
+/** The numbers in a name or on a label beside its size, such as the tip of a pen: 0.7mm is 0.7. */
+export const numbersIn = (text: string) =>
+  [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
+
+/** Brand and kind, without the size. What stands between two numbers stays, because 1.0 is not 10. */
+export const wordsIn = (name: string) =>
+  name.replace(SIZE, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, (mark, at: number, all: string) =>
+    /\d$/.test(all.slice(0, at)) && /^\d/.test(all.slice(at + mark.length)) ? (/^[.,]$/.test(mark) ? '.' : ' ') : '');
 
 /** The same words with the same size. */
 export const isSame = (a: string, b: string) => wordsIn(a) === wordsIn(b) && sizesIn(a) === sizesIn(b);

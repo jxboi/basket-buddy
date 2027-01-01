@@ -518,8 +518,8 @@ export class Book {
     const product = row && list.products.find(p => typed(p.name) === typed(row.product));
     // One digit of the number and the last one can both be read wrong. Then the sizes mostly differ
     if (!product || (sizesIn(line) && sizesIn(line) !== sizesIn(product.name))) return undefined;
-    // A pen has no size, but the number of its tip
-    return !sizesIn(product.name) && numbersIn(line) && numbersIn(line) !== numbersIn(product.name) ? undefined : product;
+    // The same for the tip of a pen
+    return numbersIn(line) && numbersIn(line) !== numbersIn(product.name) ? undefined : product;
   }
 
   /** The labels that the two AIs should name. One with a bar code that we know gets its name here. `list` is the price file. */
