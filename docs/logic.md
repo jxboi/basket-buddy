@@ -57,7 +57,7 @@ flowchart TD
 ```
 
 <details>
-<summary>Examples A1 to A10, tested</summary>
+<summary>Examples A1 to A11, tested</summary>
 
 | | What is on the photo | What the shopper sees | Coins |
 |---|---|---|---|
@@ -69,8 +69,9 @@ flowchart TD
 | A6 | Another currency is printed, such as RM, or the shop is abroad | The items, and "I only know Singapore prices". It does not go into the coin jar | No |
 | A7 | Only "$", or no currency at all, from a shop in Singapore | The normal result | Yes |
 | A8 | The same receipt again, also one that was deleted from the phone | The result again. With no coins this time | No |
-| A9 | No receipt, or no item with a name and a price | New photo | No |
+| A9 | No paper that lists what was bought with prices, or no item with a name and a price | New photo | No |
 | A10 | Any item, even with an unsure name | A picture to recognise it. The price file wins, then the AI’s pick. If both are missing, the phone looks for familiar food and drink names on new and saved receipts. Otherwise it shows a plain packet. The picture decides nothing | Unchanged |
+| A11 | An order confirmation or an invoice that lists what was bought with prices | The normal result. A delivery charge and a free gift without a price are not shown as items. The total stays as printed | Yes |
 
 </details>
 
@@ -180,7 +181,7 @@ flowchart TD
 | D4 | No day | No, only for history |
 | D5 | From 29 days ago | No, only for history, under its own day |
 | D6 | Cut off, so there is no total | No, only for history |
-| D7 | The items miss the total by 6 cents, or a line could not be read | No, only for history |
+| D7 | The items miss the total by 6 cents, a line could not be read, or the total has a delivery charge in it | No, only for history |
 | D8 | $1.16, and the newest price that we trust at any shop is $2.50 | Not this item, only for history |
 | D9 | "2 for $5.00" | Not this item, only for history, because one alone costs more |
 | D10 | Another currency, or a shop abroad | No, and not kept |

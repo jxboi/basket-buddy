@@ -717,6 +717,29 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await heading(page, /^Uniqlo, /);
 });
 
+test('answer: an order confirmation counts too', async ({ page }) => {
+  await send(page, 'order');
+  await expect(page.locator('.adds')).toHaveText('Nothing to compare yet');
+  await expect(page.locator('.purchases li')).toHaveCount(2);
+  await expect(page.locator('.purchases')).not.toContainText(/gift|delivery/i);
+  await expect(page.locator('.purchases')).toContainText('$2,460.00');
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('2');
+});
+
+test('opened: the day stays whole beside a shop that nearly fits', async ({ page }) => {
+  await say(page, { shop: 'Sample Electrical', day: '2027-01-01', total: 300, newPrices: 0, prices: {}, items: [{ line: 'A', product: null, picture: null, quantity: 1, price: 300, paid: 300, sure: true }] } as Answer);
+  await snap(page);
+  await main(page, 'Done').tap();
+  await page.goto('/?test#/profile/receipts');
+  await page.waitForTimeout(500);
+  await page.locator('.day-paper [data-receipt]').tap();
+  const title = page.locator('.opened .title');
+  await expect(title).toHaveText('Sample Electrical, 1 Jan');
+  // Less than a pixel too wide is enough to cut the day, and scrollWidth does not show that
+  expect(await title.evaluate(el => el.firstElementChild!.getBoundingClientRect().width - el.getBoundingClientRect().width)).toBeLessThanOrEqual(0);
+});
+
 test('every-item: real items as they are printed, few and many, long and short', async ({ page }) => {
   const names = ['KANG KANG PREMIUM FRAGRANT THAI JASMINE RICE 5KG', 'OAT DRINK 1L', 'SUPERCALIFRAGILISTICEXPIALIDOCIOUSLYLONG'];
   await page.emulateMedia({ reducedMotion: 'reduce' });

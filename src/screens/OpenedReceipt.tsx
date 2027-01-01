@@ -49,7 +49,7 @@ export function OpenedReceipt({ receipt, at, home, after = home, asking }: Opene
             <p><span>Uploaded {uploadDate}</span><span className="spoken"> · </span><span>Purchase date unknown</span></p>
           </div>
         ) : (
-          <h1 className="title"><ShopDay id={receipt.shop} day={date} room={236} letters={22} weight={600} /></h1>
+          <h1 className="title"><ShopDay id={receipt.shop} day={date} room={232} letters={22} weight={600} /></h1>
         )}
         <svg className="rope" aria-hidden="true" viewBox="0 0 390 40" preserveAspectRatio="none" fill="none">
           <path d="M-4 6Q195 28 394 6" stroke="#4A1030" strokeWidth="3" />
