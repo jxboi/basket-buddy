@@ -96,6 +96,7 @@ describe('reading', () => {
     expect(Object.keys(first!.body.response_format.json_schema.schema.properties)).toEqual(expect.arrayContaining(['currency', 'abroad', 'address', 'postal_code', 'groceries']));
     // A receipt from Uniqlo was once turned away because only supermarkets were asked for
     expect(words.text).toContain('any shop');
+    expect(words.text).toContain('A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning or Meals, is only for what has none of its own');
     expect(words.text).not.toContain('supermarket receipt');
     expect(words.text).toContain('Still fill in the shop, the day if it is there, and every item whose name and price are both whole');
     expect(words.text).toContain('Leave out a line that is cut through, and never guess');

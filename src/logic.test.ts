@@ -474,7 +474,7 @@ describe('a real receipt', () => {
     const opened = parse(JSON.stringify(saved), true).receipts[0]!.result;
     for (const result of [tripResult(saved), opened]) {
       expect(result.rest.map(pictureFor)).toEqual(['noodles', 'noodles', 'meals', 'meals', 'rice', 'eggs', 'eggs',
-        'tea', 'tea', 'juice', 'drinks', 'drinks', undefined, undefined, undefined, 'eggs', 'drinks']);
+        'tea', 'tea', 'drinks', 'drinks', 'drinks', undefined, undefined, undefined, 'eggs', 'drinks']);
       expect(result.rest.map(i => i.name)).toEqual(lines);
       expect(result.paid).toBe(meal.total);
       expect(savingOf(result)).toBe(0);

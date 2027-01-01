@@ -125,8 +125,7 @@ function foodPicture(name: string): PictureId | undefined {
   if (/\brice\b|大米|香米/i.test(name)) return 'rice';
   if (/\btea\b|茶/i.test(name)) return 'tea';
   if (/\b(coffee|kopi)\b|咖啡/i.test(name)) return 'kopi';
-  if (/\bjuice\b|果汁/i.test(name)) return 'juice';
-  if (/\b(drinks?|soda)\b|汽水|饮料|飲料/i.test(name)) return 'drinks';
+  if (/\b(drinks?|soda|juice)\b|汽水|饮料|飲料|果汁/i.test(name)) return 'drinks';
   if (/^[-\d\s]*(?:[加鸡雞]?蛋(?:\s+add egg)?|(?:add )?eggs?)[\s+\d.]*$/i.test(name)) return 'eggs';
   if (/\bmilk\b|牛奶/i.test(name)) return 'milk';
   if (/\bjam\b|果酱|果醬/i.test(name)) return 'jam';
