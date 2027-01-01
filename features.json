@@ -1235,10 +1235,10 @@
       "The basket follows the finger without a delay, wherever on the screen the finger is, and never leaves the screen",
       "A caught grocery counts one. One that is missed stays on the floor and a dot goes out. After three the card comes with the score, the best one, \"Play again\" and \"Done\"",
       "A durian in the basket hurts: \"Ouch!\", a sad face and a dot less. One that falls past costs nothing",
-      "It starts slowly and gets quicker. Another app in between does not cost a life",
+      "It gets quicker all the time, and each grocery falls a bit away from the last one, so the basket can never stay in one place. A first round is not over in a few seconds, and a usual one takes less than a minute. Another app in between does not cost a life",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "game-tower",

@@ -23,7 +23,7 @@ Chosen by the owner on 2027-01-01, after playing five mock-ups: [Catch!](mockups
 
 ## Catch!
 
-Slide the basket under falling groceries. It follows the finger wherever that is, so the thumb never covers it. Three on the floor and it is over, and the three dots at the top count down. A durian hurts and costs a dot too, so let it fall. It gets quicker for a bit more than a minute.
+Slide the basket under falling groceries. It follows the finger wherever that is, so the thumb never covers it. Three on the floor and it is over, and the three dots at the top count down. A durian hurts and costs a dot too, so let it fall. Each grocery falls a bit away from the last one, so the basket can never stay in one place. It gets quicker all the time, most of it in the first half minute, so a usual round takes less than a minute.
 
 ## Tall tower
 

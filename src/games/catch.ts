@@ -16,6 +16,8 @@ const EDGE = 64;
 /** As high as the fall is on the mock-up. On another phone everything falls faster or slower, and takes as long. */
 const FALL = 600;
 const TOP = -40;
+/** How near to the side a grocery can fall. */
+const LEFT = 46;
 
 interface Falling {
   id: PictureId;
@@ -41,6 +43,10 @@ export function catchGame(stage: Stage): Game & { falling(): Falling[]; aim(): n
   let caught = 0;
   let lost = 0;
   let next = 0.25;
+  /** Seconds between the last grocery and the one that comes now. */
+  let gap = 1;
+  /** The last one that was thrown in. */
+  let last = { id: 'bread' as PictureId, x: 195 };
   let bag = shuffled(FOOD);
   let falling: Falling[] = [];
   const dropped: { id: PictureId; x: number; t: number; turn: number }[] = [];
@@ -67,17 +73,21 @@ export function catchGame(stage: Stage): Game & { falling(): Falling[]; aim(): n
     if (round) stage.say(x, rim() - 50, any(['Yum!', 'Nice!', 'Great!']));
   };
   const throwIn = () => {
-    const pace = Math.min(1, clock / 75);
-    const thorn = caught > 5 && Math.random() < 0.1 + pace * 0.12;
+    // It gets quicker all the time, most of it in the first half minute
+    const pace = 1 - Math.exp(-clock / 26);
+    const thorn = caught > 4 && last.id !== 'durian' && Math.random() < 0.2 + pace * 0.15;
     if (!bag.length) bag = shuffled(FOOD);
-    // Never further from the last one than a thumb can go in time
-    const from = falling.at(-1)?.x ?? 195;
-    const reach = 150 + pace * 90;
-    falling.push({
-      id: thorn ? 'durian' : bag.pop()!, x: clamp(from + (Math.random() * 2 - 1) * reach, 46, 344), y: TOP,
-      speed: 190 + pace * 210, turn: (Math.random() - 0.5) * 0.6, spin: (Math.random() - 0.5) * 1.6,
-    });
-    next = mix(1.15, 0.5, pace) * (0.85 + Math.random() * 0.3);
+    // Always a bit away from the last one, so the basket can't stay, and never further than a thumb can go in time
+    const from = last.x;
+    const far = Math.min(220, gap * 600) * (0.3 + Math.random() * 0.7);
+    const room = [from - far, from + far].filter(at => at >= LEFT && at <= WIDE - LEFT);
+    const f = {
+      id: thorn ? 'durian' : bag.pop()!, x: room.length ? any(room) : from < 195 ? WIDE - LEFT : LEFT, y: TOP,
+      speed: 250 + pace * 320, turn: (Math.random() - 0.5) * 0.6, spin: (Math.random() - 0.5) * 1.6,
+    };
+    last = { id: f.id, x: f.x };
+    falling.push(f);
+    next = gap = mix(0.95, 0.32, pace) * (0.85 + Math.random() * 0.3);
   };
 
   return {
