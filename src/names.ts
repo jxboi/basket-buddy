@@ -44,7 +44,7 @@ const isShort = (part: string) => /^([a-z]*|\d+|[a-z]{1,3}\d{1,2})$/i.test(part)
 /** A model number without brackets around it or a label before it, such as "MODEL:". */
 const bare = (word: string) => word.replace(/^\(|\)$/g, '').replace(/^(model|no)[.:]+/i, '');
 /**
- * A model number: letters and digits in one word, such as "EWF9024P5WB" or "43UQ7500PSF", or a long number. Not a
+ * A model number: letters and digits in one word, such as "AB1234C5DE" or "43UQ7500PSF", or a long number. Not a
  * size, such as "600MLX24" or "12ROLLS", not a name with a number in it, such as "100PLUS", "OMEGA369" or "SPF50+",
  * and not the code of a battery, which is what one looks for.
  */
