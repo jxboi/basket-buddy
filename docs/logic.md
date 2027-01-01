@@ -354,7 +354,7 @@ flowchart TD
 | G20 | The same with a second sign or a second product, or the sign shows something else | "I can't tell what it is. Show the product next to its price" |
 | G21 | The only amount that was read is the 6 of "SAVE $6" | That is never a price, also not when something costs exactly half: "I can't see the price. Get the price sign in the photo" |
 | G22 | A whole wall, with 15 labels or more | The clear ones count. When none is clear: "Too many labels. Get about 10 in the photo" |
-| G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the front of the pack". Not when another label counts, when its bar code says what it is, or when the first AI takes it for a thing without a pack size |
+| G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the front of the pack". Not when another label counts. Also not when no size is printed at all and its bar code says what it is, or the first AI takes it for a thing without a pack size |
 | G24 | No price label on the photo, or one that misses only its price or only its name | "I can't see the price. Get the price sign in the photo", or "I can't tell what it is. Show the product next to its price" |
 
 </details>
