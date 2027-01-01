@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner saw a staircase stand in Tall tower: "It is defying physics". Claude chose: the tower tips over where the weight above is no longer held, as a real one would, with 2 pixels to spare. It bends to that side first, so that it can still be balanced. In a simulation with made-up thumbs a usual tower is about 12 high instead of 18. Best scores from before stay.
 - 2027-01-01: The owner chose that shelf prices also count for things with no pack size, such as pens, when both AIs agree on the full name with the tip size. Food with no size printed stays left out. Claude chose how: both AIs say whether such a thing ever has a pack size, and every number on the label has to be in both names. Receipts keep the stricter rule.
 - 2027-01-01: Claude chose, after the first try-out on three real pictures of shelves gave no labels at all: the AI is asked for every whole label, and says which ones it cannot read for certain, in place of leaving them out by itself. What counts stays the same, because only clear labels do. The try-out now prints whether the AI saw labels.
 - 2027-01-01: The owner played Catch! and found it "simple but too easy". Claude chose: the rules stay as they are. Groceries fall faster and closer together, always a bit away from the last one, and a durian comes more often. In a simulation with made-up thumbs a usual round takes about 45 seconds instead of 87. Best scores from before stay.

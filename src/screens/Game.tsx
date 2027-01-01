@@ -65,11 +65,11 @@ export function Game({ id }: { id: GameId }) {
       run.current = runGame(canvas.current!, new Map(sprites), PLAY[id].make, {
         onScore: setScore,
         onInk: setInk,
-        onEnd(score, art) {
+        onEnd(score, art, after) {
           const before = getState().games[id] ?? 0;
           update(s => keepScore(s, id, score));
           // A moment to see what happened
-          later = window.setTimeout(() => setEnd({ score, art, best: Math.max(before, score), record: before > 0 && score > before }), 800);
+          later = window.setTimeout(() => setEnd({ score, art, best: Math.max(before, score), record: before > 0 && score > before }), 800 + after * 1000);
         },
       });
     });

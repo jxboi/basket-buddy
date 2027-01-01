@@ -11,11 +11,11 @@
 <script src="game-art.js"></script>
 <script src="game.js"></script>
 <script>
-// One tap drops the grocery that swings on the line. When one slips off, it is over
-const FOOD = [['Cereal', 16, 10, 90, 126], ['Tofu', 8, 46, 104, 88], ['Cans', 18, 15, 84, 117], ['Drinks', 22, 12, 76, 124], ['Flour', 14, 10, 92, 126], ['Butter', 2, 42, 116, 92], ['Milk', 22, 10, 76, 126], ['Jam', 14, 14, 92, 122], ['Coffee', 12, 16, 96, 120], ['Kitchen towel', 22, 19, 76, 117], ['Spices', 22, 8, 76, 128], ['Rice', 15, 6, 90, 127], ['Books', 14, 6, 90, 130]];
+// One tap drops the grocery that swings on the line. The tower stands as a real one would: it tips over when the weight above a grocery is no longer above the spot where the two touch
+const FOOD = [['Cereal', 16, 10, 90, 126], ['Tofu', 8, 46, 104, 88], ['Cans', 18, 15, 84, 117], ['Drinks', 22, 12, 76, 124, 66, 72], ['Flour', 14, 10, 92, 126, 80], ['Butter', 2, 42, 116, 92, 84, 97], ['Milk', 22, 10, 76, 126, 44], ['Jam', 14, 14, 92, 122], ['Coffee', 12, 16, 96, 120, 96, 80], ['Kitchen towel', 22, 19, 76, 117], ['Spices', 22, 8, 76, 128], ['Rice', 15, 6, 90, 127, 54], ['Books', 14, 6, 90, 130]];
 const BASE = 690, LINE = 168, ZOOM = .78;
-let s, tower, now, deck, high, view, lean, sway, loose, swing, glad, seen, side;
-const size = f => ({ key: f[0], w: f[3] * ZOOM, h: f[4] * ZOOM, cx: f[1] + f[3] / 2, foot: f[2] + f[4] });
+let s, tower, now, deck, high, view, lean, sway, loose, swing, glad, seen, side, stood, tilt, tipping;
+const size = f => ({ key: f[0], w: (f[6] ?? f[3]) * ZOOM, wide: f[3] * ZOOM, top: (f[5] ?? f[3]) * ZOOM, h: f[4] * ZOOM, cx: f[1] + f[3] / 2, foot: f[2] + f[4] });
 const hex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
 const SKY = [[0, '#FFC2D4'], [700, '#BFE6F5'], [1900, '#C9B5F5'], [3000, '#4A1030']];
 const sky = y => { const i = SKY.findIndex(k => k[0] > y); if (i < 0) return SKY.at(-1)[1]; const [a, b] = [SKY[i - 1], SKY[i]]; return hex(a[1], b[1], (y - a[0]) / (b[0] - a[0])); };
@@ -23,10 +23,20 @@ const sky = y => { const i = SKY.findIndex(k => k[0] > y); if (i < 0) return SKY
 const bend = y => lean * y * (.4 + .6 * y / Math.max(300, high));
 const STARS = Array.from({ length: 46 }, (_, i) => [(i * 97) % 390, 1900 + (i * 173) % 2600, 1.5 + i % 3]);
 const CLOUDS = [[70, 420, 1], [320, 900, .8], [120, 1240, 1.1], [300, 1620, .9], [60, 1900, .7]];
+// How each part of the tower lies on what is under it, from the top down. From -1 to 1 the weight above is held
+const joints = () => {
+  let weight = 0, moment = 0;
+  return tower.map((_, i) => tower.length - 1 - i).map(at => {
+    const b = tower[at], under = tower[at - 1] ?? { x: 0, top: 250 };
+    weight += b.w * b.h; moment += b.w * b.h * b.x;
+    const left = Math.max(b.x - b.w / 2, under.x - under.top / 2), right = Math.min(b.x + b.w / 2, under.x + under.top / 2);
+    return { at, left, right, load: (moment / weight - (left + right) / 2) / ((right - left) / 2 + 2) };
+  });
+};
 const game = {
   name: 'Build a tower', art: FOOD.map(f => f[0]),
-  score: () => tower?.length ?? 0, ink: () => view > 1900 ? '#FFFFFF' : INK,
-  start(stage) { s = stage; tower = []; loose = []; deck = []; high = view = lean = sway = swing = glad = side = 0; this.next(); },
+  score: () => stood ?? 0, ink: () => view > 1900 ? '#FFFFFF' : INK,
+  start(stage) { s = stage; tower = []; loose = []; deck = []; high = view = lean = sway = swing = glad = side = stood = tilt = 0; tipping = null; this.next(); },
   next() { if (!deck.length) deck = shuffle([...FOOD]); now = { ...size(deck.pop()), y: 0, v: 0, falls: false, x: 195, born: s.time }; },
   down() { if (now && !now.falls) { now.falls = true; now.at = now.x; } },
   key(k, down, again) { if (down && !again) this.down(); },
@@ -34,32 +44,70 @@ const game = {
     const n = tower.length, pace = Math.min(1, n / 30);
     swing += h * mix(1.7, 3.1, pace);
     sway = Math.max(0, sway);
-    lean = Math.sin(s.time * 1.5) * Math.min(.05, sway + Math.max(0, n - 4) * .0009);
+    lean = Math.sin(s.time * 1.5) * Math.min(.05, 40 / Math.max(1, high), sway + Math.max(0, n - 4) * .0009) + tilt;
+    // It bends to the side where it is about to tip over
+    const load = joints().reduce((most, j) => Math.abs(j.load) > Math.abs(most) ? j.load : most, 0);
+    if (now) tilt += (Math.sign(load) * Math.max(0, Math.abs(load) - .4) * .05 - tilt) * (1 - Math.exp(-6 * h));
     view += (Math.max(0, high - 190) - view) * (1 - Math.exp(-5 * h));
     glad = Math.max(0, glad - h);
     for (const t of tower) t.t += h;
-    for (const l of loose) { l.vy += 1900 * h; l.y += l.vy * h; l.x += l.vx * h; l.turn += l.spin * h; }
+    this.topple(h);
+    let push = 0;
+    for (const l of loose) {
+      const half = () => (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.wide) / 2;
+      // On the bench, or beside it on the floor
+      const ground = BASE + view + (Math.abs(l.x - 195) < 125 && l.y + half() < BASE + view + 8 ? 0 : 46);
+      l.vy += 1900 * h; l.y += l.vy * h; l.x += l.vx * h; l.turn += l.spin * h;
+      const aside = (Math.abs(Math.cos(l.turn)) * l.wide + Math.abs(Math.sin(l.turn)) * l.h) / 2;
+      for (const t of tower) {
+        const foot = BASE - t.y + view;
+        if (l.y + half() < foot - t.h || l.y - half() > foot) continue;
+        push = Math.max(push, aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x));
+      }
+      if (l.y + half() < ground) continue;
+      l.y = ground - half(); l.vy *= -.3; l.vx *= 1 - 5 * h;
+      l.spin = (Math.round(l.turn / (Math.PI / 2)) * (Math.PI / 2) - l.turn) * 12;
+    }
+    // What still stands pushes them aside, all by the same, so that they don't slide into each other
+    for (const l of loose) l.x += l.way * Math.min(push, 420 * h);
     loose = loose.filter(l => l.y < 1000);
     if (!now) return;
     if (!now.falls) { now.x = 195 + Math.sin(swing) * mix(104, 132, pace); return; }
     now.v += 2600 * h; now.y += now.v * h;
     const foot = LINE + 14 + now.h + now.y, top = BASE - high + view;
     if (foot < top) return;
-    const below = tower.at(-1), lie = n ? below.x : 0, dx = now.x - 195 - bend(high) - lie, room = n ? below.w / 2 + 2 : 112;
-    if (Math.abs(dx) > room) {
-      const way = Math.sign(dx);
-      // Passes the edge and turns over as it goes
-      loose.push({ ...now, x: now.x, y: top, vy: -140, vx: way * 150, turn: 0, spin: way * 5 });
-      now = null; s.shake(10); s.freeze(.07); s.burst(195 + bend(high) + lie + way * 40, top, ['#FFFFFF', '#FFD34E'], 12);
-      s.end({ art: loose.at(-1).key, wait: .9 }); return;
+    const below = tower.at(-1), lie = n ? below.x : 0, dx = now.x - 195 - bend(high) - lie;
+    // Right past it, without touching
+    if (n && Math.abs(dx) > (below.top + now.w) / 2) {
+      loose.push({ ...now, y: top - now.h / 2, vy: now.v, vx: Math.sign(dx) * 60, turn: 0, spin: Math.sign(dx), way: Math.sign(dx) });
+      now = null; s.end({ art: loose.at(-1).key, wait: .9 }); return;
     }
     const neat = n && Math.abs(dx) < 7;
     tower.push({ ...now, x: neat ? lie : lie + dx, y: high, t: 0 });
-    high += now.h; sway = neat ? sway * .6 : sway + Math.abs(dx) * .0002;
+    const weak = joints().find(j => Math.abs(j.load) > 1);
+    if (weak) return this.tip(weak);
+    stood++; high += now.h; sway = neat ? sway * .6 : sway + Math.abs(dx) * .0002;
     const px = 195 + bend(high) + tower.at(-1).x;
     if (neat) { glad++; side++; s.pop(px, top - now.h - 20, side > 1 ? `Perfect ×${side}` : 'Perfect!', 30, view > 1900 ? '#FFFFFF' : INK); s.burst(px, top, ['#FFD34E', '#FFFFFF', '#F2455B'], 16, 280); s.freeze(.04); }
     else { side = 0; s.burst(px, top, ['#FFFFFF'], 5, 120); s.shake(2.5); }
     this.next();
+  },
+  tip({ at, left, right, load }) {
+    const parts = tower.splice(at), foot = parts[0].y, way = Math.sign(load), x = 195 + bend(foot) + (way > 0 ? right : left), y = BASE - foot + view;
+    now = null;
+    tipping = { x, y, way, turn: 0, spin: way * .5, tall: high + parts.at(-1).h - foot, parts: parts.map(p => ({ ...p, way, dx: 195 + bend(p.y) + p.x - x, dy: foot - p.y - p.h / 2 })) };
+    s.burst(x, y, ['#FFFFFF', '#FFD34E'], 8); s.freeze(.05); this.topple(0);
+  },
+  // Turns around the edge first, quicker and quicker, and then every grocery falls for itself
+  topple(h) {
+    const f = tipping;
+    if (!f) return;
+    f.spin += f.way * 1.5 * 1900 * Math.sin(Math.abs(f.turn) + .16) * h / clamp(f.tall, 90, 260); f.turn += f.spin * h;
+    const a = Math.sin(f.turn), c = Math.cos(f.turn);
+    for (const p of f.parts) { const dx = p.dx * c - p.dy * a, dy = p.dx * a + p.dy * c; Object.assign(p, { x: f.x + dx, y: f.y + dy, turn: lean * .8 + f.turn, vx: -f.spin * dy, vy: f.spin * dx }); }
+    if (Math.abs(f.turn) < .55) return;
+    loose.push(...f.parts.map(p => ({ ...p, spin: f.spin * (.7 + Math.random() * .9) })));
+    tipping = null; s.shake(10); s.end({ art: f.parts.at(-1).key, wait: .9 });
   },
   draw(g) {
     const grad = g.createLinearGradient(0, H, 0, 0);
@@ -72,6 +120,7 @@ const game = {
     for (const t of tower) {
       const y = BASE - t.y + view; if (y < -20 || y - t.h > H + 20) continue;
       const q = Math.max(0, 1 - t.t / .22) * Math.sin(Math.min(1, t.t / .22) * Math.PI) * .22;
+      oval(g, 195 + bend(t.y) + t.x, y - 1, t.w * .46, 3, INK, .2);
       sprite(g, t.key, 195 + bend(t.y) + t.x, y, ZOOM, lean * .8, t.cx, t.foot, 1 + q, 1 - q);
     }
     // The line with its peg, as on the coin jar page
@@ -82,7 +131,7 @@ const game = {
       sprite(g, now.key, now.x, LINE + 14 + now.h * rise + now.y, ZOOM * rise, now.falls ? 0 : Math.cos(swing) * -.07, now.cx, now.foot);
       box(g, px - 6, LINE - 11, 12, 26, 4, '#F2455B');
     }
-    for (const l of loose) sprite(g, l.key, l.x, l.y - l.h / 2, ZOOM, l.turn, l.cx, l.foot - l.h / ZOOM / 2);
+    for (const l of [...(tipping?.parts ?? []), ...loose]) sprite(g, l.key, l.x, l.y, ZOOM, l.turn, l.cx, l.foot - l.h / ZOOM / 2);
     s.hint(195, 590, 'tap');
   },
 };

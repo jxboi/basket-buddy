@@ -1247,8 +1247,9 @@
     "checks": [
       "It looks like `51-tower.png`. A hand shows where to tap until the first touch",
       "A tap drops the grocery that swings on the line at once. The first always lands. Each one that lands counts one",
-      "One that lands on the middle says \"Perfect!\", and a row of them counts up. One that lands too far out falls off and ends it, with the same card as in Catch!",
-      "The tower leans more the higher it gets. The view climbs with it, past clouds to a dark sky with stars, where the score and the back arrow are white",
+      "One that lands on the middle says \"Perfect!\", and a row of them counts up. One that misses or lands with its middle beside the one below falls and ends it, with the same card as in Catch!",
+      "The tower stands as a real one would: a staircase to one side tips over as one part around its edge, though each step alone would hold, and weight on the other side balances it. What tipped over does not count. It bends to that side before, and what fell lies on the bench or the floor, not in the air",
+      "The tower sways more the higher it gets. The view climbs with it, past clouds to a dark sky with stars, where the score and the back arrow are white",
       "A tap right as the card comes does not start the next round. Your best yet! shows only when an earlier best was beaten",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
