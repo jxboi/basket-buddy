@@ -238,7 +238,7 @@ function shelfFor(fake: string | undefined, list: PriceList, today: string) {
   return {
     kind: 'labels',
     labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line, sizeless = false }) => ({
-      line, clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
+      line, article: '', clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
     })),
   };
 }

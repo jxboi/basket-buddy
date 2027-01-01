@@ -23,7 +23,7 @@ const POPULAR = 'Popular at Bedok Mall';
 const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
 
 const label = (line: string, price: number, more: object = {}) =>
-  ({ line, clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
+  ({ line, article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
 const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
 
 const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
@@ -239,8 +239,8 @@ describe('6. What does a photo of a shelf bring?', () => {
       it.other.names[line] = 'Sample Pencil';
       expect(await it.snap(POPULAR, single(line, 'Sample Pencil')), line).toMatchObject({ added: 0 });
     }
-    const line = 'SMPL JET PEN (0.7MM) 4902778000000';
-    it.other.names[line] = 'Sample Jet Pen 0.7';
+    const line = `SMPL JET PEN (0.7MM) ${CODE}`;
+    it.other.names['SMPL JET PEN (0.7MM)'] = 'Sample Jet Pen 0.7';
     expect(await it.snap(POPULAR, single(line, 'Sample Jet Pen 0.7'))).toMatchObject({ added: 1, products: ['Sample Jet Pen 0.7'] });
   });
   test('G17 a bar code that we know, on a label with another tip', async () => {
@@ -253,6 +253,16 @@ describe('6. What does a photo of a shelf bring?', () => {
     await packs.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
     packs.other.names['SMPL GEL 0.7 3s'] = '';
     expect(await packs.snap('Giant', label('SMPL GEL 0.7 3s', 5.9, { barcode: CODE }))).toMatchObject({ products: [] });
+  });
+  test('G18 a bar code that does not fit its last digit', async () => {
+    const it = shopper();
+    const [wrong, other] = ['4006381333932', '4902778146457'];
+    // As the number of the label, or read along with the name
+    expect(await it.snap(POPULAR, label(PEN, 5.9, { barcode: wrong }), label('Sample Glue 20g', 2, { line: `Sample Glue 20g ${other}` }), label('Sample Ruler 1s', 2))).toMatchObject({ products: ['Sample Ruler 1s'] });
+    const ways = [{ barcode: '036000291453' }, { barcode: '96385075' }, { barcode: '4 006381 333932' }, { barcode: `${wrong} 40063` }, { barcode: `${wrong}/${wrong}` }, { line: `${PEN} 4 006381 333932` }, { line: `${PEN} 4-006381-333932` }, { line: `${PEN} 0 36000 29145 3` }, { line: `${PEN} 9638 5075` }];
+    for (const way of ways) expect(await it.snap(POPULAR, label(PEN, 5.9, way)), JSON.stringify(way)).toEqual({ problem: 'unreadable' });
+    // With several, one that fits is enough. A number that goes on in the next line says nothing
+    expect(await it.snap(POPULAR, label(PEN, 5.9, { line: `${PEN} ${wrong}/${CODE}/40063` }), label('Sample Glue 20g', 2, { line: 'Sample Glue 20g 4006381333/931' }))).toMatchObject({ added: 2, products: [PEN, 'Sample Glue 20g'] });
   });
 });
 
@@ -298,6 +308,23 @@ describe('the app and the server about a shelf', () => {
     expect([CODE, '4006381 333931', '036000291452', '96385074'].map(barcodeOf)).toEqual([CODE, CODE, '0036000291452', '0000096385074']);
     // One digit wrong, too short, and two numbers of a shop's own
     expect(['4006381333932', '40063813', '', '2000000000008', '0000000000000'].map(barcodeOf)).toEqual([null, null, null, null, null]);
+  });
+  test('leaves the article number out of a name, but no part of the name', async () => {
+    const it = shopper();
+    const single = (line: string, name: string, article: string) => label(line, 2.9, { no_pack_size: true, name, article });
+    it.other.names = { 'PILOT JUICE UP 0.4': 'Pilot Juice Up 0.4', 'SAMPLE PENCIL 2B': 'Sample Pencil', 'SAMPLE PENCIL NO 2B': 'Sample Pencil', 'SXN-150-07 SAMPLE SPORT PEN RED': 'Sample Sport Pen Red' };
+    expect(await it.snap(POPULAR, single('PILOT LJP20S4-B/BB JUICE UP 0.4', 'Pilot Juice Up 0.4', 'LJP20S4-B/BB'), single('SAMPLE PENCIL 2B', 'Sample Pencil', '2B'))).toMatchObject({ products: ['Pilot Juice Up 0.4'] });
+    expect(it.other.asked).toEqual([['PILOT JUICE UP 0.4', 'SAMPLE PENCIL 2B']]);
+    // In another spelling, and twice
+    expect(await it.snap('Giant', single('LJP-20S4-B/BB PILOT ljp20s4 b/bb JUICE UP 0.4', 'Pilot Juice Up 0.4', 'LJP20S4-B/BB'))).toMatchObject({ products: ['Pilot Juice Up 0.4'] });
+    expect(await it.snap('Giant', label('SAMPLE GLUE 20g 4 006381 333931 / 4 006381 333931', 2, { name: 'Sample Glue 20g' }))).toMatchObject({ products: ['Sample Glue 20g'] });
+    // A name that is too long loses its end, so it does not count
+    const long = 'Sample Retractable Gel Ink Rollerball Pen With Grip Blue Black';
+    expect(await it.snap('Giant', single(`${long} 0.4`, `${long} 0.4`, ''), single('SMPL RETR PEN 0.4', `${long} 0.4`, ''))).toMatchObject({ products: [] });
+    // Where nothing else tells one tip from another, it does not count
+    for (const [line, name, article] of [['SAMPLE PENCIL NO 2B', 'Sample Pencil', 'NO 2B'], ['SXN-150-07 SAMPLE SPORT PEN RED', 'Sample Sport Pen Red', 'SXN-150-07']] as const)
+      expect(await it.snap(POPULAR, single(line, name, article)), line).toMatchObject({ products: [] });
+    expect(await it.snap(POPULAR, { ...single('Sample Ink 20ml', 'Sample Ink 20ml', ''), article: undefined })).toMatchObject({ products: ['Sample Ink 20ml'] });
   });
   test('reads the line with the shop', () => {
     const list = { products: [], shops: ['FairPrice', 'Sheng Siong', 'Giant'] } as never;
