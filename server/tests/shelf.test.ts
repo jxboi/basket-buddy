@@ -109,6 +109,16 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap('Giant', label(PEN, 5.9, { offer: 4.9, offer_until: TODAY }))).toMatchObject({ added: 1 });
     expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
   });
+  test('G8 a day on a label with one price only', async () => {
+    const it = shopper();
+    expect(await it.snap('Giant', label(PEN, 4.9, { offer_until: addDays(TODAY, 2) }))).toMatchObject({ added: 1 });
+    it.later(2);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: ['−$1.00 at Giant'] });
+    it.later(1);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
+    // The day is over, so nobody knows the price
+    expect(await it.snap('Giant', label(PEN, 4.9, { offer_until: TODAY }), label(MILK, 7.05))).toMatchObject({ products: [MILK] });
+  });
   test('G9 under half or over double the newest price that we trust', async () => {
     const it = shopper();
     expect(await it.snap('Giant', label(MILK, 3.3))).toMatchObject({ added: 0, coins: 0, products: [] });
