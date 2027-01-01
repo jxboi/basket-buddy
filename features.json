@@ -281,7 +281,7 @@
       "There is no gear anywhere",
       "It works with the keyboard, and focus returns to the animal"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "animals",
@@ -684,7 +684,7 @@
       "\"Terms and privacy\" opens the plain page from docs/account-and-animals.md, with a back arrow. What was typed is still there after going back",
       "The line outside the phone says that this is a try-out and that nothing is sent"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "sign-in-email",

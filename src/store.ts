@@ -564,12 +564,15 @@ export function rebase(state: State, base: Belongings, theirs: Belongings): Stat
   const before = (id: string) => base.receipts.find(r => r.id === id);
   const now = (id: string) => state.receipts.find(r => r.id === id);
   const animals = state.animals.filter(id => !base.animals.includes(id));
+  const receipts = state.receipts.filter(r => !before(r.id));
+  // The other phone deleted the last receipt from there, and a new one brings the shop back
+  const revived = (id: ShopId) => receipts.some(r => r.shop === id) && !theirs.receipts.some(r => r.shop === id);
   const news: State = {
     ...state,
     names: changed(state.names, base.names),
-    receipts: state.receipts.filter(r => !before(r.id)),
+    receipts,
     deleted: state.deleted.filter(note => !base.deleted.some(old => text(old) === text(note))),
-    map: state.map.filter(id => !base.map.includes(id)),
+    map: state.map.filter(id => !base.map.includes(id) || revived(id)),
     off: state.off.filter(id => !base.off.includes(id)),
     places: changed(state.places, base.places),
     arrived: state.arrived.filter(id => !base.arrived.includes(id)),

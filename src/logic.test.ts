@@ -911,6 +911,9 @@ describe('an account on two phones', () => {
       expect(totals(met)).toEqual([200, 400]);
       expect(totalCoins(met)).toBe(totalCoins(both) + 1);
     }
+    // Somebody was at the only shop that the other phone took away, and it stays
+    expect(meet(add(both, 'Giant', 300), deleteReceipt(both, idOf(both, 100))).map.toSorted()).toEqual(['Corner Minimart', 'giant']);
+    expect(meet(deleteReceipt(both, idOf(both, 100)), add(both, 'Giant', 300)).map.toSorted()).toEqual(['Corner Minimart', 'giant']);
     const alone = meet(deleteReceipt(both, idOf(both, 200)), renameShop(both, 'giant', 'Near home'));
     expect([alone.map, alone.names]).toEqual([['giant'], { giant: 'Near home' }]);
     const liked = toggleLike(both, like);
