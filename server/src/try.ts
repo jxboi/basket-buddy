@@ -70,7 +70,8 @@ async function main() {
       const { answer, dollars } = await reader({ photo: { bytes, type }, list, signal: AbortSignal.timeout(30_000), ...(where && { shelf: today }) });
       cost = dollars;
       if (where) {
-        const labels = checkShelf(answer, list, today);
+        const unclear: string[] = [];
+        const labels = checkShelf(answer, list, today, unclear);
         // How many it saw, also those that are not clear
         const { kind, labels: all } = answer as { kind?: unknown; labels?: unknown[] };
         const asked = second ? labels.filter(({ line }) => !byOtherName(line, list)) : [];
@@ -78,6 +79,7 @@ async function main() {
         forNames = both?.dollars ?? 0;
         lines = [
           `  The answer is "${kind}", with ${all?.length ?? 0} labels, ${labels.length} of them clear`,
+          ...unclear.map(line => `  not clear  ${line}`),
           ...labels.flatMap(label => {
             const { line, guess, sizeless, price, until, barcode } = label;
             const known = byOtherName(line, list);

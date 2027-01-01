@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: Claude chose, after the second try-out: a label whose bar code number does not fit its last digit is not clear. The AI had read "Jets Sport" as "Jetstream SF" and was sure, the second AI only saw that wrong line and agreed, and 9 of the 10 numbers it gave did not fit. The article number has a field of its own now, because it got into the names.
+- 2027-01-01: Claude chose: each request to OpenRouter says how long the answer may be, because money is set aside for the longest one. An answer 402 no longer says that the credit is used up, because it came with credit left.
 - 2027-01-01: The owner saw a staircase stand in Tall tower: "It is defying physics". Claude chose: the tower tips over where the weight above is no longer held, as a real one would, with 2 pixels to spare. It bends to that side first, so that it can still be balanced. In a simulation with made-up thumbs a usual tower is about 12 high instead of 18. Best scores from before stay.
 - 2027-01-01: The owner asked for two more games, like Fruit Ninja and Angry Birds, and chose both mock-ups: Chop chop! and Durian down!. They have our own groceries, names and drawings.
 - 2027-01-01: Claude chose, for those: Chop chop! costs 100 coins and Durian down! 150, so the line goes up in price. A cut piece has no face. Trying to cut a durian costs one of three, as in Catch!.

@@ -320,13 +320,13 @@ flowchart TD
 ```
 
 - **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
-- **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. Every number in the name on its label, such as the 0.7 of a pen's tip or the 2 of 2B, has to be in both names. The AI that reads the photo leaves article numbers, such as SXN-150, and bar codes out of that name. If an article number slips in, the label is left out. Food with no size printed stays left out. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
+- **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. Every number in the name on its label, such as the 0.7 of a pen's tip or the 2 of 2B, has to be in both names. Article numbers, such as SXN-150, and bar codes are no part of that name. If an article number slips in, the label is left out. Food with no size printed stays left out. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
 - **The suggestions** while somebody types are their own shops, and those where testers have snapped a shelf in the last 28 days. Nothing says who was there.
 
 <details>
-<summary>Examples G1 to G17, tested</summary>
+<summary>Examples G1 to G18, tested</summary>
 
 | | What is on the photo | What happens |
 |---|---|---|
@@ -347,6 +347,7 @@ flowchart TD
 | G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice". Never on a receipt from Popular itself, also when it prints "POPULAR" |
 | G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
 | G17 | "Sample Roller Pen 0.7 Red", with no pack size. Both AIs say that such a pen never has one, and give the same full name | It counts, and a 0.5 is another product. When one of them leaves out the 0.7, or says another number, it is left out |
+| G18 | A label with a bar code number whose last digit does not fit the others | The small print was misread, so the whole label counts as not clear. With several whole numbers, one that fits is enough |
 
 </details>
 

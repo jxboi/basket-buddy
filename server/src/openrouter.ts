@@ -36,10 +36,13 @@ Never give names of people, card or member numbers, phone numbers, or the addres
 The products:
 ${productLine(list)}`;
 
+/** OpenRouter sets money aside for the longest answer until a request is settled. Nobody waits long enough for one of this length. */
+const MOST_WORDS = 16_000;
+
 /** What an error of OpenRouter means for the owner. Its own words are not passed on, because they could hold a part of the request. */
 const means = (status: number, setting: string) => ({
   401: 'the key is not right',
-  402: 'the credit is used up',
+  402: 'the credit, or the limit of the key, does not cover this request. It can also be too soon after a long one',
   404: `no provider takes this ${setting} with these privacy settings. See ZDR in .env.example`,
   429: 'too many requests at once',
 }[status]);
@@ -72,6 +75,7 @@ export async function chat({ key, model, zdr, url = URL }: Way, { setting, conte
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
+      max_tokens: MOST_WORDS,
       messages: [{ role: 'user', content }],
       response_format: { type: 'json_schema', json_schema: { ...shape, strict: true } },
       provider: { data_collection: 'deny', ...(zdr && { zdr: true }), require_parameters: true },
