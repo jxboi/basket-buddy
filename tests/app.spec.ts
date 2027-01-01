@@ -506,7 +506,7 @@ async function expectBestPriceReceipt(page: Page) {
   await expect(page.locator('.fold svg, button.total')).toHaveCount(0);
   await expect(list.locator('.what')).toHaveText(full('rice eggs kopi milk towel bread bananas tofu'));
   await expect(list.locator('.paid')).toHaveText(['14.90', '8.90', '7.80', '6.95', '6.90', '2.95', '2.30', '1.25']);
-  await expect(list.locator('li:has(> svg:visible)')).toHaveCount(8);
+  await expect(list.locator('li:has(.pic > svg:visible)')).toHaveCount(8);
   await expect(page.locator('.total')).toContainText('You paid$51.95You got the best price');
   const gap = await page.locator('.total').evaluate(total =>
     total.querySelector('.adds')!.getBoundingClientRect().top - total.querySelector('b')!.getBoundingClientRect().bottom);
@@ -633,7 +633,7 @@ test('open-receipt: at once, and back to receipt history', async ({ page }) => {
     'Seng Choon Eggs 30s 8.50', 'Scott Kitchen Towel 8s 6.70', 'Top Detergent 3L 9.90', 'Dole Bananas 2.30',
   ]);
   await expect(page.locator('.total')).toContainText('All together−$1.5557.2555.70');
-  await expect(page.locator('.phone').getByRole('button')).toHaveCount(5); // Back, the bin, and three items to like
+  await expect(page.locator('.phone').getByRole('button')).toHaveCount(9); // Back, the bin, and seven items to like
   await page.goBack();
   await heading(page, 'My receipts');
   await expect(slips.nth(1)).toBeFocused();
@@ -920,7 +920,7 @@ test('whole-receipt: one list that scrolls, without an arrow', async ({ page }) 
   expect(await cutOff(page)).toBe(true);
   await expect(rows.first()).toBeInViewport({ ratio: 0.98 });
   // One dotted line, between the last saving and the first of the rest
-  expect(await page.locator('.between').evaluate(line => [line.previousElementSibling!.querySelector('.what')!.textContent, line.nextElementSibling!.className])).toEqual(['Scott Kitchen Towel 8s', 'other']);
+  expect(await page.locator('.between').evaluate(line => [line.previousElementSibling!.querySelector('.what')!.textContent, line.nextElementSibling!.firstElementChild!.className])).toEqual(['Scott Kitchen Towel 8s', 'other']);
   const fixed = () => page.locator('.total, .main-button').evaluateAll(all => all.map(el => el.getBoundingClientRect().top));
   const before = await fixed();
   await page.locator('.total').tap(); // Does nothing
@@ -954,7 +954,7 @@ test('whole-receipt: half a row is at the edge on every phone, and the rest has 
       });
       expect(Math.abs(shown - 0.5), `${route} ${width}x${height}`).toBeLessThan(0.04);
       // 47 design pixels, and 63 for what costs less
-      const [item, other] = await page.locator('li:first-child .pic > svg:first-child, .other > svg').evaluateAll(all => all.slice(0, 2).map(s => s.getBoundingClientRect().height));
+      const [item, other] = await page.locator('li:first-child .pic > svg:first-child, .other .pic > svg:first-child').evaluateAll(all => all.slice(0, 2).map(s => s.getBoundingClientRect().height));
       expect(other! / item!).toBeCloseTo(47 / 63, 1);
     }
   }
@@ -1403,24 +1403,53 @@ test('like-item: a tap anywhere, on every list, and back', async ({ page }) => {
   await row(page, /Eggs/).tap();
   expect(await names()).toEqual(before);
   // No heart touches its name
-  const gaps = await page.locator('.item').evaluateAll(all => all.map(i => {
+  const gaps = await page.locator('.item, .other').evaluateAll(all => all.map(i => {
     const range = document.createRange();
     range.selectNodeContents(i.querySelector('.what')!);
     return range.getBoundingClientRect().left - i.querySelector('.heart')!.getBoundingClientRect().right;
   }));
   expect(Math.min(...gaps)).toBeGreaterThan(0);
-  await expect(page.locator('.other .heart, .other button')).toHaveCount(0);
+  // What is not cheaper anywhere works the same
+  const bread = page.locator('.other').first();
+  await expect(bread).toHaveAccessibleName('Like Gardenia White Bread 400g, paid $2.95');
+  await expect(page.locator('.other .heart')).toHaveCount(3);
   await page.waitForTimeout(600);
-  await page.locator('.other').first().tap();
-  await expect(page.locator('.item[aria-pressed=true]')).toHaveCount(2);
+  await bread.tap();
+  await expect(bread).toHaveAttribute('aria-pressed', 'true');
+  await expect(bread.locator('.heart')).toHaveClass(/pop/);
+  const red = page.locator('.list [aria-pressed=true]');
+  await expect(red).toHaveCount(3);
   await page.reload();
-  await expect(page.locator('.item[aria-pressed=true]')).toHaveCount(2);
-  // The same milk at the same shop, but the eggs were at another one
+  await expect(red).toHaveCount(3);
+  // A like is for the product, so it is red on every receipt, also where another shop was cheaper
   await page.goto('/?test#/receipt/sample-2026-12-22');
-  await expect(milk).toHaveAttribute('aria-pressed', 'true');
-  await expect(row(page, /Eggs/)).toHaveAttribute('aria-pressed', 'false');
+  await expect(red).toHaveText([/Eggs/, /Milk/, /Bread/]);
+  await page.goto('/?test#/receipt/sample-2026-12-12');
+  await expect(red).toHaveText([/Eggs/, /Milk/]);
   await sendAgain(page, 'FairPrice');
-  await expect(page.locator('.item[aria-pressed=true]')).toHaveCount(2);
+  await expect(red).toHaveCount(3);
+  await page.goto('/?test#/profile/likes');
+  await expect(liked(page)).toHaveText(['Gardenia White Bread 400g 2.95 at FairPrice', 'Seng Choon Eggs 30s 8.50 at Giant', 'Meiji Fresh Milk 2L 6.70 at Sheng Siong']);
+});
+
+test('items-i-like: the newest receipt has the price, and a deleted one leaves it', async ({ page }) => {
+  await page.goto('/?test#/receipt/sample-2026-12-12');
+  await page.waitForTimeout(600);
+  await page.locator('.other').filter({ hasText: 'Milk' }).evaluate(el => (el as HTMLElement).click());
+  await page.locator('.other').filter({ hasText: 'Carrots' }).evaluate(el => (el as HTMLElement).click());
+  await page.goto('/?test#/receipt/sample-2026-12-06');
+  await page.locator('.item').filter({ hasText: 'Eggs' }).evaluate(el => (el as HTMLElement).click());
+  await page.goto('/?test#/profile/likes');
+  // Liked on an older receipt, where the eggs were cheaper at Giant
+  await expect(liked(page)).toHaveText(['Seng Choon Eggs 30s 8.35 at U Stars', 'Australian Carrots 1kg 1.65 at Sheng Siong', 'Meiji Fresh Milk 2L 6.70 at Sheng Siong']);
+  for (const day of ['22', '12']) {
+    await page.goto(`/?test#/receipt/sample-2026-12-${day}`);
+    await tap(page, 'Delete receipt');
+    await tap(page, 'Delete');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  }
+  await page.goto('/?test#/profile/likes');
+  await expect(liked(page)).toHaveText(['Seng Choon Eggs 30s 8.50 at Giant', 'Australian Carrots 1kg 1.65 at Sheng Siong', 'Meiji Fresh Milk 2L 6.70 at Sheng Siong']);
 });
 
 test('like-item: scrolling never likes', async ({ page }) => {
@@ -1429,7 +1458,7 @@ test('like-item: scrolling never likes', async ({ page }) => {
   await page.waitForTimeout(700);
   const box = (await page.getByRole('list').boundingBox())!;
   for (let i = 0; i < 2; i++) await swipe(page, { x: 150, y: box.y + box.height - 30 }, { x: 150, y: box.y + 40 });
-  await expect(page.locator('.item[aria-pressed=true]')).toHaveCount(0);
+  await expect(page.locator('.list [aria-pressed=true]')).toHaveCount(0);
 });
 
 test('items-i-like: the tabs keep the map in place', async ({ page }) => {
@@ -1525,13 +1554,14 @@ test('items-i-like: a long list scrolls, and the tabs stay in view', async ({ pa
 });
 
 test('items-i-like: a cut item says there is more, and every name fits', async ({ page }) => {
-  // Everything that any sample receipt can find cheaper somewhere
-  const likes = Object.entries(Object.fromEntries(Object.values(RECEIPTS).flatMap(r => r.items.map(i => [i.id, i.prices]))))
+  // Everything that any sample receipt can find cheaper somewhere. Without receipts a like keeps its own price.
+  const all = Object.entries(Object.fromEntries(Object.values(RECEIPTS).flatMap(r => r.items.map(i => [i.id, i.prices]))))
     .flatMap(([id, prices]) => (Object.entries(prices) as [string, number][]).filter(([, price]) => price < Math.max(...(Object.values(prices) as number[]))).map(([shop, price]) => ({ id, shop, price })));
-  const keep = async (list: typeof likes) => {
+  const once = all.filter((like, i) => all.findIndex(l => l.id === like.id) === i);
+  const keep = async (list: typeof all) => {
     await page.evaluate(list => {
       const [key, kept] = Object.entries(localStorage).find(([, v]) => v.includes('"likes"'))!;
-      localStorage.setItem(key, JSON.stringify({ ...JSON.parse(kept), likes: list }));
+      localStorage.setItem(key, JSON.stringify({ ...JSON.parse(kept), receipts: [], spent: 0, map: [], likes: list }));
     }, list);
     await page.goto('/?test#/profile/likes');
     await page.reload();
@@ -1543,7 +1573,7 @@ test('items-i-like: a cut item says there is more, and every name fits', async (
   for (const size of [page.viewportSize()!, { width: 360, height: 640 }, { width: 412, height: 915 }]) {
     await page.setViewportSize(size);
     for (const count of [5, 6, 7, 8, 12]) {
-      await keep(likes.slice(0, count));
+      await keep(once.slice(0, count));
       const cut = await page.locator('.liked').evaluate(ul => {
         const edge = ul.getBoundingClientRect().bottom;
         const seen = [...ul.querySelectorAll('svg')].map(s => s.getBoundingClientRect()).map(b => (edge - b.top) / b.height);
@@ -1551,20 +1581,25 @@ test('items-i-like: a cut item says there is more, and every name fits', async (
       });
       expect(cut, `${count} at ${size.width}`).toBe(true);
     }
-    await keep(likes);
-    const names = await liked(page).evaluateAll(all => all.map(row => {
-      const [name, money] = [row.querySelector('.what')!, row.querySelector('.money')!];
-      const words = (el: Element) => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        return range.getBoundingClientRect();
-      };
-      const left = name.children.length ? [...name.children].map(words) : [words(name)];
-      const right = [...money.children].map(words);
-      const apart = left.flatMap(l => right.filter(r => l.top < r.bottom - 5 && r.top < l.bottom - 5).map(r => r.left - l.right));
-      return { says: row.ariaLabel, lines: name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight), gap: Math.min(...apart) };
-    }));
-    expect(names.filter(n => n.lines > 2.1 || n.gap < 3), `at ${size.width}`).toEqual([]);
+    // One like for each product, so the shops take turns
+    for (let left = all; left.length;) {
+      const now = left.filter((like, i) => left.findIndex(l => l.id === like.id) === i);
+      left = left.filter(like => !now.includes(like));
+      await keep(now);
+      const names = await liked(page).evaluateAll(all => all.map(row => {
+        const [name, money] = [row.querySelector('.what')!, row.querySelector('.money')!];
+        const words = (el: Element) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        };
+        const left = name.children.length ? [...name.children].map(words) : [words(name)];
+        const right = [...money.children].map(words);
+        const apart = left.flatMap(l => right.filter(r => l.top < r.bottom - 5 && r.top < l.bottom - 5).map(r => r.left - l.right));
+        return { says: row.ariaLabel, lines: name.getBoundingClientRect().height / parseFloat(getComputedStyle(name).lineHeight), gap: Math.min(...apart) };
+      }));
+      expect(names.filter(n => n.lines > 2.1 || n.gap < 3), `at ${size.width}`).toEqual([]);
+    }
   }
 });
 

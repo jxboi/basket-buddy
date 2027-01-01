@@ -25,7 +25,7 @@ The owner chose [option B, the compact list](../public/receipt-ideas.html). The 
 - **When there are savings and other purchases:** the same list as after a photo, with the savings first, a dotted line and then the rest. It starts at the top each time a receipt opens. A receipt saved while savings were still grouped by shop is shown in the new order too. Its prices and savings stay as they were.
 - **Liking an item:** works as on the list after a photo, see [items-i-like.md](items-i-like.md). Nothing else on an opened receipt can change.
 - **When nothing is cheaper, or nothing can be compared,** it is the same yellow list, after a photo and from My receipts. See `40-every-item.png` and `41-best-price.png`, and play with them.
-  - Each item has its picture, its name and what was paid. Real items are written as printed, the samples with their full name. More than one is "2 × ...". There is no heart, because there is no better place to remember.
+  - Each item has its picture, its name and what was paid. Real items are written as printed, the samples with their full name. More than one is "2 × ...". Each has the small heart.
   - **When all items fit,** they all show. A few items spread out.
   - **When they do not fit,** half of the next item shows above a plain dotted line. Swipe the list to scroll at once. The keyboard can reach the last item and a screen reader can read all of them. The total stays in view, as does "Done" after a photo.
   - At the end is "You paid" with the bill, and one small line under it: "You got the best price", "Your receipt adds 6 new prices" or "Nothing to compare yet". Abroad it is "I only know Singapore prices".

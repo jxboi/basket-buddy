@@ -776,15 +776,13 @@ h2 {
   white-space: nowrap;
 }
 .item:focus-visible,
+.other:focus-visible,
 .liked button:focus-visible {
   outline-offset: -3px;
   border-radius: calc(12 * var(--u));
 }
 .pic {
   position: relative;
-}
-.pic,
-.other > svg {
   flex: none;
   width: calc(54 * var(--u));
   height: calc(63 * var(--u));
@@ -892,8 +890,14 @@ b.what > span {
   align-items: center;
 }
 /* The rest of the receipt: smaller, with only what was paid */
-.other > svg {
+.other > .pic {
   height: calc(47 * var(--u));
+}
+/* Smaller, like its picture */
+.other .heart {
+  right: calc(-2 * var(--u));
+  top: calc(-4 * var(--u));
+  width: calc(26 * var(--u));
 }
 .other .what,
 .paid {
@@ -909,7 +913,7 @@ b.what > span {
 .purchases .what {
   font-weight: 600;
 }
-.purchases .other > svg {
+.purchases .other > .pic {
   height: calc(54 * var(--u));
 }
 .room:not(.pegged) .purchases ul {

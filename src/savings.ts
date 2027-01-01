@@ -37,6 +37,20 @@ export interface Result {
   foreign?: string;
 }
 
+/** What to remember about an item: where one of it costs less, or else what one cost, and where. */
+export interface Price {
+  shop: ShopId;
+  price: number;
+  /** The currency of a receipt that is not from Singapore. */
+  foreign?: string;
+}
+
+export function priceOf(item: Found | Other, from: ShopId, foreign?: string): Price {
+  const one = item.quantity ?? 1;
+  if ('shop' in item) return { shop: item.shop, price: item.price / one };
+  return { shop: from, price: item.paid / one, ...(foreign !== undefined && { foreign }) };
+}
+
 /** The order of the list: the biggest saving first, whatever the shop, and the far ones after all others. */
 export const biggestFirst = (items: readonly Found[]) =>
   [...items].sort((a, b) => Number(a.far ?? 0) - Number(b.far ?? 0) || b.paid - b.price - (a.paid - a.price));

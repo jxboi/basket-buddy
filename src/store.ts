@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { keyOf, partOf, printedDay, receiptFrom, type Answer } from './answer';
 import { ANIMAL_IDS, ANIMALS, isGrocery, isPicture, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import type { Route } from './router';
-import { coinsFor, compare, paidTotal, question, type Found, type Other, type Result } from './savings';
+import { coinsFor, compare, paidTotal, priceOf, question, type Found, type Other, type Price, type Result } from './savings';
 import { TESTER } from './tester';
 
 /** A place on the map as a share of the room there is, so it fits any phone. */
@@ -57,11 +57,8 @@ export interface Deleted {
 export const PHOTOS = ['clear', 'blurred', 'cut off'] as const;
 export type Photo = (typeof PHOTOS)[number];
 
-/** A product at a shop, with the price it was liked at. */
-export interface Like extends About {
-  shop: ShopId;
-  price: number;
-}
+/** A product, with the last price that is known without its receipts. While one of them is there, `newest` has its price. */
+export interface Like extends About, Price {}
 
 /** What belongs to the shopper, and stays with the account after signing out. */
 export interface Belongings {
@@ -426,13 +423,14 @@ function dropDeleted(state: State): State {
   return gone ? { ...state, trip: null } : state;
 }
 
-/** Takes one saved receipt away for good. Its coins and the likes stay. */
+/** Takes one saved receipt away for good. Its coins stay, and the likes, with the price they had. */
 export function deleteReceipt(state: State, id: string): State {
   const gone = state.receipts.find(r => r.id === id);
   if (!gone) return state;
   const receipts = state.receipts.filter(r => r !== gone);
   const trip = state.trip?.id === id ? null : state.trip;
-  return dropDeleted(forgetEmpty({ ...state, trip, receipts, deleted: remember(state.deleted, gone) }, gone.shop));
+  const likes = state.likes.map(like => newest(state, like));
+  return dropDeleted(forgetEmpty({ ...state, trip, receipts, likes, deleted: remember(state.deleted, gone) }, gone.shop));
 }
 
 /** The shopper removed a shop: it is off the map and never suggested, until they bring it back. */
@@ -453,14 +451,28 @@ export const setPlaces = (state: State, places: State['places']): State => ({ ..
 
 export const seenArrivals = (state: State): State => (state.arrived.length ? { ...state, arrived: [] } : state);
 
-type Liked = About & Pick<Like, 'shop'>;
-const same = (a: Liked) => (b: Liked) => (a.name ?? a.id) === (b.name ?? b.id) && a.shop === b.shop;
-export const isLiked = (state: Belongings, item: Liked) => state.likes.some(same(item));
+const same = (a: About) => (b: About) => (a.name ?? a.id) === (b.name ?? b.id);
+export const isLiked = (state: Belongings, item: About) => state.likes.some(same(item));
+/** Of two likes for one product the first one stays. */
+const once = (likes: Like[]) => likes.filter((like, i) => likes.findIndex(same(like)) === i);
 
-/** Likes an item, or takes the like back. The same product at another shop is another like. */
+/** A like with the price on the receipt with the latest day that has it. On the same day, the one that was snapped last counts. */
+export function newest({ receipts }: Pick<Belongings, 'receipts'>, like: Like): Like {
+  let latest: { day: string; now: Price } | undefined;
+  for (const { date, shop, result } of receipts) {
+    if (latest && date <= latest.day) continue;
+    const item = result.items.find(same(like)) ?? result.rest.find(same(like));
+    if (item) latest = { day: date, now: priceOf(item, shop, result.foreign) };
+  }
+  if (!latest) return like;
+  const { foreign: _, ...about } = like;
+  return { ...about, ...latest.now };
+}
+
+/** Likes an item, or takes the like back. */
 export const toggleLike = (state: State, item: Like): State => {
-  const { id, name, picture, shop, price } = item;
-  const like: Like = { id, ...(name !== undefined && { name }), ...(picture && { picture }), shop, price };
+  const { id, name, picture, shop, price, foreign } = item;
+  const like: Like = { id, ...(name !== undefined && { name }), ...(picture && { picture }), shop, price, ...(foreign !== undefined && { foreign }) };
   return { ...state, likes: isLiked(state, item) ? state.likes.filter(like => !same(item)(like)) : [like, ...state.likes] };
 };
 
@@ -542,7 +554,8 @@ export function signIn(state: State): State {
     map: account.map.filter(stays),
     places: { ...phone.places, ...account.places },
     arrived: account.arrived.filter(stays),
-    likes: [...phone.likes, ...account.likes.filter(like => !phone.likes.some(same(like)))],
+    // A receipt that was deleted here took its prices along
+    likes: once([...phone.likes, ...account.likes.map(like => newest(account, like))]),
     animals,
     animal: phone.animal === 'dog' ? account.animal : phone.animal,
     spent: Math.min(earnedCoins({ receipts, deleted }), account.spent + phone.spent - twice),
@@ -593,7 +606,10 @@ export function rebase(state: State, base: Belongings, theirs: Belongings): Stat
     off: theirs.off.filter(id => !back.includes(id)),
     places: { ...theirs.places, ...news.places },
     arrived: theirs.arrived.filter(id => state.arrived.includes(id) || !base.arrived.includes(id)),
-    likes: theirs.likes.filter(like => isLiked(state, like) || !base.likes.some(same(like))),
+    likes: theirs.likes.filter(like => isLiked(state, like) || !base.likes.some(same(like))).map(like => {
+      const [mine, was] = [state.likes.find(same(like)), base.likes.find(same(like))];
+      return mine && was && text(mine) !== text(was) ? mine : like;
+    }),
   };
   const gone = theirs.receipts.filter(r => !account.receipts.includes(r)).map(r => r.shop);
   const joined = gone.reduce(forgetEmpty, signIn({ ...news, account }));
@@ -674,6 +690,8 @@ function upgrade(s: any) {
   }
   // The ones before 27 December 2026 had no likes, no animals and nobody signed in. Mei is, and she is the one with the samples.
   s.likes ??= [];
+  // Until 1 January 2027 a product could be liked once for each shop
+  for (const one of [s, s.account]) if (Array.isArray(one?.likes) && one.likes.every(isLike)) one.likes = once(one.likes);
   s.animals ??= [];
   s.animal ??= 'dog';
   s.spent ??= 0;
@@ -715,7 +733,7 @@ function upgrade(s: any) {
 }
 
 const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
-const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price);
+const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price) && (v.foreign === undefined || typeof v.foreign === 'string');
 const isNames = (v: any) => typeof v === 'object' && v !== null && Object.entries(v).every(([id, name]) => isShop(id) && isWord(name));
 const isBelongings = (v: any): boolean =>
   isNames(v?.names) &&

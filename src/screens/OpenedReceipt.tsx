@@ -54,7 +54,7 @@ export function OpenedReceipt({ receipt, at, home, after = home, asking }: Opene
         <svg className="rope" aria-hidden="true" viewBox="0 0 390 40" preserveAspectRatio="none" fill="none">
           <path d="M-4 6Q195 28 394 6" stroke="#4A1030" strokeWidth="3" />
         </svg>
-        <ResultList result={result} pegged />
+        <ResultList from={receipt.shop} result={result} pegged />
       </div>
       {asking && <DeleteReceipt home={at} onDelete={() => returnTo(after, () => update(s => deleteReceipt(s, receipt.id)))} />}
     </Screen>

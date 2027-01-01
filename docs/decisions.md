@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner chose that [every item can be liked](like-any-item-design.md), one like for each product, with the price from the newest receipt that has it. Likes is now also for what one buys often. This replaces the last line of 2026-12-27 about what a like keeps.
+- 2027-01-01: Claude chose, for that: an item liked on a receipt without a shop shows only its price, because "at Shop?" says nothing. A receipt from abroad is not saved, so it never changes the price of a like that has a saved receipt.
+- 2027-01-01: Claude chose: the path on the map leads past every shop. It skipped the ones without a drawing of their own.
 - 2026-12-31: The owner chose email only for signing in, `46-email-only`, after trying it and `47-three-ways`. One mailbox sends the codes. This replaces the three buttons of 2026-12-27.
 - 2026-12-31: Claude chose, for the accounts: only invited testers get one, because only they have real receipts, and they stay on the Mac Mini. The public page keeps its try-out. Without a mailbox testers are never offered an account.
 - 2026-12-31: Claude chose: the phone stays the place where the app works, and the account is a copy that is brought up to date. So the app works without internet and without an account.
@@ -160,7 +163,7 @@ Newest first. One line each: date, choice, reason.
 - 2026-12-27: "Items I like" is a sheet behind the map on the profile. The owner wanted one more layer above "Shops I visited", and picked two layers over two titles side by side.
 - 2026-12-27: Shops cannot be liked and carry no mark. The owner tried seven marks and found none right.
 - 2026-12-27: A shop is removed from the plus menu, with a red minus on each shop as on an iPhone. This replaces a tap on the shop. The shops shake only twice, and the minus moves with its shop.
-- 2026-12-27: Claude chose, and the owner has not reviewed: a like keeps the price it was liked at, stays when its shop is taken off the map, and covers one product at one shop. Only items with a saving can be liked.
+- 2026-12-27: Claude chose: a like stays when its shop is taken off the map. What else this line said was replaced on 2027-01-01.
 - 2026-12-27: A down arrow in the dotted line shows the whole receipt. The owner wants the app to be a record of what was bought too, without words or a big button, and picked this from six ways. It works on opened receipts as well.
 - 2026-12-27: The list says "+23" with a coin, not the jar with the total. The owner wants to see what this receipt earned. A repeat earns nothing, so nothing is there and the list moves up. This replaces the number that rolls from 120 to 143.
 - 2026-12-27: A row says how much less and where, "−$0.80, at Sheng Siong". The owner took the shop under the item for the place where it was bought. No prices, shop icons or boxes in the row.

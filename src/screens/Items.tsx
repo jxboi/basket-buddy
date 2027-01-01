@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { getAccount } from '../account';
 import { go } from '../router';
-import { askOnce, earn, earned, getState, seen, shouldAsk, tripResult, update, useApp } from '../store';
+import { askOnce, earn, earned, getState, seen, shouldAsk, tripReceipt, tripResult, update, useApp } from '../store';
 import { TESTER } from '../tester';
 import { EarnedTag } from './CoinTag';
 import { PickPhoto } from './PhotoPicker';
@@ -28,7 +28,7 @@ export function Items() {
   return (
     <Screen name="items floor" label={result.items.length ? "What's cheaper" : 'What you bought'}>
       {coins !== undefined && <EarnedTag coins={coins} />}
-      <ResultList result={result} printing={printing} again={coins === undefined} retry={result.cut ? pickAnother : undefined} />
+      <ResultList from={tripReceipt(state).shop} result={result} printing={printing} again={coins === undefined} retry={result.cut ? pickAnother : undefined} />
       {done}
     </Screen>
   );

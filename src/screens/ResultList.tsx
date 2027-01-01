@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
-import { nameFor, pictureFor, titleFor, type Bought } from '../data';
+import { nameFor, NO_SHOP, pictureFor, titleFor, type About, type Bought, type ShopId } from '../data';
 import { oneLine, twoLines, useLetters, widthOf } from '../names';
-import { amount, biggestFirst, dollars, howFar, itemCount, less, money, readableCount, savingOf, type Found, type Other, type Result } from '../savings';
+import { amount, biggestFirst, dollars, howFar, itemCount, less, money, priceOf, readableCount, savingOf, type Found, type Other, type Result } from '../savings';
 import { isLiked, seenShop, shortDate, toggleLike, update, useApp } from '../store';
 import { isShort } from './ShopName';
 
@@ -52,12 +52,12 @@ const TAG = 20;
 /** The name on two lines, with what was paid under it, and beside them how much and where. Real names have any length, so they are measured. */
 export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
   useLetters();
-  const { name: at } = seenShop(item.shop);
+  const at = item.shop === NO_SHOP ? '' : seenShop(item.shop).name;
   const known = isShort(item.shop);
   // Names of any length are measured
   const real = item.name !== undefined || !known;
   const width = widthOf(letters, 600);
-  const [saved, where] = [widthOf(25, 600)(money), widthOf(16, 400)(`at ${at}`)];
+  const [saved, where] = [widthOf(25, 600)(money), at ? widthOf(16, 400)(`at ${at}`) : 0];
   const way = howFar(item);
   const wide = !way ? 0 : item.far ? widthOf(15, 600)(way) + TAG : widthOf(16, 400)(way);
   const kept = Math.max(known ? where : Math.min(where, SHOP), wide);
@@ -76,7 +76,7 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
     <>
       {priced ? <span className="bought">{name} <span className="was">{amount(paid)}</span></span> : name}{' '}
       {/* The shop gives way to the second line of the name */}
-      <span className={item.far ? 'money far' : 'money'}><b>{money}</b> <span className="where" style={real ? { maxWidth: `calc(${(room - GAP - beside).toFixed(1)} * var(--u))` } : undefined}>at {at}</span>{way && <> <span className="way">{way}</span></>}</span>
+      <span className={item.far ? 'money far' : 'money'}><b>{money}</b>{at && <> <span className="where" style={real ? { maxWidth: `calc(${(room - GAP - beside).toFixed(1)} * var(--u))` } : undefined}>at {at}</span></>}{way && <> <span className="way">{way}</span></>}</span>
     </>
   );
 }
@@ -85,10 +85,10 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
 const BESIDE = 244;
 
 /** All of a name that may be shortened. */
-const spoken = ({ old, paid, ...item }: Other) =>
-  [titleFor(item), amount(paid), old && `${amount(old.price)} at ${seenShop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
+const spoken = ({ old, paid, ...item }: Other, foreign?: string) =>
+  [`Like ${titleFor(item)}`, `paid ${money(paid, foreign)}`, old && `${amount(old.price)} at ${seenShop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
 
-function Rest({ item, purchases }: { item: Other; purchases: boolean }) {
+function Rest({ item, purchases, heart }: { item: Other; purchases: boolean; heart: ReactNode }) {
   useLetters();
   const title = titleFor(item);
   const room = BESIDE - GAP - widthOf(18, 500)(amount(item.paid));
@@ -96,7 +96,7 @@ function Rest({ item, purchases }: { item: Other; purchases: boolean }) {
   const lines = item.name === undefined ? [title] : item.old || width(title) <= room ? [oneLine(title, room, width)] : twoLines(title, room, room, width);
   return (
     <>
-      <Grocery id={pictureFor(item)} />
+      <span className="pic"><Grocery id={pictureFor(item)} />{heart}</span>
       <span className={item.name === undefined ? 'what' : 'what real'}>
         {item.name === undefined ? title : lines.map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}
         {item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{seenShop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
@@ -174,9 +174,10 @@ function note({ foreign, unknown, newPrices = 0 }: Result, again: boolean) {
 
 /**
  * The yellow receipt: what costs less, and where, with the biggest saving first. Under a dotted line is everything else that was bought.
+ * Each item can be liked, and `from` is the shop on the receipt.
  * With `printing` it comes out like a receipt from a till, and with `pegged` it hangs from a red peg.
  */
-export function ResultList({ result, printing = false, pegged = false, again = false, retry }: { result: Result; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean }) {
+export function ResultList({ result, from, printing = false, pegged = false, again = false, retry }: { result: Result; from: ShopId; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean }) {
   const { paid, rest, cut, compared } = result;
   // Receipts from before 31 December 2026 were kept in the order of the shops
   const items = biggestFirst(result.items);
@@ -189,11 +190,11 @@ export function ResultList({ result, printing = false, pegged = false, again = f
   const state = useApp();
   // The heart that pops. One that was red already when the list opened stays still.
   const [popped, setPopped] = useState<string | null>(null);
-  const like = (item: Found) => {
-    setPopped(item.id);
-    // The price of one, also when more were bought
-    update(s => toggleLike(s, { ...item, price: item.price / (item.quantity ?? 1) }));
+  const like = (item: Found | Other) => {
+    setPopped(nameFor(item));
+    update(s => toggleLike(s, { ...item, ...priceOf(item, from, result.foreign) }));
   };
+  const heart = (item: About) => <Heart liked={isLiked(state, item)} className={isLiked(state, item) && popped === nameFor(item) ? 'heart pop' : 'heart'} />;
   const purchases = !items.length;
   const [list, room] = useRoom(items.length, rest.length, items.some(item => item.away !== undefined));
   const content = items.length * room.item + room.line + rest.length * room.rest;
@@ -223,15 +224,14 @@ export function ResultList({ result, printing = false, pegged = false, again = f
         <ul aria-label={purchases ? 'What you bought' : rest.length ? 'The whole receipt, what costs less elsewhere first' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
           {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
-            const liked = isLiked(state, item);
             const way = howFar(item);
             return (
               <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
-                  type="button" className="item" aria-pressed={liked} onClick={() => like(item)}
+                  type="button" className="item" aria-pressed={isLiked(state, item)} onClick={() => like(item)}
                   aria-label={`Like ${nameFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
                 >
-                  <span className="pic"><Grocery id={pictureFor(item)} /><Heart liked={liked} className={liked && popped === id ? 'heart pop' : 'heart'} /></span>
+                  <span className="pic"><Grocery id={pictureFor(item)} />{heart(item)}</span>
                   <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} paid={paid} />
                 </button>
               </li>
@@ -241,8 +241,11 @@ export function ResultList({ result, printing = false, pegged = false, again = f
           {rest.map((item, i) => {
             const bought = purchases && item.printed ? { ...item, name: item.printed } : item;
             return (
-              <li key={`other ${i}`} className="other" aria-label={bought.name && spoken(bought)} style={{ height: room.rest }}>
-                <Rest item={bought} purchases={purchases} />
+              <li key={`other ${i}`} style={{ height: room.rest }}>
+                {/* The like is about the product, also where the row shows the printed words */}
+                <button type="button" className="other" aria-pressed={isLiked(state, item)} aria-label={spoken(bought, result.foreign)} onClick={() => like(item)}>
+                  <Rest item={bought} purchases={purchases} heart={heart(item)} />
+                </button>
               </li>
             );
           })}

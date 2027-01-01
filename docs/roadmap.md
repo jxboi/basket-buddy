@@ -18,5 +18,6 @@ What to build after the first slice, in order, all on sample data. The order was
 14. **My receipts.** The owner chose option B, a compact list across shops on a third profile tab. See [My receipts](open-a-receipt.md#my-receipts).
 
 15. **Accounts for invited testers.** Chosen by the owner: sign up, sign in and sign out with email only, so that receipts come back on another phone. Details in [account-and-animals.md](account-and-animals.md), [backend.md](backend.md) and [logic.md](logic.md).
+16. **Like any item.** Chosen by the owner: a heart on every item of a receipt, and the newest price under Likes. Details in [items-i-like.md](items-i-like.md) and [like-any-item-design.md](like-any-item-design.md).
 
 Not without the owner: real receipts, prices or accounts for anyone but invited testers, vouchers, the location of the phone, notifications, publishing anywhere but GitHub Pages.
