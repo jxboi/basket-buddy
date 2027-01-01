@@ -138,6 +138,13 @@ const CLOTHES: Row[] = [
   { picture: 'Clothes', line: 'SOCKS 3 PAIRS', cents: 1290 },
 ];
 
+/** An order confirmation for the home: a free gift without a price, and a total that has the delivery in it. */
+const ORDER: Row[] = [
+  { picture: 'Electronics', line: 'SAMPLE WASHER FRONT LOAD 9KG', cents: 104_700 },
+  { line: 'FREE GIFT DETERGENT 3KG', cents: 0 },
+  { picture: 'Electronics', line: 'SAMPLE FRIDGE 3 DOOR 365L', cents: 138_000 },
+];
+
 function answerFor(fake: Fake, list: PriceList, today: string) {
   const number = (name = '') => list.products.findIndex(p => p.name === name) + 1;
   const receipt = (shop: string, rows: Row[], more: object = {}) => ({
@@ -175,6 +182,7 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
     case 'names-agree-giant': return receipt('Giant', AGREED.map(row => ({ ...row, cents: row.cents - 10 })), { postal_code: WALK });
     case 'names-misread': return receipt('FairPrice', AGREED.slice(0, 2).map((row, i) => (i ? { ...row, line: 'M) MELO P/DA.MLK50G' } : row)), { postal_code: HERE });
     case 'clothes': return receipt('Uniqlo', CLOTHES, { groceries: false, postal_code: HERE });
+    case 'order': return receipt('Sample Electrical', ORDER, { groceries: false, total: 2460 });
     case 'no-prices': return minimart({}, NO_PRICES.map(([product, picture], i) => ({ picture, line: nameOf(product).toUpperCase(), name: nameOf(product), cents: 245 + i * 130 })));
   }
   const sample = RECEIPTS[(Object.hasOwn(RECEIPTS, fake) ? fake : 'fairprice') as ReceiptId];

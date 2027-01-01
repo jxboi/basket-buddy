@@ -63,8 +63,8 @@ export const SHAPE = object({
   postal_code: { type: 'string', description: 'The postal code in the address of the shop, 6 digits in Singapore. Empty if there is none' },
   currency: { type: 'string', description: 'The currency as printed, such as SGD or RM. Empty when there is only "$" or none at all' },
   abroad: { type: 'boolean', description: 'True only when something on the receipt says that the shop is not in Singapore, such as its address' },
-  day: { type: 'string', description: 'The day on the receipt as YYYY-MM-DD. Empty if there is none' },
-  total: { type: 'number', description: 'The total to pay. 0 if it is not on the photo' },
+  day: { type: 'string', description: 'The day of the purchase or the order as YYYY-MM-DD, never of a delivery. Empty if there is none' },
+  total: { type: 'number', description: 'The total for everything, also when only a deposit was paid. 0 if it is not on the photo' },
   items: {
     type: 'array',
     items: object({

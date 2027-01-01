@@ -2,6 +2,8 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner chose that any paper that lists what was bought with prices is accepted, such as an order confirmation or an invoice. One was turned away with "No receipt in the photo".
+- 2027-01-01: Claude chose, for that: a delivery charge and a free gift without a price are no items, and the total stays as printed. The items then miss the total, so the prices of such a paper are kept only for history, as for any other receipt. The day is the one of the order, not of the delivery.
 - 2027-01-01: The owner asked for three times as many item pictures, to cover more products. There are 96 now: the 32 from before, unchanged, and 64 new ones.
 - 2027-01-01: Claude chose what the 64 show: what people in Singapore buy often and had only a general picture or none, mostly fresh food, and then the pantry, drinks, food to eat out, care and things for the home. A few are for other shops, such as shoes and books, because any receipt is accepted.
 - 2027-01-01: Claude chose: "Greens" is now called "Broccoli", which is what it shows, and "Leafy greens" is a new one. After the judge, "Sweets" is "Desserts", because "Candy" is beside it now, and "Paper" is "Kitchen towel". The price file still takes the earlier names. Receipts that were saved before keep their pictures.

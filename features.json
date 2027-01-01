@@ -1196,5 +1196,19 @@
       "A receipt with new pictures opens the same after a reload. One of its items can be liked, and has the same picture in Items I like"
     ],
     "status": "passing"
+  },
+  {
+    "id": "order-papers",
+    "screen": "server",
+    "description": "An order confirmation or an invoice is accepted like a receipt",
+    "checks": [
+      "The words sent to the real reader say that any paper that lists what was bought or ordered with its prices counts, such as an order confirmation or an invoice, and that a menu, a price tag or an advert does not. They leave out delivery charges and free gifts without a price, and never take the address of a customer. A test with a stand-in for OpenRouter shows it",
+      "With the fake reader on \"Order confirmation\", a photo leads to the yellow list with the washer, the fridge, the bill of $2,460.00 and \"Nothing to compare yet\". There is no free gift and no delivery charge",
+      "The amounts and names are whole at both phone sizes",
+      "It earns 2 coins, one for each item, and nothing when it is sent again. The receipt opens from My receipts",
+      "None of its prices are kept on the server",
+      "A photo of something else still says \"No receipt in the photo\""
+    ],
+    "status": "failing"
   }
 ]

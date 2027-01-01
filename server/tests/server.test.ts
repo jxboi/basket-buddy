@@ -98,6 +98,8 @@ describe('reading', () => {
     expect(words.text).toContain('any shop');
     expect(words.text).toContain('A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning or Meals, is only for what has none of its own');
     expect(words.text).not.toContain('supermarket receipt');
+    // An order confirmation was turned away once, because it is not called a receipt
+    for (const asked of ['an order confirmation or an invoice, whatever its title says', 'no paper that lists what was bought or ordered with its prices', 'delivery or installation charges', 'a free gift without a price', "is often the customer's", 'never the one of the printing or the delivery']) expect(words.text).toContain(asked);
     expect(words.text).toContain('Still fill in the shop, the day if it is there, and every item whose name and price are both whole');
     expect(words.text).toContain('Leave out a line that is cut through, and never guess');
     expect(image.image_url.url).toBe(`data:image/jpeg;base64,${Buffer.from(JPEG).toString('base64')}`);
@@ -407,6 +409,13 @@ test('a receipt from a clothes shop is read, and none of its prices are kept', a
   expect(answer.items.map(i => [i.line, i.product, i.quantity, i.paid])).toEqual([
     ['U AIRISM COTTON T-SHIRT', null, 2, 3980], ['W LINEN SHIRT L/S', null, 1, 4990], ['SOCKS 3 PAIRS', null, 1, 1290],
   ]);
+});
+
+test('an order confirmation is read, without its free gift, and none of its prices are kept', async () => {
+  const { send } = start();
+  const answer = await answerOf(await send('order'));
+  expect(answer).toMatchObject({ shop: 'Sample Electrical', total: 246_000, newPrices: 0, prices: {} });
+  expect(answer.items.map(i => [i.line, i.paid])).toEqual([['SAMPLE WASHER FRONT LOAD 9KG', 104_700], ['SAMPLE FRIDGE 3 DOOR 365L', 138_000]]);
 });
 
 describe('on the Mac', () => {

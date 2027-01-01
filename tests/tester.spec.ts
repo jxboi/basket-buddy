@@ -717,6 +717,16 @@ test('answer: a receipt from a clothes shop counts too', async ({ page }) => {
   await heading(page, /^Uniqlo, /);
 });
 
+test('answer: an order confirmation counts too', async ({ page }) => {
+  await send(page, 'order');
+  await expect(page.locator('.adds')).toHaveText('Nothing to compare yet');
+  await expect(page.locator('.purchases li')).toHaveCount(2);
+  await expect(page.locator('.purchases')).not.toContainText(/gift|delivery/i);
+  await expect(page.locator('.purchases')).toContainText(/2,?460\.00/);
+  await main(page, 'Done').tap();
+  await expect(coins(page)).toHaveText('2');
+});
+
 test('every-item: real items as they are printed, few and many, long and short', async ({ page }) => {
   const names = ['KANG KANG PREMIUM FRAGRANT THAI JASMINE RICE 5KG', 'OAT DRINK 1L', 'SUPERCALIFRAGILISTICEXPIALIDOCIOUSLYLONG'];
   await page.emulateMedia({ reducedMotion: 'reduce' });
