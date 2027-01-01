@@ -56,6 +56,9 @@ export type Reader = (ask: Ask) => Promise<{ answer: unknown; dollars: number }>
 
 export const object = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 
+/** Both AIs are asked this about a label, and only when both say so can a product without a size count. */
+export const SIZELESS = 'True only for a kind of thing that never has a pack size, such as one pen, one toy or one book. False for food, drinks, medicine, toiletries and cleaning things, and for everything sold by weight, by volume or as several in a pack, also when the size is just not printed';
+
 /** The fixed shape of an answer. */
 export const SHAPE = object({
   kind: { type: 'string', enum: ['receipt', ...PROBLEMS], description: 'What the photo is' },

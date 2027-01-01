@@ -35,8 +35,17 @@ export function sizesIn(text: string): string {
   return [...new Set(sizes)].sort().join(', ');
 }
 
-/** Brand and kind, without the size. */
-export const wordsIn = (name: string) => plain(name.replace(SIZE, ' '));
+/** Every number, whatever is printed around it, but not the 8 digits or more of a bar code. */
+const NUMBERS = /(?<!\d)\d{8,}|(?:\d+|(?<!\p{L}))[.,]\d+|\d+/gu;
+
+/** The numbers in a name or on a label beside its size, such as the tip of a pen: 0.7mm is 0.7. */
+export const numbersIn = (text: string) =>
+  [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].filter(([n]) => !/^\d{8}/.test(n)).map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
+
+/** Brand and kind, without the size. What stands between two numbers stays, because 1.0 is not 10. */
+export const wordsIn = (name: string) =>
+  name.replace(SIZE, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, (mark, at: number, all: string) =>
+    /\d$/.test(all.slice(0, at)) && /^\d/.test(all.slice(at + mark.length)) ? (/^[.,]$/.test(mark) ? '.' : ' ') : '');
 
 /** The same words with the same size. */
 export const isSame = (a: string, b: string) => wordsIn(a) === wordsIn(b) && sizesIn(a) === sizesIn(b);

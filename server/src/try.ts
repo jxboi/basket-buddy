@@ -72,18 +72,18 @@ async function main() {
       if (where) {
         const labels = checkShelf(answer, list, today);
         // How many it saw, also those that are not clear
-        const seen = (answer as { labels?: unknown[] }).labels?.length ?? 0;
+        const { kind, labels: all } = answer as { kind?: unknown; labels?: unknown[] };
         const asked = second ? labels.filter(({ line }) => !byOtherName(line, list)) : [];
         const both = asked.length ? await agree({ shop: where.shop, lines: asked, second: second!, list, fake: 'shelf', signal: AbortSignal.timeout(30_000) }) : null;
         forNames = both?.dollars ?? 0;
         lines = [
-          `  ${seen} labels, ${labels.length} of them clear`,
+          `  The answer is "${kind}", with ${all?.length ?? 0} labels, ${labels.length} of them clear`,
           ...labels.flatMap(label => {
-            const { line, guess, price, until, barcode } = label;
+            const { line, guess, sizeless, price, until, barcode } = label;
             const known = byOtherName(line, list);
             const one = both?.named[asked.indexOf(label)];
             return [
-              `  ${money(price).padStart(8)}  ${line}  →  ${guess || 'no idea'}${until ? ` (offer until ${until})` : ''}${barcode ? ` (bar code ${barcode})` : ''}`,
+              `  ${money(price).padStart(8)}  ${line}  →  ${guess || 'no idea'}${sizeless ? ' (no pack size)' : ''}${until ? ` (offer until ${until})` : ''}${barcode ? ` (bar code ${barcode})` : ''}`,
               ...(known ? [`            known from your price file: ${known.name}`] : one ? [opinion(one)] : []),
             ];
           }),
