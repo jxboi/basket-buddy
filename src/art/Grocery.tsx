@@ -1,19 +1,14 @@
 import type { ReactNode } from 'react';
 import type { PictureId } from '../data';
+import { Face } from './Face';
+import { THINGS } from './Things';
 
 // Each grocery has its own shape in a 120 by 140 box, so it is recognised without a label
 
 const EGG = 'M60 16C86 16 102 62 102 88C102 116 84 130 60 130C36 130 18 116 18 88C18 62 34 16 60 16Z';
 
-const Face = ({ y }: { y: number }) => (
-  <g transform={`translate(0 ${y})`}>
-    <ellipse cx="47" cy="0" rx="4" ry="5.4" fill="#4A1030" />
-    <ellipse cx="73" cy="0" rx="4" ry="5.4" fill="#4A1030" />
-    <path d="M53 10Q60 16 67 10" stroke="#4A1030" strokeWidth="3.4" strokeLinecap="round" />
-  </g>
-);
-
 const SMALL: Record<PictureId, ReactNode> = {
+  ...THINGS,
   rice: (
     <>
       <path d="M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z" fill="#FFF4DA" />

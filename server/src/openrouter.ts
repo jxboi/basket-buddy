@@ -1,3 +1,4 @@
+import { PICTURES } from '../../src/data';
 import type { PriceList } from './priceFile';
 import { BadAnswer, SHAPE, shopNames, type Reader } from './receipt';
 
@@ -26,7 +27,8 @@ The same item on a line such as "2 x 3.10" has the quantity 2 and the amount 6.2
 The name: receipts shorten names, so "MJ HELLO P/DA.MLK50G" is "Meiji Hello Panda Milk 50g". Give brand, kind and size, and never make up a size that is not printed. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit. If brand and kind fit but the size is not printed, or you hesitate between two of them, pick the likeliest and say that you are not sure. When nothing fits, the product is 0. On a receipt from another kind of shop that can be every item.
 
-The picture: for each line choose one drawing from the allowed list, even for an unsure name. Take the one for that very kind of product, such as Tomatoes or Toothpaste. A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning or Meals, is only for what has none of its own. Use "none" if nothing fits, such as a plastic bag. Never use a drawing to decide the name or product.
+The picture: for each line choose one drawing from the list below, even for an unsure name, and give its name exactly as written. Take the one for that very kind of product, such as Tomatoes, Toothpaste or Washer. A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning, Medicine, Clothes, Electronics or Toys, is only for what has none of its own. Use "none" if nothing fits, such as a plastic bag. Never use a drawing to decide the name or product.
+The drawings: ${Object.keys(PICTURES).join(', ')}.
 
 Never give names of people, card or member numbers, phone numbers, or the address of anybody but the shop. They are no items either.
 

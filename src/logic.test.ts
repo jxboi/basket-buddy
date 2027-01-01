@@ -496,6 +496,13 @@ describe('a real receipt', () => {
     expect(savingOf(older)).toBe(savingOf(drawn));
   });
 
+  it('keeps everything when a page that was open before a new drawing meets it', () => {
+    const state = sent(newTester(), { ...answer, items: [...answer.items.slice(0, 3), item('JAM', null, 200, { picture: 'from-a-later-version' as 'jam' })] });
+    const opened = parse(JSON.stringify(state), true);
+    expect(opened).toEqual(state);
+    expect(tripResult(opened).rest.map(pictureFor)).toEqual(['milk', 'jam']);
+  });
+
   it('A10 shows missing food pictures on new and saved receipts without changing what was read', () => {
     const lines = ['炒面 - 加蛋', 'Rice noodles', 'Fish with rice - no egg', '1 鸡饭', 'Fried rice', '加蛋', '- Add egg',
       '柠檬茶', 'Iced tea', 'Apple juice', 'Canned drink', '汽水', 'Steamer', 'Plastic bag', 'Tea towel', '加蛋 Add Egg +1.00', 'Tea'];
@@ -902,11 +909,28 @@ describe('A name of any length', () => {
     ['Old Town White Coffee Classic 15 x 38g', 14, 10, ['Old Town...', '15 x 38g']],
     ['Coke 1.5 L', 5, 5, ['Coke', '1.5 L']],
     ['Supercalifragilistic', 10, 10, ['Superca...', '']],
-  ])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
+    // A model number gives way to the word that says what it is
+    ['SAMPLEBRAND WASHER AB1234C5DE', 12, 14, ['SAMPLEBRAND', 'WASHER AB12...']],
+    ['SAMPLEBRAND FRIDGE AB-CD12EF-GH-P', 12, 12, ['SAMPLEBRAND', 'FRIDGE']],
+    ['AB1234C5DE', 8, 8, ['AB123...', '']],
+    ['SAMPLEBRAND TV 43AB7500CDE', 11, 11, ['SAMPLEBRAND', 'TV 43AB7...']],
+    ['SAMPLEBRAND WASHER 9024587612', 12, 14, ['SAMPLEBRAND', 'WASHER 9024...']],
+    ...['ABC9024W', 'ABC9024S', 'AB-38K50G', 'AB247L', 'A1504BC-DE517W', 'AB55C60CDEFGHI', '55AB90CDEFGHI', 'V15-SAMPLE22', '(ABC9024D5EF)', 'MODEL:ABC9024D5EF', '27AB850-C', '65A80L/X', 'ABC-120LI']
+      .map(model => [`SAMPLEBRAND WASHER ${model}`, 11, 6, ['SAMPLEBRAND', 'WASHER']] as const),
+    ['SAMPLEMAKER FRIDGE AB-CDE46FG-HIJ-K', 11, 13, ['SAMPLEMAKER', 'FRIDGE']],
+    ['SAMPLEMAKER FRIDGE AB-CDE46FG-HIJ-K', 11, 14, ['SAMPLEMAKER', 'FRIDGE AB-C...']],
+    ['SAMPLEBRAND HEADPHONES AB1000CD99 BLACK', 12, 12, ['SAMPLEBRAND', 'HEADPHONES']],
+    ['SAMPLEBRAND FRONT LOAD WASHER AB1234C5DE WHITE', 14, 12, ['SAMPLEBRAND...', 'LOAD WASHER']],
+    // A size, or a name with a number in it, is no model number
+    ...['GARLIC200G', '1000GM', '425GMS', '600MLX24', '1.5KG/PKT', '12ROLLS', '80SHEETS', '10+2ROLLS', '200SX5', '2.5LTR', '750ML/BTL', '20000MAH', '24X325ML', 'SPF50PA+++', 'E27-9W', 'OMEGA369', 'MILO3IN1', 'VIT-B12', 'CO-Q10', 'KN95/N95', 'B1/B6/B12', 'L54/M64', 'CR2032', '12V7AH', 'NO.6/66', 'A4/80GSM', 'CTN-24CANS', 'EXP12/2027', 'RICE1000G', 'BUY2GET1']
+      .map(size => [`Sample Powder Original ${size}`, 12, 12, ['Sample...', size]] as const),
+    ['F&N 100PLUS ZERO SUGAR CAN 320ML', 10, 10, ['F&N...', 'CAN 320ML']],
+  ] as [string, number, number, [string, string]][])('%s keeps its size on two lines', (name, first, second, lines) => expect(twoLines(name, first, second, long)).toEqual(lines));
 
   it('is shortened in the middle on one line, and a shop at the end', () => {
     expect(oneLine('Meiji Fresh Milk 2L', 19, long)).toBe('Meiji Fresh Milk 2L');
     expect(oneLine('Meiji Fresh Milk 2L', 15, long)).toBe('Meiji... 2L');
+    expect(oneLine('SAMPLEBRAND WASHER AB1234C5DE 9KG', 21, long)).toBe('SAMPLEB... WASHER 9KG');
     expect(start('Mustafa Centre Shopping Mall', 18, long)).toBe('Mustafa Centre...');
   });
 });

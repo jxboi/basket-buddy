@@ -727,6 +727,19 @@ test('answer: an order confirmation counts too', async ({ page }) => {
   await expect(coins(page)).toHaveText('2');
 });
 
+test('answer: a model number is shortened, never the word that says what it is', async ({ page }) => {
+  const lines = { washer: 'SAMPLEBRAND WASHER ABC9024D5EF', fridge: 'SAMPLEMAKER FRIDGE AB-CDE46FG-HIJ-K' };
+  const items = Object.entries(lines).map(([picture, line]) => ({ line, product: null, picture, quantity: 1, price: 123_000, paid: 123_000, sure: true }));
+  await say(page, { shop: 'Sample Electrical', day: '2027-01-01', total: 246_000, newPrices: 0, prices: {}, items } as Answer);
+  await snap(page);
+  const rows = page.locator('.purchases li');
+  await expect(rows).toHaveCount(2);
+  for (const [i, [picture, line]] of Object.entries(lines).entries()) {
+    await expect(rows.nth(i)).toContainText(new RegExp(line.split(' ')[1]!));
+    await expect(rows.nth(i).locator(`[data-picture="${picture}"]`)).toBeVisible();
+  }
+});
+
 test('opened: the day stays whole beside a shop that nearly fits', async ({ page }) => {
   await say(page, { shop: 'Sample Electrical', day: '2027-01-01', total: 300, newPrices: 0, prices: {}, items: [{ line: 'A', product: null, picture: null, quantity: 1, price: 300, paid: 300, sure: true }] } as Answer);
   await snap(page);

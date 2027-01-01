@@ -30,22 +30,74 @@ function firstWords(words: string[], room: number, measure: Measure): string {
   return measure(text) <= room ? text : clip(words[0]!, room, measure);
 }
 
-/** The name on one line, or shortened in the middle. */
-export function oneLine(name: string, room: number, measure: Measure): string {
-  if (measure(name) <= room) return name;
+/** Part of a model number that stays, at least. */
+const LEAST = 3;
+/** What can stand after the number of a size. */
+const UNIT = '(?:k?g|gms?|gsm|m?l|ltr|m?c?g|[cm]?m|s|w|v|ah|mah|[gt]b|ply|cans|tabs|caps|bags|rolls|sheets|sticks|pcs?|pkt?s?|packs?)';
+const isSize = (text: string) => {
+  const [, number] = new RegExp(`^[a-z]*?(\\d+)${UNIT}$`, 'i').exec(text) ?? [];
+  // "MILK900ML" and "RICE1000G", but not "AB9024W". No item has 247 litres in it, but the name of a fridge can
+  return number !== undefined && (number.length < 4 || number.endsWith('00')) && !(number.length > 2 && /\dl$/i.test(text));
+};
+/** A part too short for a model number, such as in "VIT-B12", "KN95/N95" and "A4/80GSM". */
+const isShort = (part: string) => /^([a-z]*|\d+|[a-z]{1,3}\d{1,2})$/i.test(part) || isSize(part);
+/** A model number without brackets around it or a label before it, such as "MODEL:". */
+const bare = (word: string) => word.replace(/^\(|\)$/g, '').replace(/^(model|no)[.:]+/i, '');
+/**
+ * A model number: letters and digits in one word, such as "AB1234C5DE" or "43UQ7500PSF", or a long number. Not a
+ * size, such as "600MLX24" or "12ROLLS", not a name with a number in it, such as "100PLUS", "OMEGA369" or "SPF50+",
+ * and not the code of a battery, which is what one looks for.
+ */
+function isModel(word: string): boolean {
+  const code = bare(word);
+  if (/^\d{7,}$/.test(code)) return true;
+  if (code.length < 6 || !/\d\d/.test(code) || !/[a-z]/i.test(code)) return false;
+  if (/^[a-z]{5}|[+.]|^spf|\din\d|\d[a-z]*x\d|^[clsr]r\d+$/i.test(code) || code.split(/[-/]/).every(isShort)) return false;
+  return /^[a-z]/i.test(code) || (/^\d{2}[a-z]{1,4}\d{2}/i.test(code) && !new RegExp(`^\\d+${UNIT}\\d`, 'i').test(code));
+}
+/** The start of a model number with "..." after it, never with a hyphen before the dots. */
+const cutModel = (word: string, letters: number) =>
+  bare(word).length > letters ? `${bare(word).slice(0, letters).replace(/[^a-z0-9]+$/i, '')}...` : word;
+const lettersIn = (word: string) => word.replace(/[^a-z0-9]/gi, '').length;
+
+/**
+ * The name with its model numbers as long as they fit, because the other words say what it is. When even the
+ * start of them does not fit, they are left out, and then the words after them too, such as a colour, but never
+ * the size. A name without one, or with nothing else, stays as it is.
+ */
+function shortModel(name: string, fits: (text: string) => boolean): string {
   const words = name.split(' ');
-  if (words.length < 2) return clip(name, room, measure);
-  const size = wordsOfSize(words);
-  if (size === words.length) return clip(name, room, measure);
-  const end = words.slice(-size).join(' ');
-  const left = room - measure(` ${end}`);
-  return left > measure('Ab...') ? `${firstWords(words.slice(0, -size), left, measure)} ${end}` : clip(end, room, measure);
+  if (fits(name) || !words.some(isModel) || words.every(isModel)) return name;
+  const longest = Math.max(...words.filter(isModel).map(word => word.length));
+  for (let letters = longest - 1; letters >= LEAST; letters--) {
+    const cut = words.map(word => (isModel(word) ? cutModel(word, letters) : word));
+    if (cut.every((word, i) => !isModel(words[i]!) || lettersIn(word) >= LEAST) && fits(cut.join(' '))) return cut.join(' ');
+  }
+  const rest = words.filter(word => !isModel(word));
+  const before = words.slice(0, words.findIndex(isModel));
+  if (fits(rest.join(' ')) || before.length < 2) return rest.join(' ');
+  const size = /^\d/.test(rest.at(-wordsOfSize(rest))!) ? rest.slice(Math.max(before.length, rest.length - wordsOfSize(rest))) : [];
+  return [...before, ...size].join(' ');
 }
 
-/** The name on two lines, as even as they can be. Each line has its own room. */
-export function twoLines(name: string, first: number, second: number, measure: Measure): [string, string] {
-  const words = name.split(' ');
-  if (words.length < 2) return [clip(name, first, measure), ''];
+/** The name on one line, or shortened in the middle. */
+export function oneLine(name: string, room: number, measure: Measure): string {
+  const short = shortModel(name, text => measure(text) <= room);
+  if (measure(short) <= room) return short;
+  const words = short.split(' ');
+  if (words.length < 2) return clip(short, room, measure);
+  let last = wordsOfSize(words);
+  if (last === words.length) return clip(short, room, measure);
+  const roomBefore = (count: number) => room - measure(` ${words.slice(-count).join(' ')}`);
+  // Where a model number went, the word before the size says what the item is
+  if (short !== name && last + 1 < words.length && roomBefore(last + 1) > measure('Ab...')) last++;
+  const end = words.slice(-last).join(' ');
+  const left = roomBefore(last);
+  return left > measure('Ab...') ? `${firstWords(words.slice(0, -last), left, measure)} ${end}` : clip(end, room, measure);
+}
+
+/** All of the name on two lines, as even as they can be, when that fits. */
+function evenLines(words: string[], first: number, second: number, measure: Measure): [string, string] | undefined {
   let best: [string, string] | undefined;
   let widest = Infinity;
   for (let n = 1; n < words.length; n++) {
@@ -56,6 +108,14 @@ export function twoLines(name: string, first: number, second: number, measure: M
       widest = Math.max(a, b);
     }
   }
+  return best;
+}
+
+/** The name on two lines. Each line has its own room. */
+export function twoLines(name: string, first: number, second: number, measure: Measure): [string, string] {
+  const words = shortModel(name, text => evenLines(text.split(' '), first, second, measure) !== undefined).split(' ');
+  if (words.length < 2) return [clip(words[0]!, first, measure), ''];
+  const best = evenLines(words, first, second, measure);
   if (best) return best;
   let last = Math.min(words.length - 1, wordsOfSize(words));
   while (last < words.length - 1 && measure(words.slice(-last - 1).join(' ')) <= second) last++;
