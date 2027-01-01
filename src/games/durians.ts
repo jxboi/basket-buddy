@@ -123,7 +123,7 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
   let grip: Spot | null = null;
   const held = new Set<string>();
   let flown: Thrown[] = [];
-  /** Nothing moves before a throw, and when everything lies still. */
+  /** Nothing moves before the first throw. From then on everything can always fall. */
   let live = false;
   let quiet = 0;
   let beat = 0;
@@ -266,11 +266,11 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
       hopped = stage.time;
       ready = queue.shift() ?? null;
     }
-    const moves = things.some(({ body }) => !body.isStatic && (body.speed > 0.18 || body.angularSpeed > 0.01));
+    const moves = things.some(({ body }) => !body.isStatic && (body.speed > 0.08 || body.angularSpeed > 0.002));
     quiet = moves ? 0 : quiet + 1 / 120;
-    if (!ready && !flown.length && (quiet > 0.5 || stage.time - hopped > 12)) {
+    if (!ready && !flown.length && (quiet > 0.5 || stage.time - hopped > 8)) {
       stage.end('durian', { head: `Level ${level + 1}`, line: `${left()} ${left() === 1 ? 'durian' : 'durians'} left`, again: 'Try again' });
-    } else if (ready && quiet > 0.8) live = false;
+    }
   };
   load();
 

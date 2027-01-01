@@ -96,9 +96,8 @@ const game = {
     if (won) { if (s.time - won > 1.3) { level++; this.load(); } return; }
     if (flown && flown.every(f => f.gone || (f.hit && s.time - f.hit > .7))) { flown = null; if (queue.length) { ready = queue.shift(); hopped = s.time; } }
     // Still for a moment: the pile rests until the next throw
-    quiet = things.some(t => !t.isStatic && (t.speed > .18 || t.angularSpeed > .01)) ? 0 : quiet + 1 / 120;
-    if (!ready && !flown && (quiet > .5 || s.time - hopped > 12)) { const n = left(); s.end({ art: 'Durian', big: `Level ${level + 1}`, line: `${n} durian${n > 1 ? 's' : ''} left`, again: 'Try again', wait: .3 }); }
-    else if (ready && quiet > .8) live = false;
+    quiet = things.some(t => !t.isStatic && (t.speed > .08 || t.angularSpeed > .002)) ? 0 : quiet + 1 / 120;
+    if (!ready && !flown && (quiet > .5 || s.time - hopped > 8)) { const n = left(); s.end({ art: 'Durian', big: `Level ${level + 1}`, line: `${n} durian${n > 1 ? 's' : ''} left`, again: 'Try again', wait: .3 }); }
   },
   draw(g) {
     box(g, -20, -20, W + 40, H + 40, 0, '#FFC2D4'); box(g, -20, FLOOR - 26, W + 40, 300, 0, '#FF9DB9');
