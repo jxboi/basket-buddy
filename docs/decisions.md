@@ -2,6 +2,9 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner asked for three times as many item pictures, to cover more products. There are 96 now: the 32 from before, unchanged, and 64 new ones.
+- 2027-01-01: Claude chose what the 64 show: what people in Singapore buy often and had only a general picture or none, mostly fresh food, and then the pantry, drinks, food to eat out, care and things for the home. A few are for other shops, such as shoes and books, because any receipt is accepted.
+- 2027-01-01: Claude chose: "Greens" is now called "Broccoli", which is what it shows, and "Leafy greens" is a new one. After the judge, "Sweets" is "Desserts", because "Candy" is beside it now, and "Paper" is "Kitchen towel". The price file still takes the earlier names. Receipts that were saved before keep their pictures.
 - 2027-01-01: The owner chose that [every item can be liked](like-any-item-design.md), one like for each product, with the price from the newest receipt that has it. Likes is now also for what one buys often. This replaces the last line of 2026-12-27 about what a like keeps.
 - 2027-01-01: Claude chose, for that: an item liked on a receipt without a shop shows only its price, because "at Shop?" says nothing. A receipt from abroad is not saved, so it never changes the price of a like that has a saved receipt.
 - 2027-01-01: Claude chose: the path on the map leads past every shop. It skipped the ones without a drawing of their own.

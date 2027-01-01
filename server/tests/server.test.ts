@@ -81,7 +81,7 @@ describe('reading', () => {
     const line = got[0]!.body.response_format.json_schema.schema.properties.items.items;
     expect(line.required).toContain('picture');
     expect(line.properties.picture.enum).toEqual([...Object.keys(PICTURES), 'none']);
-    expect(new Set(Object.values(PICTURES)).size).toBe(32);
+    expect(new Set(Object.values(PICTURES)).size).toBe(96);
     await openRouter({ key: 'k', model: 'some/model', zdr: false, url })(ask);
     stand.stop(true);
     const [first, second] = got;
@@ -96,6 +96,7 @@ describe('reading', () => {
     expect(Object.keys(first!.body.response_format.json_schema.schema.properties)).toEqual(expect.arrayContaining(['currency', 'abroad', 'address', 'postal_code', 'groceries']));
     // A receipt from Uniqlo was once turned away because only supermarkets were asked for
     expect(words.text).toContain('any shop');
+    expect(words.text).toContain('A general one, such as Vegetables, Fruit, Meat, Drinks, Cleaning or Meals, is only for what has none of its own');
     expect(words.text).not.toContain('supermarket receipt');
     expect(words.text).toContain('Still fill in the shop, the day if it is there, and every item whose name and price are both whole');
     expect(words.text).toContain('Leave out a line that is cut through, and never guess');
@@ -117,6 +118,13 @@ describe('reading', () => {
     const drawn = await read('Fish');
     expect(drawn.items[1]).toMatchObject({ picture: 'fish', product: null, sure: false });
     expect(drawn).toEqual({ ...plain, items: [plain.items[0]!, { ...plain.items[1]!, picture: 'fish' }] });
+  });
+
+  test('the price file takes every name on the picture sheet, and earlier ones', () => {
+    const names = [...Object.entries(PICTURES), ['Greens', 'greens'], ['Sweets', 'mochi'], ['Paper', 'towel'], ['Kopi', 'kopi'], ['Carrots', 'carrots']];
+    const { products, problems } = readPrices(HEAD + names.map(([name], i) => `Product ${i},,${name},,,,,\n`).join(''), TODAY);
+    expect(problems).toEqual([]);
+    expect(products.map(p => p.picture as string)).toEqual(names.map(([, id]) => id!));
   });
 
   test('the fake reader gives pictures even without a match and leaves the plastic bag plain', async () => {

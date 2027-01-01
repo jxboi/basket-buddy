@@ -467,14 +467,14 @@ describe('a real receipt', () => {
 
   it('A10 shows missing food pictures on new and saved receipts without changing what was read', () => {
     const lines = ['炒面 - 加蛋', 'Rice noodles', 'Fish with rice - no egg', '1 鸡饭', 'Fried rice', '加蛋', '- Add egg',
-      '柠檬茶', 'Iced tea', 'Canned drink', '汽水', 'Steamer', 'Plastic bag', 'Tea towel', '加蛋 Add Egg +1.00', 'Tea'];
+      '柠檬茶', 'Iced tea', 'Apple juice', 'Canned drink', '汽水', 'Steamer', 'Plastic bag', 'Tea towel', '加蛋 Add Egg +1.00', 'Tea'];
     const meal = { ...answer, items: lines.map(line => item(line, null, 100)), total: lines.length * 100, newPrices: 0 };
     meal.items.at(-1)!.picture = 'drinks';
     const saved = sent(newTester(), meal);
     const opened = parse(JSON.stringify(saved), true).receipts[0]!.result;
     for (const result of [tripResult(saved), opened]) {
       expect(result.rest.map(pictureFor)).toEqual(['noodles', 'noodles', 'meals', 'meals', 'rice', 'eggs', 'eggs',
-        'tea', 'tea', 'drinks', 'drinks', undefined, undefined, undefined, 'eggs', 'drinks']);
+        'tea', 'tea', 'drinks', 'drinks', 'drinks', undefined, undefined, undefined, 'eggs', 'drinks']);
       expect(result.rest.map(i => i.name)).toEqual(lines);
       expect(result.paid).toBe(meal.total);
       expect(savingOf(result)).toBe(0);

@@ -13,7 +13,7 @@ import type { Second } from './second';
 /** Products that no shop has a price for yet. Only the fake reader knows them. */
 const NO_PRICES: [string, keyof typeof PICTURES][] = [
   ['Ayam Brand Sardines,230g', 'Cans'], ['Prima Taste Laksa,225g', 'Noodles'], ['Khong Guan Biscuits,300g', 'Biscuits'],
-  ['F&N Orange,1.5L', 'Drinks'], ['Yeos Chrysanthemum Tea,6s', 'Tea'], ['Darlie Toothpaste,225g', 'Cleaning'],
+  ['F&N Orange,1.5L', 'Drinks'], ['Yeos Chrysanthemum Tea,6s', 'Tea'], ['Darlie Toothpaste,225g', 'Toothpaste'],
 ];
 const nameOf = (product: string) => product.replace(',', ' ');
 
@@ -84,10 +84,10 @@ const MIXED: Row[] = [
 const NEW_NAMES: Row[] = [
   MIXED[0]!,
   { picture: 'Biscuits', line: 'MJ HELLO P/DA.MLK50G', name: 'Meiji Hello Panda Milk 50g', cents: 116 },
-  { line: 'T OKINAWA BRW SGR340', cents: 212 },
+  { picture: 'Sugar', line: 'T OKINAWA BRW SGR340', cents: 212 },
   { picture: 'Noodles', line: 'N PC TOM YAM SFD 70G', name: 'Nissin Cup Tom Yam Seafood 70g', cents: 162 },
   { picture: 'Cleaning', line: 'UIC N/P DW S/F+RF&KT', cents: 615 },
-  { picture: 'Vegetables', line: 'CHN OLD GARLIC200G', name: 'China Old Garlic 200g', cents: 190 },
+  { picture: 'Garlic', line: 'CHN OLD GARLIC200G', name: 'China Old Garlic 200g', cents: 190 },
 ];
 
 /** Lines that both AIs name. The second one uses other words for some, and one of these is a product that we know already. */

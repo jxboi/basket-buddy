@@ -336,7 +336,7 @@
     "screen": "server",
     "description": "The AI picks a picture for every item",
     "checks": [
-      "The app has the 32 drawings of `42-item-pictures.png`: the 20 it had, unchanged, and 12 new ones like those in `play/42-item-pictures.html`",
+      "The app has the drawings of `42-item-pictures.png`, each under the same name",
       "The reader is asked for one picture from this fixed list for each line, or none, in the same request as before. A test with a stand-in for OpenRouter shows it, and that no second request is made for it",
       "Any other word, or no answer, leaves the picture to the phone, and the receipt still works",
       "A picture from the price file wins over the one from the AI. The new names also work in the price file",
@@ -1179,6 +1179,21 @@
       "After deleting an account its address and receipts are in no file in `data/`. The prices are still there",
       "Nobody without an invite code can send a mail or sign in. Two lines or two addresses in the field send nothing",
       "The mailbox is only used over a safe connection, and its password is in no answer and no log"
+    ],
+    "status": "passing"
+  },
+  {
+    "id": "more-item-pictures",
+    "screen": "savings",
+    "description": "Three times as many item pictures, to cover more products",
+    "checks": [
+      "The app has the 96 drawings of `42-item-pictures.png`, and the play page shows the same ones. The 32 from before look exactly as they did",
+      "Each of the 64 new ones can be told apart on the yellow list, above the dotted line and in the smaller rows under it, at both phone sizes. None is cut off, and each has the same small face as the others",
+      "The reader is asked to choose from all 96 names, or none, in the same request as before, and to take a general one such as Vegetables only when the product has none of its own. A test with a stand-in for OpenRouter shows it",
+      "All 96 names work in the price file, and the earlier names, such as Kopi and Greens, still do",
+      "With the fake reader, toothpaste, garlic and brown sugar have pictures of their own, and a plastic bag still has the plain packet",
+      "A receipt saved before this version opens with the pictures it had. Names, amounts, savings and coins stay as they were",
+      "A receipt with new pictures opens the same after a reload. One of its items can be liked, and has the same picture in Items I like"
     ],
     "status": "passing"
   }
