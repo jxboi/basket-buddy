@@ -138,7 +138,7 @@
       "Bread, Bananas and Tofu have thinner letters, smaller rows and a smaller heart",
       "A screen reader hears the price that was paid, the saving and the shop of each item, and every item of the rest"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "like-item",
@@ -153,7 +153,7 @@
       "With the keyboard alone every item can be liked, and a screen reader says the item, what was paid, its saving and shop if it has them, and whether it is liked",
       "At 320×568 no heart touches a name, and with reduced motion the heart changes at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "profile-map",
@@ -271,7 +271,7 @@
       "Before the first like there is one large outline of a heart, no words, and a spoken label",
       "With reduced motion nothing slides"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "my-menu",

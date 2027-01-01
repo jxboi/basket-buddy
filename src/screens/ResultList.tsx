@@ -229,7 +229,7 @@ export function ResultList({ result, from, printing = false, pegged = false, aga
               <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
                   type="button" className="item" aria-pressed={isLiked(state, item)} onClick={() => like(item)}
-                  aria-label={`Like ${nameFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
+                  aria-label={`Like ${titleFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
                 >
                   <span className="pic"><Grocery id={pictureFor(item)} />{heart(item)}</span>
                   <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} paid={paid} />
