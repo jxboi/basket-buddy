@@ -25,7 +25,7 @@ const STARS = Array.from({ length: 46 }, (_, i) => [(i * 97) % 390, 1900 + (i * 
 const CLOUDS = [[70, 420, 1], [320, 900, .8], [120, 1240, 1.1], [300, 1620, .9], [60, 1900, .7]];
 const game = {
   name: 'Build a tower', art: FOOD.map(f => f[0]),
-  score: () => tower?.length ?? 0, ink: () => view > 2500 ? '#FFFFFF' : INK,
+  score: () => tower?.length ?? 0, ink: () => view > 1900 ? '#FFFFFF' : INK,
   start(stage) { s = stage; tower = []; loose = []; deck = []; high = view = lean = sway = swing = glad = side = 0; this.next(); },
   next() { if (!deck.length) deck = shuffle([...FOOD]); now = { ...size(deck.pop()), y: 0, v: 0, falls: false, x: 195, born: s.time }; },
   down() { if (now && !now.falls) { now.falls = true; now.at = now.x; } },
@@ -57,7 +57,7 @@ const game = {
     tower.push({ ...now, x: neat ? lie : lie + dx, y: high, t: 0 });
     high += now.h; sway = neat ? sway * .6 : sway + Math.abs(dx) * .0002;
     const px = 195 + bend(high) + tower.at(-1).x;
-    if (neat) { glad++; side++; s.pop(px, top - now.h - 20, side > 1 ? `Perfect ×${side}` : 'Perfect!', 30, view > 2500 ? '#FFFFFF' : INK); s.burst(px, top, ['#FFD34E', '#FFFFFF', '#F2455B'], 16, 280); s.freeze(.04); }
+    if (neat) { glad++; side++; s.pop(px, top - now.h - 20, side > 1 ? `Perfect ×${side}` : 'Perfect!', 30, view > 1900 ? '#FFFFFF' : INK); s.burst(px, top, ['#FFD34E', '#FFFFFF', '#F2455B'], 16, 280); s.freeze(.04); }
     else { side = 0; s.burst(px, top, ['#FFFFFF'], 5, 120); s.shake(2.5); }
     this.next();
   },
