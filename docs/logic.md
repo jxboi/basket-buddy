@@ -278,7 +278,7 @@ flowchart TD
 | | What somebody does | What happens |
 |---|---|---|
 | F1 | Types the right six numbers, with an email that is new here | They have an account now. Capitals in the email make no difference |
-| F2 | The same with an email that has an account | Their receipts, coins, likes, shops and animals come back |
+| F2 | The same with an email that has an account | Their receipts, coins, likes, shops, animals and games come back |
 | F3 | Types wrong numbers | "That's not it", and they can try again |
 | F4 | Types the right numbers after 10 minutes | Too late. They ask for a new code |
 | F5 | Types wrong numbers 5 times | That code is worth nothing any more, also with the right numbers. They ask for a new one |

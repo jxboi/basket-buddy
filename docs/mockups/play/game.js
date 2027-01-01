@@ -1,4 +1,4 @@
-// What the five game mock-ups share: the clock, the finger, the pictures, the score and the card at the end.
+// What the two game mock-ups share: the clock, the finger, the pictures, the score and the card at the end.
 // For looking and playing only: do not build the app on this. The pictures are in game-art.js.
 const W = 390, H = 844, INK = '#4A1030', TAU = Math.PI * 2;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6,7 +6,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (
 const any = list => list[Math.floor(Math.random() * list.length)];
 const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [list[i], list[k]] = [list[k], list[i]]; } return list; };
 // The balance, the prizes and the animal in use travel in the address, so the coin jar is the same on the way back
-const bag = location.hash, PET = new URLSearchParams(bag.slice(1)).get('pet') || 'dog';
+const bag = location.hash;
 
 // Each drawing is turned into a picture once, because that is much quicker to move about
 const pictures = {};

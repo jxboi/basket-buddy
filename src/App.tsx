@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { forget, getAccount, useAccount } from './account';
-import { ANIMAL_IDS, type AnimalId, RECEIPT_IDS, RECEIPTS, shop } from './data';
+import { type GameId, isGame, PRIZE_IDS, type PrizeId, RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { FAKE_IDS, FAKES } from './fakes';
 import { photo } from './reading';
 import { cameFromApp, go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
 import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
+import { Game } from './screens/Game';
 import { Items } from './screens/Items';
 import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
@@ -14,12 +15,13 @@ import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
 import { Code, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, hasAnimal, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
+import { firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
 const HISTORY = 'profile/receipts/';
 const REWARD = 'jar/reward/';
+const GAME = 'game/';
 const RENAME = 'profile/rename/';
 /** After the address of an opened receipt: the sheet that asks before it is deleted. */
 const ASKING = '/delete';
@@ -85,8 +87,13 @@ function allowed(path: string, state: State): Route {
       return mustAsk(state) ? 'question' : 'items';
   }
   if (path.startsWith(REWARD)) {
-    const id = ANIMAL_IDS.find(id => REWARD + id === path);
-    return id && !hasAnimal(state, id) ? `${REWARD}${id}` : 'jar';
+    const id = PRIZE_IDS.find(id => REWARD + id === path);
+    // A game stays open there after it was unlocked, to be played
+    return id && (isGame(id) || !hasAnimal(state, id)) ? `${REWARD}${id}` : 'jar';
+  }
+  if (path.startsWith(GAME)) {
+    const id = path.slice(GAME.length);
+    return isGame(id) && hasGame(state, id) ? `${GAME}${id}` : 'jar';
   }
   if (path.startsWith(HISTORY)) return state.receipts.some(r => HISTORY + r.id === path) ? (path as Route) : 'profile/receipts';
   if (path.startsWith(RECEIPT)) return state.receipts.some(r => RECEIPT + r.id === path) ? (path as Route) : 'jar';
@@ -102,7 +109,8 @@ function Current({ route: address, state }: { route: Route; state: State }) {
   const under = readAsking(address, state);
   const route = under ?? address;
   const asking = under !== null;
-  if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as AnimalId} />;
+  if (route.startsWith(REWARD)) return <CoinJar reward={route.slice(REWARD.length) as PrizeId} />;
+  if (route.startsWith(GAME)) return <Game id={route.slice(GAME.length) as GameId} />;
   if (route.startsWith(HISTORY)) return <Profile open="receipts" receipt={route.slice(HISTORY.length)} asking={asking} />;
   if (route.startsWith(RENAME)) return <Profile open="rename" naming={readRename(route, state)} />;
   const shop = readShopRoute(route, state);

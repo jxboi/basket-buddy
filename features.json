@@ -1210,5 +1210,48 @@
       "A photo of something else still says \"No receipt in the photo\""
     ],
     "status": "passing"
+  },
+  {
+    "id": "jar-games",
+    "screen": "coin-jar",
+    "description": "Two games hang between the animals, and coins unlock them",
+    "checks": [
+      "The line goes dog, Catch!, cat, Tall tower, rabbit, otter, panda, penguin, as on `49-mini-games.png`. A game has a square picture and an animal a round one. Catch! costs 30 coins and Tall tower 80",
+      "Tap a locked game at 120 coins. A card shows its picture, its name, the price and \"Maybe later\". Maybe later, Escape, a tap beside it and the phone's own back close it without spending",
+      "Unlock takes the coins once, also on a double tap, and the same card then says \"Play\". Nothing starts by itself. Afterwards the slip has a mint checkmark and says \"Play\", and a tap opens the game at once",
+      "A game that costs more than the balance is grey and says how many more coins it takes, with no unlock button. Its address leads to the jar",
+      "The back arrow and the phone's own back lead from a game to the coin jar. Games and coins are the same after a reload",
+      "Signing out and in again brings games and best scores back. A game unlocked on two phones is paid once. Playing never changes the coins",
+      "Animals work as before, in the jar and on the profile, which shows no games"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "game-catch",
+    "screen": "game",
+    "description": "Catch! Slide the basket under falling groceries",
+    "checks": [
+      "It looks like `50-catch.png`. A hand shows what to do, and nothing falls before the first touch",
+      "The basket follows the finger without a delay, wherever on the screen the finger is, and never leaves the screen",
+      "A caught grocery counts one. One that is missed stays on the floor and a dot goes out. After three the card comes with the score, the best one, \"Play again\" and \"Done\"",
+      "A durian in the basket hurts: \"Ouch!\", a sad face and a dot less. One that falls past costs nothing",
+      "It starts slowly and gets quicker. Another app in between does not cost a life",
+      "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "game-tower",
+    "screen": "game",
+    "description": "Tall tower. Tap to stack groceries up to the stars",
+    "checks": [
+      "It looks like `51-tower.png`. A hand shows where to tap until the first touch",
+      "A tap drops the grocery that swings on the line at once. The first always lands. Each one that lands counts one",
+      "One that lands on the middle says \"Perfect!\", and a row of them counts up. One that lands too far out falls off and ends it, with the same card as in Catch!",
+      "The tower leans more the higher it gets. The view climbs with it, past clouds to a dark sky with stars, where the score and the back arrow are white",
+      "A tap right as the card comes does not start the next round. Your best yet! shows only when an earlier best was beaten",
+      "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
+    ],
+    "status": "failing"
   }
 ]

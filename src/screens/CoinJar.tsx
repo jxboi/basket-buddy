@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as Press } from 'react';
 import { Animal } from '../art/Animal';
+import { GameIcon } from '../art/Game';
 import { Jar } from './Jar';
-import { ANIMALS, ANIMAL_IDS, type AnimalId } from '../data';
+import { GAMES, isGame, priceOfPrize, PRIZE_IDS, type PrizeId } from '../data';
 import { useDrag } from '../drag';
 import { calm, hop } from '../motion';
 import { go, isAt, returnTo } from '../router';
-import { chooseAnimal, hasAnimal, totalCoins, unlock, update, useApp } from '../store';
+import { chooseAnimal, hasAnimal, hasGame, totalCoins, unlock, unlockGame, update, useApp, type State } from '../store';
 import { OpenedReceipt } from './OpenedReceipt';
 import { BackArrow, Screen } from './Screen';
 
@@ -21,10 +22,12 @@ const spacing = (width: number) => {
   return room / Math.round(room / 100);
 };
 
-const animalName = (id: AnimalId) => id[0]!.toUpperCase() + id.slice(1);
+const prizeName = (id: PrizeId) => (isGame(id) ? GAMES[id].name : id[0]!.toUpperCase() + id.slice(1));
+const hasPrize = (state: State, id: PrizeId) => (isGame(id) ? hasGame(state, id) : hasAnimal(state, id));
+const Picture = ({ id }: { id: PrizeId }) => (isGame(id) ? <GameIcon id={id} /> : <Animal id={id} still />);
 
 /** Old receipt links still open the saved result over the jar. */
-export function CoinJar({ opened, asking = false, reward }: { opened?: string; asking?: boolean; reward?: AnimalId }) {
+export function CoinJar({ opened, asking = false, reward }: { opened?: string; asking?: boolean; reward?: PrizeId }) {
   const state = useApp();
   const total = totalCoins(state);
   const open = state.receipts.find(r => r.id === opened);
@@ -67,16 +70,30 @@ export function CoinJar({ opened, asking = false, reward }: { opened?: string; a
   );
 }
 
-function Reward({ id }: { id: AnimalId }) {
+function Reward({ id }: { id: PrizeId }) {
   const state = useApp();
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const openedAt = useRef(performance.now());
-  const price = ANIMALS[id];
-  const missing = price - totalCoins(state);
+  const price = priceOfPrize(id);
+  // Only a game: an animal is in use as soon as it is unlocked, and this closes
+  const mine = hasPrize(state, id);
+  const missing = mine ? 0 : price - totalCoins(state);
   const close = (change?: () => void) => {
     dialog.current?.close();
     returnTo('jar', change);
+  };
+
+  const press = (detail: number) => {
+    if (!isAt(`jar/reward/${id}`) || (detail && performance.now() - openedAt.current < 500)) return;
+    if (!isGame(id)) return close(() => update(s => unlock(s, id)));
+    if (mine) {
+      dialog.current?.close();
+      return go(`game/${id}`, { replace: true });
+    }
+    // The second half of a double tap would start the game before the coins are seen to go
+    openedAt.current = performance.now();
+    update(s => unlockGame(s, id));
   };
 
   useLayoutEffect(() => {
@@ -87,21 +104,18 @@ function Reward({ id }: { id: AnimalId }) {
   }, []);
 
   return (
-    <dialog ref={dialog} className="reward-dialog" aria-label={animalName(id)} onCancel={event => {
+    <dialog ref={dialog} className="reward-dialog" aria-label={prizeName(id)} onCancel={event => {
       event.preventDefault();
       close();
     }} onClick={event => {
       if (event.target === event.currentTarget) close();
     }}>
       <div className="reward-confirm">
-        <Animal id={id} still />
-        <h2>{animalName(id)}</h2>
+        <Picture id={id} />
+        <h2>{prizeName(id)}</h2>
         {missing > 0 ? <p>{missing} more {missing === 1 ? 'coin' : 'coins'} to go</p> :
-          <button type="button" className="reward-unlock" onClick={event => {
-            if (!isAt(`jar/reward/${id}`) || (event.detail && performance.now() - openedAt.current < 500)) return;
-            close(() => update(s => unlock(s, id)));
-          }}>Unlock for {price} coins</button>}
-        <button type="button" ref={dismiss} onClick={() => close()}>{missing > 0 ? 'Got it' : 'Maybe later'}</button>
+          <button type="button" className="reward-unlock" onClick={event => press(event.detail)}>{mine ? 'Play' : `Unlock for ${price} coins`}</button>}
+        <button type="button" ref={dismiss} onClick={() => close()}>{missing > 0 ? 'Got it' : mine ? 'Later' : 'Maybe later'}</button>
       </div>
     </dialog>
   );
@@ -127,7 +141,7 @@ function WashingLine() {
   }, []);
 
   const gap = spacing(width);
-  const long = Math.max(width, EDGE * 2 + (ANIMAL_IDS.length - 1) * gap + SLIP);
+  const long = Math.max(width, EDGE * 2 + (PRIZE_IDS.length - 1) * gap + SLIP);
   const place = (i: number) => {
     const x = EDGE + i * gap;
     return { '--x': x, '--y': (sag(x + SLIP / 2) - 9).toFixed(1) };
@@ -165,12 +179,12 @@ function WashingLine() {
 
   // Right after a shake Chrome sends no click for a tap, so a finger does not wait for one. A swipe is cancelled and never a tap.
   const finger = useDrag(15);
-  const press = (id: AnimalId) => (e: Press<HTMLElement>) => {
+  const press = (id: PrizeId) => (e: Press<HTMLElement>) => {
     const slip = e.currentTarget;
     if (e.pointerType !== 'mouse') finger.start(e, { onMove() {}, onEnd() {}, onTap: () => tap(id, slip) });
   };
 
-  const tap = (id: AnimalId, slip: HTMLElement) => {
+  const tap = (id: PrizeId, slip: HTMLElement) => {
     // Only the first of two quick taps opens a reward
     if (!isAt('jar')) return;
     cancelAnimationFrame(glide.current);
@@ -181,21 +195,23 @@ function WashingLine() {
     const right = left + slip.offsetWidth;
     if (left < el.scrollLeft + edge / 2) el.scrollLeft = left - edge;
     else if (right > el.scrollLeft + el.clientWidth - edge / 2) el.scrollLeft = right + edge - el.clientWidth;
-    if (hasAnimal(state, id)) update(s => chooseAnimal(s, id));
-    else go(`jar/reward/${id}`);
+    if (!hasPrize(state, id)) go(`jar/reward/${id}`);
+    else if (isGame(id)) go(`game/${id}`);
+    else update(s => chooseAnimal(s, id));
   };
 
   return (
-    <div ref={line} className="line" role="group" aria-label="Animal rewards" onPointerDown={pull}>
+    <div ref={line} className="line" role="group" aria-label="Animals and games" onPointerDown={pull}>
       <div style={{ width: `calc(${long} * var(--u))` }}>
         <svg className="rope" aria-hidden="true" viewBox={`0 0 ${long} 60`} fill="none">
           <path d={`M${rope.join('L')}`} stroke="#4A1030" strokeWidth="3" strokeLinecap="round" />
         </svg>
-        {ANIMAL_IDS.map((id, i) => {
+        {PRIZE_IDS.map((id, i) => {
           const active = state.animal === id;
-          const owned = hasAnimal(state, id);
-          const unaffordable = !owned && balance < ANIMALS[id];
-          const label = active ? 'In use' : owned ? 'Use' : `${ANIMALS[id]} coins`;
+          const game = isGame(id);
+          const owned = hasPrize(state, id);
+          const unaffordable = !owned && balance < priceOfPrize(id);
+          const label = active ? 'In use' : owned ? (game ? 'Play' : 'Use') : `${priceOfPrize(id)} coins`;
           const status = active ? label : owned ? `${label}, owned` : `${label}, locked`;
           return (
             <button key={id} type="button" className="slip reward-slip" data-reward={id}
@@ -204,7 +220,7 @@ function WashingLine() {
                 if (event.detail && (drag.isEcho() || finger.isEcho())) return;
                 tap(id, event.currentTarget);
               }}
-              aria-label={`${animalName(id)}, ${status}${unaffordable ? ', not enough coins' : ''}`} aria-pressed={owned ? active : undefined}
+              aria-label={`${prizeName(id)}, ${status}${unaffordable ? ', not enough coins' : ''}`} aria-pressed={owned && !game ? active : undefined}
               aria-haspopup={owned ? undefined : 'dialog'}
               style={{ ...place(i), '--sway': `${[0, -1.3, -2.4, -0.6][i % 4]}s` } as CSSProperties}>
               <span className="paper">
@@ -212,7 +228,7 @@ function WashingLine() {
                   <path d="M3 10H75V112L66 104L57 112L48 104L39 112L30 104L21 112L12 104L3 112Z" fill="#FFFFFF" />
                   <rect x="33" width="12" height="24" rx="4" fill="#F2455B" />
                 </svg>
-                <span className={unaffordable ? 'reward-animal unaffordable' : 'reward-animal'}><Animal id={id} still /></span>
+                <span className={unaffordable ? 'reward-animal unaffordable' : 'reward-animal'}><Picture id={id} /></span>
                 <span className={owned ? 'reward-mark owned' : 'reward-mark is-locked'} aria-hidden="true">
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8"
                     strokeLinecap="round" strokeLinejoin="round">

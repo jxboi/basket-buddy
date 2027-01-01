@@ -921,6 +921,9 @@ const PACKET = (
   </>
 );
 
+/** The same inside another drawing, on a sheet of 120 by 140. */
+export const drawingOf = (id: PictureId) => SMALL[id];
+
 export const Grocery = ({ id }: { id: PictureId | undefined }) => (
   <svg aria-hidden="true" data-picture={id ?? 'packet'} viewBox="0 0 120 140" fill="none">{id ? SMALL[id] : PACKET}</svg>
 );
@@ -948,6 +951,56 @@ const SEATED = {
 export type SeatedId = keyof typeof SEATED;
 const isSeated = (id: string | undefined): id is SeatedId => id !== undefined && Object.hasOwn(SEATED, id);
 
+// The basket in parts, because in the game groceries fall between its back and its front
+const BASKET_BACK = (
+  <>
+    <path d="M54 218C54 90 286 90 286 218" stroke="#C22A45" strokeWidth="15" strokeLinecap="round" />
+    <path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38" />
+  </>
+);
+const BASKET_BODY = (
+  <>
+    <path d="M38 228H302L285 376Q281 408 249 408H91Q59 408 55 376Z" fill="#F2455B" />
+    <path d="M40 238H300L298.5 251H41.5Z" fill="#DF374E" />
+    <rect x="22" y="207" width="296" height="37" rx="18.5" fill="#FF6B7D" />
+  </>
+);
+const BASKET_CHEEKS = (
+  <>
+    <ellipse cx="92" cy="334" rx="15" ry="11" fill="#FF8795" />
+    <ellipse cx="248" cy="334" rx="15" ry="11" fill="#FF8795" />
+  </>
+);
+const BASKET_SMILE = (
+  <>
+    <path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="#4A1030" />
+    <path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9" />
+  </>
+);
+
+/** The basket of the game, in front of and behind what it catches. */
+export const BasketPart = ({ part }: { part: 'back' | 'front' | 'hurt' }) =>
+  part === 'back' ? BASKET_BACK : (
+    <>
+      {BASKET_BODY}
+      {BASKET_CHEEKS}
+      {part === 'hurt' ? (
+        <>
+          <path d="M110 292L134 304L110 316M230 292L206 304L230 316" stroke="#4A1030" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="170" cy="350" rx="15" ry="17" fill="#4A1030" />
+        </>
+      ) : (
+        <>
+          <ellipse cx="124" cy="302" rx="11" ry="15.5" fill="#4A1030" />
+          <circle cx="127.5" cy="296" r="4.5" fill="#FFFFFF" />
+          <ellipse cx="216" cy="302" rx="11" ry="15.5" fill="#4A1030" />
+          <circle cx="219.5" cy="296" r="4.5" fill="#FFFFFF" />
+          {BASKET_SMILE}
+        </>
+      )}
+    </>
+  );
+
 /** With `asking` it looks up at the grocery and wonders. */
 export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | PictureId | undefined; pokes: number; asking?: boolean }) {
   const g = SEATED[isSeated(holds) ? holds : 'receipt'];
@@ -955,8 +1008,7 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | Pic
     // The box starts at the top of the grocery and ends under the shadow
     <svg aria-hidden="true" viewBox="0 74.4 340 350.6" preserveAspectRatio="xMidYMin meet" fill="none">
       <ellipse cx="170" cy="414" rx="128" ry="11" fill="#4A1030" opacity=".14" />
-      <path d="M54 218C54 90 286 90 286 218" stroke="#C22A45" strokeWidth="15" strokeLinecap="round" />
-      <path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38" />
+      {BASKET_BACK}
       <g key={pokes} className="jump" data-grocery={holds}>
         {/* Any other grocery is its small drawing, a little higher so that its face clears the rim */}
         {!isSeated(holds) && <g transform="translate(86 50) scale(1.4)">{holds ? SMALL[holds] : <>{PACKET}<Face y={78} /></>}</g>}
@@ -975,24 +1027,18 @@ export function Basket({ holds, pokes, asking = false }: { holds: SeatedId | Pic
       </g>
       <path d="M52 300C22 298 14 318 18 346" stroke="#F2455B" strokeWidth="17" strokeLinecap="round" />
       <path d="M290 306C322 306 332 288 330 262" stroke="#F2455B" strokeWidth="17" strokeLinecap="round" />
-      <path d="M38 228H302L285 376Q281 408 249 408H91Q59 408 55 376Z" fill="#F2455B" />
-      <path d="M40 238H300L298.5 251H41.5Z" fill="#DF374E" />
-      <rect x="22" y="207" width="296" height="37" rx="18.5" fill="#FF6B7D" />
+      {BASKET_BODY}
       <g className="blink">
         <ellipse cx="124" cy="302" rx="11" ry="15.5" fill="#4A1030" />
         <circle cx={asking ? 126 : 127.5} cy={asking ? 293 : 296} r={asking ? 5.5 : 4.5} fill="#FFFFFF" />
         <ellipse cx="216" cy="302" rx="11" ry="15.5" fill="#4A1030" />
         <circle cx={asking ? 214 : 219.5} cy={asking ? 293 : 296} r={asking ? 5.5 : 4.5} fill="#FFFFFF" />
       </g>
-      <ellipse cx="92" cy="334" rx="15" ry="11" fill="#FF8795" />
-      <ellipse cx="248" cy="334" rx="15" ry="11" fill="#FF8795" />
+      {BASKET_CHEEKS}
       {asking ? (
         <ellipse cx="170" cy="348" rx="13" ry="15" fill="#4A1030" />
       ) : (
-        <>
-          <path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="#4A1030" />
-          <path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9" />
-        </>
+        BASKET_SMILE
       )}
     </svg>
   );

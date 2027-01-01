@@ -31,6 +31,17 @@ export const ANIMALS = { dog: 0, cat: 60, rabbit: 90, otter: 120, panda: 200, pe
 export type AnimalId = keyof typeof ANIMALS;
 export const ANIMAL_IDS = Object.keys(ANIMALS) as AnimalId[];
 
+/** The games, with what they cost in coins. Each is paid once. */
+export const GAMES = { catch: { name: 'Catch!', price: 30 }, tower: { name: 'Tall tower', price: 80 } };
+export type GameId = keyof typeof GAMES;
+export const GAME_IDS = Object.keys(GAMES) as GameId[];
+export const isGame = (v: unknown): v is GameId => GAME_IDS.some(id => id === v);
+
+/** What hangs over the coin jar: an animal and a game in turn, as long as there are games. */
+export type PrizeId = AnimalId | GameId;
+export const PRIZE_IDS: PrizeId[] = ANIMAL_IDS.flatMap((id, i): PrizeId[] => [id, ...GAME_IDS.slice(i, i + 1)]);
+export const priceOfPrize = (id: PrizeId) => (isGame(id) ? GAMES[id].price : ANIMALS[id]);
+
 type Prices = Partial<Record<ShopId, number>>;
 
 /** A price nobody has seen for a while, with the day it was last seen, YYYY-MM-DD. */

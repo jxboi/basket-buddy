@@ -36,7 +36,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 | What | Where | How long |
 |---|---|---|
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
-| Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it or sign out |
+| Receipts, coins, likes, shops, animals, games | On the tester's phone | Until they clear it or sign out |
 | The same, with the email address, for a tester who signed up | `accounts.db` | Until they delete their account |
 | Which phones are signed in, as a scrambled text that signs nobody in | `accounts.db` | Until that phone signs out |
 | The six numbers, and how many were sent | In the memory of the server | A day at most |
@@ -118,7 +118,7 @@ The owner chose email only on 2026-12-31. The screens are in [account-and-animal
 
 - **No account is needed.** Without one everything works as before and stays on the phone.
 - **The phone keeps working by itself,** also without internet. About a second after a change it sends what it has, and it looks for changes of another phone when the app opens or comes back into view.
-- **The server keeps what belongs to an account as one piece** and never looks into it. It has the shops, items, prices and days of the receipts, the coins, likes, names and the animal: never a photo.
+- **The server keeps what belongs to an account as one piece** and never looks into it. It has the shops, items, prices and days of the receipts, the coins, likes, names, animals and games with their best scores: never a photo.
 - **Requests:** `POST /account/code` sends the mail, `POST /account/sign-in` takes the six numbers, `GET` and `PUT /account` read and keep, `DELETE /account/phone` signs one phone out and `DELETE /account` deletes everything. All but the last two need an invite code, so that somebody whose invite was taken away can still delete their account. `GET /health` says `"accounts":true` when there is a mailbox.
 - **Without a mailbox** in `.env` there are no accounts, and the log says so at the start. With the fake reader there is a stand-in: nothing is sent, the code is always 123456, and the accounts are in a file of their own, `accounts-fake.db`.
 - **Never in the log:** an address, a code, or anything that an account keeps.
