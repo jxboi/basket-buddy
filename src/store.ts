@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { keyOf, partOf, printedDay, receiptFrom, type Answer } from './answer';
-import { ANIMAL_IDS, ANIMALS, isGrocery, isPicture, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
+import { ANIMAL_IDS, ANIMALS, GAMES, isGame, isGrocery, isPicture, NO_SHOP, RECEIPT_IDS, RECEIPTS, shop, SHOPS, type About, type AnimalId, type GameId, type GroceryId, type Receipt, type ReceiptId, type Shop, type ShopId } from './data';
 import type { Route } from './router';
 import { coinsFor, compare, paidTotal, priceOf, question, type Found, type Other, type Price, type Result } from './savings';
 import { TESTER } from './tester';
@@ -81,7 +81,9 @@ export interface Belongings {
   animals: AnimalId[];
   /** The one in use. */
   animal: AnimalId;
-  /** Coins that went into animals. The jar has what the receipts earned, less these. */
+  /** The games that were unlocked, each with its best score. */
+  games: Partial<Record<GameId, number>>;
+  /** Coins that went into animals and games. The jar has what the receipts earned, less these. */
   spent: number;
 }
 
@@ -175,6 +177,7 @@ export const firstState = (): State => ({
   likes: [],
   animals: [],
   animal: 'dog',
+  games: {},
   spent: 0,
   signedIn: true,
   asked: true,
@@ -490,8 +493,23 @@ export function unlock(state: State, animal: AnimalId): State {
   return { ...state, animal, animals: [...state.animals, animal], spent: state.spent + ANIMALS[animal] };
 }
 
-export const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
-  ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent });
+export const hasGame = (state: Belongings, id: GameId) => state.games[id] !== undefined;
+
+/** Pays for a game once. Without enough coins, or a second time, nothing happens. */
+export function unlockGame(state: State, id: GameId): State {
+  if (hasGame(state, id) || totalCoins(state) < GAMES[id].price) return state;
+  return { ...state, games: { ...state.games, [id]: 0 }, spent: state.spent + GAMES[id].price };
+}
+
+/** Keeps a score when it is the best one. A score never earns coins. */
+export const keepScore = (state: State, id: GameId, score: number): State =>
+  hasGame(state, id) && score > state.games[id]! ? { ...state, games: { ...state.games, [id]: score } } : state;
+
+const gamesOf = (games: Belongings['games']) => Object.keys(games) as GameId[];
+const costOf = (animals: AnimalId[], games: GameId[]) => animals.reduce((sum, id) => sum + ANIMALS[id], 0) + games.reduce((sum, id) => sum + GAMES[id].price, 0);
+
+export const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, games, spent }: Belongings): Belongings =>
+  ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, games, spent });
 
 /** Someone without an account, with a first receipt, who was not asked before. */
 export const shouldAsk = (state: State) => !state.signedIn && !state.asked && state.receipts.length > 0;
@@ -537,8 +555,10 @@ export function signIn(state: State): State {
     return { ...note, coins: Math.max(0, Math.max(its([...account.receipts, ...account.deleted]), its([...phone.receipts, ...phone.deleted])) - its(receipts)) };
   });
   const animals = [...new Set([...account.animals, ...phone.animals])];
-  // An animal that was unlocked twice is paid once. Coins never go below nothing.
-  const twice = phone.animals.filter(id => account.animals.includes(id)).reduce((sum, id) => sum + ANIMALS[id], 0);
+  const games = { ...account.games };
+  for (const id of gamesOf(phone.games)) games[id] = Math.max(phone.games[id]!, games[id] ?? 0);
+  // What was unlocked twice is paid once. Coins never go below nothing.
+  const twice = costOf(phone.animals.filter(id => account.animals.includes(id)), gamesOf(phone.games).filter(id => hasGame(account, id)));
   const known = SHOPS.map((s): ShopId => s.id);
   const removed = new Set([...account.off, ...phone.off]);
   const off = [...known.filter(id => removed.has(id)), ...[...removed].filter(id => !known.includes(id))];
@@ -558,6 +578,7 @@ export function signIn(state: State): State {
     likes: once([...phone.likes, ...account.likes.map(like => newest(account, like))]),
     animals,
     animal: phone.animal === 'dog' ? account.animal : phone.animal,
+    games,
     spent: Math.min(earnedCoins({ receipts, deleted }), account.spent + phone.spent - twice),
   };
   const both = account.receipts.filter(r => !kept.includes(r)).reduce((state, r) => forgetEmpty(state, r.shop), joined);
@@ -577,6 +598,8 @@ export function rebase(state: State, base: Belongings, theirs: Belongings): Stat
   const before = (id: string) => base.receipts.find(r => r.id === id);
   const now = (id: string) => state.receipts.find(r => r.id === id);
   const animals = state.animals.filter(id => !base.animals.includes(id));
+  // Also one with a better score: the price counts only once where both have it
+  const games = Object.fromEntries(gamesOf(state.games).filter(id => state.games[id] !== base.games[id]).map(id => [id, state.games[id]]));
   const receipts = state.receipts.filter(r => !before(r.id));
   // The other phone deleted the last receipt from there, and a new one brings the shop back
   const revived = (id: ShopId) => receipts.some(r => r.shop === id) && !theirs.receipts.some(r => r.shop === id);
@@ -592,7 +615,8 @@ export function rebase(state: State, base: Belongings, theirs: Belongings): Stat
     likes: state.likes.filter(like => !base.likes.some(same(like))),
     animals,
     animal: 'dog',
-    spent: animals.reduce((sum, id) => sum + ANIMALS[id], 0),
+    games,
+    spent: costOf(animals, gamesOf(games)),
   };
   const back = base.off.filter(id => !state.off.includes(id));
   const account: Belongings = {
@@ -695,6 +719,9 @@ function upgrade(s: any) {
   s.animals ??= [];
   s.animal ??= 'dog';
   s.spent ??= 0;
+  // Until 1 January 2027 there were no games
+  s.games ??= {};
+  if (s.account) s.account.games ??= {};
   s.account ??= null;
   // The ones before 31 December 2026 could not delete a receipt
   s.deleted ??= [];
@@ -734,6 +761,12 @@ function upgrade(s: any) {
 
 const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
 const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price) && (v.foreign === undefined || typeof v.foreign === 'string');
+const isGames = (v: any) => typeof v === 'object' && v !== null && Object.entries(v).every(([id, best]) => isGame(id) && Number.isInteger(best) && (best as number) >= 0);
+/**
+ * A version from before the games, still open in another tab or on another phone, saves without them but keeps what
+ * was spent. Then the coins come back.
+ */
+const refund = (v: Belongings) => void (v.spent = Math.min(v.spent, costOf(v.animals, gamesOf(v.games))));
 const isNames = (v: any) => typeof v === 'object' && v !== null && Object.entries(v).every(([id, name]) => isShop(id) && isWord(name));
 const isBelongings = (v: any): boolean =>
   isNames(v?.names) &&
@@ -742,7 +775,7 @@ const isBelongings = (v: any): boolean =>
   isShopList(v.map) && v.map.length <= MOST && isShopList(v.off) && !v.off.some((id: ShopId) => v.map.includes(id)) && isShopList(v.arrived) &&
   v.places && Object.entries(v.places).every(([id, place]) => isShop(id) && isPlace(place)) &&
   Array.isArray(v.likes) && v.likes.every(isLike) &&
-  Array.isArray(v.animals) && v.animals.every(isAnimal) && isAnimal(v.animal) && hasAnimal(v, v.animal) &&
+  Array.isArray(v.animals) && v.animals.every(isAnimal) && isAnimal(v.animal) && hasAnimal(v, v.animal) && isGames(v.games) &&
   Number.isFinite(v.spent) && v.spent >= 0 && totalCoins(v) >= 0;
 
 const isDraft = (v: any, tester: boolean): boolean =>
@@ -765,7 +798,9 @@ export function parse(text: string | null, tester = false): State {
       typeof s.signedIn === 'boolean' && typeof s.asked === 'boolean' &&
       (s.resetId === undefined || isWord(s.resetId)) &&
       isDraft(s, tester);
-    return ok ? s : fresh();
+    if (!ok) return fresh();
+    for (const one of [s, s.account]) if (one) refund(one);
+    return s;
   } catch {
     return fresh();
   }
@@ -777,7 +812,9 @@ export function readBelongings(kept: unknown): Belongings | null {
   try {
     const s = { ...newTester(), ...structuredClone(kept as Belongings) };
     upgrade(s);
-    return isBelongings(s) ? belongings(s) : null;
+    if (!isBelongings(s)) return null;
+    refund(s);
+    return belongings(s);
   } catch {
     return null;
   }

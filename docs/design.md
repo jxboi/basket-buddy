@@ -11,7 +11,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 5. **Let the design say it, not text.** Assume the user is smart. Leave out labels and lines that repeat what the picture shows. Add words only when the picture fails.
 6. **Nothing competes with the main thing.** The saving comes first, and coins never get in its way. Back and close are plain icons with no background. Buttons sit at the bottom, never on top of a drawing.
 7. **Even and aligned.** Gaps above and below an element match. Icons and text line up with the content under them.
-8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job.
+8. **No lazy repeats.** The same character never appears twice on one screen, and a scene is not reused for a different job. In a game a grocery can come again.
 9. **Information pages stay plain.** The list of items has no face, legs, headline or back arrow, only what the receipt earned at the top right, and a small heart on each picture. Words, not icons, say which shop. A saved receipt names its shop and day beside the back arrow, because there are many of them, and has a small plum bin at the right. Characters belong where there is little to read.
 10. **Trust before savings.** Hide a doubtful match rather than inflate the number.
 
@@ -38,6 +38,8 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
 | Coin jar | `8-coin-jar.png`, `28-jar-shaken.png` for shaking | Show the balance and animals it can unlock |
+| Coin jar with games | `49-mini-games.png` | The same, with games between the animals. This one is newer |
+| Games | `50-catch.png`, `51-tower.png` | Play for a minute |
 | Sign in | `46-email-only.png` | Offer to keep the receipts |
 | Code | `22-code.png` | Ask for the six numbers |
 | Menu from the animal | `23-my-menu.png`, `48-sign-out.png`, `24-delete-account.png` | Lead to the animals and the account |
@@ -80,7 +82,7 @@ Simple flat shapes with two eyes and a small mouth. Calm, not cheeky. Every groc
 - After a receipt, the list slides out from its top edge like a receipt from a till, in under a second. It can be used at once. Nothing else moves: the little jar with "+23" is there and stands still, with no falling coins and no confetti.
 - "Remove a shop" makes the shops shake twice, never on and on, and each minus shakes with its shop. The pencils of "Rename a shop" only pop up, because nothing is taken away. A liked heart pops once.
 - The coin jar follows real physics: the jar moves, and the coins react to it. Nothing pushes a coin by itself.
-- If the phone is set to reduce motion, show the finished screen at once.
+- If the phone is set to reduce motion, show the finished screen at once. A game still moves, because that is the game, but nothing shakes or flies about.
 
 ## Wording
 
@@ -106,7 +108,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "No receipt in the photo", "That's all for today".
 - **For testers, chosen by Claude:** "This photo is blurry", "I can't open this photo", "I don't know this invite" with "Ask for a new link, or look around first" and "Look around". More than one of an item: "2 × Koka Chicken Noodles 5s".
 - **Opened receipt:** "Giant, 17 Dec" and "All together". No button. After a tap on the bin: "Delete this receipt?", "You keep your coins", "Keep it", "Delete".
-- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. Six animal prizes hang right under it, and the big jar fills the rest of the page. The line swipes sideways. The animal being used says "In use". Other owned animals say "Use". Owned animals have a mint checkmark. Locked animals have a padlock and show their coin price. See [ownership option B](../jar-ideas.html?ownership#b). An animal that costs more than the balance is grey. The price and paper keep their usual colours, and the slip can still be tapped. Before the first receipt the same prizes hang above an empty jar with "0 coins".
+- **Coin jar:** "120 coins", in the middle of the row with the back arrow, like the shop and day on an opened receipt. Six animals and two games hang right under it, in turn as long as there are games, and the big jar fills the rest of the page. The line swipes sideways. The animal being used says "In use". Other owned animals say "Use". Owned animals have a mint checkmark. Locked animals have a padlock and show their coin price. See [ownership option B](../jar-ideas.html?ownership#b). An animal that costs more than the balance is grey. The price and paper keep their usual colours, and the slip can still be tapped. Before the first receipt the same prizes hang above an empty jar with "0 coins".
+- **Games:** "Catch!" and "Tall tower". An unlocked one says "Play", and so does its card after "Unlock for 30 coins", with "Later" under it. In a game only "Yum!", "Nice!", "Great!", "Ouch!" and "Perfect!", "Perfect ×2". At the end: the score, "Best 21" or "Your best yet!", "Play again" and "Done". See [mini-games.md](mini-games.md).
 - **Nothing was cheaper:** "You paid", with "You got the best price" under it, at the end of the yellow list. It is the same screen as for a receipt with nothing to compare, and only the small line differs. Button: "Done". Never "nearby". Where the app knows how far a shop is, it says "600 m away", or "Far, 18 km" in a small tag beyond 2 km, see [logic.md](logic.md).
 
 ## When the app is unsure

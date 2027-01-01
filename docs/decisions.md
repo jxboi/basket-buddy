@@ -2,6 +2,11 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner asked for [mini games](mini-games.md) that coins unlock, hanging between the animals, and chose Catch! and Tall tower out of five mock-ups.
+- 2027-01-01: Claude chose, for that: with two games the line goes animal, game, animal, game and then the other animals. Catch! costs 30 coins and Tall tower 80, a game is paid once, and games never earn coins, so that receipts stay the point of the app.
+- 2027-01-01: Claude chose: after paying for a game the card stays and says "Play". An animal closes it, because it is in use at once, but a game that starts by itself would hide the coins that go.
+- 2027-01-01: Claude chose: games and best scores belong to the account, like animals. A version from before the games drops them when it saves, and then the coins come back, so nobody pays for nothing.
+- 2027-01-01: Claude chose: no sound in the games. The rest of the app has none, and people play in shops and on trains.
 - 2027-01-01: Claude chose: amounts from a thousand on have a comma, "$2,460.00", because orders for the home are often that big and are easier to read with it.
 - 2027-01-01: The owner chose that any paper that lists what was bought with prices is accepted, such as an order confirmation or an invoice. One was turned away with "No receipt in the photo".
 - 2027-01-01: Claude chose, for that: a delivery charge and a free gift without a price are no items, and the total stays as printed. The items then miss the total, so the prices of such a paper are kept only for history, as for any other receipt. The day is the one of the order, not of the delivery.

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tall tower</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script>
+// One tap drops the grocery that swings on the line. When one slips off, it is over
+const FOOD = [['Cereal', 16, 10, 90, 126], ['Tofu', 8, 46, 104, 88], ['Cans', 18, 15, 84, 117], ['Drinks', 22, 12, 76, 124], ['Flour', 14, 10, 92, 126], ['Butter', 2, 42, 116, 92], ['Milk', 22, 10, 76, 126], ['Jam', 14, 14, 92, 122], ['Coffee', 12, 16, 96, 120], ['Kitchen towel', 22, 19, 76, 117], ['Spices', 22, 8, 76, 128], ['Rice', 15, 6, 90, 127], ['Books', 14, 6, 90, 130]];
+const BASE = 690, LINE = 168, ZOOM = .78;
+let s, tower, now, deck, high, view, lean, sway, loose, swing, glad, seen, side;
+const size = f => ({ key: f[0], w: f[3] * ZOOM, h: f[4] * ZOOM, cx: f[1] + f[3] / 2, foot: f[2] + f[4] });
+const hex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
+const SKY = [[0, '#FFC2D4'], [700, '#BFE6F5'], [1900, '#C9B5F5'], [3000, '#4A1030']];
+const sky = y => { const i = SKY.findIndex(k => k[0] > y); if (i < 0) return SKY.at(-1)[1]; const [a, b] = [SKY[i - 1], SKY[i]]; return hex(a[1], b[1], (y - a[0]) / (b[0] - a[0])); };
+// How far the tower leans at a height
+const bend = y => lean * y * (.4 + .6 * y / Math.max(300, high));
+const STARS = Array.from({ length: 46 }, (_, i) => [(i * 97) % 390, 1900 + (i * 173) % 2600, 1.5 + i % 3]);
+const CLOUDS = [[70, 420, 1], [320, 900, .8], [120, 1240, 1.1], [300, 1620, .9], [60, 1900, .7]];
+const game = {
+  name: 'Build a tower', art: FOOD.map(f => f[0]),
+  score: () => tower?.length ?? 0, ink: () => view > 1900 ? '#FFFFFF' : INK,
+  start(stage) { s = stage; tower = []; loose = []; deck = []; high = view = lean = sway = swing = glad = side = 0; this.next(); },
+  next() { if (!deck.length) deck = shuffle([...FOOD]); now = { ...size(deck.pop()), y: 0, v: 0, falls: false, x: 195, born: s.time }; },
+  down() { if (now && !now.falls) { now.falls = true; now.at = now.x; } },
+  key(k, down, again) { if (down && !again) this.down(); },
+  step(h) {
+    const n = tower.length, pace = Math.min(1, n / 30);
+    swing += h * mix(1.7, 3.1, pace);
+    sway = Math.max(0, sway);
+    lean = Math.sin(s.time * 1.5) * Math.min(.05, sway + Math.max(0, n - 4) * .0009);
+    view += (Math.max(0, high - 190) - view) * (1 - Math.exp(-5 * h));
+    glad = Math.max(0, glad - h);
+    for (const t of tower) t.t += h;
+    for (const l of loose) { l.vy += 1900 * h; l.y += l.vy * h; l.x += l.vx * h; l.turn += l.spin * h; }
+    loose = loose.filter(l => l.y < 1000);
+    if (!now) return;
+    if (!now.falls) { now.x = 195 + Math.sin(swing) * mix(104, 132, pace); return; }
+    now.v += 2600 * h; now.y += now.v * h;
+    const foot = LINE + 14 + now.h + now.y, top = BASE - high + view;
+    if (foot < top) return;
+    const below = tower.at(-1), lie = n ? below.x : 0, dx = now.x - 195 - bend(high) - lie, room = n ? below.w / 2 + 2 : 112;
+    if (Math.abs(dx) > room) {
+      const way = Math.sign(dx);
+      // Passes the edge and turns over as it goes
+      loose.push({ ...now, x: now.x, y: top, vy: -140, vx: way * 150, turn: 0, spin: way * 5 });
+      now = null; s.shake(10); s.freeze(.07); s.burst(195 + bend(high) + lie + way * 40, top, ['#FFFFFF', '#FFD34E'], 12);
+      s.end({ art: loose.at(-1).key, wait: .9 }); return;
+    }
+    const neat = n && Math.abs(dx) < 7;
+    tower.push({ ...now, x: neat ? lie : lie + dx, y: high, t: 0 });
+    high += now.h; sway = neat ? sway * .6 : sway + Math.abs(dx) * .0002;
+    const px = 195 + bend(high) + tower.at(-1).x;
+    if (neat) { glad++; side++; s.pop(px, top - now.h - 20, side > 1 ? `Perfect ×${side}` : 'Perfect!', 30, view > 1900 ? '#FFFFFF' : INK); s.burst(px, top, ['#FFD34E', '#FFFFFF', '#F2455B'], 16, 280); s.freeze(.04); }
+    else { side = 0; s.burst(px, top, ['#FFFFFF'], 5, 120); s.shake(2.5); }
+    this.next();
+  },
+  draw(g) {
+    const grad = g.createLinearGradient(0, H, 0, 0);
+    grad.addColorStop(0, sky(view)); grad.addColorStop(1, sky(view + 500));
+    g.fillStyle = grad; g.fillRect(-20, -20, W + 40, H + 40);
+    for (const [x, y, r] of STARS) { const sy = BASE - y + view * .9; if (sy > -10 && sy < H) oval(g, x, sy, r, r, '#FFF6E6', clamp((view - 1900) / 700, 0, .9)); }
+    for (const [x, y, k] of CLOUDS) { const cy = BASE - y + view * .8; if (cy < -60 || cy > H + 60) continue; const cx = x + Math.sin(s.time * .25 + y) * 14; oval(g, cx, cy, 46 * k, 17 * k, '#fff', .85); oval(g, cx - 14 * k, cy - 14 * k, 22 * k, 19 * k, '#fff', .85); oval(g, cx + 14 * k, cy - 10 * k, 18 * k, 15 * k, '#fff', .85); }
+    const ground = BASE + view;
+    if (ground < H + 20) { box(g, -20, ground - 50, W + 40, H, 0, '#FF9DB9'); oval(g, 195, ground + 46, 146, 9, INK, .14); box(g, 70, ground, 250, 15, 7, '#FFF6E6'); box(g, 92, ground + 15, 12, 30, 3, '#D9A47C'); box(g, 286, ground + 15, 12, 30, 3, '#D9A47C'); }
+    for (const t of tower) {
+      const y = BASE - t.y + view; if (y < -20 || y - t.h > H + 20) continue;
+      const q = Math.max(0, 1 - t.t / .22) * Math.sin(Math.min(1, t.t / .22) * Math.PI) * .22;
+      sprite(g, t.key, 195 + bend(t.y) + t.x, y, ZOOM, lean * .8, t.cx, t.foot, 1 + q, 1 - q);
+    }
+    // The line with its peg, as on the coin jar page
+    const px = now && !now.falls ? now.x : now?.at ?? 195, ink = this.ink();
+    g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); g.moveTo(-10, LINE - 26); g.quadraticCurveTo(px, LINE + 20, W + 10, LINE - 26); g.stroke();
+    if (now) {
+      const rise = now.falls ? 1 : Math.min(1, (s.time - now.born) / .14);
+      sprite(g, now.key, now.x, LINE + 14 + now.h * rise + now.y, ZOOM * rise, now.falls ? 0 : Math.cos(swing) * -.07, now.cx, now.foot);
+      box(g, px - 6, LINE - 11, 12, 26, 4, '#F2455B');
+    }
+    for (const l of loose) sprite(g, l.key, l.x, l.y - l.h / 2, ZOOM, l.turn, l.cx, l.foot - l.h / ZOOM / 2);
+    s.hint(195, 590, 'tap');
+  },
+};
+play(game);
+</script>
+</body>
+</html>

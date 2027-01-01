@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch!</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script>
+// The basket follows the finger. Three groceries on the floor and it is over. A durian hurts, so let that one fall
+const FOOD = ['Strawberries', 'Milk', 'Oranges', 'Bread', 'Eggs', 'Cheese', 'Carrot', 'Tomatoes', 'Bananas', 'Fish', 'Broccoli', 'Mushrooms', 'Pineapple', 'Biscuits', 'Avocado', 'Juice', 'Grapes', 'Pears', 'Eggplant', 'Corn', 'Cake'];
+const FLOOR = 742, RIM = 560, SIZE = .56;
+let clock, s, x, aim, squash, sad, falling, floor, got, next, row, bagful, run;
+const game = {
+  name: 'Catch the groceries', art: [...FOOD, 'Durian'],
+  extra: [['back', BASKET, [0, 90, 340, 160]], ['front', BASKET_FRONT(false), [0, 195, 340, 225]], ['cry', BASKET_FRONT(true), [0, 195, 340, 225]]],
+  score: () => got,
+  start(stage) { s = stage; x = aim = 195; squash = sad = 0; falling = []; floor = []; got = row = run = 0; next = .25; clock = 0; bagful = shuffle([...FOOD]); },
+  down(px) { aim = clamp(px, 64, 326); }, move(px) { aim = clamp(px, 64, 326); },
+  key(k, down) { run = down && k === 'ArrowLeft' ? -1 : down && k === 'ArrowRight' ? 1 : 0; },
+  step(h) {
+    aim = clamp(aim + run * 520 * h, 64, 326);
+    x += (aim - x) * (1 - Math.exp(-34 * h));
+    squash *= Math.exp(-11 * h); sad = Math.max(0, sad - h);
+    for (const f of falling) {
+      const before = f.y;
+      f.y += f.v * h; f.v += 150 * h; f.turn += f.spin * h;
+      if (!s.over && !f.out && before < RIM + 6 && f.y >= RIM + 6 && Math.abs(f.x - x) < 56) { f.gone = true; this.catch(f); }
+      if (f.out) { f.x += f.out * h; }
+      if (f.y > FLOOR - 24 && !f.gone) {
+        f.gone = true;
+        if (f.key === 'Durian') { s.burst(f.x, FLOOR, ['#94A83C', '#6C7F22'], 6, 120); continue; }
+        if (s.over) continue;
+        floor.push({ key: f.key, x: clamp(f.x, 40, 350), t: 0, turn: f.x < 195 ? -1.5 : 1.5 }); this.lose(f.x);
+      }
+    }
+    falling = falling.filter(f => !f.gone);
+    for (const f of floor) f.t += h;
+    if (s.over || !s.touched) return;
+    next -= h; clock += h;
+    if (next > 0) return;
+    const pace = Math.min(1, clock / 75), thorn = got > 5 && Math.random() < .1 + pace * .12;
+    if (!bagful.length) bagful = shuffle([...FOOD]);
+    // Never further from the last one than a thumb can go in time
+    const from = falling.at(-1)?.x ?? 195, reach = 150 + pace * 90;
+    falling.push({ key: thorn ? 'Durian' : bagful.pop(), x: clamp(from + (Math.random() * 2 - 1) * reach, 46, 344), y: 88, v: 150 + pace * 210, turn: (Math.random() - .5) * .6, spin: (Math.random() - .5) * 1.6 });
+    next = mix(1.15, .5, pace) * (.85 + Math.random() * .3);
+  },
+  catch(f) {
+    if (f.key === 'Durian') { sad = .8; s.pop(x, RIM - 50, 'Ouch!', 32); row = 0; s.freeze(.06); falling.push({ ...f, gone: false, out: f.x < 195 ? -160 : 160, v: -420, y: RIM }); floor.push({ hurt: true, x: 0, t: 0 }); this.lose(x); return; }
+    got++; row++; squash = 1;
+    s.burst(f.x, RIM, ['#FFFFFF', '#FFD34E', '#FF9DB9'], row % 10 ? 5 : 20, row % 10 ? 150 : 300);
+    if (row % 10 === 0) s.pop(x, RIM - 50, any(['Yum!', 'Nice!', 'Full house!']), 34);
+  },
+  lose(px) { s.shake(7); s.burst(px, FLOOR - 10, ['#FFFFFF', '#FFC2D4'], 8, 160); row = 0; if (floor.length >= 3) s.end({ art: floor.findLast(f => f.key)?.key || 'Durian' }); },
+  draw(g) {
+    box(g, -20, -20, W + 40, H + 40, 0, '#FFC2D4'); box(g, -20, 608, W + 40, 260, 0, '#FF9DB9');
+    // How many more may fall
+    for (let i = 0; i < 3; i++) { const lost = i >= 3 - floor.length; oval(g, 171 + i * 24, 108, 7, 7, lost ? '#FF9DB9' : INK); }
+    for (const f of floor) if (f.key) { oval(g, f.x, FLOOR + 20, 30, 6, INK, .13); const d = Math.min(1, f.t / .18); sprite(g, f.key, f.x, FLOOR - Math.sin(d * Math.PI) * 24, SIZE, f.turn * d); }
+    const w = 1 + squash * .07, t = 1 - squash * .09, k = .4;
+    oval(g, x, 683, 56, 7, INK, .14);
+    sprite(g, 'back', x, 678, k, 0, 170, 408, w, t);
+    for (const f of falling) if (f.y < RIM + 40 || f.out) sprite(g, f.key, f.x, f.y, SIZE, f.turn);
+    sprite(g, sad > 0 || s.over ? 'cry' : 'front', x, 678, k, 0, 170, 408, w, t);
+    s.hint(195, 704, 'drag');
+  },
+};
+play(game);
+</script>
+</body>
+</html>

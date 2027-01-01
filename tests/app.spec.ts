@@ -71,7 +71,7 @@ async function putBack(page: Page, name: string) {
 
 const ROUTES = [
   '', 'camera', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/sign-out', 'profile/delete',
-  'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/terms',
+  'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'jar/reward/catch', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/terms',
 ];
 
 let problems: string[] = [];
@@ -570,13 +570,14 @@ test('washing-line: the words clear the arrow and the receipts', async ({ page }
 test('washing-line: swipes to the last animal', async ({ page }) => {
   await page.goto('/?test#/jar');
   const slips = page.locator('.slip');
-  await expect(slips).toHaveCount(6);
+  await expect(slips).toHaveCount(8);
+  expect(await slips.evaluateAll(all => all.map(s => (s as HTMLElement).dataset.reward))).toEqual(['dog', 'catch', 'cat', 'tower', 'rabbit', 'otter', 'panda', 'penguin']);
   await expect(slips.first()).toHaveAccessibleName('Dog, In use');
   const width = page.viewportSize()!.width;
   const boxes = await slips.evaluateAll(all => all.map(s => s.getBoundingClientRect().toJSON()));
   expect(boxes.some(b => b.left < width - 8 && b.right > width + 8)).toBe(true);
   const y = (await middle(slips.nth(1))).y;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await swipe(page, { x: width - 20, y }, { x: 20, y });
     await page.waitForTimeout(150);
   }
@@ -598,7 +599,7 @@ test('washing-line: a mouse can drag it, and click an animal', async ({ page }) 
   await heading(page, '120 coins');
   await page.waitForTimeout(700);
   await page.locator('.slip').nth(4).click();
-  await expect(page.getByRole('dialog', { name: 'Panda' })).toHaveText(/80 more coins to go/);
+  await expect(page.getByRole('dialog', { name: 'Rabbit' })).toHaveText(/Unlock for 90 coins/);
 });
 
 test('open-receipt: at once, and back to receipt history', async ({ page }) => {
@@ -947,12 +948,12 @@ test('whole-receipt: half a row is at the edge on every phone, and the rest has 
     for (const [width, height] of [[320, 568], [360, 640], [375, 667], [360, 740], [390, 780], [412, 732], [412, 823], [390, 844], [430, 932]] as const) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(350);
-      const shown = await page.locator('.list ul').evaluate(ul => {
+      // On a busy computer the receipt is still unrolling after that, so look again until it is still
+      await expect.poll(() => page.locator('.list ul').evaluate(ul => {
         const edge = ul.getBoundingClientRect().top + ul.clientTop + ul.clientHeight;
-        const row = [...ul.children].map(li => li.getBoundingClientRect()).find(r => r.top < edge && r.bottom > edge)!;
-        return (edge - row.top) / row.height;
-      });
-      expect(Math.abs(shown - 0.5), `${route} ${width}x${height}`).toBeLessThan(0.04);
+        const row = [...ul.children].map(li => li.getBoundingClientRect()).find(r => r.top < edge && r.bottom > edge);
+        return row ? Math.abs((edge - row.top) / row.height - 0.5) : 1;
+      }), { message: `${route} ${width}x${height}` }).toBeLessThan(0.04);
       // 47 design pixels, and 63 for what costs less
       const [item, other] = await page.locator('li:first-child .pic > svg:first-child, .other .pic > svg:first-child').evaluateAll(all => all.slice(0, 2).map(s => s.getBoundingClientRect().height));
       expect(other! / item!).toBeCloseTo(47 / 63, 1);
@@ -1272,7 +1273,7 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await page.locator('.coin-tag').tap();
   await heading(page, '0 coins');
   await expect(page.locator('.disc')).toHaveCount(0);
-  await expect(page.locator('.reward-slip')).toHaveCount(6);
+  await expect(page.locator('.reward-slip')).toHaveCount(8);
   await main(page, 'Back').tap();
   await toList(page);
   await total(page, '1.95');

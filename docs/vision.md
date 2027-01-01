@@ -24,7 +24,7 @@ The heart of the product is the few seconds after the photo, when a pile of pric
 4. It lists which items cost less, how much less, and at which shop.
 5. Next week they shop a little differently, and pay less.
 
-The saving is the reward. Coins are a small extra: they never come before it, cover it or slow it down. They unlock animals in the app and nothing of value. Every receipt also adds real in-store prices, so each shopper makes the answer better for the next one.
+The saving is the reward. Coins are a small extra: they never come before it, cover it or slow it down. They unlock animals and small games in the app and nothing of value. Every receipt also adds real in-store prices, so each shopper makes the answer better for the next one.
 
 ## How it should feel
 

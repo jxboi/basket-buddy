@@ -20,6 +20,7 @@ This file has the rules for both, and there is no `CLAUDE.md`. Never add one: Cl
 - `docs/first-slice.md`: scope, behaviour and sample data for the current build. Read before building or testing.
 - `docs/backend.md`: the small server that reads real receipts for invited testers. Read before touching `server/`, the camera or anything a tester sees.
 - `docs/logic.md`: how the server decides, in drawings and examples. The owner does not read code and checks the logic there. Read before touching `server/`, and change it in the same commit as the logic.
+- `docs/mini-games.md`: the games that coins unlock. Read before touching `src/games/` or the coin jar page.
 - `docs/mockups/`: pictures of the approved screens. Match them.
 - `docs/mockups/play/`: the same screens, working. Open `1-open.html` in a browser and play with them, because dragging, swiping and coins do not show in a picture. Take shapes, colours and timing from these files, but build the app properly: they are fixed at 390×844 and hold no real state.
 - `features.json`: what is done and what is next.

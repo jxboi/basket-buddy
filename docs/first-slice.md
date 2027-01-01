@@ -27,10 +27,10 @@ The phone's real camera, reading real receipts, real or shared prices, vouchers 
 - **After "Done":** the opening screen shows the new number of coins, and the receipt appears in My receipts.
 - **Snapping again:** the same sample receipt is a repeat and earns nothing, as in [same-receipt-twice.md](same-receipt-twice.md). "Start over" makes every receipt new again.
 - **Profile:** three tabs for Receipts, Likes and Shops. Receipts opens first. Shops has the map and its plus button. See [My receipts](open-a-receipt.md#my-receipts). The path joins them from top to bottom. See [shops-i-visited.md](shops-i-visited.md).
-- **Coin jar:** animal prizes hang above the jar on a line that swipes sideways. Tap an owned animal to use it, or a locked one to see its confirmation. See [account-and-animals.md](account-and-animals.md). Saved purchases open from [My receipts](open-a-receipt.md). The jar never looks fuller than it can hold.
+- **Coin jar:** animals and [games](mini-games.md) hang above the jar on a line that swipes sideways. Tap an owned animal to use it, or a locked one to see its confirmation. See [account-and-animals.md](account-and-animals.md). Saved purchases open from [My receipts](open-a-receipt.md). The jar never looks fuller than it can hold.
 - **The jar itself:** tap it and it gets a push, or hold it and shake it by hand. The jar really moves, and the coins only follow: gravity, the glass and the other coins push them, nothing else. They have weight, lag behind, bounce a little, roll and pile up again. None ever leaves the jar, however hard it is shaken. It looks surprised while it moves. The class `Coins` in `mockups/play/8-coin-jar.html` does this. Take its numbers from there. With reduced motion the jar stands still.
 - **Settings icon:** none. The owner does not want a gear. The account is in the menu from the shopper's animal, see [account-and-animals.md](account-and-animals.md).
-- **Closing the app:** coins, receipts, likes, animals, shops and their places are kept on the device.
+- **Closing the app:** coins, receipts, likes, animals, games, shops and their places are kept on the device.
 
 ## Sample data
 

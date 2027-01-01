@@ -7,7 +7,7 @@ import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { amount, biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
 import {
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
-  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
+  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
 const ALL = SHOPS.map(s => s.id);
@@ -229,7 +229,7 @@ describe('state', () => {
 
   /** What the version before the map of visited shops kept. */
   const before = (state: State, asleep: ShopId[]) => {
-    const { map, off, arrived, receipts, places, likes, animals, animal, spent, signedIn, asked, account, ...kept } = state;
+    const { map, off, arrived, receipts, places, likes, animals, animal, games, spent, signedIn, asked, account, ...kept } = state;
     return {
       ...kept, dog: 'fairprice', places: { ...places, donki: SLOTS[4] },
       awake: Object.fromEntries(ALL.filter(id => id !== 'ustars').map(id => [id, !asleep.includes(id)])),
@@ -302,6 +302,33 @@ describe('state', () => {
     expect(chooseAnimal(cat, 'panda')).toBe(cat);
     expect(chooseAnimal(cat, 'dog')).toMatchObject({ animal: 'dog', animals: ['cat'] });
     expect(totalCoins(send(cat, 'fairprice'))).toBe(83);
+  });
+
+  it('takes coins for a game once, keeps its best score, and gives no coins for it', () => {
+    const ball = unlockGame(firstState(), 'catch');
+    expect([totalCoins(ball), ball.games, ball.animal]).toEqual([90, { catch: 0 }, 'dog']);
+    expect(unlockGame(ball, 'catch')).toBe(ball);
+    const both = unlockGame(ball, 'tower');
+    expect([totalCoins(both), both.games]).toEqual([10, { catch: 0, tower: 0 }]);
+    expect(unlockGame(unlock(firstState(), 'cat'), 'tower').games).toEqual({});
+    const best = keepScore(keepScore(both, 'tower', 12), 'tower', 7);
+    expect([best.games, totalCoins(best)]).toEqual([{ catch: 0, tower: 12 }, 10]);
+    expect(keepScore(ball, 'tower', 12)).toBe(ball);
+    expect(parse(JSON.stringify(best))).toEqual(best);
+  });
+
+  it('keeps games with the account, and pays once for one unlocked twice', () => {
+    const mine = keepScore(unlockGame(firstState(), 'catch'), 'catch', 20);
+    const out = signOut(mine);
+    expect([out.games, signIn(out).games, totalCoins(signIn(out))]).toEqual([{}, { catch: 20 }, 90]);
+    const phone = keepScore(unlockGame(send(send(out, 'fairprice'), 'giant'), 'catch'), 'catch', 31);
+    expect([signIn(phone).games, signIn(phone).spent]).toEqual([{ catch: 31 }, 30]);
+  });
+
+  it('gives the coins back when a version without games saved after one was unlocked', () => {
+    const { games, ...older } = unlockGame(unlock(firstState(), 'cat'), 'catch');
+    const back = parse(JSON.stringify(older));
+    expect([games, back.games, back.animals, totalCoins(back)]).toEqual([{ catch: 0 }, {}, ['cat'], 60]);
   });
 
   it('offers to sign in once, after the first receipt', () => {
@@ -408,7 +435,7 @@ describe('state', () => {
   });
 
   it('knows Mei and a new shopper from the version before', () => {
-    const old = ({ deleted, likes, animals, animal, spent, signedIn, asked, account, ...kept }: State) => parse(JSON.stringify(kept));
+    const old = ({ deleted, likes, animals, animal, games, spent, signedIn, asked, account, ...kept }: State) => parse(JSON.stringify(kept));
     const mei = send(firstState(), 'fairprice');
     expect(old(mei)).toEqual(mei);
     expect(old(newShopper())).toEqual(newShopper());
@@ -422,7 +449,7 @@ describe('state', () => {
     expect(parse(JSON.stringify(newShopper()))).toEqual(newShopper());
     const damaged = [
       { map: {} }, { map: ALL }, { off: ['corner shop'] }, { places: { giant: {} } }, { receipts: [{}] }, { deleted: [{}] }, { deleted: [{ shop: 'giant', coins: -1 }] }, { receipts: [{ ...kept.receipts[0], receipt: 'corner shop' }] },
-      { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }], rest: [] } }] }, { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [], rest: [{ id: 'gold' }] } }] }, { likes: [{ id: 'gold' }] }, { animals: ['unicorn'] }, { animal: 'cat' }, { spent: 500 }, { signedIn: 1 }, { account: {} },
+      { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [{ id: 'gold' }], rest: [] } }] }, { receipts: [{ ...kept.receipts[0], result: { paid: 1, items: [], rest: [{ id: 'gold' }] } }] }, { likes: [{ id: 'gold' }] }, { animals: ['unicorn'] }, { animal: 'cat' }, { games: { chess: 0 } }, { games: { catch: -1 } }, { spent: 500 }, { signedIn: 1 }, { account: {} },
       { inView: 'corner shop' }, { nextPhoto: 'upside down' },
     ];
     for (const bad of [null, '', '{', '{}', '[]', ...damaged.map(d => JSON.stringify({ ...kept, ...d }))]) expect(parse(bad), String(bad).slice(0, 80)).toEqual(firstState());
@@ -974,6 +1001,15 @@ describe('an account on two phones', () => {
     expect(meet(cat, cat)).toMatchObject({ animals: ['cat'], animal: 'cat', spent: 60 });
     expect(meet(cat, unlock(both, 'rabbit'))).toMatchObject({ animals: ['rabbit', 'cat'], animal: 'cat', spent: 150 });
     expect(rebase(chooseAnimal(cat, 'dog'), belongings(cat), belongings(add(cat, 'Giant', 300))).animal).toBe('dog');
+  });
+
+  it('games are paid once, and the best score of both phones stays', () => {
+    const rich = add(both, 'Giant', 300);
+    const played = keepScore(unlockGame(rich, 'catch'), 'catch', 9);
+    expect(meet(unlockGame(rich, 'catch'), played)).toMatchObject({ games: { catch: 9 }, spent: 30 });
+    // Both had the game, and each phone got a better score
+    expect(rebase(keepScore(played, 'catch', 15), belongings(played), belongings(keepScore(played, 'catch', 12)))).toMatchObject({ games: { catch: 15 }, spent: 30 });
+    expect(rebase(keepScore(played, 'catch', 11), belongings(played), belongings(keepScore(played, 'catch', 12)))).toMatchObject({ games: { catch: 12 }, spent: 30 });
   });
 
   it('reads what an account kept, and nothing that is damaged', () => {
