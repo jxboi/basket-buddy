@@ -204,6 +204,10 @@ interface FakeLabel {
   clear?: boolean;
   name?: string;
   sizeless?: boolean;
+  missing?: 'name' | 'size' | 'price' | 'several';
+  /** The name is from the one product beside the one sign. */
+  pack?: boolean;
+  saving?: number;
 }
 
 /** Food at a shop that is a little dearer than others, and things for a desk. Nothing that a sample receipt has no other price for, or it would get one. */
@@ -223,6 +227,9 @@ const DESK: FakeLabel[] = [
   { picture: 'Biscuits', line: 'Sample Fish Crackers', cents: 320 },
 ];
 
+/** One big sign, and a bottle held up in front of it. */
+const SIGN: FakeLabel = { picture: 'Oil', line: 'Samplebrand Canola Oil 3L', cents: 1450, saving: 600, pack: true };
+
 function shelfFor(fake: string | undefined, list: PriceList, today: string) {
   const labels: FakeLabel[] = ({
     'shelf-none': FOOD.slice(6, 11),
@@ -232,13 +239,20 @@ function shelfFor(fake: string | undefined, list: PriceList, today: string) {
       // Only a price for members or for several, so nothing for one
       { ...FOOD[3]!, cents: 0 },
     ],
+    'shelf-sign': [SIGN],
+    unread: [FOOD.at(-1)!],
+    'shelf-crowd': [], 'shelf-no-price': [],
+    'shelf-no-size': [{ ...SIGN, line: 'Samplebrand Canola Oil', clear: false, missing: 'size' }],
+    'shelf-no-name': [{ ...SIGN, line: '', pack: false, clear: false, missing: 'name' }],
     'shelf-twice': [FOOD[0]!, FOOD[0]!, FOOD[1]!, { ...FOOD[1]!, cents: 690 }, FOOD[3]!],
     'shelf-long': [...FOOD.slice(0, 2), { picture: 'Electronics', line: 'Samplebrand Extra Long Lasting Rechargeable Batteries 12s', cents: 2490 }],
   } as Record<string, FakeLabel[]>)[fake ?? ''] ?? FOOD;
   return {
-    kind: 'labels',
-    labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line, sizeless = false }) => ({
-      line, article: '', clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
+    kind: fake === 'shelf-no-price' ? 'none' : 'labels',
+    seen: fake === 'shelf-crowd' ? 190 : labels.length,
+    one_product: labels.length === 1,
+    labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line, sizeless = false, pack = false, saving = 0, missing = clear ? 'nothing' : 'several' }) => ({
+      name_from: pack ? 'pack' : 'label', pack_fits: true, saving, missing, line, article: '', clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
     })),
   };
 }
@@ -254,7 +268,6 @@ const wait = (ms: number, signal: AbortSignal) =>
 
 /** Answers with sample receipts, so that everything can be built and tried without a key. */
 export const fakeReader = (now: () => Date): Reader => async ({ list, signal, fake, shelf }) => {
-  if (shelf && fake === 'unread') return { answer: { kind: 'none', labels: [] }, dollars: 0 };
   if (shelf && fake !== 'broken' && fake !== 'stuck') return { answer: shelfFor(fake, list, shelf), dollars: 0 };
   const wanted: Fake = isFake(fake) ? fake : 'fairprice';
   if (wanted === 'broken') throw new Error('The fake reader is asked to fail');

@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner asked why so many shelf photos fail, and chose: on a photo of one price sign with one product that belongs to it, the name and the size may come from the pack. Both AIs still have to agree, and the second one gets only the words. Each kind of failed photo gets its own message.
+- 2027-01-01: The owner chose, against Claude's advice: a whole wall of labels is not cut into pieces, because nobody knows if those can be read and it costs more. When the size cannot be read, the app asks for another photo and not for a tap, because a wrong tap cannot be checked.
+- 2027-01-01: The owner chose that up to 10 real photos are tried before this goes live, and sees the results first.
+- 2027-01-01: Claude chose: "too many labels" starts at 15 of them, and what one saves, as in "SAVE $6", has its own field so that it cannot end up as the price.
 - 2027-01-01: The owner chose to turn shelves on for testers, after a third try-out let no wrong name or price through. Photos really taken close were not tried before.
 - 2027-01-01: Claude chose: a last day on a label with one price only ends that price too, because the AI missed the end of an offer whose old price was crossed out.
 - 2027-01-01: Claude chose, after the second try-out: a label whose bar code number does not fit its last digit is not clear. The AI had read "Jets Sport" as "Jetstream SF" and was sure, the second AI only saw that wrong line and agreed, and 9 of the 10 numbers it gave did not fit. The article number has a field of its own now, because it got into the names.

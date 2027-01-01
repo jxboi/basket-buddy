@@ -178,6 +178,26 @@ test.describe('testers', () => {
     await heading(page, '5 prices added');
   });
 
+  for (const [fake, title, advice] of [
+    ['shelf-crowd', 'Too many labels', 'Get about 10 in the photo'], ['shelf-no-size', 'I need the size too', 'Show the front of the pack'],
+    ['shelf-no-price', "I can't see the price", 'Get the price sign in the photo'], ['shelf-no-name', "I can't tell what it is", 'Show the product next to its price'],
+  ] as const)
+    test(`${fake}: says what helps`, async ({ page }) => {
+      await start(page, shop());
+      await snap(page, fake);
+      await heading(page, title);
+      await expect(page.locator('.trouble .bubble')).toContainText(advice);
+      await expect(page.locator('.coin-tag')).toHaveCount(0);
+      await tap(page, 'Try again');
+      await heading(page, 'Go close');
+    });
+
+  test('shelf-sign: one sign with its product brings one price', async ({ page }) => {
+    await start(page, shop());
+    await snap(page, 'shelf-sign');
+    await heading(page, '1 price added');
+  });
+
   test('shelf-trouble: a broken server adds nothing', async ({ page }) => {
     await start(page, shop());
     await snap(page, 'broken');

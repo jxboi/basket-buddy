@@ -1343,24 +1343,24 @@
     "description": "Testers snap real shelves, when the server allows it",
     "checks": [
       "With the fake reader, a tester picks a photo, and the prices, coins and tips of each choice in the test control are as its name says. The first photo brings the privacy sheet, as for receipts",
-      "A photo without a clear label says \"I can't read these labels\" and \"Go a bit closer\". A failure says so, and \"Try again\" sends the same photo. Neither brings coins",
+      "A photo that brings nothing says what would help, as its choice in the test control is called: \"Too many labels\" and \"Get about 10 in the photo\", \"I need the size too\" and \"Show the front of the pack\", \"I can't see the price\" and \"Get the price sign in the photo\", \"I can't tell what it is\" and \"Show the product next to its price\", or \"I can't read these labels\" and \"Go a bit closer\". A failure says so, and \"Try again\" sends the same photo. Neither brings coins",
       "With `SHELVES` off, `/health` does not say `shelves`, a tester never sees \"or snap a shelf\", and `/shelves` and `/shops` answer 404. Receipts work as before",
       "Coins of shelves come back after signing out and in, and two phones in one account add up",
       "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "shelf-rules",
     "screen": "server",
     "description": "Section 6 of docs/logic.md holds in the running server",
     "checks": [
-      "Every arrow of the drawing and the rows G1 to G18 hold, compared with the running server and not only with its tests",
+      "Every arrow of the drawing and the rows G1 to G24 hold, compared with the running server and not only with its tests",
       "A price from a shelf appears on somebody's receipt with its place, such as \"at Popular, Bedok Mall\", and FairPrice without one",
       "Undo on the owner's page takes the shelf prices of that name back",
       "The rows of sections 1 to 5 hold as before",
       "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
-    "status": "passing"
+    "status": "failing"
   }
 ]

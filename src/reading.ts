@@ -6,7 +6,10 @@ import { invite, sendPhoto, sendShelf } from './tester';
 /** From the tap to the answer, in milliseconds. The walk ends within 30 seconds. */
 const PATIENCE = 29_000;
 
-export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many' | 'unreadable';
+/** A photo of a shelf that brings nothing, and why. The server says it in the same words. */
+export const SHELF_TROUBLES = ['too-many-labels', 'no-size', 'no-price', 'no-name', 'unreadable'] as const;
+export type ShelfTrouble = (typeof SHELF_TROUBLES)[number];
+export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many' | ShelfTrouble;
 export type Outcome = { answer: Answer } | { shelf: ShelfAnswer } | { trouble: Trouble } | { invite: 'unknown' };
 
 /** `shelf` is the line with the shop, for a photo of a shelf. */
@@ -42,7 +45,8 @@ export async function readPhoto({ taken, shelf }: { taken: Blob; shelf?: string 
     if (said.problem === 'blurred') return { trouble: 'blurred' };
     if (said.problem === 'cut-off') return { trouble: 'cut-off' };
     if (said.problem === 'not-a-receipt') return { trouble: 'not-a-receipt' };
-    if (said.problem === 'unreadable') return { trouble: 'unreadable' };
+    const ofShelf = SHELF_TROUBLES.find(one => one === said.problem);
+    if (ofShelf) return { trouble: ofShelf };
     if (shelf !== undefined) return isShelf(said) ? { shelf: said } : { trouble: 'failed' };
     return isAnswer(said) ? { answer: said } : { trouble: 'failed' };
   } catch {

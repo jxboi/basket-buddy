@@ -50,6 +50,8 @@ export interface Shelf {
   added: number;
   /** The products that can be compared, each once. */
   items: { product: string; picture?: PictureId; price: number }[];
+  /** Labels of which nobody can tell the product. */
+  unknown: number;
 }
 
 interface NameRow {
@@ -540,10 +542,14 @@ export class Book {
   learnShelf({ shop, place }: Where, labels: Label[], list: PriceList, today: string): Shelf {
     return this.db.transaction(() => {
       const all = this.whole(list);
+      let unknown = 0;
       const found = new Map<string, { label: Label; product: Product; clash: boolean }>();
       for (const label of labels) {
         const product = this.productFor(shop, label.line, all);
-        if (!product) continue;
+        if (!product) {
+          unknown++;
+          continue;
+        }
         const before = found.get(product.name);
         // The same product again is one price. Two prices for it cannot both be right
         if (before) before.clash ||= before.label.price !== label.price;
@@ -564,12 +570,12 @@ export class Book {
         if (now?.price !== price) added++;
         this.db.query('INSERT OR REPLACE INTO shelf VALUES ($product, $shop, $place, $price, $today, $until, $key)').run({ product: product.name, shop, place, price, today, until: until ?? '', key });
       }
-      return { added, items };
+      return { added, items, unknown };
     })();
   }
 
   /** What the app gets for a shelf. */
-  answerShelf(where: Where, { added, items }: Shelf, list: PriceList, today: string, nearKm: number): ShelfAnswer {
+  answerShelf(where: Where, { added, items }: Pick<Shelf, 'added' | 'items'>, list: PriceList, today: string, nearKm: number): ShelfAnswer {
     const prices = Object.fromEntries(items.map(({ product }) => [product, this.others(product, { shop: where.shop, postal: null }, list, today, nearKm).prices]));
     return { ...where, added, items: items.map(({ product, picture, price }) => ({ product, picture: picture ?? null, price })), prices };
   }

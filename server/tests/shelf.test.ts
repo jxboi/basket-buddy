@@ -23,7 +23,7 @@ const POPULAR = 'Popular at Bedok Mall';
 const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
 
 const label = (line: string, price: number, more: object = {}) =>
-  ({ line, article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
+  ({ name_from: 'label', pack_fits: true, missing: 'nothing', saving: 0, line, article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
 const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
 
 const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
@@ -31,6 +31,8 @@ const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop
 /** A server, and testers who snap shelves. The second AI says what is printed, unless a test says otherwise. */
 function shopper({ text = FILE } = {}) {
   let said: object = {};
+  /** What the reader says about the whole photo. */
+  let about: object = {};
   const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][], sizeless: true };
   const second: Second = {
     async names({ lines }) {
@@ -43,7 +45,7 @@ function shopper({ text = FILE } = {}) {
   const server = start({ text, second, shelves: true, perCode: 100, reader: async () => ({ answer: said, dollars: 0 }) });
   /** Somebody snaps labels at a shop. */
   const snap = async (shop: string, ...labels: object[]) => {
-    said = { kind: labels.length ? 'labels' : 'none', labels };
+    said = { kind: labels.length ? 'labels' : 'none', seen: labels.length, one_product: false, labels, ...about };
     const got = (await (await server.shelf(shop)).json()) as ShelfAnswer & { problem?: string };
     if (got.problem) return { problem: got.problem };
     const { tips, added, coins } = shelfResult(got, []);
@@ -64,7 +66,20 @@ function shopper({ text = FILE } = {}) {
     file.close();
     return rows;
   };
-  return { ...server, other, snap, buy, later, db };
+  /** One sign with one product beside it, and the name is on the product. */
+  const sign = async (shop: string, line: string, price: number, more: object = {}, whole: object = {}) => {
+    about = { one_product: true, ...whole };
+    const got = await snap(shop, label(line, price, { name_from: 'pack', ...more }));
+    about = {};
+    return got;
+  };
+  const blind = async (whole: object, ...labels: object[]) => {
+    about = whole;
+    const got = await snap(POPULAR, ...labels);
+    about = {};
+    return got;
+  };
+  return { ...server, other, snap, sign, blind, buy, later, db };
 }
 
 describe('6. What does a photo of a shelf bring?', () => {
@@ -78,7 +93,6 @@ describe('6. What does a photo of a shelf bring?', () => {
   });
   test('G3 no label can be read', async () => {
     const it = shopper();
-    expect(await it.snap(POPULAR)).toEqual({ problem: 'unreadable' });
     expect(await it.snap(POPULAR, label(PEN, 5.9, { clear: false }))).toEqual({ problem: 'unreadable' });
     expect(it.db('SELECT * FROM shelf')).toEqual([]);
   });
@@ -237,7 +251,7 @@ describe('6. What does a photo of a shelf bring?', () => {
     it.other.sizeless = false;
     expect(await it.snap(POPULAR, single('Sample Ball Pen 0.7'))).toMatchObject({ added: 0 });
     it.other.sizeless = true;
-    expect(await it.snap(POPULAR, label('Sample Ink Pen 0.7', 2.9))).toMatchObject({ added: 0 });
+    expect(await it.snap(POPULAR, label('Sample Ink Pen 0.7', 2.9))).toEqual({ problem: 'no-size' });
     // A point is not lost either
     expect(await it.snap(POPULAR, single('Sample Marker 1.0'))).toMatchObject({ added: 1 });
     expect(await it.snap('Giant', single('Sample Marker 10'))).toMatchObject({ products: ['Sample Marker 10'], tips: [] });
@@ -257,7 +271,7 @@ describe('6. What does a photo of a shelf bring?', () => {
     const it = shopper();
     await it.snap(POPULAR, label('Sample Roller Pen 0.7', 2.9, { no_pack_size: true, barcode: CODE }));
     expect(await it.snap('Giant', label('S. ROLLER 0.7', 3, { barcode: CODE }))).toMatchObject({ products: ['Sample Roller Pen 0.7'] });
-    for (const line of ['S. ROLLER 0.5', 'SP0.5', 'SP 0.5/BLK']) expect(await it.snap('Giant', label(line, 3, { barcode: CODE })), line).toMatchObject({ products: [] });
+    for (const line of ['S. ROLLER 0.5', 'SP0.5', 'SP 0.5/BLK']) expect(await it.snap('Giant', label(line, 3, { barcode: CODE })), line).toEqual({ problem: 'no-size' });
     // Also in a pack
     const packs = shopper();
     await packs.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
@@ -273,6 +287,64 @@ describe('6. What does a photo of a shelf bring?', () => {
     for (const way of ways) expect(await it.snap(POPULAR, label(PEN, 5.9, way)), JSON.stringify(way)).toEqual({ problem: 'unreadable' });
     // With several, one that fits is enough. A number that goes on in the next line says nothing
     expect(await it.snap(POPULAR, label(PEN, 5.9, { line: `${PEN} ${wrong}/${CODE}/40063` }), label('Sample Glue 20g', 2, { line: 'Sample Glue 20g 4006381333/931' }))).toMatchObject({ added: 2, products: [PEN, 'Sample Glue 20g'] });
+  });
+});
+
+describe('6. Photos of one sign with its product, and what a photo misses', () => {
+  const OIL = 'Sample Canola Oil 3L';
+  test('G19 one sign whose name is too small, and the product held up to it', async () => {
+    const it = shopper();
+    expect(await it.sign('Giant', OIL, 14.5, { saving: 6 })).toEqual({ added: 1, coins: 1, products: [OIL], tips: [] });
+    expect(await it.snap(POPULAR, label(OIL, 15.5))).toMatchObject({ tips: ['−$1.00 at Giant'] });
+    // The second AI gets the words on the pack, and has to agree as always
+    expect(it.other.asked[0]).toEqual([OIL]);
+    it.other.names['Sample Corn Oil 2L'] = 'Sample Corn Oil 3L';
+    expect(await it.sign('Giant', 'Sample Corn Oil 2L', 9)).toMatchObject({ added: 0, products: [] });
+  });
+  test('G20 nobody can tell which price belongs to the pack', async () => {
+    const it = shopper();
+    // A second sign, a second product, or a sign that shows something else
+    for (const [more, whole] of [[{}, { seen: 2 }], [{}, { one_product: false }], [{ pack_fits: false }, {}]]) expect(await it.sign('Giant', OIL, 14.5, more, whole)).toEqual({ problem: 'no-name' });
+    expect(await it.blind({ one_product: true }, label(OIL, 14.5, { name_from: 'pack' }), label('Sample Glue 20g', 2, { clear: false, missing: 'name' }))).toEqual({ problem: 'no-name' });
+    // The labels beside it count as always
+    expect(await it.blind({ one_product: true }, label(OIL, 14.5, { name_from: 'pack' }), label(PEN, 5.9))).toMatchObject({ products: [PEN] });
+    expect(it.db('SELECT product FROM shelf')).toEqual([{ product: PEN }]);
+  });
+  test('G21 "SAVE $6" is no price', async () => {
+    const it = shopper();
+    expect(await it.sign('Giant', OIL, 6, { saving: 6 })).toEqual({ problem: 'no-price' });
+    expect(await it.sign('Giant', OIL, 20.5, { offer: 6, saving: 6 })).toEqual({ problem: 'no-price' });
+    // Half the price is what one saves too
+    expect(await it.sign('Giant', OIL, 12, { offer: 6, saving: 6 })).toMatchObject({ added: 1 });
+  });
+  test('G22 a whole wall of labels', async () => {
+    const it = shopper();
+    const small = label('', 2.1, { clear: false, missing: 'name' });
+    expect(await it.blind({ seen: 15 })).toEqual({ problem: 'too-many-labels' });
+    expect(await it.blind({}, ...Array(15).fill(small))).toEqual({ problem: 'too-many-labels' });
+    expect(await it.blind({ seen: 14 }, small)).toEqual({ problem: 'no-name' });
+    // The clear ones count
+    expect(await it.blind({ seen: 190 }, label(PEN, 5.9), small)).toMatchObject({ added: 1, products: [PEN] });
+    expect(it.log.join('\n')).toContain('(too-many-labels): 15 labels seen, 0 clear');
+  });
+  test('G23 the size cannot be read, or is not there', async () => {
+    const it = shopper();
+    expect(await it.sign('Giant', 'Sample Canola Oil', 14.5, { clear: false, missing: 'size' })).toEqual({ problem: 'no-size' });
+    expect(await it.sign('Giant', 'Sample Canola Oil', 14.5)).toEqual({ problem: 'no-size' });
+    expect(await it.sign('Giant', 'Sample Canola Oil', 14.5), 'again').toEqual({ problem: 'no-size' });
+    expect(await it.snap('Giant', label('Sample Canola Oil', 14.5), label(PEN, 5.9))).toMatchObject({ products: [PEN] });
+    expect(await it.snap('Giant', label('S. CANOLA', 14.5, { barcode: '96385074' }), label(OIL, 14.5, { barcode: '96385074' }))).toMatchObject({ products: [OIL] });
+    // The number of its bar code says what it is
+    expect(await it.snap('Giant', label('S. CANOLA OIL', 14.5, { barcode: '96385074' }))).toMatchObject({ products: [OIL] });
+  });
+  test('G24 the price or the name is missing', async () => {
+    const it = shopper();
+    expect(await it.snap(POPULAR)).toEqual({ problem: 'no-price' });
+    expect(await it.sign(POPULAR, OIL, 0, { clear: false, missing: 'price' })).toEqual({ problem: 'no-price' });
+    expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'name' }))).toEqual({ problem: 'no-name' });
+    // With more than one reason, going closer helps most
+    expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'name' }), label(PEN, 0, { clear: false, missing: 'price' }))).toEqual({ problem: 'unreadable' });
+    expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'several' }))).toEqual({ problem: 'unreadable' });
   });
 });
 

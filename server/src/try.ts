@@ -8,7 +8,7 @@ import { partsFor } from './parts';
 import { byOtherName } from './product';
 import { check, type ReadItem } from './receipt';
 import { settingsFrom } from './settings';
-import { checkShelf, whereFrom } from './shelf';
+import { checkShelf, noSize, whereFrom } from './shelf';
 import { lineOf } from '../../src/shopLine';
 
 // Reads every photo in a folder and prints what was found. It keeps nothing, not even a price.
@@ -70,15 +70,15 @@ async function main() {
       const { answer, dollars } = await reader({ photo: { bytes, type }, list, signal: AbortSignal.timeout(30_000), ...(where && { shelf: today }) });
       cost = dollars;
       if (where) {
-        const unclear: string[] = [];
-        const labels = checkShelf(answer, list, today, unclear);
+        const { labels, seen, unclear, problem } = checkShelf(answer, list, today);
         // How many it saw, also those that are not clear
-        const { kind, labels: all } = answer as { kind?: unknown; labels?: unknown[] };
+        const { kind, one_product: one, labels: all } = answer as { kind?: unknown; one_product?: unknown; labels?: { name_from?: unknown }[] };
         const asked = second ? labels.filter(({ line }) => !byOtherName(line, list)) : [];
         const both = asked.length ? await agree({ shop: where.shop, lines: asked, second: second!, list, fake: 'shelf', signal: AbortSignal.timeout(30_000) }) : null;
         forNames = both?.dollars ?? 0;
         lines = [
-          `  The answer is "${kind}", with ${all?.length ?? 0} labels, ${labels.length} of them clear`,
+          `  The answer is "${kind}", with ${all?.length ?? 0} labels of ${seen} seen, ${labels.length} of them clear${one ? ', one sign with its product' : ''}${all?.some(l => l.name_from === 'pack') ? ', the name is from the pack' : ''}`,
+          ...(problem ? [`  The app would say: ${problem}`] : noSize(labels) ? ['  The app would say: no-size, unless it knows the product already'] : []),
           ...unclear.map(line => `  not clear  ${line}`),
           ...labels.flatMap(label => {
             const { line, guess, sizeless, price, until, barcode } = label;
