@@ -35,12 +35,12 @@ export function sizesIn(text: string): string {
   return [...new Set(sizes)].sort().join(', ');
 }
 
-/** A number with a point, wherever it is printed, or a short whole one. Whole numbers inside an article number, such as SXN-150-07, and long ones, such as a bar code, are none. */
-const NUMBERS = /(?<![\d.,])(?:\d+|(?<!\p{L}))[.,]\d+(?![\d.,]*\d)|(?<![\p{L}\p{N}/,.-]|\d\s?[.,])\d{1,4}(?![\d.,]*\d|[-/][\p{L}\p{N}])|(?<=\p{L}\.\s?)\d{1,4}(?!\d)/giu;
+/** Every number, whatever is printed around it, but not the 8 digits or more of a bar code. */
+const NUMBERS = /(?<!\d)\d{8,}|(?:\d+|(?<!\p{L}))[.,]\d+|\d+/gu;
 
 /** The numbers in a name or on a label beside its size, such as the tip of a pen: 0.7mm is 0.7. */
 export const numbersIn = (text: string) =>
-  [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
+  [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].filter(([n]) => !/^\d{8}/.test(n)).map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
 
 /** Brand and kind, without the size. What stands between two numbers stays, because 1.0 is not 10. */
 export const wordsIn = (name: string) =>

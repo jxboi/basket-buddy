@@ -29,7 +29,7 @@ export const SHELF_SHAPE = object({
   labels: {
     type: 'array',
     items: object({
-      line: { type: 'string', description: 'The name of the product with its size, exactly as printed on the label' },
+      line: { type: 'string', description: 'The name of the product with its size, exactly as printed on the label, without an article number such as SXN-150-07 and without the bar code' },
       clear: { type: 'boolean', description: 'True only when every letter of the name and every digit of the size and the price can be read for certain' },
       name: { type: 'string', description: 'Brand, kind and size in full, such as "Meiji Hello Panda Milk 50g". Empty when you cannot tell' },
       no_pack_size: { type: 'boolean', description: SIZELESS },

@@ -234,9 +234,14 @@ describe('6. What does a photo of a shelf bring?', () => {
     // Both lost the number, one made one up, or they read two different ones
     it.other.names = { 'Sample Fine Pen 0.38': 'Sample Fine Pen', 'Sample Soft Pen 0.5': 'Sample Soft Pen 0.7' };
     expect(await it.snap(POPULAR, single('Sample Fine Pen 0.38', 'Sample Fine Pen'), single('Sample Soft Pen 0.5'), single('Sample Bold Pen', 'Sample Bold Pen 1.0'))).toMatchObject({ added: 0 });
-    expect(await it.snap(POPULAR, single('UNI SXN-150-07 Sample Jet Pen (0.7MM) 4902778000000', 'Sample Jet Pen 0.7'))).toMatchObject({ added: 0 });
-    it.other.names = { 'UNI SXN-151-07 Sample Jet Pen (0.7MM) 4902778000000': 'Sample Jet Pen 0.7' };
-    expect(await it.snap(POPULAR, single('UNI SXN-151-07 Sample Jet Pen (0.7MM) 4902778000000', 'Sample Jet Pen 0.7'))).toMatchObject({ added: 1, products: ['Sample Jet Pen 0.7'] });
+    // However it is printed, and also when it is an article number that the reader should have left out
+    for (const line of ['SAMPLE PENCIL-2B', 'SAMPLE PENCIL NO2', 'SAMPLE PENCIL 1-2MM', 'SXN-150 SAMPLE PENCIL']) {
+      it.other.names[line] = 'Sample Pencil';
+      expect(await it.snap(POPULAR, single(line, 'Sample Pencil')), line).toMatchObject({ added: 0 });
+    }
+    const line = 'SMPL JET PEN (0.7MM) 4902778000000';
+    it.other.names[line] = 'Sample Jet Pen 0.7';
+    expect(await it.snap(POPULAR, single(line, 'Sample Jet Pen 0.7'))).toMatchObject({ added: 1, products: ['Sample Jet Pen 0.7'] });
   });
   test('G17 a bar code that we know, on a label with another tip', async () => {
     const it = shopper();

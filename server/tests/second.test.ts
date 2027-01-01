@@ -93,10 +93,10 @@ test('sizes are compared by rule', () => {
 
 test('the numbers on a thing without a size', () => {
   const pens: [string, string][] = [
-    ['UNI JETSTREAM 0.7 RED', '0.7'], ['UNI JETS SPORT BP 1.0MM BLACK', '1'], ['Energel Kawaii (0.5mm)', '0.5'], ['UMN-155-38 SIGNO 0.38 mm BLACK', '0.38'],
-    ['PILOT HCR-197-L LEAD 0.5 2B 4902505521447', '0.5, 2'], ['BL107-A/C Energel Gel Ink .7mm', '0.7'], ['UNI SIGNO GEL PEN BLUE', ''],
-    ['PEN0.7 RED', '0.7'], ['PEN-0.7 RED', '0.7'], ['PEN 0.7RED', '0.7'], ['PEN 0.7MMRED', '0.7'], ['PEN 0.7/RED', '0.7'], ['PEN 0,7 RED', '0.7'], ['PEN 0.5/0.7 RED', '0.5, 0.7'],
-    ['PENCIL NO.2', '2'], ['PENCIL 2B', '2'], ['NOVEL 1984', '1984'], ['GEL 0.7 3s', '0.7'], ['LJP20S4-B/BB/L JUICE UP 0.4', '0.4'],
+    ['UNI JETSTREAM 0.7 RED', '0.7'], ['UNI JETS SPORT BP 1.0MM BLACK', '1'], ['Energel Kawaii (0.5mm)', '0.5'], ['UNI SIGNO GEL PEN BLUE', ''], ['PEN .7mm', '0.7'],
+    ['PEN0.7 RED', '0.7'], ['PEN-0.7 RED', '0.7'], ['PEN 0.7MMRED', '0.7'], ['PEN 0.7/RED', '0.7'], ['PEN 0,7 RED', '0.7'], ['PEN 0.5/0.7 RED', '0.5, 0.7'],
+    ['PENCIL NO.2', '2'], ['PENCIL-2B', '2'], ['PENCIL2B', '2'], ['MARKER 1-2MM', '1, 2'], ['RULER-30CM', '30'], ['NOVEL 1984', '1984'], ['BLOCKS 10698', '10698'],
+    ['GEL 0.7 3s', '0.7'], ['LEAD 0.5 4902505521447', '0.5'], ['SXN-150 0.7', '0.7, 150'],
   ];
   for (const [line, numbers] of pens) expect(numbersIn(line), line).toBe(numbers.split(', ').sort((a, b) => Number(a) - Number(b)).join(', '));
 });
