@@ -94,6 +94,8 @@ describe('6. What does a photo of a shelf bring?', () => {
   test('G3 no label can be read', async () => {
     const it = shopper();
     expect(await it.snap(POPULAR, label(PEN, 5.9, { clear: false }))).toEqual({ problem: 'unreadable' });
+    // Also when the AI calls it clear, and still says what it could not read
+    for (const missing of ['name', 'price', 'several', 'size']) expect(await it.snap(POPULAR, label(PEN, 5.9, { missing })), missing).toHaveProperty('problem');
     expect(it.db('SELECT * FROM shelf')).toEqual([]);
   });
   test('G4 the two AIs do not agree, or a size is missing', async () => {
@@ -314,8 +316,8 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     const it = shopper();
     expect(await it.sign('Giant', OIL, 6, { saving: 6 })).toEqual({ problem: 'no-price' });
     expect(await it.sign('Giant', OIL, 20.5, { offer: 6, saving: 6 })).toEqual({ problem: 'no-price' });
-    // Half the price is what one saves too
-    expect(await it.sign('Giant', OIL, 12, { offer: 6, saving: 6 })).toMatchObject({ added: 1 });
+    // Also when it costs exactly half, because nobody can tell those two apart
+    expect(await it.sign('Giant', OIL, 12, { offer: 6, saving: 6 })).toEqual({ problem: 'no-price' });
   });
   test('G22 a whole wall of labels', async () => {
     const it = shopper();

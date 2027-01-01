@@ -334,7 +334,7 @@ flowchart TD
 |---|---|---|
 | G1 | Two clear labels at Giant. Both AIs agree on both names, and the milk is cheaper at Sheng Siong | "2 prices added", 2 coins, and the milk with "at Sheng Siong" |
 | G2 | One clear label, and one with a digit that cannot be read | Only the clear one counts |
-| G3 | Blurry labels, and none can be read | "I can't read these labels. Go a bit closer". Nothing is kept, and no coins |
+| G3 | Blurry labels, and none can be read | "I can't read these labels. Go a bit closer". Nothing is kept, and no coins. The same words come when a label is clear and still does not count, as in "2 for $5", an offer that is over, or a price by weight |
 | G4 | The two AIs do not agree on a name, or no size is printed on something that has one, such as crackers | Left out. The owner can fix the name on his page |
 | G5 | The same product on two labels, both $5.90 | One price, and one coin |
 | G6 | The same product on two labels, $5.90 and $4.90 | Neither counts |
@@ -352,9 +352,9 @@ flowchart TD
 | G18 | A label with a bar code number whose last digit does not fit the others | The small print was misread, so the whole label counts as not clear. With several whole numbers, one that fits is enough |
 | G19 | One sign with "SAVE $6" and "14.50", its name too small to read, and a bottle held up to it that says "Canola Oil 3L" | The name and the size come from the bottle. When both AIs agree on them, $14.50 counts |
 | G20 | The same with a second sign or a second product, or the sign shows something else | "I can't tell what it is. Show the product next to its price" |
-| G21 | The only amount that was read is the 6 of "SAVE $6" | That is never a price: "I can't see the price. Get the price sign in the photo" |
+| G21 | The only amount that was read is the 6 of "SAVE $6" | That is never a price, also not when something costs exactly half: "I can't see the price. Get the price sign in the photo" |
 | G22 | A whole wall, with 15 labels or more | The clear ones count. When none is clear: "Too many labels. Get about 10 in the photo" |
-| G23 | A name without a size, of something that is not known as a thing without one, or the size cannot be read | "I need the size too. Show the front of the pack". Not when another label counts, or when its bar code says what it is |
+| G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the front of the pack". Not when another label counts, when its bar code says what it is, or when the first AI takes it for a thing without a pack size |
 | G24 | No price label on the photo, or one that misses only its price or only its name | "I can't see the price. Get the price sign in the photo", or "I can't tell what it is. Show the product next to its price" |
 
 </details>

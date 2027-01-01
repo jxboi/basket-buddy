@@ -173,13 +173,15 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const price = offered ? offer : normal;
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
-    const clear = flag(label!.clear, 'clear') && !flag(label!.by_weight, 'by_weight');
+    // Clear, and still something that it could not read, is not clear. A size that is not there at all can come with the bar code
+    const allRead = label!.missing === 'nothing' || (label!.missing === 'size' && !sizesIn(line));
+    const clear = flag(label!.clear, 'clear') && allRead && !flag(label!.by_weight, 'by_weight');
     // With one price only, the day is about that one, and nobody knows what it costs after it
     const over = !offer && until !== null && until < today;
     const wrong = misread(printed, whole(label!.barcode, 'barcode'));
     const saving = money(label!.saving, 'saving');
-    // "SAVE $6" is no price, except for something that costs half
-    const saved = saving > 0 && saving === price && !(offer > 0 && normal - offer === saving);
+    // "SAVE $6" is no price. Something that costs exactly half is left out with it
+    const saved = saving > 0 && saving === price;
     if (label!.name_from !== 'label' && label!.name_from !== 'pack') return fail('name_from');
     // With a second sign or a second product nobody can tell which price belongs to the pack
     const stray = label!.name_from === 'pack' && !(oneProduct && seen === 1 && flag(label!.pack_fits, 'pack_fits'));
