@@ -1456,7 +1456,7 @@ export const THINGS = {
   ),
   foil: (
     <>
-      <path d="M12 72V34Q12 24 22 24H98Q108 24 108 34V72Z" fill="#A9B4CC" />
+      <path d="M12 80V34Q12 24 22 24H98Q108 24 108 34V80Z" fill="#A9B4CC" />
       <path d="M30 24H46L26 72H12V66ZM64 24H74L54 72H44ZM92 24H100L80 72H72Z" fill="#E6ECF7" />
       <path d="M4 76L12 66L20 76L28 66L36 76L44 66L52 76L60 66L68 76L76 66L84 76L92 66L100 76L108 66L116 76V84H4Z" fill="#6E678F" />
       <rect x="2" y="78" width="116" height="48" rx="6" fill="#4C7DE0" />

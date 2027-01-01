@@ -1278,6 +1278,6 @@
       "It holds on a new receipt, on a saved one and in Items I like, and no name touches a price or is cut off",
       "Names without a model number, such as \"100PLUS\", and sizes such as \"5kg\", \"1000GM\" or \"12ROLLS\", show as they did before"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
