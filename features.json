@@ -1238,7 +1238,7 @@
       "It gets quicker all the time, and each grocery falls a bit away from the last one, so the basket can never stay in one place. A first round is not over in a few seconds, and a usual one takes less than a minute. Another app in between does not cost a life",
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "game-tower",
