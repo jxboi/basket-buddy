@@ -1,3 +1,4 @@
+import { useAccount } from '../account';
 import { useContext, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Press } from 'react';
 import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
@@ -9,7 +10,7 @@ import { fromShare, inside, isFree, nudge, plusSpot, road, roadPath, settle, spo
 import { calm, hop, useGlide } from '../motion';
 import { back, go, isAt, isBelow, leaveScreen, returnTo, underOverlay } from '../router';
 import { useSize } from '../size';
-import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, seenShop, setPlaces, shopRoute, signOut, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
+import { allShops, bringBack, moreShops, seenArrivals, receiptsFrom, seenShop, setPlaces, shopRoute, SLOTS, takeOff, totalCoins, update, useApp, type Place, type State } from '../store';
 import { CoinTag } from './CoinTag';
 import { LikedItems } from './LikedItems';
 import { MyReceipts } from './MyReceipts';
@@ -18,7 +19,7 @@ import { Screen } from './Screen';
 import { PlaceName } from './ShopName';
 import { ShopReceipts } from './ShopReceipts';
 import { TESTER } from '../tester';
-import { Animals, DeleteAccount, MoreShops, RenameShop } from './Sheets';
+import { Animals, DeleteAccount, MoreShops, RenameShop, SignOut } from './Sheets';
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] };
 /** A new shop pops up once the shopper has seen the map without it. */
@@ -27,9 +28,9 @@ const ARRIVE = 700;
 const SHAKE = 650;
 
 /** The profile opens on Receipts. Without `open` it is the map of Shops, which its menus and sheets belong to. */
-type Open = 'likes' | 'receipts' | 'remove' | 'rename' | 'menu' | 'shops' | 'me' | 'animals' | 'delete';
-const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'delete'];
-const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'delete'];
+type Open = 'likes' | 'receipts' | 'remove' | 'rename' | 'menu' | 'shops' | 'me' | 'animals' | 'sign-out' | 'delete';
+const ON_TOP: readonly (Open | undefined)[] = ['menu', 'shops', 'me', 'animals', 'sign-out', 'delete'];
+const FROM_ANIMAL: readonly (Open | undefined)[] = ['me', 'animals', 'sign-out', 'delete'];
 
 interface ProfileProps {
   open?: Open;
@@ -46,6 +47,7 @@ interface ProfileProps {
 export function Profile({ open, at: visiting, receipt, asking = false, naming }: ProfileProps) {
   const pick = useContext(PickPhoto);
   const state = useApp();
+  const accounts = useAccount();
   const [map, size] = useSize<HTMLElement>();
   const [landed, setLanded] = useState<ShopId | null>(null);
   const [news, setNews] = useState('');
@@ -186,10 +188,10 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
             <button type="button" onClick={() => go('profile/animals', { replace: true })}><PawIcon />Pick your animal</button>
             {state.signedIn ? (
               <>
-                <button type="button" onClick={() => returnTo('', () => update(signOut, { resetDrafts: true }))}><SignOutIcon />Sign out</button>
+                <button type="button" onClick={() => go('profile/sign-out', { replace: true })}><SignOutIcon />Sign out</button>
                 <button type="button" className="danger" onClick={() => go('profile/delete', { replace: true })}><BinIcon red />Delete account</button>
               </>
-            ) : !TESTER && (
+            ) : (!TESTER || accounts.open) && (
               <button type="button" onClick={() => go('sign-in', { replace: true, home: receipts ? 'profile/receipts' : likes ? 'profile/likes' : 'profile' })}><SignInIcon />Sign in</button>
             )}
           </div>
@@ -205,6 +207,7 @@ export function Profile({ open, at: visiting, receipt, asking = false, naming }:
           />
         )}
         {open === 'animals' && <Animals />}
+        {open === 'sign-out' && <SignOut />}
         {open === 'delete' && <DeleteAccount />}
         <p className="spoken" role="status">{news}</p>
       </Screen>

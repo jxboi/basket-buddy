@@ -17,7 +17,8 @@ The ninth item on the roadmap. The owner chose it on 2026-12-27: the smallest se
 | Vision model | `google/gemini-3.5-flash-lite` through OpenRouter. The name is a setting, `MODEL`, so another one can be tried |
 | Prices by hand | `server/data/prices.csv`, kept by the owner |
 | Prices from receipts | One SQLite file, `server/data/prices.db` |
-| Accounts | None. The sign-in screens stay a try-out |
+| Accounts | Email and a code of six numbers, no password. One SQLite file, `server/data/accounts.db`, apart from the prices |
+| Mail with the code | The owner's own mailbox, such as a free Gmail only for this |
 
 The owner first chose Gemini 2.5 Flash. Google retired it on 1 December 2026 and sends its requests to 3.5 Flash-Lite, which has the same price.
 
@@ -28,14 +29,18 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - **Testers** open the app with an invite link, `?try=CODE`. The app remembers the code and takes it out of the address. From then on it reads real receipts.
 - **Everybody else** gets the samples, exactly as now. The public page never sends anything.
 - A tester starts as a new shopper. Real and sample receipts are kept apart on the phone and never mix.
-- A tester never meets the sign-in page, and the menu from the animal has only "Pick your animal". A pretend account would make them think that their receipts are safe somewhere.
+- A tester can have an account once the server has a mailbox, see [Accounts](#accounts). Before that they never meet the sign-in page, and the menu from the animal has only "Pick your animal". A pretend account would make them think that their receipts are safe somewhere.
 
 ## What is kept, and where
 
 | What | Where | How long |
 |---|---|---|
 | The photo | In the memory of the server while it is read. Never written to disk or to a log | Seconds |
-| Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it |
+| Receipts, coins, likes, shops, animal | On the tester's phone | Until they clear it or sign out |
+| The same, with the email address, for a tester who signed up | `accounts.db` | Until they delete their account |
+| Which phones are signed in, as a scrambled text that signs nobody in | `accounts.db` | Until that phone signs out |
+| The six numbers, and how many were sent | In the memory of the server | A day at most |
+| The mail with the six numbers | In the Sent folder of the owner's mailbox | Until the owner deletes it |
 | A price: product, shop, branch, price, day | The SQLite file | Until the owner deletes it |
 | A branch: shop, if the receipt names it, postal code, its point on the map | The SQLite file | Until the owner deletes it |
 | A short name: shop, the line as printed, the product, its state, how often it was seen, and the day it became automatic | The SQLite file | Until the owner deletes it |
@@ -49,7 +54,7 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - The model is asked only for the shop and its branch, the day, the currency, the total and the items. The address is that of the shop, from the top of the receipt, never one for a delivery. Only its postal code is used, and the address itself is never kept. Other numbers can stand beside it, such as the one of an outlet or a unit, so in the address only the one after "S" or "Singapore" counts, and when anything is unclear, there is none: a wrong place is worse than no distance. Names of people, card digits, member numbers and phone numbers are never asked for, sent back, kept or logged.
 - Short names are kept only from shops that sell groceries. A receipt from a clothes shop or a clinic leaves none, and its branch is looked up and kept only when something on it has a name that we know.
 - Requests to OpenRouter carry `provider: { data_collection: "deny", zdr: true }`. If no provider takes the model with `zdr`, use `data_collection: "deny"` alone, and say so in `docs/for-owner.md`.
-- When real accounts come, the tester's own history moves to the server. Not now.
+- An account and the prices never meet: nothing in the one file leads to the other. So the prices stay when an account is deleted.
 
 ## The server
 
@@ -107,6 +112,18 @@ How the server decides is drawn in [logic.md](logic.md), for the owner to check.
 - Only JPEG, PNG or WebP up to 8 MB. Only the app's own address and localhost may call it from a browser.
 - The OpenRouter key is only in `server/.env` on the Mac Mini. It never reaches the app, a log or this repo.
 
+## Accounts
+
+The owner chose email only on 2026-12-31. The screens are in [account-and-animals.md](account-and-animals.md), and how it decides is in [logic.md](logic.md), section 5.
+
+- **No account is needed.** Without one everything works as before and stays on the phone.
+- **The phone keeps working by itself,** also without internet. About a second after a change it sends what it has, and it looks for changes of another phone when the app opens or comes back into view.
+- **The server keeps what belongs to an account as one piece** and never looks into it. It has the shops, items, prices and days of the receipts, the coins, likes, names and the animal: never a photo.
+- **Requests:** `POST /account/code` sends the mail, `POST /account/sign-in` takes the six numbers, `GET` and `PUT /account` read and keep, `DELETE /account/phone` signs one phone out and `DELETE /account` deletes everything. All but the last two need an invite code, so that somebody whose invite was taken away can still delete their account. `GET /health` says `"accounts":true` when there is a mailbox.
+- **Without a mailbox** in `.env` there are no accounts, and the log says so at the start. With the fake reader there is a stand-in: nothing is sent, the code is always 123456, and the accounts are in a file of their own, `accounts-fake.db`.
+- **Never in the log:** an address, a code, or anything that an account keeps.
+- **An invite that is taken away** stops the phone from sending to the account. What is on the phone stays there.
+
 ## The price file
 
 A spreadsheet saved as CSV, so that the owner can fill it in quickly. One line for each product, an empty cell for a price nobody checked:
@@ -150,4 +167,4 @@ The build never has the key, a real receipt or the owner's prices. A fake reader
 
 ## Not part of this
 
-Real accounts, storing photos, a page to manage prices (the owner's page is only for names), showing the branch in the app, scraping, several photos of one long receipt, reading without internet, and the iPhone app. The iPhone app can use the same server later. Its codes then need to be replaced by something like Apple's App Attest, and the server moves from the Mac Mini to a real host.
+Accounts for people without an invite, signing in with Apple or Google, storing photos, a page to manage prices (the owner's page is only for names), showing the branch in the app, scraping, several photos of one long receipt, reading without internet, and the iPhone app. The iPhone app can use the same server later. Its codes then need to be replaced by something like Apple's App Attest, and the server moves from the Mac Mini to a real host.

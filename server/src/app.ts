@@ -1,7 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
+import { addressOf, type Accounts } from './accounts';
 import type { Book } from './book';
 import { dayOf } from './days';
+import type { Mail } from './mail';
 import type { Places } from './map';
 import { agree } from './naming';
 import type { PriceFile, PriceList } from './priceFile';
@@ -11,6 +13,8 @@ import type { Second } from './second';
 import type { Settings } from './settings';
 
 export const BIGGEST = 8 * 1024 * 1024;
+/** The most an account can keep, in bytes. A receipt takes about 2 KB. */
+const MOST_KEPT = 4 * 1024 * 1024;
 /** How long reading may take, in milliseconds. */
 const PATIENCE = 30_000;
 /** How long the phone waits for the names of new lines, in milliseconds. With the places of the shops it stays under 5 seconds. */
@@ -26,6 +30,8 @@ interface Parts {
   reader: Reader;
   /** Null when there is none, and new names then wait. */
   second?: Second | null;
+  /** Null without a mailbox to send codes from. Then there are no accounts. */
+  accounts?: { book: Accounts; mail: Mail } | null;
   now?: () => Date;
   /** Only ever gets what happened and how long it took: no photo, no code, and nothing from the receipt. */
   say?: (text: string) => void;
@@ -47,7 +53,7 @@ const HOUR = 3_600_000;
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
-export function serverApp({ settings, file, book, places, reader, second = null, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
+export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
   const app = new Hono();
   const mayUse = (origin: string) => origin === settings.app || isLocal(origin);
 
@@ -58,7 +64,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     c.header('Cache-Control', 'no-store');
     return next();
   });
-  app.use(cors({ origin: origin => (mayUse(origin) ? origin : null), allowHeaders: ['Authorization', 'Content-Type'], allowMethods: ['GET', 'POST'], maxAge: 86_400 }));
+  app.use(cors({ origin: origin => (mayUse(origin) ? origin : null), allowHeaders: ['Authorization', 'Content-Type', 'X-Account'], allowMethods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 86_400 }));
 
   // Only in memory. Tailscale says who asks, and replaces what the sender claims.
   const wrong = new Map<string, { times: number; until: number }>();
@@ -89,7 +95,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
   app.get('/health', c => {
     const code = c.req.header('Authorization') === undefined ? '' : enter(c);
     if (typeof code === 'number') return c.body(null, code);
-    return c.json({ ok: true });
+    return c.json({ ok: true, ...(accounts && { accounts: true }) });
   });
 
   /** The names of new lines. It never fails, and what comes too late for the phone counts from the next receipt on. */
@@ -156,6 +162,81 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       return c.json({ problem: 'failed' }, 502);
     }
   });
+
+  if (accounts) accountRoutes(accounts);
+  function accountRoutes({ book: people, mail }: NonNullable<typeof accounts>) {
+    const tokenOf = (c: Context) => c.req.header('X-Account') ?? '';
+    const signedOut = (c: Context) => c.json({ problem: 'signed-out' }, 403);
+    /** What was sent, or null when it is too big or not what the app sends. */
+    const bodyOf = async (c: Context): Promise<Record<string, unknown> | null> => {
+      if (Number(c.req.header('Content-Length') ?? 0) > MOST_KEPT) return null;
+      const text = await c.req.text();
+      if (text.length > MOST_KEPT) return null;
+      try {
+        const body = JSON.parse(text);
+        return typeof body === 'object' && body !== null ? body : null;
+      } catch {
+        return null;
+      }
+    };
+
+    app.post('/account/code', async c => {
+      const invite = enter(c);
+      if (typeof invite === 'number') return c.body(null, invite);
+      const to = addressOf((await bodyOf(c))?.email);
+      if (!to) return c.json({ problem: 'not-an-address' }, 400);
+      const code = people.newCode(to, invite, now());
+      if (!code) {
+        say('A code was refused: enough for now');
+        return c.json({ problem: 'too-many' }, 429);
+      }
+      try {
+        await mail(to, code);
+      } catch (error) {
+        // Its message can have the address in it
+        say(`A code could not be sent: ${(error as { code?: string }).code ?? 'unknown'}`);
+        return c.json({ problem: 'failed' }, 502);
+      }
+      say('A code was sent');
+      return c.body(null, 204);
+    });
+
+    app.post('/account/sign-in', async c => {
+      const invite = enter(c);
+      if (typeof invite === 'number') return c.body(null, invite);
+      const body = await bodyOf(c);
+      const address = addressOf(body?.email);
+      if (!address || typeof body?.code !== 'string') return c.json({ problem: 'wrong' }, 400);
+      const found = people.signIn(address, body.code, now());
+      return typeof found === 'string' ? c.json({ problem: found }, 400) : c.json(found);
+    });
+
+    app.get('/account', c => {
+      const invite = enter(c);
+      if (typeof invite === 'number') return c.body(null, invite);
+      const kept = people.read(tokenOf(c));
+      return kept ? c.json(kept) : signedOut(c);
+    });
+
+    app.put('/account', async c => {
+      const invite = enter(c);
+      if (typeof invite === 'number') return c.body(null, invite);
+      const body = await bodyOf(c);
+      if (typeof body?.data !== 'string' || !Number.isInteger(body.version)) return c.json({ problem: 'failed' }, 400);
+      const done = people.keep(tokenOf(c), body.data, body.version as number);
+      return done ? c.json(done.now, done.kept ? 200 : 409) : signedOut(c);
+    });
+
+    // These two need no invite: whoever lost theirs can still take everything away
+    app.delete('/account/phone', c => {
+      people.signOut(tokenOf(c));
+      return c.body(null, 204);
+    });
+    app.delete('/account', c => {
+      people.remove(tokenOf(c));
+      return c.body(null, 204);
+    });
+  }
 
   app.notFound(c => c.body(null, 404));
   app.onError((_, c) => c.json({ problem: 'failed' }, 500));

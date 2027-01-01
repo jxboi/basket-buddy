@@ -153,22 +153,23 @@ function cut([a, b, c, d]: Curve, t: number): [Curve, Curve] {
 }
 
 /**
- * The path through the shops in `spots`, from top to bottom. Every other shop only
- * cuts the curve somewhere without bending it, so the path always has the same
- * number of points and can glide to a shop that comes in.
+ * The path through the shops in `spots`, from top to bottom. Known shops that are not
+ * there only cut the curve somewhere without bending it, so the path always has the
+ * same number of points and can glide to a shop that comes in.
  */
 export function road(spots: Spots, places: Spots, { w, h }: Size): number[] {
   const stop = (p: Place): Point => [p.x + SHOP.w / 2, p.y + 76];
   const byHeight = (a: Point, b: Point) => a[1] - b[1];
-  const ids = SHOPS.map(s => s.id);
+  const stops = Object.values(spots as Record<string, Place>).map(stop).sort(byHeight);
+  const away = SHOPS.filter(s => !spots[s.id]).slice(0, SHOPS.length - stops.length);
   const curves: Curve[] = [];
   let from: Point = [w - 90, 0];
-  for (const to of [...ids.flatMap(id => (spots[id] ? [stop(spots[id])] : [])).sort(byHeight), [w / 2, h + 100] as Point]) {
+  for (const to of [...stops, [w / 2, h + 100] as Point]) {
     const bend = Math.max(34, (to[1] - from[1]) / 2);
     curves.push([from, [from[0], from[1] + bend], [to[0], to[1] - bend], to]);
     from = to;
   }
-  for (const [, y] of ids.filter(id => !spots[id]).map(id => stop(fromShare(places[id] ?? SLOTS[4], { w, h })))) {
+  for (const [, y] of away.map(({ id }) => stop(fromShare(places[id] ?? SLOTS[4], { w, h })))) {
     const i = curves.findIndex(c => c[3][1] >= y);
     let low = 0;
     let high = 1;

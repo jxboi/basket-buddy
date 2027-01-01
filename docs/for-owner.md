@@ -24,8 +24,10 @@ Things only the owner can settle. None of them stops the first slice.
 - **Is it right that a shop you took off stays off when you snap a new receipt from it?** Recommended: yes, only you bring it back.
 - **The saving can need several trips.** The total adds up the cheapest shop for every item. The owner has parked this one.
 - Is 28 days right for a price that is too old to count? The server works this way until you say otherwise.
-- **Sign up, sign in and sign out are being built** on branch `claude/project-thread-5rjcqq`, with email only, as in `docs/mockups/46-email-only.png`. The owner chose it over `47-three-ways.png` on 2026-12-31. It needs one mailbox that sends the codes, and the steps come with it.
-- **Real accounts.** The sign-in screens are a try-out. To make them real you need to choose a server and who pays for it, set up Apple and Google, and write the terms and the privacy page under Singapore's PDPA. Nothing of this starts before you say so.
+- **Connect a mailbox, so that testers can sign up.** Only you can do it: step 15 in [mac-mini.md](mac-mini.md). Until then nobody is offered an account.
+- **What could not be tried of the accounts:** a real mailbox, and whether its mails land in spam. The keyboard and the six numbers that a real iPhone offers from the mail. All of it was tried with a stand-in.
+- **Are these limits right for codes?** A code lasts 10 minutes and 5 tries. At most 5 an hour go to one email, 10 to one invite, and 200 a day in all. Recommended: yes, they only keep strangers from guessing and your mailbox from being blocked.
+- **Before accounts are for everybody:** somebody has to check the words under "Terms and privacy" against Singapore's PDPA, and a mailbox at home is then too small. For a handful of testers who know you, the page says in plain words what is kept. Nothing of this starts before you say so.
 - Are the prices of the animals right? Cat 60, rabbit 90, otter 120, panda 200, penguin 300. A receipt earns about 5 to 30 coins, so the cat takes a few receipts and the penguin some months of weekly shops.
 - Should coins ever be worth something outside the app, such as vouchers, and who pays for it? Until this is settled the app promises nothing.
 - Is 1 coin for each item and 3 for each new price the right balance?

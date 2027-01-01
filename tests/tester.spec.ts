@@ -43,6 +43,8 @@ test.beforeEach(async ({ page }) => {
     const sent: Blob[] = ((window as any).sent = []);
     window.fetch = (to, how) => {
       if (how?.body instanceof Blob) sent.push(how.body);
+      // As on a server without a mailbox, so that no sign-in page follows the first receipt. Accounts are in account.spec.ts
+      if (String(to).endsWith('/health')) return real(to, how).then(answer => (answer.ok ? Response.json({ ok: true }) : answer));
       return real(to, how);
     };
   });
@@ -64,10 +66,6 @@ test('invite: the code leaves the address, and the tester starts with nothing', 
   // The tips have invented prices
   await main(page, 'The basket').tap();
   await heading(page, "I'll find where it's cheaper");
-  await page.goto('/?test#/sign-in');
-  await expect(page.locator('.opening')).toBeVisible();
-  await page.goto('/?test#/profile/me');
-  await expect(page.locator('.menu button')).toHaveText(['Pick your animal']);
   // The samples are as they were
   await page.evaluate(() => localStorage.removeItem('basket-buddy/try'));
   await page.goto('/');

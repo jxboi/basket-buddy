@@ -20,6 +20,8 @@ export interface Settings {
   nearKm: number;
   /** The account at the map service. Without one, tips do not say how far a shop is. */
   map: { email: string; password: string } | null;
+  /** The mailbox that sends the codes for signing in. Without one there are no accounts. */
+  mail: { host: string; port: number; user: string; password: string } | null;
   /** The folder with the prices. */
   data: string;
 }
@@ -60,6 +62,11 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
   if (!(nearKm > 0)) throw new Error('NEAR_KM in .env is not a number above 0');
   const [email, password] = [text('ONEMAP_EMAIL', ''), text('ONEMAP_PASSWORD', '')];
   if (!email !== !password) throw new Error('ONEMAP_EMAIL and ONEMAP_PASSWORD in .env belong together. Fill in both or none');
+  // Google shows an app password in groups of four
+  const [mailUser, mailPassword] = [text('MAIL_USER', ''), text('MAIL_PASSWORD', '').replace(/\s/g, '')];
+  if (!mailUser !== !mailPassword) throw new Error('MAIL_USER and MAIL_PASSWORD in .env belong together. Fill in both or none');
+  const mailPort = whole('MAIL_PORT', env.MAIL_PORT, 465);
+  if (mailPort > 65_535) throw new Error('MAIL_PORT in .env is above 65535');
   // The fake reader keeps invented prices, so they always have a folder of their own
   const data = text('DATA', join(HOME, 'data'));
   return {
@@ -78,6 +85,7 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     namesPort,
     nearKm,
     map: email && !fake ? { email, password } : null,
+    mail: mailUser && !fake ? { host: text('MAIL_HOST', 'smtp.gmail.com'), port: mailPort, user: mailUser, password: mailPassword } : null,
     data: fake ? join(data, 'fake') : data,
   };
 }

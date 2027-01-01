@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { forget, getAccount, useAccount } from './account';
 import { ANIMAL_IDS, type AnimalId, RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { FAKE_IDS, FAKES } from './fakes';
 import { photo } from './reading';
@@ -11,7 +12,7 @@ import { Opening } from './screens/Opening';
 import { PhotoPicker } from './screens/PhotoPicker';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
-import { Code, Email, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
+import { Code, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
 import { firstState, hasAnimal, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
@@ -34,6 +35,9 @@ function readAsking(path: string, state: State): Route | null {
 /** The shop on the map that gets another name at this address. */
 const readRename = (path: string, state: State) => state.map.find(id => RENAME + encodeURIComponent(id) === path);
 
+/** A tester never sees a pretend one: they would think that their receipts are safe somewhere. */
+const noAccounts = () => TESTER && !getAccount().open;
+
 /** Where an address leads. Screens about a receipt need one. Without it, for example after "Start over", they lead back. */
 function allowed(path: string, state: State): Route {
   if (readAsking(path, state)) return path as Route;
@@ -52,17 +56,17 @@ function allowed(path: string, state: State): Route {
     case 'profile/remove':
     case 'profile/rename':
       return state.map.length ? path : 'profile';
+    case 'profile/sign-out':
     case 'profile/delete':
       return state.signedIn ? path : 'profile';
     case 'sign-in':
-    case 'sign-in/email':
     case 'sign-in/terms':
-      if (TESTER) return ''; // They would think that their receipts are safe somewhere
+      if (noAccounts()) return '';
       return state.signedIn ? homeOfSignIn() : path;
     case 'sign-in/code':
-      if (TESTER) return '';
-      // The address is never kept, so after a reload it has to be typed again
-      return state.signedIn ? homeOfSignIn() : typed.address ? path : 'sign-in/email';
+      if (noAccounts()) return '';
+      // What was typed is never kept, so after a reload it has to be typed again
+      return state.signedIn ? homeOfSignIn() : typed.address ? path : 'sign-in';
     case 'camera/cut-off':
       return TESTER ? '' : 'camera';
     case 'loading':
@@ -120,9 +124,9 @@ function Current({ route: address, state }: { route: Route; state: State }) {
     case 'profile/likes': return <Profile open="likes" />;
     case 'profile/me': return <Profile open="me" />;
     case 'profile/animals': return <Profile open="animals" />;
+    case 'profile/sign-out': return <Profile open="sign-out" />;
     case 'profile/delete': return <Profile open="delete" />;
     case 'sign-in': return <SignIn />;
-    case 'sign-in/email': return <Email />;
     case 'sign-in/code': return <Code />;
     case 'sign-in/terms': return <Terms />;
     case 'jar': return <CoinJar />;
@@ -133,6 +137,7 @@ function Current({ route: address, state }: { route: Route; state: State }) {
 export function App() {
   const wanted = useRoute();
   const state = useApp();
+  useAccount();
   const route = allowed(wanted, state);
   useEffect(() => {
     // Not when the app is already on its way somewhere else, as after "Start over"
@@ -179,7 +184,10 @@ function TesterControl({ open }: { open(route: Route, change: (state: State) => 
       <div role="group" aria-labelledby="fake">
         {FAKE_IDS.map(id => <button key={id} type="button" aria-pressed={fake === id} onClick={() => setFake((pretend.fake = id))}>{FAKES[id]}</button>)}
       </div>
-      <button type="button" onClick={() => open('', newTester)}>Start over</button>
+      <button type="button" onClick={() => {
+        forget();
+        open('', newTester);
+      }}>Start over</button>
     </aside>
   );
 }

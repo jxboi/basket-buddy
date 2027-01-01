@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { PickPhoto } from './PhotoPicker';
 import { Animal } from '../art/Animal';
 import { Basket } from '../art/Grocery';
@@ -9,6 +9,7 @@ import { seenShop, totalCoins, useApp } from '../store';
 import { TESTER } from '../tester';
 import { CoinTag } from './CoinTag';
 import { MainButton, Screen } from './Screen';
+import { greeting } from './SignIn';
 
 /** What the app does. It says this first, every time the screen opens. */
 const HELLO = { grocery: 'receipt', say: "I'll find where it's cheaper", sub: '' } as const;
@@ -21,6 +22,9 @@ export function Opening() {
   useLetters();
   const state = useApp();
   const [pokes, setPokes] = useState(0);
+  // Once, right after signing in
+  const [welcome] = useState(() => greeting.say);
+  useEffect(() => void (greeting.say = ''), []);
   // The tips have invented prices, so a tester never sees them
   const tips = TESTER ? [] : tipsFor(state.off);
   // Each poke brings a tip, and they go round. With no tip left, the receipt only jumps.
@@ -44,7 +48,7 @@ export function Opening() {
         </button>
       </header>
       <div className="opening-message" aria-live="polite" aria-atomic="true">
-        <h1>{written('say')}</h1>
+        <h1>{(tip === HELLO && welcome) || written('say')}</h1>
         {tip.sub && <p>{written('sub')}</p>}
       </div>
       <button type="button" className="poke" aria-label={tips.length ? 'The basket. Poke for a price tip' : 'The basket'} onClick={() => setPokes(n => n + 1)}>

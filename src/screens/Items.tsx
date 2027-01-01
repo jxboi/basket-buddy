@@ -1,6 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
+import { getAccount } from '../account';
 import { go } from '../router';
 import { askOnce, earn, earned, getState, seen, shouldAsk, tripResult, update, useApp } from '../store';
+import { TESTER } from '../tester';
 import { EarnedTag } from './CoinTag';
 import { PickPhoto } from './PhotoPicker';
 import { ResultList } from './ResultList';
@@ -8,7 +10,7 @@ import { MainButton, Screen } from './Screen';
 
 /** Back to the opening screen. Someone new is offered to keep the receipts first, once. */
 function leave() {
-  if (!shouldAsk(getState())) return go('');
+  if (!shouldAsk(getState()) || (TESTER && !getAccount().open)) return go('');
   update(askOnce);
   go('sign-in');
 }

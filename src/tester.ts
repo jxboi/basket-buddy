@@ -37,7 +37,7 @@ const code = readCode();
 /** This phone reads real receipts. It never changes while the app is open. */
 export const TESTER = code !== '' && SERVER !== '';
 
-const ask = (path: string, more: RequestInit = {}) => fetch(SERVER + path, { ...more, headers: { Authorization: `Bearer ${encodeURIComponent(code)}` } });
+export const ask = (path: string, more: RequestInit = {}, headers: Record<string, string> = {}) => fetch(SERVER + path, { ...more, headers: { Authorization: `Bearer ${encodeURIComponent(code)}`, ...headers } });
 
 /** The server said that it does not know the code. */
 export const invite = { unknown: false };

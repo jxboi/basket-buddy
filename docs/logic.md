@@ -8,6 +8,7 @@ The owner does not read code. He checks the logic here, in drawings and examples
 2. **Name.** A short name counts only when two AIs from different companies give the same answer. The owner has to do nothing.
 3. **Trust.** A price is recommended only when the shop, the day and the total are right. One that we doubt is kept for history.
 4. **Tip.** The same product, cheaper at another shop, with how far it is.
+5. **Account.** Six numbers by mail open it, and then the receipts are the same on every phone.
 
 When in doubt, we say nothing. A missing tip costs little, and a wrong one costs trust.
 
@@ -238,6 +239,53 @@ Today is 28 Dec, and somebody paid $1.16 at a FairPrice with a postal code. Othe
 | E12 | Another FairPrice $1.05 | No tip |
 | E13 | Sheng Siong $1.05, and the map service does not answer | $0.11 less at Sheng Siong |
 | E14 | No other price for anything on the receipt | Every item with what was paid, and "Nothing to compare yet" |
+
+</details>
+
+## 5. Who gets into an account, and what is in it?
+
+Status: Built
+
+Only invited testers can have one, and nobody needs one. There is no password: whoever can read the mail gets in.
+
+```mermaid
+flowchart TD
+  mail[A tester types their email] --> many{Too many codes<br>in the last hour?}
+  many -- Yes --> later[Try again in an hour]
+  many -- No --> code[Six numbers come by mail]
+  code --> right{The right numbers,<br>within 10 minutes?}
+  right -- No --> again[Try again, or<br>ask for a new code]
+  right -- Yes --> known{Is there an account<br>with this email?}
+  known -- No --> new[A new account,<br>with what is on this phone]
+  known -- Yes --> both[What the account has,<br>together with what is on this phone]
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class many,right,known ask
+  class new,both good
+  class later,again side
+```
+
+- **Two phones, one account:** each one sends what changed on it. When both changed something, both changes count. A receipt that is on both counts once, with its coins.
+- **When both changed the same thing,** such as the name of one shop, the phone that sends last wins.
+- **A receipt deleted on one phone** is gone from the other one too, the next time it opens the app.
+- **An empty or broken phone never empties an account.** It gets everything back.
+
+<details>
+<summary>Examples F1 to F10, tested</summary>
+
+| | What somebody does | What happens |
+|---|---|---|
+| F1 | Types the right six numbers, with an email that is new here | They have an account now. Capitals in the email make no difference |
+| F2 | The same with an email that has an account | Their receipts, coins, likes, shops and animals come back |
+| F3 | Types wrong numbers | "That's not it", and they can try again |
+| F4 | Types the right numbers after 10 minutes | Too late. They ask for a new code |
+| F5 | Types wrong numbers 5 times | That code is worth nothing any more, also with the right numbers. They ask for a new one |
+| F6 | Uses the same code a second time | It works only once |
+| F7 | Asks for a sixth code in an hour for one email, or an eleventh with one invite | No mail. They try again later |
+| F8 | Snaps a receipt on each of two phones, both signed in | Both receipts are on both phones |
+| F9 | Signs out on one phone | That phone is empty, the account keeps everything, and the other phone stays signed in |
+| F10 | Deletes the account | The email and everything in it are gone from the server. Another phone is signed out the next time it opens the app, and keeps what is on it. The prices stay, and nothing says whose they were |
 
 </details>
 
