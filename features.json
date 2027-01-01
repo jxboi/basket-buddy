@@ -1330,6 +1330,6 @@
       "The rows of sections 1 to 5 hold as before",
       "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
