@@ -29,7 +29,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | The same list, scrolled to the end | `15-whole-receipt.png`, `16-opened-whole.png` | Show everything that was bought |
 | Items, sent again | `14-sent-again.png` | The same, with no coins earned |
 | Items | `6-items.png`, `17-liked.png` | Show what costs less, and where. The first thing after loading |
-| Profile | `7-profile.png`, `11-new-shop.png` | Show the shops visited |
+| Profile | `7-profile.png`, `11-new-shop.png` | Show earlier receipts, likes and the shops visited |
 | My receipts | [Option B, compact list](../public/receipt-ideas.html) | Find a saved receipt across shops |
 | Receipts of a shop | `37-shop-receipts.png` | Show what was bought at one shop, and when |
 | Remove a shop | `19-remove-shop.png` | Take shops off the map |

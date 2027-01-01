@@ -335,7 +335,8 @@ function Shops({ size, shown, removing, renaming, onRemove, landed, setLanded, s
         // A shop that is not on the map waits out of sight in the plus button. It shrinks into it, and comes out of it again.
         const spot = spots[id];
         const isHeld = held?.id === id;
-        const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed ? '' : 'hello';
+        // While a new one is on its way the others stand still, so that no hop is cut off
+        const mood = !spot ? 'away' : isHeld ? 'held' : shaking ? 'shaking' : landed === id ? 'landed' : greeted || landed || arrived.length ? '' : 'hello';
         return (
           <button
             key={id} type="button" className={`shop ${mood}`} data-shop={id} aria-describedby="shop-help"

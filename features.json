@@ -183,7 +183,7 @@
       "Tap a row to open its stored result. The arrow and the phone’s own back return to the same place and keyboard focus. Reloading an opened receipt keeps it available. No extra coins or duplicate receipts",
       "Shops and Likes still work, the plus button stays on Shops, the phone’s own back leads from both to Receipts, and the profile back arrow leaves all three tabs"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "receipt-purchase-day",
@@ -250,7 +250,7 @@
       "Five shops fit at 320×568 without covering each other, the words or the plus button, also with the tabs above the map",
       "A photo dropped before its coins were earned adds no shop"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "items-i-like",
@@ -267,7 +267,7 @@
       "Before the first like there is one large outline of a heart, no words, and a spoken label",
       "With reduced motion nothing slides"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "my-menu",
@@ -885,7 +885,7 @@
       "A slow answer keeps the walk going, and leaving the screen meanwhile adds nothing",
       "It works at 320×568 and with a screen reader"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "any-shop",
@@ -898,7 +898,7 @@
       "None of its prices are kept on the server",
       "A photo with no receipt still says \"No receipt in the photo\""
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "cut-off",
