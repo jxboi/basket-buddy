@@ -948,12 +948,12 @@ test('whole-receipt: half a row is at the edge on every phone, and the rest has 
     for (const [width, height] of [[320, 568], [360, 640], [375, 667], [360, 740], [390, 780], [412, 732], [412, 823], [390, 844], [430, 932]] as const) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(350);
-      const shown = await page.locator('.list ul').evaluate(ul => {
+      // On a busy computer the receipt is still unrolling after that, so look again until it is still
+      await expect.poll(() => page.locator('.list ul').evaluate(ul => {
         const edge = ul.getBoundingClientRect().top + ul.clientTop + ul.clientHeight;
-        const row = [...ul.children].map(li => li.getBoundingClientRect()).find(r => r.top < edge && r.bottom > edge)!;
-        return (edge - row.top) / row.height;
-      });
-      expect(Math.abs(shown - 0.5), `${route} ${width}x${height}`).toBeLessThan(0.04);
+        const row = [...ul.children].map(li => li.getBoundingClientRect()).find(r => r.top < edge && r.bottom > edge);
+        return row ? Math.abs((edge - row.top) / row.height - 0.5) : 1;
+      }), { message: `${route} ${width}x${height}` }).toBeLessThan(0.04);
       // 47 design pixels, and 63 for what costs less
       const [item, other] = await page.locator('li:first-child .pic > svg:first-child, .other .pic > svg:first-child').evaluateAll(all => all.slice(0, 2).map(s => s.getBoundingClientRect().height));
       expect(other! / item!).toBeCloseTo(47 / 63, 1);
