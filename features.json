@@ -275,13 +275,13 @@
     "description": "The animal opens a small menu",
     "checks": [
       "Tap the animal on the profile: `23-my-menu.png`, with \"Pick your animal\", \"Sign out\" and \"Delete account\" in red. A tap outside, Escape and the phone's own back close it",
-      "Not signed in, it has \"Pick your animal\" and \"Sign in\", and \"Sign in\" opens the sign-in page. After signing in there, the profile is back",
-      "\"Sign out\" leads to the opening screen as for a new shopper: 0 coins, no receipts, the dog. Signing in brings back all coins, receipts, likes, shops and animals",
+      "Not signed in, it has \"Pick your animal\" and \"Sign in\", and \"Sign in\" opens the sign-in page. After signing in there, the tab of the profile where the menu was opened is back",
+      "\"Sign out\" asks first, like `48-sign-out.png`. \"Stay\", a tap outside, Escape and the phone's own back change nothing. \"Sign out\" on the sheet leads to the opening screen as for a new shopper: 0 coins, no receipts, the dog. Signing in brings back all coins, receipts, likes, shops and animals",
       "\"Delete account\" asks first, as in `24-delete-account.png`. \"Keep it\" changes nothing. After \"Delete\" the app starts as for a new shopper, and signing in brings nothing back",
       "There is no gear anywhere",
       "It works with the keyboard, and focus returns to the animal"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "animals",
@@ -677,28 +677,28 @@
     "screen": "sign-in",
     "description": "The sign-in page shows once, after the first receipt",
     "checks": [
-      "A new shopper who finishes a first receipt sees `20-sign-in.png` after \"Done\". Nothing asks for an account before that",
+      "A new shopper who finishes a first receipt sees the sign-in page after \"Done\", like `46-email-only.png` at 390×844 and at 320×568. Nothing asks for an account before that",
       "The cross leads to the opening screen with the coins and the receipt. It does not come by itself again, not after more receipts and not after a reload",
-      "\"Continue with Apple\" and \"Continue with Google\" sign in at once, open no other window and carry no logos",
+      "There is one field, \"Your email\", with \"Send me a code\" under it. Nothing says Apple or Google",
       "Mei, who is signed in, never sees it",
-      "\"Terms and privacy\" opens the plain page from docs/account-and-animals.md, with a back arrow",
+      "\"Terms and privacy\" opens the plain page from docs/account-and-animals.md, with a back arrow. What was typed is still there after going back",
       "The line outside the phone says that this is a try-out and that nothing is sent"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "sign-in-email",
     "screen": "sign-in",
     "description": "Signing in with email takes an address and six numbers",
     "checks": [
-      "\"Continue with email\" opens `21-email.png` with the right keyboard on a phone. \"Send me a code\" does nothing until the address looks like one",
+      "The field brings the right keyboard on a phone. \"Send me a code\" does nothing until the address looks like one, and the field and the button stay in view above the keyboard",
       "Then `22-code.png` shows the address, also a long one, and the sixth number signs in. Letters are not accepted, and six numbers can be pasted",
       "\"Send it again\" says \"Sent\". Under it stands that this is a try-out and any six numbers work",
       "The back arrow and the phone's own back go one step back",
-      "The address is nowhere in the storage of the browser, and no request leaves the app",
+      "Without an invite the address is nowhere in the storage of the browser, and no request leaves the app",
       "It works with the keyboard and at 320×568, and each field has a spoken label"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "open-receipt",
@@ -854,10 +854,10 @@
       "`?try=CODE` is remembered and disappears from the address, and a reload still has it",
       "The tester starts with 0 coins, no receipts and the dog. The samples on the same phone are untouched and never mix with it",
       "Without a code nothing on the public page changes, and no request leaves the app",
-      "A tester never sees the sign-in page, and the menu from the animal has only \"Pick your animal\"",
+      "While the server has no mailbox, a tester never sees the sign-in page, and the menu from the animal has only \"Pick your animal\"",
       "A code the server does not know says so kindly, and leads to the samples"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "real-answer",
@@ -1134,5 +1134,48 @@
       "Shops can still be dragged while the pencils are there, a quick double tap opens one sheet, and it works with the keyboard, a screen reader and reduced motion"
     ],
     "status": "passing"
+  },
+  {
+    "id": "account",
+    "screen": "sign-in",
+    "description": "A tester gets a real account with their email",
+    "checks": [
+      "With the fake reader, a tester who finishes a first receipt sees the sign-in page. An address and 123456 sign them up, and the opening screen says \"Your receipts are safe now\" once, with the coins they had",
+      "On a second phone, signing in with the same address from the menu brings the receipts, coins, likes, shops, their names and the animals. With a receipt of its own by then, both are kept, and the opening screen says \"Welcome back!\" after a first receipt",
+      "Snap, like, rename or delete on one phone, and it is the same on the other one after opening the app again. Changes on both phones both count",
+      "\"Sign out\" says with which address the receipts are safe. After it nothing of the tester is left in the storage of the phone. The other phone stays signed in",
+      "\"Delete account\" takes the address and everything off the server. Signing in again starts empty. The other phone keeps what is on it and is no longer signed in",
+      "\"Terms and privacy\" fits at 320×568 and says what is kept, what is never kept or done, and how to delete all of it",
+      "A public visitor without an invite still has the try-out, and no request leaves the app"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "account-trouble",
+    "screen": "sign-in",
+    "description": "When signing in goes wrong, nothing is lost",
+    "checks": [
+      "Wrong numbers say \"That's not it. Try again\" and empty the boxes. The fifth time it is \"Too many tries. Send it again\"",
+      "Without the server, sending says \"I can't send it right now\", and the address stays typed",
+      "Without the server, \"Sign out\" says \"I can't sign you out right now. Your last receipts are only on this phone\", and \"Delete account\" says \"I can't delete it right now. Try again later\". The phone stays signed in with everything on it",
+      "Receipts snapped while the account cannot be reached arrive in it later by themselves",
+      "With the storage of the phone emptied or damaged, apart from the sign-in, the account is not emptied and everything comes back",
+      "The messages are announced to a screen reader and fit at 320×568, and a quick double tap sends one mail"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "account-server",
+    "screen": "server",
+    "description": "The server keeps accounts safe",
+    "checks": [
+      "The drawing and the rows F1 to F10 in docs/logic.md, section 5, match the running server",
+      "Without `MAIL_USER` the server starts as before, says in the log that nobody can sign up, and `/health` has no `accounts`",
+      "The log never has an address, a code or anything from an account, also when the mailbox refuses",
+      "After deleting an account its address and receipts are in no file in `data/`. The prices are still there",
+      "Nobody without an invite code can send a mail or sign in. Two lines or two addresses in the field send nothing",
+      "The mailbox is only used over a safe connection, and its password is in no answer and no log"
+    ],
+    "status": "failing"
   }
 ]

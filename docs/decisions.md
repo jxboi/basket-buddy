@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2026-12-31: The owner chose email only for signing in, `46-email-only`, after trying it and `47-three-ways`. One mailbox sends the codes. This replaces the three buttons of 2026-12-27.
+- 2026-12-31: Claude chose, for the accounts: only invited testers get one, because only they have real receipts, and they stay on the Mac Mini. The public page keeps its try-out. Without a mailbox testers are never offered an account.
+- 2026-12-31: Claude chose: the phone stays the place where the app works, and the account is a copy that is brought up to date. So the app works without internet and without an account.
+- 2026-12-31: Claude chose: signing out asks first and needs the server, because it empties the phone. An account that was deleted on one phone does not empty another one.
 - 2026-12-31: The owner chose that the profile opens on Receipts, with that tab at the front, because people mostly go there to check something they just bought. This replaces "Shops still opens first" below. The map is one tap away.
 - 2026-12-31: Claude chose, for that: the order is Receipts, Likes, Shops. The phone's own back leads from the other two to Receipts, as it led to Shops before. A new shop waits to pop up until the Shops tab is open, so nobody misses it. Signing in from the profile returns to the tab it was opened from.
 - 2026-12-31: The owner changed the words for a photo without a receipt to "No receipt in the photo". They replace "I can't find a receipt", also where older lines below quote it. When it shows stays the same.

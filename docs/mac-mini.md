@@ -61,7 +61,7 @@ For the owner. The builder keeps this page true and tries every command that doe
    sudo tailscale funnel --bg 3000
    ```
 
-   The first time it may print a link to allow Funnel in the browser. It prints an address that ends in `.ts.net`, and keeps it after a restart. Open it with `/health` at the end, on a phone that is not on your wifi. It should show `{"ok":true}`. A new address can take 10 minutes to work.
+   The first time it may print a link to allow Funnel in the browser. It prints an address that ends in `.ts.net`, and keeps it after a restart. Open it with `/health` at the end, on a phone that is not on your wifi. It should show `{"ok":true}`, and also `"accounts":true` once step 15 is done. A new address can take 10 minutes to work.
 10. **Tell the app where the server is:** on GitHub, under [Settings, Secrets and variables, Actions, Variables](https://github.com/jxboi/basket-buddy/settings/variables/actions), add `API_URL` with that address, without `/health`. Then run ["Publish to GitHub Pages"](https://github.com/jxboi/basket-buddy/actions/workflows/pages.yml) again.
 11. **Restart the Mac once** and open `/health` again without touching the Mac. If it does not answer, look at step 7.
 12. **Send each tester their link:** `https://jxboi.github.io/basket-buddy/?try=THEIR-CODE`
@@ -84,6 +84,23 @@ For the owner. The builder keeps this page true and tries every command that doe
     It prints an address that ends in `:8444`. Open it on your phone and add it to the home screen. Only devices in your own Tailscale account can open it. Never use `funnel` for this one: that would show it to everybody. Check it once with Tailscale switched off on the phone: it must not open.
 
     When it does not open at all, look at the end of `data/server.log`: it says where the page is, or that port 3001 is in use. Then put another one in `.env`, such as `NAMES_PORT=3101`, run `bun run restart`, and use that number in the command above.
+
+15. **Let testers sign up.** Until you do this nobody sees a word about accounts. The server needs a mailbox that sends the six numbers:
+
+    1. Make a new Gmail account only for this, such as one with the name of the app. Testers see its address, and Gmail sends at most 500 mails a day. Do not use your own mailbox.
+    2. In that account turn on [2-Step Verification](https://myaccount.google.com/signinoptions/two-step-verification). Gmail gives app passwords only then.
+    3. Make an [app password](https://myaccount.google.com/apppasswords) with the name "Basket Buddy". It has 16 letters and is shown once.
+    4. Put both in `server/.env`, never in a chat. An `.env` from before does not have these two lines yet, so add them:
+
+       ```sh
+       MAIL_USER=
+       MAIL_PASSWORD=
+       ```
+
+    5. Run `bun run restart`, and open `/health`. It now says `{"ok":true,"accounts":true}`.
+    6. Try it with your own invite link: tap the animal on the opening screen, then the animal at the top, then "Sign in". If no mail comes, look in the spam folder first, and then at the end of `data/server.log`. `EAUTH` there means that the address or the app password is wrong.
+
+    The accounts are in `data/accounts.db`, with the email addresses and receipts of your testers. Treat that folder as private, also in a backup. The mails with the codes stay in the Sent folder of that mailbox until you delete them.
 
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 

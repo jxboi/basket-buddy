@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { getAccount, leave, remove } from '../account';
 import { Animal } from '../art/Animal';
 import { DownIcon } from '../art/Icons';
 import { MapShop } from '../art/Shops';
@@ -6,7 +7,8 @@ import { ANIMAL_IDS, ANIMALS, shop, type AnimalId, type ShopId } from '../data';
 import { useKeyboard } from '../keyboard';
 import { back, isAt, returnTo, type Route } from '../router';
 import { PlaceName } from './ShopName';
-import { chooseAnimal, deleteAccount, getState, hasAnimal, LONGEST_NAME, moreShops, nameTaken, renameShop, seenShop, totalCoins, unlock, update, useApp, yourName } from '../store';
+import { chooseAnimal, deleteAccount, getState, hasAnimal, LONGEST_NAME, moreShops, nameTaken, renameShop, seenShop, signOut, totalCoins, unlock, update, useApp, yourName, type State } from '../store';
+import { TESTER } from '../tester';
 
 // What comes up from the bottom over the profile
 
@@ -172,13 +174,45 @@ export function Animals() {
   );
 }
 
+/** Something about the account that the server has to agree to first. With the samples there is none to ask. */
+function useServer(work: () => Promise<(() => void) | null>, pretend: (state: State) => State) {
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const run = async () => {
+    if (busy) return;
+    if (!TESTER) return returnTo('', () => update(pretend, { resetDrafts: true }));
+    setBusy(true);
+    setFailed(false);
+    const done = await work();
+    setBusy(false);
+    if (!done) return setFailed(true);
+    returnTo('', done);
+  };
+  return { busy, failed, run };
+}
+
+export function SignOut() {
+  // As it was when the sheet opened, so that nothing changes while it closes
+  const [{ email }] = useState(getAccount);
+  const { busy, failed, run } = useServer(leave, signOut);
+  return (
+    <Sheet name="sign-out" label="Sign out?" alert>
+      <h2>Sign out?</h2>
+      <p role="status">{failed ? "I can't sign you out right now. Your last receipts are only on this phone" : email ? <>Your receipts are safe with <span className="address">{email}</span></> : 'Your receipts come back when you sign in'}</p>
+      <button type="button" className="main-button" aria-disabled={busy} onClick={run}>Sign out</button>
+      <button type="button" className="main-button stay" onClick={() => back('profile')}>Stay</button>
+    </Sheet>
+  );
+}
+
 export function DeleteAccount() {
+  const { busy, failed, run } = useServer(remove, deleteAccount);
   return (
     <Sheet name="delete-account" label="Delete your account? Your receipts, coins and likes are deleted too" alert>
       <h2>Delete your account?</h2>
-      <p>Your receipts, coins and likes are deleted too</p>
+      <p role="status">{failed ? "I can't delete it right now. Try again later" : 'Your receipts, coins and likes are deleted too'}</p>
       <button type="button" className="main-button" onClick={() => back('profile')}>Keep it</button>
-      <button type="button" className="main-button danger" onClick={() => returnTo('', () => update(deleteAccount, { resetDrafts: true }))}>Delete</button>
+      <button type="button" className="main-button danger" aria-disabled={busy} onClick={run}>Delete</button>
     </Sheet>
   );
 }

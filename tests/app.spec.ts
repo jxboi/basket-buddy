@@ -70,8 +70,8 @@ async function putBack(page: Page, name: string) {
 }
 
 const ROUTES = [
-  '', 'camera', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/delete',
-  'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/email', 'sign-in/terms',
+  '', 'camera', 'items', 'profile', 'profile/menu', 'profile/remove', 'profile/likes', 'profile/receipts', 'profile/receipts/sample-2026-12-22', 'profile/me', 'profile/animals', 'profile/sign-out', 'profile/delete',
+  'profile/shop/fairprice', 'profile/shop/fairprice/sample-2026-12-22', 'jar', 'receipt/sample-2026-12-22', 'sign-in', 'sign-in/terms',
 ];
 
 let problems: string[] = [];
@@ -1568,6 +1568,13 @@ test('items-i-like: a cut item says there is more, and every name fits', async (
   }
 });
 
+/** Any six numbers work in the try-out. */
+async function enterEmail(page: Page) {
+  await page.getByRole('textbox', { name: 'Your email' }).fill('mei@example.com');
+  await tap(page, 'Send me a code');
+  await page.getByRole('textbox', { name: 'The six numbers' }).fill('482159');
+}
+
 test('my-menu: closes three ways, signs out and in, and deletes', async ({ page }) => {
   await toList(page);
   await row(page, /Milk/).tap();
@@ -1598,11 +1605,19 @@ test('my-menu: closes three ways, signs out and in, and deletes', async ({ page 
     await tap(page, /Animals and account/);
     await expect(menu.getByRole('button')).toHaveText(['Pick your animal', 'Sign in']);
     await tap(page, 'Sign in');
-    await tap(page, 'Continue with Google');
+    await enterEmail(page);
     await heading(page, 'My receipts'); // Where the menu was opened
   };
   await tap(page, /Animals and account/);
   await tap(page, 'Sign out');
+  const sheet = page.getByRole('alertdialog', { name: 'Sign out?' });
+  await expect(sheet).toContainText('Your receipts come back when you sign in');
+  await tap(page, 'Stay');
+  await expect(sheet).toHaveCount(0);
+  await expect(animal).toBeFocused();
+  await tap(page, /Animals and account/);
+  await tap(page, 'Sign out');
+  await sheet.getByRole('button', { name: 'Sign out' }).tap();
   await asNew();
   await signInHere();
   await expect(page.locator('.coin-tag')).toHaveText('83');
@@ -1696,26 +1711,22 @@ test('sign-in-page: once, after the first receipt', async ({ page }) => {
   await newShopper(page);
   await toList(page);
   await tap(page, 'Done');
-  await tap(page, 'Continue with Apple');
-  await heading(page, HELLO);
+  await enterEmail(page);
+  await heading(page, 'Your receipts are safe now');
   await expect(page.locator('.coin-tag')).toHaveText('23');
+  await main(page, 'The basket. Poke for a price tip').tap();
+  await heading(page, /Psst/);
+  await page.goto('/?test#/profile/sign-out');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Sign out' }).tap();
+  await heading(page, HELLO);
+  await toList(page);
+  await tap(page, 'Done');
+  await enterEmail(page);
+  await heading(page, 'Welcome back!');
+  await tap(page, /Open your profile/);
+  await tap(page, 'Back');
+  await heading(page, HELLO);
   expect(page.context().pages()).toHaveLength(1);
-});
-
-test('sign-in-email: a double tap still leaves the cursor in the field', async ({ page }) => {
-  for (const gap of [40, 100, 180]) {
-    await choose(page, 'Start as a new shopper');
-    await page.goto('/?test#/sign-in');
-    await page.waitForTimeout(400);
-    const at = await middle(main(page, 'Continue with email'));
-    await page.touchscreen.tap(at.x, at.y);
-    await page.waitForTimeout(gap);
-    await page.touchscreen.tap(at.x, at.y);
-    await page.waitForTimeout(400);
-    await expect(page.getByRole('textbox', { name: 'Your email' }), `${gap} ms`).toBeFocused();
-    await page.keyboard.type('a');
-    await expect(page.getByRole('textbox', { name: 'Your email' })).toHaveValue('a');
-  }
 });
 
 test('sign-in-email: an address, six numbers, and nothing kept or sent', async ({ page }) => {
@@ -1723,7 +1734,6 @@ test('sign-in-email: an address, six numbers, and nothing kept or sent', async (
   page.on('request', r => new URL(r.url()).origin === new URL(page.url()).origin || r.url().startsWith('data:') || sent.push(r.url()));
   await newShopper(page);
   await page.goto('/?test#/sign-in');
-  await tap(page, 'Continue with email');
   const email = page.getByRole('textbox', { name: 'Your email' });
   await expect(email).toHaveAttribute('type', 'email');
   const next = main(page, 'Send me a code');
@@ -1731,7 +1741,7 @@ test('sign-in-email: an address, six numbers, and nothing kept or sent', async (
     await email.fill(wrong);
     await email.press('Enter');
     await next.dispatchEvent('click');
-    await heading(page, 'Your email');
+    await heading(page, 'Keep your receipts');
   }
   const address = 'a.very.long.address.that.goes.on.and.on.for.a.while@a-rather-long-example-domain.example.com';
   await email.fill(address);
@@ -1752,7 +1762,7 @@ test('sign-in-email: an address, six numbers, and nothing kept or sent', async (
   await heading(page, 'Check your email');
   await page.waitForTimeout(300);
   await page.goBack();
-  await heading(page, 'Your email');
+  await heading(page, 'Keep your receipts');
   await page.waitForTimeout(300);
   await next.tap();
   await code.focus();
@@ -1764,7 +1774,7 @@ test('sign-in-email: an address, six numbers, and nothing kept or sent', async (
     const field = document.activeElement as HTMLInputElement;
     if (field.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))) document.execCommand('insertText', false, data.getData('text/plain'));
   });
-  await heading(page, HELLO);
+  await heading(page, 'Your receipts are safe now');
   expect(await kept()).not.toContain('example');
   await tap(page, /Open your profile/);
   await tap(page, /Animals and account/);

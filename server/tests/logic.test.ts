@@ -472,7 +472,8 @@ describe('4. Do we give a tip?', () => {
 
 test('every numbered row in docs/logic.md has a test with its number', () => {
   const rows = [...readFileSync(join(HOME, '../docs/logic.md'), 'utf8').matchAll(/^\| *([A-Z]\d+) *\|/gm)].map(m => m[1]!);
-  const tests = [...readFileSync(import.meta.path, 'utf8').matchAll(/^\s*test\('([A-Z]\d+) /gm)].map(m => m[1]!);
+  const files = [import.meta.path, join(import.meta.dir, 'accounts.test.ts')].map(path => readFileSync(path, 'utf8')).join('\n');
+  const tests = [...files.matchAll(/^\s*test\('([A-Z]\d+) /gm)].map(m => m[1]!);
   expect(rows.length).toBeGreaterThan(40);
   expect([...new Set(tests)]).toEqual(rows);
 });

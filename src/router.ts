@@ -5,8 +5,8 @@ import { calm } from './motion';
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
   | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
-  | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/rename' | `profile/rename/${string}` | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/delete' | `profile/shop/${string}`
-  | 'sign-in' | 'sign-in/email' | 'sign-in/code' | 'sign-in/terms'
+  | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/rename' | `profile/rename/${string}` | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/sign-out' | 'profile/delete' | `profile/shop/${string}`
+  | 'sign-in' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `jar/reward/${string}` | `receipt/${string}`;
 
 /** The address as it is, which can be anything. */

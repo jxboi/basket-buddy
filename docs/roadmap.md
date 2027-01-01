@@ -17,4 +17,6 @@ What to build after the first slice, in order, all on sample data. The order was
 13. **A picture for every item.** Chosen by the owner after using the app: one yellow list for every receipt, and the AI picks a picture for each item. Details in [open-a-receipt.md](open-a-receipt.md) and [backend.md](backend.md).
 14. **My receipts.** The owner chose option B, a compact list across shops on a third profile tab. See [My receipts](open-a-receipt.md#my-receipts).
 
-Not without the owner: real receipts or prices for anyone but invited testers, vouchers, real accounts, the location of the phone, notifications, publishing anywhere but GitHub Pages.
+15. **Accounts for invited testers.** Chosen by the owner: sign up, sign in and sign out with email only, so that receipts come back on another phone. Details in [account-and-animals.md](account-and-animals.md), [backend.md](backend.md) and [logic.md](logic.md).
+
+Not without the owner: real receipts, prices or accounts for anyone but invited testers, vouchers, the location of the phone, notifications, publishing anywhere but GitHub Pages.

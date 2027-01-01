@@ -112,7 +112,7 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
         onClick={e => { if (e.target === e.currentTarget) dismiss(); }}>
         {sheet && (sheet === 'promise' ? (
           <div className="from-below">
-            <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> <span>We only keep the prices</span> <span>and the shop.</span></p>
+            <p id="promise"><span>Your photo is read by AI,</span> <span>and we don't keep it.</span> {getState().signedIn ? <><span>Your account keeps</span> <span>what is on the receipt.</span></> : <><span>We only keep the prices</span> <span>and the shop.</span></>}</p>
             <button type="button" className="main-button" onClick={() => {
               update(s => ({ ...s, told: true }));
               choose();

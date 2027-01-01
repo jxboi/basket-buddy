@@ -103,7 +103,7 @@ interface Draft {
 }
 
 export interface State extends Belongings, Draft {
-  /** Only a try-out: there is no real account, and all of it stays on this device. */
+  /** A tester has a real account, see account.ts. With the samples it is a try-out, and all of it stays on this device. */
   signedIn: boolean;
   /** The sign-in page has come by itself, which it does only once. */
   asked: boolean;
@@ -188,8 +188,8 @@ export const firstState = (): State => ({
 /** Before the first receipt. */
 export const newShopper = (): State => ({ ...firstState(), receipts: [], map: [], places: {}, signedIn: false, asked: false });
 
-/** A tester at the start. There is no account for them, so nobody offers one. */
-export const newTester = (): State => ({ ...newShopper(), asked: true });
+/** A tester at the start. */
+export const newTester = (): State => newShopper();
 
 const sumOf = (list: { coins: number }[]) => list.reduce((sum, { coins }) => sum + coins, 0);
 /** Deleting a receipt never takes its coins away. */
@@ -478,7 +478,7 @@ export function unlock(state: State, animal: AnimalId): State {
   return { ...state, animal, animals: [...state.animals, animal], spent: state.spent + ANIMALS[animal] };
 }
 
-const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
+export const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent }: Belongings): Belongings =>
   ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, spent });
 
 /** Someone without an account, with a first receipt, who was not asked before. */
@@ -508,7 +508,9 @@ export function signIn(state: State): State {
   const animals = [...new Set([...account.animals, ...phone.animals])];
   // An animal that was unlocked twice is paid once. Coins never go below nothing.
   const twice = phone.animals.filter(id => account.animals.includes(id)).reduce((sum, id) => sum + ANIMALS[id], 0);
-  const off = SHOPS.map((s): ShopId => s.id).filter(id => account.off.includes(id) || phone.off.includes(id));
+  const known = SHOPS.map((s): ShopId => s.id);
+  const removed = new Set([...account.off, ...phone.off]);
+  const off = [...known.filter(id => removed.has(id)), ...[...removed].filter(id => !known.includes(id))];
   const stays = (id: ShopId) => !off.includes(id);
   const joined: State = {
     ...phone,
@@ -528,6 +530,53 @@ export function signIn(state: State): State {
   };
   const both = account.receipts.filter(r => !kept.includes(r)).reduce((state, r) => forgetEmpty(state, r.shop), joined);
   return phone.map.filter(id => stays(id) && !both.map.includes(id) && !visited({ ...both, receipts: kept }, id)).reduce(arrive, both);
+}
+
+/**
+ * Another phone changed the account since `base`, which is what it had in common with this one. What was changed
+ * here since then goes on top of it: only that, so that nothing the other phone took away comes back.
+ */
+export function rebase(state: State, base: Belongings, theirs: Belongings): State {
+  const text = JSON.stringify;
+  const changed = <T>(mine: Partial<Record<ShopId, T>>, was: Partial<Record<ShopId, T>>) =>
+    Object.fromEntries(Object.entries(mine).filter(([id, value]) => text(value) !== text(was[id as ShopId])));
+  const kept = <T>(all: Partial<Record<ShopId, T>>, mine: Partial<Record<ShopId, T>>, was: Partial<Record<ShopId, T>>) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => id in mine || !(id in was)));
+  const before = (id: string) => base.receipts.find(r => r.id === id);
+  const now = (id: string) => state.receipts.find(r => r.id === id);
+  const animals = state.animals.filter(id => !base.animals.includes(id));
+  const news: State = {
+    ...state,
+    names: changed(state.names, base.names),
+    receipts: state.receipts.filter(r => !before(r.id)),
+    deleted: state.deleted.filter(note => !base.deleted.some(old => text(old) === text(note))),
+    map: state.map.filter(id => !base.map.includes(id)),
+    off: state.off.filter(id => !base.off.includes(id)),
+    places: changed(state.places, base.places),
+    arrived: state.arrived.filter(id => !base.arrived.includes(id)),
+    likes: state.likes.filter(like => !base.likes.some(same(like))),
+    animals,
+    animal: 'dog',
+    spent: animals.reduce((sum, id) => sum + ANIMALS[id], 0),
+  };
+  const back = base.off.filter(id => !state.off.includes(id));
+  const account: Belongings = {
+    ...theirs,
+    names: kept(theirs.names, state.names, base.names),
+    // One that was deleted here is gone. An answer that was changed here counts.
+    receipts: theirs.receipts.filter(r => now(r.id) || !before(r.id)).map(r => {
+      const [mine, was] = [now(r.id), before(r.id)];
+      return mine && was && text(mine) !== text(was) ? mine : r;
+    }),
+    off: theirs.off.filter(id => !back.includes(id)),
+    places: { ...theirs.places, ...news.places },
+    arrived: theirs.arrived.filter(id => state.arrived.includes(id) || !base.arrived.includes(id)),
+    likes: theirs.likes.filter(like => isLiked(state, like) || !base.likes.some(same(like))),
+  };
+  const gone = theirs.receipts.filter(r => !account.receipts.includes(r)).map(r => r.shop);
+  const joined = gone.reduce(forgetEmpty, signIn({ ...news, account }));
+  const whole = back.filter(id => visited(joined, id) && !joined.map.includes(id)).reduce((s, id) => bringBack(s, id).state, joined);
+  return { ...whole, animal: state.animal !== base.animal && hasAnimal(whole, state.animal) ? state.animal : theirs.animal };
 }
 
 /** Nothing is left, neither here nor in the account. */
@@ -682,6 +731,18 @@ export function parse(text: string | null, tester = false): State {
   }
 }
 
+/** Reads what an account of a tester kept, also from an earlier version. Null when it is damaged. */
+export function readBelongings(kept: unknown): Belongings | null {
+  real = true;
+  try {
+    const s = { ...newTester(), ...structuredClone(kept as Belongings) };
+    upgrade(s);
+    return isBelongings(s) ? belongings(s) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Tabs share saved belongings. The receipt and camera each tab is working on stay with that tab.
 
 const read = (storage: 'localStorage' | 'sessionStorage') => {
@@ -739,6 +800,12 @@ function sync() {
   if (refresh()) tell();
 }
 
+/** The state with what other tabs saved. */
+export function refreshed(): State {
+  sync();
+  return state;
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', event => {
     if (event.storageArea === window.localStorage && (event.key === KEY || event.key === null)) sync();
@@ -768,7 +835,7 @@ export function update(change: (state: State) => State, { resetDrafts = false } 
   tell();
 }
 
-const subscribe = (tell: () => void) => {
+export const subscribe = (tell: () => void) => {
   listeners.add(tell);
   return () => void listeners.delete(tell);
 };

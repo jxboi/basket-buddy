@@ -1573,28 +1573,43 @@ b.what > span {
   line-height: calc(60 * var(--u));
   font-weight: 600;
 }
-:is(.delete-account, .delete-receipt) {
+:is(.sign-out, .delete-account, .delete-receipt) {
   height: calc(316 * var(--u));
   padding: calc(32 * var(--u)) calc(22 * var(--u)) 0;
   text-align: center;
 }
-:is(.delete-account, .delete-receipt) h2 {
+:is(.sign-out, .delete-account, .delete-receipt) h2 {
   font-size: calc(26 * var(--u));
   line-height: 1.2;
 }
-:is(.delete-account, .delete-receipt) p {
+:is(.sign-out, .delete-account, .delete-receipt) p {
   height: calc(52 * var(--u));
   margin: calc(9 * var(--u)) 0 calc(18 * var(--u));
   font-size: calc(19 * var(--u));
   line-height: 1.35;
   font-weight: 500;
 }
-:is(.delete-account, .delete-receipt) .main-button {
+:is(.sign-out, .delete-account, .delete-receipt) .main-button {
   width: 100%;
   margin: 0 0 calc(12 * var(--u));
 }
-:is(.delete-account, .delete-receipt) .danger {
+:is(.sign-out, .delete-account, .delete-receipt) :is(.danger, .stay) {
   background: #fff;
+}
+.sign-out .stay {
+  color: var(--plum);
+}
+.sign-out {
+  height: auto;
+  min-height: calc(316 * var(--u));
+}
+.sign-out p {
+  height: auto;
+  min-height: calc(52 * var(--u));
+}
+.sign-out .address {
+  display: block;
+  overflow-wrap: anywhere;
 }
 .delete-receipt {
   height: auto;
@@ -2095,12 +2110,12 @@ b.what > span {
 }
 .hello-animal {
   flex: none;
-  width: calc(200 * var(--u));
-  margin-top: calc(72 * var(--u) + var(--spare) * 0.39);
+  width: calc(160 * var(--u) + var(--spare) * 0.26);
+  margin-top: calc(48 * var(--u) + var(--spare) * 0.26);
 }
 .sign-in h1 {
   flex: none;
-  margin: calc(30 * var(--u) + var(--spare) * 0.09) calc(22 * var(--u)) 0;
+  margin: calc(24 * var(--u) + var(--spare) * 0.09) calc(22 * var(--u)) 0;
   font-size: calc(34 * var(--u));
   line-height: 1.15;
 }
@@ -2109,24 +2124,6 @@ b.what > span {
   font-size: calc(22 * var(--u));
   line-height: 1.3;
   font-weight: 500;
-}
-.ways {
-  flex: none;
-  align-self: stretch;
-  display: grid;
-  gap: calc(12 * var(--u));
-  margin: calc(30 * var(--u) + var(--spare) * 0.23) calc(22 * var(--u)) 0;
-}
-.ways button {
-  height: max(44px, 60 * var(--u));
-  border-radius: 40px;
-  background: #fff;
-  font-size: calc(20 * var(--u));
-  font-weight: 600;
-  transition: transform 0.12s;
-}
-.ways button:active {
-  transform: scale(0.97);
 }
 .link {
   flex: none;
@@ -2137,6 +2134,26 @@ b.what > span {
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.sign-in .trouble {
+  min-height: 1.3em;
+  margin-top: calc(22 * var(--u));
+  font-size: calc(18 * var(--u));
+  text-wrap: balance;
+}
+.sign-in form + .trouble:empty {
+  display: none;
+}
+.sign-in:not(.step) .link {
+  margin-top: auto;
+  margin-bottom: calc(20 * var(--u) + var(--spare) * 0.17);
+}
+/* The keyboard is up: only what is needed for typing, near the top */
+.typing :is(.hello-animal, .under, .link) {
+  display: none;
+}
+.typing h1 {
+  margin-top: calc(66 * var(--u) + var(--spare) * 0.2);
 }
 /* One thing to type. It stays near the top, clear of the keyboard. */
 .step h1 {
@@ -2149,13 +2166,14 @@ b.what > span {
   display: block;
   overflow-wrap: anywhere;
 }
-.step form {
+.sign-in form {
+  flex: none;
   align-self: stretch;
   display: grid;
   gap: calc(16 * var(--u));
-  margin: calc(33 * var(--u)) calc(22 * var(--u)) 0;
+  margin: calc(24 * var(--u) + var(--spare) * 0.12) calc(22 * var(--u)) 0;
 }
-.step input {
+.sign-in input {
   user-select: text;
   -webkit-user-select: text;
   border: 0;
@@ -2164,7 +2182,7 @@ b.what > span {
   font: inherit;
   font-size: max(16px, 21 * var(--u));
 }
-.step form input {
+.sign-in form input {
   width: 100%;
   height: calc(68 * var(--u));
   padding: 0 calc(24 * var(--u));
@@ -2172,18 +2190,18 @@ b.what > span {
   background: #fff;
   font-weight: 500;
 }
-.step input::placeholder {
+.sign-in input::placeholder {
   color: var(--plum);
-  opacity: 0.45;
+  opacity: 0.55;
 }
-.step form input:focus {
+.sign-in form input:focus {
   outline: 3px solid var(--plum);
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
-.step .main-button {
+.sign-in .main-button {
   margin: 0;
 }
-.step .main-button[aria-disabled='true'] {
+.sign-in .main-button[aria-disabled='true'] {
   opacity: 0.4;
   transform: none;
   cursor: default;
@@ -2215,11 +2233,27 @@ b.what > span {
   width: 100%;
   opacity: 0;
 }
-.code + .link {
-  margin-top: calc(22 * var(--u));
+.step .trouble + .link {
+  margin-top: calc(2 * var(--u));
   font-size: calc(18 * var(--u));
   font-weight: 600;
   text-underline-offset: 4px;
+}
+.terms dl {
+  align-self: stretch;
+  margin: calc(14 * var(--u)) calc(30 * var(--u));
+  text-align: left;
+}
+.terms dt {
+  margin-top: calc(18 * var(--u));
+  font-size: calc(21 * var(--u));
+  line-height: 1.2;
+  font-weight: 600;
+}
+.terms dd {
+  margin: calc(4 * var(--u)) 0 0;
+  font-size: max(15px, 18 * var(--u));
+  line-height: 1.4;
 }
 .step .small {
   text-wrap: balance;

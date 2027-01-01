@@ -38,9 +38,9 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Menu on the profile | `12-menu.png` | Lead to what else there is to do |
 | More shops | `13-more-shops.png` | Bring a shop back to the map |
 | Coin jar | `8-coin-jar.png`, `28-jar-shaken.png` for shaking | Show the balance and animals it can unlock |
-| Sign in | `20-sign-in.png` | Offer to keep the receipts |
-| Email and code | `21-email.png`, `22-code.png` | Ask for one thing at a time |
-| Menu from the animal | `23-my-menu.png`, `24-delete-account.png` | Lead to the animals and the account |
+| Sign in | `46-email-only.png` | Offer to keep the receipts |
+| Code | `22-code.png` | Ask for the six numbers |
+| Menu from the animal | `23-my-menu.png`, `48-sign-out.png`, `24-delete-account.png` | Lead to the animals and the account |
 | Animals | `25-animals.png`, `26-unlock.png`, `27-unlocked.png` | Choose an animal, and unlock more |
 | Opened receipt | `9-opened-receipt.png`, `43-delete-receipt.png` | Show an earlier result again, and delete it |
 
@@ -99,7 +99,8 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Rename a shop:** "Rename this shop", "On the receipt: Giant", "Save". For a name that another shop has: "You already have a shop with this name".
 - **Receipts of a shop:** the name of the shop at the top, and on each paper "28 Dec" with "$27.72". A cut-off one shows how many items its amount covers, with “End cut off”.
 - **Items I like:** "Items I like" as the title. Each item with its price, "6.70", and "at Sheng Siong" under it.
-- **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Continue with Apple", "Continue with Google", "Continue with email". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
+- **Sign in:** "Keep your receipts" with "Don't bin it, scan it", "Your email", "Send me a code". Then "Check your email" and "Send it again". After it, once: "Your receipts are safe now" or "Welcome back!". "Scan" only here, for the rhyme with "bin". Everywhere else it is "snap".
+- **Sign out:** "Sign out?", "Your receipts are safe with" and the address, "Sign out", "Stay".
 - **Animals:** "Pick your animal", "Unlock for 60 coins", "80 more coins to go".
 - **Adding a receipt, for testers:** "Take a photo" and "Pick from my photos".
 - **For testers:** "Your photo is read by AI, and we don't keep it. We only keep the prices and the shop." "I only know Singapore prices". "Shop?" for a receipt without one. "Your receipt adds 6 new prices" or "Nothing to compare yet" under "You paid". "I can't read it right now", "No receipt in the photo", "That's all for today".
@@ -176,6 +177,7 @@ The owner rejected these. Bring one back only if the owner asks.
 - A picture of the dog on the profile that does nothing, and a green bush on the map: they had no purpose.
 - A gear for the account, and "Sign out" and "Delete account" under the animals: the owner wanted a small menu from the animal instead.
 - Separating where animals were unlocked and where they could be used. The approved coin jar and profile picker each do both.
+- "Continue with Apple" and "Continue with Google" on the sign-in page: the owner chose email only. Apple needs a paid membership, and Google a setup of its own.
 - A sign-in sheet over the profile, and "Your coins and likes too, on any phone" on the sign-in page.
 - Coins that are pushed about while the jar does something else: it looked wrong.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.

@@ -6,7 +6,7 @@ import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from
 import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { biggestFirst, coinsFor, compare, dollars, howFar, less, money, question, savingOf, type Result } from './savings';
 import {
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, nameTaken, newShopper, newTester, parse, putInView, renameShop, repeated, seen, seenShop, setPlaces,
+  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, isLiked, moreShops, mustAsk, nameTaken, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 
@@ -859,5 +859,60 @@ describe('shop names', () => {
     expect(fit('ABCDE FGHI')).toEqual({ size: 2, lines: ['ABCDE', 'FGHI'] });
     expect(fit('ABCDE FGHIJKL')).toEqual({ size: 1, lines: ['ABCDE', 'FGHIJKL'] });
     expect(fit('ABCD EFGH IJKLM NOP QRST')).toEqual({ size: 1, lines: ['ABCD EFGH', 'IJKLM...'] });
+  });
+});
+
+describe('an account on two phones', () => {
+  const at = new Date(2026, 11, 28, 12);
+  const receipt = (shop: string, total: number): Answer => ({ shop, day: '2026-12-20', total, newPrices: 0, prices: {}, items: [{ line: `X ${total}`, quantity: 1, price: total, paid: total, sure: false }] }) as unknown as Answer;
+  const add = (state: State, shop: string, total: number) => earn(snapReal({ ...state, trip: null }, at, receipt(shop, total)));
+  const rich = (state: State): State => ({ ...state, receipts: state.receipts.map((r, i) => (i ? r : { ...r, coins: 200 })) });
+  const idOf = (state: State, total: number) => state.receipts.find(r => r.result.paid === total)!.id;
+  const totals = (state: State) => state.receipts.map(r => r.result.paid).sort((a, b) => a - b);
+  const like: Like = { id: 'X', name: 'X', shop: 'giant', price: 5 };
+  const both = { ...rich(add(add(newTester(), 'Giant', 100), 'Corner Minimart', 200)), signedIn: true };
+  const base = belongings(both);
+  const meet = (here: State, there: State) => {
+    const met = rebase(here, base, belongings(there));
+    expect(parse(JSON.stringify({ ...met, trip: null }), true).receipts).toEqual(met.receipts);
+    // The other phone gets the same, and then nothing changes any more
+    expect(belongings(rebase(met, belongings(met), belongings(met)))).toEqual(belongings(met));
+    return met;
+  };
+
+  it('F8: new receipts of both are kept, and coins count once', () => {
+    const met = meet(add(both, 'Giant', 300), add(both, 'Giant', 400));
+    expect(totals(met)).toEqual([100, 200, 300, 400]);
+    expect(totalCoins(met)).toBe(totalCoins(both) + 2);
+    expect(totals(meet(add(both, 'Giant', 300), add(both, 'Giant', 300)))).toEqual([100, 200, 300]);
+  });
+
+  it('what one phone took away stays away', () => {
+    const gone = deleteReceipt(both, idOf(both, 100));
+    for (const met of [meet(gone, add(both, 'Giant', 400)), meet(add(both, 'Giant', 400), gone)]) {
+      expect(totals(met)).toEqual([200, 400]);
+      expect(totalCoins(met)).toBe(totalCoins(both) + 1);
+    }
+    const alone = meet(deleteReceipt(both, idOf(both, 200)), renameShop(both, 'giant', 'Near home'));
+    expect([alone.map, alone.names]).toEqual([['giant'], { giant: 'Near home' }]);
+    const liked = toggleLike(both, like);
+    const was = belongings(liked);
+    expect(rebase(toggleLike(liked, like), was, belongings(add(liked, 'Giant', 400))).likes).toEqual([]);
+    expect(rebase(add(liked, 'Giant', 400), was, belongings(toggleLike(liked, like))).likes).toEqual([]);
+  });
+
+  it('shops come off and back, animals are paid once, and the one picked last here is used', () => {
+    const off = takeOff(both, 'Corner Minimart' as never);
+    expect(meet(add(both, 'Giant', 300), off).map).toEqual(['giant']);
+    expect(rebase(bringBack(off, 'Corner Minimart' as never).state, belongings(off), belongings(add(off, 'Giant', 300)))).toMatchObject({ off: [], map: ['giant', 'Corner Minimart'] });
+    const cat = unlock(both, 'cat');
+    expect(meet(cat, cat)).toMatchObject({ animals: ['cat'], animal: 'cat', spent: 60 });
+    expect(meet(cat, unlock(both, 'rabbit'))).toMatchObject({ animals: ['rabbit', 'cat'], animal: 'cat', spent: 150 });
+    expect(rebase(chooseAnimal(cat, 'dog'), belongings(cat), belongings(add(cat, 'Giant', 300))).animal).toBe('dog');
+  });
+
+  it('reads what an account kept, and nothing that is damaged', () => {
+    expect(readBelongings(JSON.parse(JSON.stringify(base)))).toEqual(base);
+    for (const bad of [null, 7, { receipts: 'x' }, { ...base, spent: -1 }]) expect(bad && typeof bad === 'object' ? readBelongings(bad) : null).toBeNull();
   });
 });
