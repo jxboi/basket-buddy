@@ -138,6 +138,10 @@ describe('1. The whole way of a receipt', () => {
     expect(drawn.result!.rest.map(i => i.picture)).toEqual(['biscuits', 'fish', undefined]);
     expect([drawn.lines, drawn.tips, drawn.coins]).toEqual([plain.lines, plain.tips, plain.coins]);
   });
+  test('A11 an order confirmation or an invoice', async () => {
+    // The total has a delivery charge of 33.00 in it, and a free gift has no price
+    expect(await shopper().snap(receipt({ total: 36 }, [...two, item('FREE GIFT', 0)]))).toMatchObject({ coins: 2, lines: ['A', 'B'], result: { paid: 3600 } });
+  });
 });
 
 describe('2. What does the short name mean?', () => {

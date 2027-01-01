@@ -121,8 +121,8 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false, 
 export const question = (receipt: Receipt, off: readonly ShopId[]) =>
   savingOf(compare(receipt, off, true)) === savingOf(compare(receipt, off)) ? undefined : receipt.unclear;
 
-/** 640 becomes "6.40". */
-export const amount = (cents: number) => (cents / 100).toFixed(2);
+/** 640 becomes "6.40", and 246000 becomes "2,460.00". */
+export const amount = (cents: number) => (cents / 100).toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',');
 export const dollars = (cents: number) => `$${amount(cents)}`;
 /** In the currency of the receipt. Without one it is only the number. */
 export const money = (cents: number, foreign?: string) => (foreign === undefined ? dollars(cents) : `${foreign} ${amount(cents)}`.trim());
