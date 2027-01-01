@@ -36,7 +36,7 @@ export function sizesIn(text: string): string {
 }
 
 /** A number with a point, wherever it is printed, or a short whole one. Whole numbers inside an article number, such as SXN-150-07, and long ones, such as a bar code, are none. */
-const NUMBERS = /(?<![\d.,])\d*[.,]\d+(?![\d.,]*\d)|(?<![\p{L}\p{N}/,.-]|\d\s?[.,])\d{1,4}(?![\d.,]*\d|[-/][\p{L}\p{N}])|(?<=\p{L}\.\s?)\d{1,4}(?!\d)/giu;
+const NUMBERS = /(?<![\d.,])(?:\d+|(?<!\p{L}))[.,]\d+(?![\d.,]*\d)|(?<![\p{L}\p{N}/,.-]|\d\s?[.,])\d{1,4}(?![\d.,]*\d|[-/][\p{L}\p{N}])|(?<=\p{L}\.\s?)\d{1,4}(?!\d)/giu;
 
 /** The numbers in a name or on a label beside its size, such as the tip of a pen: 0.7mm is 0.7. */
 export const numbersIn = (text: string) =>
