@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { belongings, getState, newTester, readBelongings, rebase, refreshed, signIn, update, type Belongings } from './store';
+import { belongings, getState, newTester, pack, readBelongings, rebase, refreshed, signIn, update, type Belongings } from './store';
 import { ask, TESTER } from './tester';
 
 // A tester's account on the server. The phone keeps working from its own storage, and this keeps the two the same.
@@ -153,7 +153,7 @@ export const sync = (): Promise<boolean> => alone(async () => {
       const mine = belongings(refreshed());
       const changed = text(mine) !== text(phone.base) || phone.version === 0;
       const response = changed
-        ? await send('PUT', '/account', { data: JSON.stringify(mine), version: phone.version }, phone.token)
+        ? await send('PUT', '/account', { data: JSON.stringify(pack(mine)), version: phone.version }, phone.token)
         : await send('GET', '/account', undefined, phone.token);
       if (response.status === 403) {
         if ((await response.json().catch(() => ({}))).problem !== 'signed-out') return false;

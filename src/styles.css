@@ -2183,6 +2183,9 @@ b.what > span {
   font-size: 54px;
   line-height: 1.1;
 }
+.game-end h2.in-words {
+  font-size: 40px;
+}
 .game-end p {
   margin-bottom: 18px;
 }

@@ -570,8 +570,8 @@ test('washing-line: the words clear the arrow and the receipts', async ({ page }
 test('washing-line: swipes to the last animal', async ({ page }) => {
   await page.goto('/?test#/jar');
   const slips = page.locator('.slip');
-  await expect(slips).toHaveCount(8);
-  expect(await slips.evaluateAll(all => all.map(s => (s as HTMLElement).dataset.reward))).toEqual(['dog', 'catch', 'cat', 'tower', 'rabbit', 'otter', 'panda', 'penguin']);
+  await expect(slips).toHaveCount(10);
+  expect(await slips.evaluateAll(all => all.map(s => (s as HTMLElement).dataset.reward))).toEqual(['dog', 'catch', 'cat', 'tower', 'rabbit', 'chop', 'otter', 'durians', 'panda', 'penguin']);
   await expect(slips.first()).toHaveAccessibleName('Dog, In use');
   const width = page.viewportSize()!.width;
   const boxes = await slips.evaluateAll(all => all.map(s => s.getBoundingClientRect().toJSON()));
@@ -1273,7 +1273,7 @@ test('empty-jar, first-receipt: from nothing to the first coins', async ({ page 
   await page.locator('.coin-tag').tap();
   await heading(page, '0 coins');
   await expect(page.locator('.disc')).toHaveCount(0);
-  await expect(page.locator('.reward-slip')).toHaveCount(8);
+  await expect(page.locator('.reward-slip')).toHaveCount(10);
   await main(page, 'Back').tap();
   await toList(page);
   await total(page, '1.95');

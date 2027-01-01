@@ -2,6 +2,10 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner asked for two more games, like Fruit Ninja and Angry Birds, and chose both mock-ups: Chop chop! and Durian down!. They have our own groceries, names and drawings.
+- 2027-01-01: Claude chose, for those: Chop chop! costs 100 coins and Durian down! 150, so the line goes up in price. A cut piece has no face. Trying to cut a durian costs one of three, as in Catch!.
+- 2027-01-01: Claude chose: Durian down! saves each cleared level at once and goes on there, so nobody plays the first levels again. It uses Matter.js for falling and stacking, because that is hard to get right by hand.
+- 2027-01-01: Claude chose: later games are saved apart from the first two. The version before takes a game it does not know for damage and would start afresh in another open tab. Now it only gives the coins back.
 - 2027-01-01: The owner played Catch! and found it "simple but too easy". Claude chose: the rules stay as they are. Groceries fall faster and closer together, always a bit away from the last one, and a durian comes more often. In a simulation with made-up thumbs a usual round takes about 45 seconds instead of 87. Best scores from before stay.
 - 2027-01-01: The owner chose to let testers snap the price labels on a shelf, because receipts bring prices too slowly at the start. It stays an extra beside receipts. They type the shop in one line, see what is cheaper elsewhere, and earn 1 coin for each new or changed price, 20 at most. Every kind of shop counts, and only clear labels that both AIs agree on.
 - 2027-01-01: Claude chose, for shelves, and told the owner: "Go close" before the photo, two different prices for one product cancel each other, 28 days as for receipts, an offer ends on its day, a receipt of the same day wins, and the place is shown in tips, except for FairPrice.

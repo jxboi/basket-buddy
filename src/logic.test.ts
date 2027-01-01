@@ -7,8 +7,8 @@ import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { amount, biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
 import {
   coinsForShelf, earnShelf, visitNow, visitShop,
-  answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
-  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
+  answer, askOnce, earnedCoins, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
+  shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, pack, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 import { sampleResult, sampleShelf } from './shelf';
 import { lineOf, readLine } from './shopLine';
@@ -326,6 +326,25 @@ describe('state', () => {
     expect([out.games, signIn(out).games, totalCoins(signIn(out))]).toEqual([{}, { catch: 20 }, 90]);
     const phone = keepScore(unlockGame(send(send(out, 'fairprice'), 'giant'), 'catch'), 'catch', 31);
     expect([signIn(phone).games, signIn(phone).spent]).toEqual([{ catch: 31 }, 30]);
+  });
+
+  it('keeps later games apart, so that the version before them stays whole and gives their coins back', () => {
+    const rich = { ...unlockGame(firstState(), 'catch'), spent: 30, receipts: firstState().receipts.map((r, i) => ({ ...r, coins: i ? 0 : 300 })) };
+    const mine = keepScore(unlockGame(unlockGame(rich, 'chop'), 'durians'), 'durians', 3);
+    const kept = JSON.parse(JSON.stringify(pack(mine)));
+    expect([kept.games, kept.spent, kept.laterGames]).toEqual([{ catch: 0 }, 30, { chop: 0, durians: 3 }]);
+    expect(parse(JSON.stringify(kept))).toEqual(mine);
+    expect(pack(rich)).toBe(rich);
+    // The account of the earlier version forgets them, and its coins were never gone
+    const { laterGames, ...dropped } = kept;
+    expect([laterGames !== undefined, totalCoins(parse(JSON.stringify(dropped))) - totalCoins(mine)]).toEqual([true, 250]);
+    // A tab of that version keeps them but can spend the coins again. Then the jar is empty, and nothing is lost
+    const all = earnedCoins(mine);
+    const spent = parse(JSON.stringify({ ...kept, games: { catch: 0, tower: 0 }, spent: all }));
+    expect([spent.games.durians, totalCoins(spent)]).toEqual([3, 0]);
+    // A game from an even later version, or a damaged score, is left out
+    expect(parse(JSON.stringify({ ...kept, laterGames: { chess: 1, chop: -1, durians: 2 } })).games).toEqual({ catch: 0, durians: 2 });
+    expect(readBelongings(kept)?.games).toEqual(mine.games);
   });
 
   it('gives the coins back when a version without games saved after one was unlocked', () => {

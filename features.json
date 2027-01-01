@@ -1214,17 +1214,18 @@
   {
     "id": "jar-games",
     "screen": "coin-jar",
-    "description": "Two games hang between the animals, and coins unlock them",
+    "description": "Four games hang between the animals, and coins unlock them",
     "checks": [
-      "The line goes dog, Catch!, cat, Tall tower, rabbit, otter, panda, penguin, as on `49-mini-games.png`. A game has a square picture and an animal a round one. Catch! costs 30 coins and Tall tower 80",
+      "The line goes dog, Catch!, cat, Tall tower, rabbit, Chop chop!, otter, Durian down!, panda, penguin, in the look of `49-mini-games.png`. A game has a square picture and an animal a round one. Catch! costs 30 coins, Tall tower 80, Chop chop! 100 and Durian down! 150",
       "Tap a locked game at 120 coins. A card shows its picture, its name, the price and \"Maybe later\". Maybe later, Escape, a tap beside it and the phone's own back close it without spending",
       "Unlock takes the coins once, also on a double tap, and the same card then says \"Play\". Nothing starts by itself. Afterwards the slip has a mint checkmark and says \"Play\", and a tap opens the game at once",
       "A game that costs more than the balance is grey and says how many more coins it takes, with no unlock button. Its address leads to the jar",
       "The back arrow and the phone's own back lead from a game to the coin jar. Games and coins are the same after a reload",
       "Signing out and in again brings games and best scores back. A game unlocked on two phones is paid once. Playing never changes the coins",
-      "Animals work as before, in the jar and on the profile, which shows no games"
+      "Animals work as before, in the jar and on the profile, which shows no games",
+      "The version before these two games, open in another tab on the same browser, keeps its receipts and coins when one is unlocked here"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "game-catch",
@@ -1253,6 +1254,35 @@
       "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
     ],
     "status": "passing"
+  },
+  {
+    "id": "game-chop",
+    "screen": "game",
+    "description": "Chop chop! Swipe to cut groceries that jump up",
+    "checks": [
+      "It looks like `56-chop.png`. A hand shows the swipe, and an orange waits in the air until it is cut. Nothing can be lost before that",
+      "A swipe cuts everything that it crosses, along the way it went, into two pieces without a face. The trail follows the finger without a delay. A tap or a resting finger cuts nothing",
+      "Each cut counts one. Three or more in one swipe count double and say so, such as \"Nice! +3\"",
+      "One that gets away puts a dot out. Cutting a durian says \"Ouch!\", puts a dot out and ends the swipe. One that falls by itself costs nothing. After three the same card as in Catch! comes",
+      "It gets busier for about a minute. A first round is not over in a few seconds. Another app in between does not cost a life",
+      "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "game-durians",
+    "screen": "game",
+    "description": "Durian down! Knock durians off stacks with a slingshot",
+    "checks": [
+      "It looks like `57-durians.png`. A hand shows the pull until the first touch, and nothing moves before the first throw",
+      "A pull anywhere on the screen pulls the sling, and dots show the start of the way. Further back is harder. A short pull throws nothing",
+      "A hit durian goes, and so does one that falls down. When all are gone the next level comes by itself. Each level can be cleared with its throws",
+      "Grapes split in three at a tap while they fly",
+      "Without throws left the card says the level, how many durians are left, \"Try again\" and \"Done\", and the same level starts again. After the sixth level it says \"All clear!\" and starts from the first",
+      "A cleared level stays cleared after leaving, a reload, and signing out and in. The game opens at the next one",
+      "Nothing is cut off or overlaps at either size. With reduced motion there is no shaking and there are no crumbs, and it can still be played"
+    ],
+    "status": "failing"
   },
   {
     "id": "even-more-item-pictures",

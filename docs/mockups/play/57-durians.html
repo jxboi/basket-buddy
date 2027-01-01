@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Durian down!</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script src="matter.min.js"></script>
+<script>
+// Pull back, let go, and knock every durian down. Each level has a few throws. Grapes split in three at a tap.
+// Falling and stacking is done by Matter.js, which is free to use (MIT)
+const { Engine, Bodies, Body, Composite, Events } = Matter;
+const Z = .44, FLOOR = 690, SX = 102, SY = 556, PULL = 84, FAST = 960;
+// Where each box lies on its sheet: left, top, width, height
+const BOXES = { Cereal: [16, 10, 90, 126], Tofu: [8, 46, 104, 88], Cans: [18, 15, 84, 117], Drinks: [22, 12, 76, 124], Flour: [14, 10, 92, 126], Butter: [2, 42, 116, 92], Milk: [22, 10, 76, 126], Rice: [15, 6, 90, 127], Books: [14, 6, 90, 130] };
+const O = 'Oranges', T = 'Tomatoes', G = 'Grapes';
+const LEVELS = [
+  [[O, T, O], p => p.durian(290, p.up(290, FLOOR, 'Tofu', 'Tofu'))],
+  [[O, G, T], p => { p.up(216, FLOOR, 'Books', 'Books', 'Books'); p.durian(312, p.up(312, FLOOR, 'Cans')); p.durian(216, FLOOR - 130 * Z * 3); }],
+  [[O, T, O, T], p => { p.up(246, FLOOR, 'Milk'); const t = p.plank(293, p.up(340, FLOOR, 'Milk'), 134); p.durian(293, FLOOR); p.durian(293, t); }],
+  [[T, O, G, O, T], p => { p.up(244, FLOOR, 'Cereal'); let t = p.plank(293, p.up(342, FLOOR, 'Cereal'), 142); p.durian(293, FLOOR); p.up(248, t, 'Milk'); p.durian(293, t); t = p.plank(293, p.up(338, t, 'Milk'), 126); p.durian(293, t); }],
+  [[G, O, T, G, O], p => { p.shelf(300, 392, 136); p.durian(262, 392); p.durian(330, p.up(330, 392, 'Butter')); p.durian(300, p.up(300, FLOOR, 'Rice', 'Rice')); }],
+  [[O, G, T, G, O, T], p => { p.up(200, FLOOR, 'Drinks'); p.up(282, FLOOR, 'Drinks'); let t = p.plank(282, p.up(364, FLOOR, 'Drinks'), 200); p.durian(241, FLOOR); p.durian(323, FLOOR); p.up(226, t, 'Flour'); p.durian(282, t); t = p.plank(282, p.up(338, t, 'Flour'), 154); p.durian(282, p.up(282, t, 'Tofu')); }],
+];
+let s, level = 0, engine, things, ready, hopped, queue, aim, grip, live, quiet, flown, seen, path, old, won, downed, keys;
+const world = () => engine.world;
+const left = () => things.filter(t => t.kind === 'durian').length;
+const build = {
+  add(body, more) { Object.assign(body, more); things.push(body); Composite.add(world(), body); return body; },
+  up(x, base, ...names) { for (const key of names) { const [a, b, w, h] = BOXES[key]; base -= h * Z; this.add(Bodies.rectangle(x, base + h * Z / 2, w * Z, h * Z, { friction: .6, frictionStatic: .9, density: .001, restitution: .05 }), { kind: 'box', key, cx: a + w / 2, cy: b + h / 2 }); } return base; },
+  plank(x, base, w) { this.add(Bodies.rectangle(x, base - 6, w, 12, { friction: .6, frictionStatic: .9, density: .0012 }), { kind: 'plank', w }); return base - 12; },
+  shelf(x, base, w) { this.add(Bodies.rectangle(x, base + 7, w, 14, { isStatic: true, friction: .7 }), { kind: 'shelf', w }); },
+  durian(x, base) { this.add(Bodies.circle(x, base - 23, 23, { friction: .8, frictionStatic: 1, density: .001, restitution: .1 }), { kind: 'durian', low: base > FLOOR - 2 }); },
+};
+// From the finger to the throw: the further back, the harder
+const pulled = () => { const d = Math.hypot(aim.x, aim.y), k = Math.min(1, PULL / (d || 1)); return { x: aim.x * k, y: aim.y * k, d: Math.min(PULL, d) }; };
+const speed = p => ({ x: -p.x / PULL * FAST, y: -p.y / PULL * FAST });
+const game = {
+  name: 'Knock the durians down', art: [...Object.keys(BOXES), O, T, G, 'Durian'],
+  score: () => downed, title: () => `Level ${level + 1}`,
+  start(stage) { s = stage; downed = 0; if (this.done) { level = 0; this.done = false; } this.load(); },
+  load() {
+    engine = Engine.create({ positionIterations: 10, velocityIterations: 8 }); engine.gravity.scale = .001;
+    things = []; aim = { x: 0, y: 0 }; grip = null; live = won = false; quiet = 0; flown = null; path = []; old = []; hopped = s.time; seen = s.time; keys = {};
+    const [fruit, make] = LEVELS[level]; queue = [...fruit]; ready = queue.shift();
+    Composite.add(world(), Object.assign(Bodies.rectangle(300, FLOOR + 60, 1400, 120, { isStatic: true, friction: .9 }), { kind: 'floor' }));
+    make(build);
+    Events.on(engine, 'collisionStart', e => { for (const { bodyA: a, bodyB: b, collision: c } of e.pairs) {
+      const hard = Math.abs((a.velocity.x - b.velocity.x) * c.normal.x + (a.velocity.y - b.velocity.y) * c.normal.y);
+      for (const [one, two] of [[a, b], [b, a]]) {
+        if (one.kind === 'fruit' && !one.hit) { one.hit = s.time; if (hard > 3) { s.shake(Math.min(7, hard * .5)); s.burst(one.position.x, one.position.y, ['#FFFFFF', '#FFD34E'], 6, 160); } }
+        if (one.kind === 'durian' && (two.kind === 'fruit' ? hard > 1.6 : two.kind === 'floor' ? !one.low || hard > 3 : hard > 2.6)) one.out = true;
+      }
+    } });
+  },
+  down(x, y) {
+    const g = flown?.find(f => f.key === G && !f.split && !f.hit);
+    if (g) return this.split(g);
+    if (ready && !won) grip = [x, y];
+  },
+  move(x, y) { if (grip) aim = { x: x - grip[0], y: y - grip[1] }; },
+  up(x, y, lostIt) { if (!grip) return; grip = null; if (lostIt || pulled().d < 16) { aim = { x: 0, y: 0 }; if (!flown) s.touched = false; return; } this.fire(); },
+  key(k, down) { if (k === ' ' || k === 'Enter') { if (down) { const g = flown?.find(f => f.key === G && !f.split && !f.hit); if (g) this.split(g); else if (ready && pulled().d > 16) this.fire(); } } else keys[k] = down; },
+  toss(key, x, y, v, r) { const b = build.add(Bodies.circle(x, y, r, { friction: .5, frictionAir: 0, density: .0065, restitution: .25 }), { kind: 'fruit', key, zoom: r / 50, born: s.time }); Body.setVelocity(b, { x: v.x / 60, y: v.y / 60 }); return b; },
+  fire() {
+    const p = pulled(); flown = [this.toss(ready, SX + p.x, SY + p.y, speed(p), 21)];
+    s.touched = true; ready = null; aim = { x: 0, y: 0 }; live = true; quiet = 0; old = path; path = [];
+    s.burst(SX, SY, ['#FFFFFF'], 5, 120);
+  },
+  split(g) {
+    const v = { x: g.velocity.x * 60, y: g.velocity.y * 60 }, { x, y } = g.position;
+    this.drop(g); s.burst(x, y, ['#7A56C8', '#AE92EA', '#FFFFFF'], 12, 220);
+    flown = [-.2, 0, .2].map((a, i) => { const b = this.toss(G, x - Math.sin(a) * 26, y + (i - 1) * 24, { x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) }, 14); b.split = true; return b; });
+  },
+  drop(t) { t.gone = true; Composite.remove(world(), t); things = things.filter(o => o !== t); },
+  step(h) {
+    if (keys.ArrowLeft) aim.x -= 110 * h; if (keys.ArrowRight) aim.x += 110 * h; if (keys.ArrowDown) aim.y += 110 * h; if (keys.ArrowUp) aim.y -= 110 * h;
+    if (!live) return;
+    // The stacks move at half the pace of the clock, which is fine enough and saves the battery
+    if ((this.odd = !this.odd)) return;
+    Engine.update(engine, 1000 / 120);
+    if (flown?.[0] && !flown[0].hit && !flown[0].gone && (this.dot = (this.dot || 0) + 1) % 6 === 0) path.push([flown[0].position.x, flown[0].position.y]);
+    for (const t of [...things]) {
+      const { x, y } = t.position;
+      if (t.out || (t.kind === 'durian' && (x > 415 || x < -25))) { this.drop(t); downed++; s.pop(clamp(x, 60, 330), y - 26, any(['Nice!', 'Great!', 'Yum!']), 28); s.burst(x, y, ['#94A83C', '#6C7F22', '#FFE9A8'], 18, 300); s.freeze(.05); s.shake(6); }
+      else if (x > 450 || x < -70 || y > 900) this.drop(t);
+      else if (t.kind === 'fruit' && t.hit && s.time - t.hit > 2) { s.burst(x, y, ['#FFFFFF'], 6, 110); this.drop(t); }
+    }
+    if (!left() && !won) { won = s.time; if (level === LEVELS.length - 1) { s.end({ art: O, big: 'All clear!', line: `${LEVELS.length} levels`, wait: 1.2 }); this.done = true; } }
+    if (s.over) return;
+    if (won) { if (s.time - won > 1.3) { level++; this.load(); } return; }
+    if (flown && flown.every(f => f.gone || (f.hit && s.time - f.hit > .7))) { flown = null; if (queue.length) { ready = queue.shift(); hopped = s.time; } }
+    // Still for a moment: the pile rests until the next throw
+    quiet = things.some(t => !t.isStatic && (t.speed > .18 || t.angularSpeed > .01)) ? 0 : quiet + 1 / 120;
+    if (!ready && !flown && (quiet > .5 || s.time - hopped > 12)) { const n = left(); s.end({ art: 'Durian', big: `Level ${level + 1}`, line: `${n} durian${n > 1 ? 's' : ''} left`, again: 'Try again', wait: .3 }); }
+    else if (ready && quiet > .8) live = false;
+  },
+  draw(g) {
+    box(g, -20, -20, W + 40, H + 40, 0, '#FFC2D4'); box(g, -20, FLOOR - 26, W + 40, 300, 0, '#FF9DB9');
+    for (const [x, y] of path.length ? path : old) oval(g, x, y, 3, 3, '#FFFFFF', .75);
+    const demo = !s.touched && !s.over && ready ? (1 - Math.cos(Math.min(1, s.time % 2.2 / 1.3) * Math.PI)) / 2 * (s.time % 2.2 > 1.9 ? 0 : 1) : 0;
+    const p = demo ? { x: -58 * demo, y: 34 * demo, d: 67 * demo } : pulled(), hop = clamp((s.time - hopped) / .28, 0, 1);
+    const fx = ready ? mix(44, SX, hop) + p.x : SX, fy = ready ? mix(760, SY, hop) - Math.sin(hop * Math.PI) * 60 + p.y : SY + 6;
+    oval(g, SX, FLOOR + 3, 34, 7, INK, .14);
+    const band = (x, y) => { g.strokeStyle = '#F2455B'; g.lineWidth = 8 - p.d / PULL * 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(hop < 1 ? SX : fx - (p.d ? 12 : 0), hop < 1 ? SY + 6 : fy + 4); g.stroke(); };
+    const wood = (d, c) => { g.strokeStyle = c; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
+    wood(`M${SX} ${FLOOR - 62}Q${SX + 24} ${FLOOR - 78} ${SX + 23} ${SY - 4}`, '#8A4B2A'); band(SX + 22, SY);
+    // What will happen, but only the start of it
+    if (ready && p.d > 16 && !won) { const v = speed(p); for (let i = 1; i < 9; i++) { const t = i * .045; oval(g, SX + p.x + v.x * t, SY + p.y + v.y * t + 500 * t * t, 5 - i * .35, 5 - i * .35, '#FFFFFF'); } }
+    band(SX - 22, SY);
+    if (ready) sprite(g, ready, fx, fy, .42, p.x * .006, 60, 84);
+    wood(`M${SX} ${FLOOR - 2}V${FLOOR - 62}Q${SX - 24} ${FLOOR - 78} ${SX - 23} ${SY - 4}`, '#B5723F');
+    const grow = clamp((s.time - seen) / .25, 0, 1), up = grow * (1 + Math.sin(grow * Math.PI) * .08);
+    g.save(); g.translate(293, FLOOR); g.scale(1, up); g.translate(-293, -FLOOR);
+    for (const t of things) {
+      const { x, y } = t.position;
+      if (t.kind === 'box') sprite(g, t.key, x, y, Z, t.angle, t.cx, t.cy);
+      else if (t.kind === 'durian') sprite(g, 'Durian', x, y, .45, t.angle, 60, 80);
+      else if (t.kind === 'plank') { g.save(); g.translate(x, y); g.rotate(t.angle); box(g, -t.w / 2, -6, t.w, 12, 5, '#D9A47C'); g.restore(); }
+      else if (t.kind === 'shelf') { for (const d of [-44, 44]) box(g, x + d - 5, y, 10, 30, 5, '#D9A47C'); box(g, x - t.w / 2, y - 7, t.w, 14, 6, '#FFF6E6'); }
+    }
+    g.restore();
+    for (const t of things) if (t.kind === 'fruit') sprite(g, t.key, t.position.x, t.position.y, t.zoom, t.angle, 60, 84);
+    queue.forEach((k, i) => { oval(g, 44 + i * 46, 783, 17, 4, INK, .14); sprite(g, k, 44 + i * 46, 760, .4, 0, 60, 84); });
+    if (!s.touched && ready && !s.over) sprite(g, 'hand', fx, fy + 4, .72, -.12, 34, 14);
+    // Grapes in the air wait for a tap
+    const f = flown?.find(f => f.key === G && !f.split && !f.hit && !f.gone);
+    if (f && level < 3) sprite(g, 'hand', f.position.x + 6, f.position.y + 14 + Math.abs(Math.sin(s.time * 9)) * 8, .6, -.12, 34, 14);
+  },
+};
+if (/[?&]test/.test(location.search)) { window.peek = () => ({ level, left: left(), ready, queue, flown, live, over: s.over, won, things, path }); window.go = n => { level = n; game.start(s); }; }
+play(game);
+</script>
+</body>
+</html>

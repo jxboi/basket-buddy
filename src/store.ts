@@ -208,7 +208,7 @@ export const newTester = (): State => newShopper();
 
 const sumOf = (list: { coins: number }[]) => list.reduce((sum, { coins }) => sum + coins, 0);
 /** Deleting a receipt never takes its coins away. */
-const earnedCoins = ({ receipts, deleted, shelves }: Pick<Belongings, 'receipts' | 'deleted' | 'shelves'>) =>
+export const earnedCoins = ({ receipts, deleted, shelves }: Pick<Belongings, 'receipts' | 'deleted' | 'shelves'>) =>
   sumOf(receipts) + sumOf(deleted) + Object.values(shelves).reduce((sum, coins) => sum + coins, 0);
 
 /** The coins that are left. */
@@ -551,6 +551,33 @@ const costOf = (animals: AnimalId[], games: GameId[]) => animals.reduce((sum, id
 export const belongings = ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, games, spent, shelves }: Belongings): Belongings =>
   ({ names, receipts, deleted, map, off, places, arrived, likes, animals, animal, games, spent, shelves });
 
+/** The games of the first version with games. */
+const FIRST_GAMES: GameId[] = ['catch', 'tower'];
+/**
+ * What is saved. That version, still open in another tab or on another phone, takes everything for damaged when it
+ * meets a game it does not know, and starts afresh. So later games stand apart, and what was spent is without them:
+ * when it drops them, their coins come back.
+ */
+export function pack<T extends Belongings>(v: T): T {
+  const later = gamesOf(v.games).filter(id => !FIRST_GAMES.includes(id));
+  if (!later.length) return v;
+  const pick = (ids: GameId[]) => Object.fromEntries(ids.map(id => [id, v.games[id]]));
+  return { ...v, games: pick(gamesOf(v.games).filter(id => !later.includes(id))), spent: v.spent - costOf([], later), laterGames: pick(later) };
+}
+/** The other way round. A game that even this version does not know is left out. */
+function unpack(v: any) {
+  const later = v.laterGames;
+  delete v.laterGames;
+  if (!isObject(later) || !isObject(v.games) || !Array.isArray(v.receipts)) return;
+  for (const [id, best] of Object.entries(later)) {
+    if (!isGame(id) || id in v.games || !isScore(best)) continue;
+    v.games[id] = best;
+    v.spent += GAMES[id].price;
+  }
+  // The other version can have spent the coins that it gave back
+  v.spent = Math.min(v.spent, earnedCoins({ receipts: v.receipts, deleted: v.deleted ?? [], shelves: v.shelves ?? {} }));
+}
+
 /** Someone without an account, with a first receipt, who was not asked before. */
 export const shouldAsk = (state: State) => !state.signedIn && !state.asked && state.receipts.length > 0;
 export const askOnce = (state: State): State => ({ ...state, asked: true });
@@ -781,6 +808,7 @@ function upgrade(s: any) {
   // Nor give a shop another name
   s.names ??= {};
   if (s.account) s.account.names ??= {};
+  for (const one of [s, s.account]) if (one?.laterGames) unpack(one);
   if (!Array.isArray(s.receipts)) return;
   s.signedIn ??= s.receipts.some((r: any) => String(r?.id).startsWith('sample-'));
   s.asked ??= s.receipts.length > 0;
@@ -813,7 +841,9 @@ function upgrade(s: any) {
 
 const isAnimal = (v: unknown): v is AnimalId => ANIMAL_IDS.some(id => id === v);
 const isLike = (v: any): v is Like => isAbout(v) && isShop(v.shop) && Number.isFinite(v.price) && isPlaceName(v.place) && (v.foreign === undefined || typeof v.foreign === 'string');
-const isGames = (v: any) => typeof v === 'object' && v !== null && Object.entries(v).every(([id, best]) => isGame(id) && Number.isInteger(best) && (best as number) >= 0);
+const isObject = (v: any) => typeof v === 'object' && v !== null;
+const isScore = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+const isGames = (v: any) => isObject(v) && Object.entries(v).every(([id, best]) => isGame(id) && isScore(best));
 /**
  * A version from before the games, still open in another tab or on another phone, saves without them but keeps what
  * was spent. Then the coins come back.
@@ -956,7 +986,8 @@ export function update(change: (state: State) => State, { resetDrafts = false } 
   state = resetDrafts ? { ...next, resetId: `${Date.now()}-${Math.random()}` } : next;
   const keptDraft = keepDraft(state);
   try {
-    const text = JSON.stringify(keptDraft ? { ...state, ...firstDraft } : state);
+    const whole = { ...pack(state), account: state.account && pack(state.account) };
+    const text = JSON.stringify(keptDraft ? { ...whole, ...firstDraft } : whole);
     if (text !== saved) {
       window.localStorage.setItem(KEY, text);
       saved = text;
