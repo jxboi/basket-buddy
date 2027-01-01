@@ -12,7 +12,7 @@
 <script src="game.js"></script>
 <script>
 // The basket follows the finger. Three groceries on the floor and it is over. A durian hurts, so let that one fall
-const FOOD = ['Strawberries', 'Milk', 'Oranges', 'Bread', 'Eggs', 'Cheese', 'Carrot', 'Tomatoes', 'Bananas', 'Fish', 'Ice cream', 'Broccoli', 'Mushrooms', 'Pineapple', 'Biscuits', 'Avocado', 'Juice', 'Grapes', 'Pears', 'Eggplant', 'Corn', 'Cake'];
+const FOOD = ['Strawberries', 'Milk', 'Oranges', 'Bread', 'Eggs', 'Cheese', 'Carrot', 'Tomatoes', 'Bananas', 'Fish', 'Broccoli', 'Mushrooms', 'Pineapple', 'Biscuits', 'Avocado', 'Juice', 'Grapes', 'Pears', 'Eggplant', 'Corn', 'Cake'];
 const FLOOR = 742, RIM = 560, SIZE = .56;
 let clock, s, x, aim, squash, sad, falling, floor, got, next, row, bagful, run;
 const game = {
@@ -20,10 +20,10 @@ const game = {
   extra: [['back', BASKET, [0, 90, 340, 160]], ['front', BASKET_FRONT(false), [0, 195, 340, 225]], ['cry', BASKET_FRONT(true), [0, 195, 340, 225]]],
   score: () => got,
   start(stage) { s = stage; x = aim = 195; squash = sad = 0; falling = []; floor = []; got = row = run = 0; next = .25; clock = 0; bagful = shuffle([...FOOD]); },
-  down(px) { aim = clamp(px, 50, 340); }, move(px) { aim = clamp(px, 50, 340); },
+  down(px) { aim = clamp(px, 64, 326); }, move(px) { aim = clamp(px, 64, 326); },
   key(k, down) { run = down && k === 'ArrowLeft' ? -1 : down && k === 'ArrowRight' ? 1 : 0; },
   step(h) {
-    aim = clamp(aim + run * 520 * h, 50, 340);
+    aim = clamp(aim + run * 520 * h, 64, 326);
     x += (aim - x) * (1 - Math.exp(-34 * h));
     squash *= Math.exp(-11 * h); sad = Math.max(0, sad - h);
     for (const f of falling) {

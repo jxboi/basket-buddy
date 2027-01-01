@@ -1962,6 +1962,14 @@ b.what > span {
   touch-action: none;
   -webkit-touch-callout: none;
 }
+.game .icon-button,
+.game .count {
+  transition: color 0.3s;
+}
+/* Over a dark sky it is white, as the score */
+.game .icon-button svg {
+  stroke: currentColor;
+}
 .game .count {
   position: relative;
   font-size: calc(44 * var(--u));

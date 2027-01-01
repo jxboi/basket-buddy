@@ -1224,7 +1224,7 @@
       "Signing out and in again brings games and best scores back. A game unlocked on two phones is paid once. Playing never changes the coins",
       "Animals work as before, in the jar and on the profile, which shows no games"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "game-catch",

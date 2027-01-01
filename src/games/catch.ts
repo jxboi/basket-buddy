@@ -3,14 +3,16 @@ import { any, box, clamp, INK, mix, oval, shuffled, WIDE, type Game, type Stage 
 
 // The basket follows the finger. Three groceries on the floor and it is over. A durian hurts, so that one is left to fall.
 
+// No ice cream: its scoop has the colour of the background
 const FOOD: PictureId[] = [
-  'strawberries', 'milk', 'oranges', 'bread', 'eggs', 'cheese', 'carrots', 'tomatoes', 'bananas', 'fish', 'icecream', 'greens', 'mushrooms',
+  'strawberries', 'milk', 'oranges', 'bread', 'eggs', 'cheese', 'carrots', 'tomatoes', 'bananas', 'fish', 'greens', 'mushrooms',
   'pineapple', 'biscuits', 'avocado', 'juice', 'grapes', 'pears', 'eggplant', 'corn', 'cake',
 ];
 export const CATCH_ART: PictureId[] = [...FOOD, 'durian'];
 export const LIVES = 3;
 const SIZE = 0.56;
-const EDGE = 50;
+/** Half the basket, so that it never leaves the screen. */
+const EDGE = 64;
 /** As high as the fall is on the mock-up. On another phone everything falls faster or slower, and takes as long. */
 const FALL = 600;
 const TOP = -40;

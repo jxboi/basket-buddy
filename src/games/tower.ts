@@ -12,8 +12,8 @@ const FOOD: [id: PictureId, x: number, y: number, w: number, h: number][] = [
 export const TOWER_ART = FOOD.map(([id]) => id);
 const ZOOM = 0.78;
 const LIGHT = '#FFFFFF';
-/** The height from which it is night. */
-const NIGHT = 2500;
+/** From this height white can be read better than plum behind the score, which is above what the tower has reached. */
+const NIGHT = 1900;
 const SKY: [from: number, colour: [number, number, number]][] = [[0, [255, 194, 212]], [700, [191, 230, 245]], [1900, [201, 181, 245]], [3000, [74, 16, 48]]];
 const STARS = Array.from({ length: 46 }, (_, i) => ({ x: (i * 97) % 390, y: 1900 + ((i * 173) % 2600), r: 1.5 + (i % 3) }));
 const CLOUDS = [[70, 420, 1], [320, 900, 0.8], [120, 1240, 1.1], [300, 1620, 0.9], [60, 1900, 0.7]] as const;
@@ -55,6 +55,8 @@ export function towerGame(stage: Stage): Game & { off(): number } {
 
   /** How far the tower leans at a height. */
   const bend = (y: number) => lean * y * (0.4 + (0.6 * y) / Math.max(300, high));
+  /** How much of the tower shows. Less on a low phone, so that the words above it stay clear of the line. */
+  const shows = () => 190 - Math.max(0, 844 - stage.high) * 0.5;
   const ink = () => (view > NIGHT ? LIGHT : INK);
   const next = () => {
     if (!deck.length) deck = shuffled(FOOD);
@@ -110,7 +112,7 @@ export function towerGame(stage: Stage): Game & { off(): number } {
       const pace = Math.min(1, tower.length / 30);
       swing += h * mix(1.7, 3.1, pace);
       lean = Math.sin(stage.time * 1.5) * Math.min(0.05, sway + Math.max(0, tower.length - 4) * 0.0009);
-      view += (Math.max(0, high - 190) - view) * (1 - Math.exp(-5 * h));
+      view += (Math.max(0, high - shows()) - view) * (1 - Math.exp(-5 * h));
       for (const t of tower) t.t += h;
       for (const l of loose) {
         l.vy += 1900 * h;
