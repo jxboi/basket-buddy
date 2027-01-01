@@ -257,7 +257,7 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
     if (won === null && !left()) {
       won = stage.time;
       cleared = level + 1;
-      if (cleared === LEVELS.length) stage.end('oranges', { head: 'All clear!', line: `${LEVELS.length} levels` });
+      if (cleared === LEVELS.length) stage.end('oranges', 0, { head: 'All clear!', line: `${LEVELS.length} levels` });
       return;
     }
     if (won !== null) return;
@@ -269,7 +269,7 @@ export function duriansGame(stage: Stage, from = stage.best < LEVELS.length ? st
     const moves = things.some(({ body }) => !body.isStatic && (body.speed > 0.08 || body.angularSpeed > 0.002));
     quiet = moves ? 0 : quiet + 1 / 120;
     if (!ready && !flown.length && (quiet > 0.5 || stage.time - hopped > 8)) {
-      stage.end('durian', { head: `Level ${level + 1}`, line: `${left()} ${left() === 1 ? 'durian' : 'durians'} left`, again: 'Try again' });
+      stage.end('durian', 0, { head: `Level ${level + 1}`, line: `${left()} ${left() === 1 ? 'durian' : 'durians'} left`, again: 'Try again' });
     }
   };
   load();

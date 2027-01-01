@@ -27,7 +27,7 @@ Slide the basket under falling groceries. It follows the finger wherever that is
 
 ## Tall tower
 
-Tap to drop the grocery that swings on the line. The first always lands. One that lands on the middle is "Perfect!" and steadies the tower. One that lands too far out falls off, and that is the end. The tower leans more the higher it gets, past clouds and up to the stars.
+Tap to drop the grocery that swings on the line. The first always lands. One that lands on the middle is "Perfect!" and steadies the tower. The tower stands as a real one would. What lies above a grocery has to have its weight above the spot where the two touch. So one that lands too far out tips over, and so does a staircase to one side, though each step alone would hold. Then the part above falls, and that is the end. A grocery on the other side can balance the tower again. It bends to the side where it is about to tip, as a warning. A narrow top, such as that of the milk, holds less. The tower sways more the higher it gets, past clouds and up to the stars.
 
 ## Chop chop!
 

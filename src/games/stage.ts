@@ -64,8 +64,8 @@ export interface Stage {
   shake(force: number): void;
   /** Holds everything for a moment, so that a hit can be felt. */
   hold(seconds: number): void;
-  /** The card at the end shows the score, or these words. */
-  end(art: PictureId, card?: Card): void;
+  /** Ends the round. The card comes a moment later, or `after` more seconds. It shows the score, or the words of `card`. */
+  end(art: PictureId, after?: number, card?: Card): void;
   sprite(g: Pen, id: SpriteId, x: number, y: number, zoom: number, put?: Put): void;
   hint(g: Pen, x: number, y: number, way: 'drag' | 'tap'): void;
   /** From where to where a grocery reaches along a line through its middle, on its sheet. */
@@ -111,7 +111,7 @@ interface Hooks {
   onScore(score: number): void;
   onTitle(title: string): void;
   onInk(ink: string): void;
-  onEnd(score: number, art: PictureId, card?: Card): void;
+  onEnd(score: number, art: PictureId, after: number, card?: Card): void;
 }
 
 /** Runs a game on a canvas until `stop`. `again` starts a new round. */
@@ -145,12 +145,12 @@ export function runGame(canvas: HTMLCanvasElement, sprites: Map<SpriteId, Sprite
     say: (x, y, text, ink = INK) => void words.push({ x, y, text, ink, t: 0 }),
     shake: force => void (shaking = still ? 0 : Math.max(shaking, force)),
     hold: seconds => void (held = still ? 0 : Math.max(held, seconds)),
-    end(art, card) {
+    end(art, after = 0, card) {
       if (this.over) return;
       this.over = true;
       finger = null;
       this.best = Math.max(this.best, game.score());
-      onEnd(game.score(), art, card);
+      onEnd(game.score(), art, after, card);
     },
     sprite(g, id, x, y, zoom, { turn = 0, cx = 60, cy = 80, sx = 1, sy = 1 } = {}) {
       const s = sprites.get(id);

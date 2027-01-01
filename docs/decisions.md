@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner saw a staircase stand in Tall tower: "It is defying physics". Claude chose: the tower tips over where the weight above is no longer held, as a real one would, with 2 pixels to spare. It bends to that side first, so that it can still be balanced. In a simulation with made-up thumbs a usual tower is about 12 high instead of 18. Best scores from before stay.
 - 2027-01-01: The owner asked for two more games, like Fruit Ninja and Angry Birds, and chose both mock-ups: Chop chop! and Durian down!. They have our own groceries, names and drawings.
 - 2027-01-01: Claude chose, for those: Chop chop! costs 100 coins and Durian down! 150, so the line goes up in price. A cut piece has no face. Trying to cut a durian costs one of three, as in Catch!.
 - 2027-01-01: Claude chose: the level with the shelf comes last. The mock-up had it fifth, but a made-up player cleared it far less often than the sixth.
