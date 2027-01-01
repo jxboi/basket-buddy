@@ -12,10 +12,10 @@
 <script src="game.js"></script>
 <script>
 // One tap drops the grocery that swings on the line. The tower stands as a real one would: it tips over when the weight above a grocery is no longer above the spot where the two touch
-const FOOD = [['Cereal', 16, 10, 90, 126], ['Tofu', 8, 46, 104, 88], ['Cans', 18, 15, 84, 117], ['Drinks', 22, 12, 76, 124, 66], ['Flour', 14, 10, 92, 126, 80], ['Butter', 2, 42, 116, 92], ['Milk', 22, 10, 76, 126, 44], ['Jam', 14, 14, 92, 122], ['Coffee', 12, 16, 96, 120], ['Kitchen towel', 22, 19, 76, 117], ['Spices', 22, 8, 76, 128], ['Rice', 15, 6, 90, 127, 54], ['Books', 14, 6, 90, 130]];
+const FOOD = [['Cereal', 16, 10, 90, 126], ['Tofu', 8, 46, 104, 88], ['Cans', 18, 15, 84, 117], ['Drinks', 22, 12, 76, 124, 66, 72], ['Flour', 14, 10, 92, 126, 80], ['Butter', 2, 42, 116, 92, 84, 97], ['Milk', 22, 10, 76, 126, 44], ['Jam', 14, 14, 92, 122], ['Coffee', 12, 16, 96, 120, 96, 80], ['Kitchen towel', 22, 19, 76, 117], ['Spices', 22, 8, 76, 128], ['Rice', 15, 6, 90, 127, 54], ['Books', 14, 6, 90, 130]];
 const BASE = 690, LINE = 168, ZOOM = .78;
 let s, tower, now, deck, high, view, lean, sway, loose, swing, glad, seen, side, stood, tilt, tipping;
-const size = f => ({ key: f[0], w: f[3] * ZOOM, top: (f[5] ?? f[3]) * ZOOM, h: f[4] * ZOOM, cx: f[1] + f[3] / 2, foot: f[2] + f[4] });
+const size = f => ({ key: f[0], w: (f[6] ?? f[3]) * ZOOM, wide: f[3] * ZOOM, top: (f[5] ?? f[3]) * ZOOM, h: f[4] * ZOOM, cx: f[1] + f[3] / 2, foot: f[2] + f[4] });
 const hex = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), t)).toString(16).padStart(2, '0')).join('');
 const SKY = [[0, '#FFC2D4'], [700, '#BFE6F5'], [1900, '#C9B5F5'], [3000, '#4A1030']];
 const sky = y => { const i = SKY.findIndex(k => k[0] > y); if (i < 0) return SKY.at(-1)[1]; const [a, b] = [SKY[i - 1], SKY[i]]; return hex(a[1], b[1], (y - a[0]) / (b[0] - a[0])); };
@@ -53,10 +53,18 @@ const game = {
     for (const t of tower) t.t += h;
     this.topple(h);
     for (const l of loose) {
-      const half = () => (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.w) / 2;
+      const half = () => (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.wide) / 2;
       // On the bench, or beside it on the floor
       const ground = BASE + view + (Math.abs(l.x - 195) < 125 && l.y + half() < BASE + view + 8 ? 0 : 46);
       l.vy += 1900 * h; l.y += l.vy * h; l.x += l.vx * h; l.turn += l.spin * h;
+      // What still stands pushes it aside
+      const aside = (Math.abs(Math.cos(l.turn)) * l.wide + Math.abs(Math.sin(l.turn)) * l.h) / 2;
+      for (const t of tower) {
+        const foot = BASE - t.y + view;
+        if (l.y + half() < foot - t.h || l.y - half() > foot) continue;
+        const into = aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x);
+        if (into > 0) l.x += l.way * Math.min(into, 420 * h);
+      }
       if (l.y + half() < ground) continue;
       l.y = ground - half(); l.vy *= -.3; l.vx *= 1 - 5 * h;
       l.spin = (Math.round(l.turn / (Math.PI / 2)) * (Math.PI / 2) - l.turn) * 12;
@@ -70,7 +78,7 @@ const game = {
     const below = tower.at(-1), lie = n ? below.x : 0, dx = now.x - 195 - bend(high) - lie;
     // Right past it, without touching
     if (n && Math.abs(dx) > (below.top + now.w) / 2) {
-      loose.push({ ...now, y: top - now.h / 2, vy: now.v, vx: Math.sign(dx) * 60, turn: 0, spin: Math.sign(dx) });
+      loose.push({ ...now, y: top - now.h / 2, vy: now.v, vx: Math.sign(dx) * 60, turn: 0, spin: Math.sign(dx), way: Math.sign(dx) });
       now = null; s.end({ art: loose.at(-1).key, wait: .9 }); return;
     }
     const neat = n && Math.abs(dx) < 7;
@@ -86,7 +94,7 @@ const game = {
   tip({ at, left, right, load }) {
     const parts = tower.splice(at), foot = parts[0].y, way = Math.sign(load), x = 195 + bend(foot) + (way > 0 ? right : left), y = BASE - foot + view;
     now = null;
-    tipping = { x, y, way, turn: 0, spin: way * .5, tall: high + parts.at(-1).h - foot, parts: parts.map(p => ({ ...p, dx: 195 + bend(p.y) + p.x - x, dy: foot - p.y - p.h / 2 })) };
+    tipping = { x, y, way, turn: 0, spin: way * .5, tall: high + parts.at(-1).h - foot, parts: parts.map(p => ({ ...p, way, dx: 195 + bend(p.y) + p.x - x, dy: foot - p.y - p.h / 2 })) };
     s.burst(x, y, ['#FFFFFF', '#FFD34E'], 8); s.freeze(.05); this.topple(0);
   },
   // Turns around the edge first, quicker and quicker, and then every grocery falls for itself

@@ -4,10 +4,10 @@ import { box, clamp, INK, mix, oval, shuffled, WIDE, type Game, type Stage } fro
 // One tap drops the grocery that swings on the line. The tower stands as a real one would: what lies above a grocery
 // has its weight above the spot where the two touch, or it tips over, and that is the end.
 
-/** The groceries that can stand on each other, with the box that each drawing fills on its sheet. `top` is for one that is narrower there. */
-const FOOD: [id: PictureId, x: number, y: number, w: number, h: number, top?: number][] = [
-  ['cereal', 16, 10, 90, 126], ['tofu', 8, 46, 104, 88], ['cans', 18, 15, 84, 117], ['drinks', 22, 12, 76, 124, 66], ['flour', 14, 10, 92, 126, 80],
-  ['butter', 2, 42, 116, 92], ['milk', 22, 10, 76, 126, 44], ['jam', 14, 14, 92, 122], ['kopi', 12, 16, 96, 120], ['towel', 22, 19, 76, 117],
+/** The groceries that can stand on each other, with the box that each drawing fills on its sheet. `top` and `foot` are for one that is narrower there. */
+const FOOD: [id: PictureId, x: number, y: number, w: number, h: number, top?: number, foot?: number][] = [
+  ['cereal', 16, 10, 90, 126], ['tofu', 8, 46, 104, 88], ['cans', 18, 15, 84, 117], ['drinks', 22, 12, 76, 124, 66, 72], ['flour', 14, 10, 92, 126, 80],
+  ['butter', 2, 42, 116, 92, 84, 97], ['milk', 22, 10, 76, 126, 44], ['jam', 14, 14, 92, 122], ['kopi', 12, 16, 96, 120, 96, 80], ['towel', 22, 19, 76, 117],
   ['spices', 22, 8, 76, 128], ['rice', 15, 6, 90, 127, 54], ['books', 14, 6, 90, 130],
 ];
 export const TOWER_ART = FOOD.map(([id]) => id);
@@ -62,13 +62,19 @@ export function tips(tower: readonly Block[]): { at: number; way: number; edge: 
 
 interface Piece extends Block {
   id: PictureId;
+  wide: number;
   /** Where its foot is on the sheet of the drawing. */
   cx: number;
   cy: number;
   y: number;
 }
 /** One in the air. Here x and y are its middle on the screen. */
-type Loose = Piece & { vx: number; vy: number; turn: number; spin: number };
+type Loose = Piece & { vx: number; vy: number; turn: number; spin: number; way: number };
+/** Half the room that one takes as it is turned, from side to side and from top to bottom. */
+const halves = ({ wide, h, turn }: Loose): [number, number] => {
+  const [sin, cos] = [Math.abs(Math.sin(turn)), Math.abs(Math.cos(turn))];
+  return [(cos * wide + sin * h) / 2, (cos * h + sin * wide) / 2];
+};
 
 export function towerGame(stage: Stage): Game & { off(): number } {
   const base = () => stage.high - 154;
@@ -97,8 +103,8 @@ export function towerGame(stage: Stage): Game & { off(): number } {
   const ink = () => (view > NIGHT ? LIGHT : INK);
   const next = () => {
     if (!deck.length) deck = shuffled(FOOD);
-    const [id, x, y, w, h, top = w] = deck.pop()!;
-    now = { id, w: w * ZOOM, top: top * ZOOM, h: h * ZOOM, cx: x + w / 2, cy: y + h, x: 195, y: 0, speed: 0, falls: false, born: stage.time };
+    const [id, x, y, w, h, top = w, foot = w] = deck.pop()!;
+    now = { id, w: foot * ZOOM, wide: w * ZOOM, top: top * ZOOM, h: h * ZOOM, cx: x + w / 2, cy: y + h, x: 195, y: 0, speed: 0, falls: false, born: stage.time };
   };
   next();
 
@@ -109,10 +115,13 @@ export function towerGame(stage: Stage): Game & { off(): number } {
     const y = base() - foot + view;
     tipping = {
       x, y, way, turn: 0, spin: way * 0.5, tall: high + parts.at(-1)!.h - foot,
-      parts: parts.map(p => ({ ...p, dx: 195 + bend(p.y) + p.x - x, dy: foot - p.y - p.h / 2, vx: 0, vy: 0, turn: 0, spin: 0 })),
+      parts: parts.map(p => ({ ...p, dx: 195 + bend(p.y) + p.x - x, dy: foot - p.y - p.h / 2, vx: 0, vy: 0, turn: 0, spin: 0, way })),
     };
+    topple(0);
     stage.burst(x, y, ['#FFFFFF', '#FFD34E'], 8);
     stage.hold(0.05);
+    // The score is kept at once, and the card waits for the fall
+    stage.end(tipping.parts.at(-1)!.id, 0.5);
   };
   /** Turns around the edge first, quicker and quicker, and then every grocery falls for itself. */
   const topple = (h: number) => {
@@ -129,7 +138,6 @@ export function towerGame(stage: Stage): Game & { off(): number } {
     loose.push(...f.parts.map(p => ({ ...p, spin: f.spin * (0.7 + Math.random() * 0.9) })));
     tipping = null;
     stage.shake(10);
-    stage.end(f.parts.at(-1)!.id);
   };
 
   const land = (piece: Piece & { speed: number }) => {
@@ -141,7 +149,7 @@ export function towerGame(stage: Stage): Game & { off(): number } {
     now = null;
     // Right past it, without touching
     if (below && Math.abs(off) > (below.top + piece.w) / 2) {
-      loose.push({ ...piece, y: top - piece.h / 2, vx: Math.sign(off) * 60, vy: piece.speed, turn: 0, spin: Math.sign(off) });
+      loose.push({ ...piece, y: top - piece.h / 2, vx: Math.sign(off) * 60, vy: piece.speed, turn: 0, spin: Math.sign(off), way: Math.sign(off) });
       return stage.end(piece.id);
     }
     const neat = below !== undefined && Math.abs(off) < 7;
@@ -180,19 +188,26 @@ export function towerGame(stage: Stage): Game & { off(): number } {
       lean = Math.sin(stage.time * 1.5) * Math.min(0.05, 40 / Math.max(1, high), sway + Math.max(0, tower.length - 4) * 0.0009) + tilt;
       // It bends to the side where it is about to tip over
       const load = joints(tower).reduce((most, j) => (Math.abs(j.load) > Math.abs(most) ? j.load : most), 0);
-      tilt += ((stage.over || tipping ? tilt : Math.sign(load) * Math.max(0, Math.abs(load) - 0.4) * 0.05) - tilt) * (1 - Math.exp(-6 * h));
+      tilt += ((stage.over ? tilt : Math.sign(load) * Math.max(0, Math.abs(load) - 0.4) * 0.05) - tilt) * (1 - Math.exp(-6 * h));
       view += (Math.max(0, high - shows()) - view) * (1 - Math.exp(-5 * h));
       for (const t of tower) t.t += h;
       topple(h);
       for (const l of loose) {
-        const held = (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.w) / 2;
+        const held = halves(l)[1];
         // On the bench, or beside it on the floor
         const ground = base() + view + (Math.abs(l.x - 195) < BENCH && l.y + held < base() + view + 8 ? 0 : 46);
         l.vy += GRAVITY * h;
         l.y += l.vy * h;
         l.x += l.vx * h;
         l.turn += l.spin * h;
-        const half = (Math.abs(Math.cos(l.turn)) * l.h + Math.abs(Math.sin(l.turn)) * l.w) / 2;
+        const [aside, half] = halves(l);
+        // What still stands pushes it aside
+        for (const t of tower) {
+          const foot = base() - t.y + view;
+          if (l.y + half < foot - t.h || l.y - half > foot) continue;
+          const into = aside + t.wide / 2 - l.way * (l.x - 195 - bend(t.y) - t.x);
+          if (into > 0) l.x += l.way * Math.min(into, 420 * h);
+        }
         if (l.y + half < ground) continue;
         // There it bounces a bit, and comes to lie on a side
         l.y = ground - half;
