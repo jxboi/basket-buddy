@@ -1304,7 +1304,7 @@
       "The answer is gone once it is closed. It is not in My receipts or the coin jar's receipts, and puts no shop on the map",
       "Long names and long places do not touch a price and are not cut off in an odd way, at both phone sizes. With reduced motion the finished screen shows at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-real",
@@ -1330,6 +1330,6 @@
       "The rows of sections 1 to 5 hold as before",
       "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

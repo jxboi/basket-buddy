@@ -294,7 +294,7 @@ flowchart TD
 
 ## 6. What does a photo of a shelf bring?
 
-Status: Planned
+Status: Built
 
 A tester can also snap the price labels on a shelf, without buying anything. They type the shop first, such as "Popular bookstore at Bedok Mall". It works in every kind of shop. On this page "shelf" always means such a photo.
 
