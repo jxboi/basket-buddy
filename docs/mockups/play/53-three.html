@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Three alike</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script>
+// Tap a grocery that nothing lies on. Three alike on the shelf disappear. A full shelf ends it
+const FOOD = ['Strawberries', 'Milk', 'Oranges', 'Bread', 'Carrot', 'Grapes', 'Fish', 'Broccoli', 'Cheese', 'Ice cream', 'Avocado', 'Eggplant', 'Cans', 'Honey'];
+const S = 64, SLOT = 48, ROOM = 7, SHELF = 712;
+let s, level = 1, pile, shelf, gone, busy;
+const LEVELS = [[9, 3, 2], [21, 5, 3], [33, 7, 3], [45, 9, 4], [57, 11, 5], [66, 13, 5]];
+const over = (a, b) => b.z > a.z && Math.abs(a.x - b.x) < S - 6 && Math.abs(a.y - b.y) < S - 6;
+const game = {
+  name: 'Three alike', art: FOOD,
+  score: () => level, title: () => `Level ${level}`,
+  start(stage) { s = stage; shelf = []; gone = []; busy = 0; this.deal(); },
+  // The mirrored layers do not always come out even, so this lays them until they do
+  deal() { const n = LEVELS[Math.min(level, LEVELS.length) - 1][0]; for (let i = 0; i < 60; i++) { this.lay(); if (pile.length === n) break; } this.name(); },
+  lay() {
+    const [n, , layers] = LEVELS[Math.min(level, LEVELS.length) - 1]; pile = [];
+    // Layers of a neat grid, each half a step further, mirrored left and right
+    for (let z = 0, left = n; z < layers; z++) {
+      const cols = z % 2 ? 4 : 5, rows = Math.min(6, Math.ceil(n / layers / 3) + (z % 2 ? 1 : 2)), want = z === layers - 1 ? left : Math.round(left / (layers - z));
+      const cells = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols / 2; c++) cells.push([c, r]);
+      // Cells near the middle first, so that the pile looks like a pile
+      cells.sort((a, b) => Math.hypot(a[0] - (cols - 1) / 2, a[1] - (rows - 1) / 2) - Math.hypot(b[0] - (cols - 1) / 2, b[1] - (rows - 1) / 2) + (Math.random() - .5) * 1.4);
+      let put = 0;
+      for (const [c, r] of cells) { const twin = cols - 1 - c, two = twin !== c; if (put + (two ? 2 : 1) > want) continue; for (const k of two ? [c, twin] : [c]) { pile.push({ z, x: 195 + (k - (cols - 1) / 2) * (S + 3), y: 368 + (r - (rows - 1) / 2) * (S + 3), t: -z * .09 - Math.random() * .12 }); put++; } }
+      left -= put;
+    }
+    while (pile.length % 3) pile.pop();
+  },
+  name() {
+    const kinds = LEVELS[Math.min(level, LEVELS.length) - 1][1];
+    // Kinds are dealt along one way to clear it all, so every pile can be cleared
+    const rest = new Set(pile), names = shuffle([...FOOD]).slice(0, kinds); let open = [], turn = 0;
+    while (rest.size) {
+      const free = [...rest].filter(a => ![...rest].some(b => over(a, b))), pick = any(free), ahead = rest.size > open.reduce((a, o) => a + o.n, 0);
+      if (ahead && open.length < (level > 2 ? 2 : 1)) open.push({ key: names[turn++ % kinds], n: 3 });
+      const o = any(open); pick.key = o.key; o.n--; open = open.filter(k => k.n); rest.delete(pick);
+    }
+  },
+  free: a => !pile.some(b => over(a, b)),
+  down(x, y) {
+    const hit = pile.filter(a => Math.abs(a.x - x) < S / 2 + 2 && Math.abs(a.y - y) < S / 2 + 2).sort((a, b) => b.z - a.z)[0];
+    if (!hit || shelf.length >= ROOM) return;
+    if (!this.free(hit)) { hit.no = .3; return; }
+    pile = pile.filter(a => a !== hit);
+    const last = shelf.findLastIndex(a => a.key === hit.key), tile = { key: hit.key, x: hit.x, y: hit.y, size: S, t: 0 };
+    shelf.splice(last < 0 ? shelf.length : last + 1, 0, tile);
+    const same = shelf.filter(a => a.key === hit.key);
+    if (same.length === 3) {
+      // They go at once, so the shelf has room again. The picture follows
+      const i = shelf.indexOf(same[0]); same.forEach((a, k) => { a.slot = i + k; a.t = 0; gone.push(a); }); shelf = shelf.filter(a => a.key !== hit.key); gone.fresh = true;
+    }
+    if (!pile.length) { busy = .9; return; }
+    if (shelf.length >= ROOM) { s.shake(9); s.end({ art: shelf[0].key, big: `Level ${level}`, line: 'The shelf is full', again: 'Try again' }); }
+  },
+  key(k, down, again) { if (!down || again) return; const a = pile.filter(t => this.free(t)), twin = a.find(t => shelf.some(b => b.key === t.key)) || a[0]; if (twin) this.down(twin.x, twin.y); },
+  step(h) {
+    for (const a of pile) { a.t += h; a.no = Math.max(0, (a.no || 0) - h); }
+    const glide = (a, slot) => { const k = 1 - Math.exp(-22 * h); a.x += (54 + slot * 47 - a.x) * k; a.y += (SHELF - a.y) * k; a.size += (SLOT - 4 - a.size) * k; };
+    shelf.forEach((a, i) => glide(a, i));
+    for (const a of gone) { a.t += h; glide(a, a.slot); if (a.t > .2 && !a.done) { a.done = true; s.burst(a.x, a.y, ['#FFD34E', '#FFFFFF', '#F2455B'], 7, 190); } }
+    const before = gone; gone = gone.filter(a => a.t < .34);
+    if (busy > 0 && (busy -= h) <= 0) { level++; s.pop(195, 360, 'All done!', 46); shelf = []; this.deal(); }
+  },
+  tile(g, a, size, dim, big = 1) {
+    const r = size / 2; g.save(); g.translate(a.x, a.y); g.scale(big, big);
+    box(g, -r, -r + 4, size, size, size * .24, dim ? '#B98A4A' : '#E3A93B'); box(g, -r, -r, size, size, size * .24, '#FFFFFF'); g.restore();
+    sprite(g, a.key, a.x, a.y, size / 158 * big, 0, 60, 74);
+    if (dim) { g.globalAlpha = .34; box(g, a.x - r, a.y - r, size, size + 4, size * .24, INK); g.globalAlpha = 1; }
+  },
+  draw(g) {
+    box(g, -20, -20, W + 40, H + 40, 0, '#FFD34E');
+    box(g, 20, SHELF - 34, 350, 68, 20, '#F2B63B'); for (let i = 0; i < ROOM; i++) box(g, 54 + i * 47 - 21, SHELF - 22, 42, 44, 11, '#FFE08A');
+    box(g, 12, SHELF + 34, 366, 14, 7, '#A87430');
+    for (const a of [...pile].sort((a, b) => a.z - b.z || a.y - b.y)) { const k = clamp(a.t / .24, 0, 1); if (!k) continue; const drop = (1 - k) ** 2 * -120; this.tile(g, { key: a.key, x: a.x + (a.no ? Math.sin(a.no * 50) * a.no * 14 : 0), y: a.y + drop }, S, !this.free(a)); }
+    for (const a of shelf) this.tile(g, a, a.size, false);
+    for (const a of gone) this.tile(g, a, a.size, false, a.t < .2 ? 1 + Math.max(0, a.t - .1) * 1.6 : Math.max(0, 1 - (a.t - .2) / .14));
+    // The hand points at a grocery of the kind that is already on the shelf, until the first three are gone
+    if (level === 1 && pile.length > 6 && !s.over) { const key = shelf[0]?.key ?? any1(), a = pile.find(t => t.key === key && this.free(t)) || pile.find(t => this.free(t)); if (a && s.time > .7) { s.touched = false; s.hint(a.x + 8, a.y + 12, 'tap'); } }
+  },
+};
+// A kind of which the most lie free, for the first tap
+const any1 = () => { const n = {}; for (const a of pile) if (game.free(a)) n[a.key] = (n[a.key] || 0) + 1; return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0]; };
+play(game);
+</script>
+</body>
+</html>

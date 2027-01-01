@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trolley dash</title>
+<meta name="viewport" content="width=390">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<script src="game-art.js"></script>
+<script src="game.js"></script>
+<script>
+// The shopper's own animal rides the trolley. A tap hops, a longer press hops higher
+const FOOD = ['Strawberries', 'Oranges', 'Bread', 'Cheese', 'Carrot', 'Tomatoes', 'Bananas', 'Ice cream', 'Broccoli', 'Mushrooms', 'Pineapple', 'Avocado', 'Grapes', 'Pears', 'Corn'];
+const GROUND = 640, ME = 104;
+let clock, s, y, v, turn, air, late, early, press, road, things, food, got, ahead, squash, load, crash, last;
+const game = {
+  name: 'Trolley dash', art: [...FOOD, 'Cans', 'Cereal', 'Milk', 'Rice'],
+  extra: [['pet', PETS[PET] || PETS.dog, [0, -10, 100, 112]]],
+  score: () => got,
+  start(stage) { s = stage; clock = y = v = turn = air = late = early = road = got = squash = crash = 0; press = false; things = []; food = []; load = []; ahead = 560; last = ''; },
+  down() { early = .13; press = true; }, up() { press = false; },
+  key(k, down, again) { if (down && !again) this.down(); if (!down) press = false; },
+  pace() { return mix(250, 540, Math.min(1, clock / 80)); },
+  step(h) {
+    squash *= Math.exp(-10 * h);
+    for (const l of load) l.t += h;
+    if (s.over) { crash += h; if (y > 0 || v > 0) { v -= 2300 * h; y = Math.max(0, y + v * h); } turn = Math.min(1.25, turn + h * 5); return; }
+    // Nothing moves until the first tap
+    if (!s.touched) return;
+    clock += h;
+    const speed = this.pace(); road += speed * h;
+    early -= h; late = y <= 0 ? .09 : late - h;
+    if (early > 0 && late > 0) { v = 720; y = .01; early = late = 0; squash = -1; s.burst(ME - 20, GROUND, ['#FFFFFF', '#FFC2D4'], 5, 110); }
+    if (y > 0) {
+      v -= (press && v > 0 ? 1350 : 2300) * h; y += v * h; turn = clamp(-v * .00032, -.24, .2);
+      if (y <= 0) { y = 0; v = 0; turn = 0; squash = 1; s.burst(ME, GROUND, ['#FFFFFF'], 4, 90); }
+    }
+    // Lay out the floor ahead
+    while (ahead < road + 900) {
+      const hard = Math.min(1, ahead / 14000), kind = any(hard < .09 ? ['spill'] : hard < .22 ? ['spill', 'crate'] : ['spill', 'crate', 'cans', 'long'].filter(k => k !== last));
+      last = kind;
+      const w = { spill: 74, crate: 50, cans: 46, long: 128 }[kind], up = { spill: 4, crate: 42, cans: 92, long: 4 }[kind];
+      things.push({ kind, x: ahead, w, up });
+      const peak = { spill: 96, crate: 118, cans: 168, long: 140 }[kind], n = kind === 'cans' || kind === 'long' ? 5 : 3, sweep = 52;
+      for (let i = 0; i < n; i++) { const k = (i - (n - 1) / 2); food.push({ key: any(FOOD), x: ahead + w / 2 + k * sweep, y: peak + 20 - k * k * (n === 3 ? 26 : 20) }); }
+      const gap = mix(360, 540, hard) + Math.random() * 190;
+      if (gap > 450) for (let i = 0; i < 2; i++) food.push({ key: any(FOOD), x: ahead + w + gap / 2 - 25 + i * 54, y: 34 });
+      ahead += w + gap;
+    }
+    const at = road + ME;
+    for (const t of things) if (!t.hit && at + 30 > t.x + 9 && at - 32 < t.x + t.w - 9 && y < t.up - 6) {
+      t.hit = true;
+      s.shake(11); s.freeze(.08); s.burst(ME + 30, GROUND - y - 30, ['#FFFFFF', '#FFD34E', t.up < 10 ? '#8ED8F0' : '#D9A47C'], 18, 300); v = 260;
+      s.end({ art: load.at(-1)?.key || 'Cans', wait: 1 }); return;
+    }
+    for (const f of food) if (!f.got && Math.abs(f.x - at) < 48 && Math.abs(f.y - y - 42) < 58) { f.got = true; got++; load.push({ key: f.key, t: 0 }); if (load.length > 3) load.shift(); s.burst(f.x - road, GROUND - f.y, ['#FFFFFF', '#FFD34E'], 4, 130); if (got % 25 === 0) s.pop(ME + 40, GROUND - y - 150, `${got}!`, 36); }
+    things = things.filter(t => t.x + t.w > road - 60); food = food.filter(f => !f.got && f.x > road - 60);
+  },
+  draw(g) {
+    box(g, -20, -20, W + 40, H + 40, 0, '#BFE6F5');
+    // Shelves go by at the back, pale so that nothing on them looks like something to catch
+    const back = road * .35;
+    for (let i = Math.floor(back / 210) - 1; i < back / 210 + 3; i++) {
+      const x = i * 210 - back; box(g, x, 176, 186, 440, 14, '#A9D8EC');
+      for (let r = 0; r < 4; r++) { const sy = 190 + r * 104; box(g, x + 12, sy, 162, 88, 8, '#C9EAF6'); for (let k = 0; k < 4; k++) { const tall = 34 + ((i * 7 + r * 5 + k * 3) % 4 + 4) % 4 * 11; box(g, x + 19 + k * 38, sy + 88 - tall, 32, tall, 7, ['#B6DFEF', '#9FD2E8', '#ADDBED'][((i + r + k) % 3 + 3) % 3]); } }
+    }
+    box(g, -20, GROUND - 24, W + 40, 300, 0, '#8CCBE3');
+    for (let i = Math.floor(road / 130); i < road / 130 + 4; i++) box(g, i * 130 - road, GROUND + 62, 66, 9, 4.5, '#A9DBEE');
+    for (const t of things) {
+      const x = t.x - road;
+      if (t.kind === 'spill' || t.kind === 'long') { oval(g, x + t.w / 2, GROUND + 5, t.w / 2 + 4, 11, '#FFFFFF'); oval(g, x + t.w / 2 - t.w * .2, GROUND + 3, t.w * .13, 3.5, '#DDF1F9'); sprite(g, 'Milk', x + t.w + 2, GROUND - 2, .42, 1.5, 60, 100); }
+      if (t.kind === 'crate') { box(g, x, GROUND - 42, 50, 50, 7, '#D9A47C'); box(g, x + 20, GROUND - 42, 10, 50, 0, '#F2D3B0'); box(g, x + 7, GROUND - 6, 12, 4, 2, '#A87430'); }
+      if (t.kind === 'cans') for (let i = 0; i < 2; i++) sprite(g, i ? 'Cereal' : 'Cans', x + 23, GROUND + 8 - i * 50, .44, i ? .06 : 0, 60, 134);
+    }
+    for (const f of food) sprite(g, f.key, f.x - road, GROUND - f.y + Math.sin(s.time * 4 + f.x) * 3, .36);
+    // The trolley with the animal
+    oval(g, ME, GROUND + 9, 44 * (1 - Math.min(.5, y / 400)), 7, INK, .16);
+    g.save(); g.translate(ME, GROUND - y + 4); g.rotate(turn); g.scale(1 + squash * .07, 1 - squash * .1);
+    const roll = road / 9;
+    sprite(g, 'pet', -2, -66 + Math.sin(s.time * 16) * (y ? 0 : 1), .78, s.over ? .3 : 0, 50, 56);
+    load.forEach((l, i) => { const k = Math.min(1, l.t / .16); sprite(g, l.key, -25 + i * 24, -42 - (1 - k) * 26, .3, (i - 1) * .2); });
+    g.strokeStyle = '#C22A45'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-40, -44); g.lineTo(-56, -56); g.stroke();
+    g.fillStyle = '#F2455B'; g.beginPath(); g.moveTo(-44, -44); g.lineTo(46, -44); g.lineTo(36, -12); g.lineTo(-34, -12); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = '#F2455B'; g.stroke(); g.fill();
+    g.strokeStyle = '#FF8795'; g.lineWidth = 4; for (const i of [-22, 0, 22]) { g.beginPath(); g.moveTo(i, -38); g.lineTo(i * .9, -16); g.stroke(); }
+    for (const wx of [-24, 26]) { oval(g, wx, -2, 9, 9, INK); oval(g, wx + Math.cos(roll) * 4, -2 + Math.sin(roll) * 4, 2.5, 2.5, '#FFC2D4'); }
+    g.restore();
+    s.hint(250, 724, 'tap');
+  },
+};
+play(game);
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
+- **Choose the mini games.** Five mock-ups, `mockups/play/50-catch.html` to `54-melon.html`, and the coin jar with animals and games in turn, `49-mini-games.html`, wait on the branch `claude/project-thread-z13vuu`. They are not approved and nothing is built in the app. Missing: which games stay and what they cost.
 - **Try renaming a shop on your iPhone.** The sheet follows the height of the keyboard, but this was only tested with a stand-in. Check that the keyboard comes up by itself, and that the field and "Save" stay visible above it, also with "On the receipt" under the field.
 - **Cat unlock rolled back.** Reload any Basket Buddy tabs left open from before the fix so they pick up the new save behavior. Coins, animals and receipts live in Safari, so the receipt server has no copy of an unlock or receipt that a tab already overwrote.
 - **Older replacement receipts.** If an older whole photo replaced a cut-off receipt and only the first photo had a readable date, the app kept the day without remembering where it came from. Those older receipts keep their day without a badge. Replacements saved now remember the date source.

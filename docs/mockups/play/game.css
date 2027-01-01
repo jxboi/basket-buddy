@@ -1,0 +1,23 @@
+/* What the five game mock-ups share */
+html{--ink:#4A1030}
+body{margin:0;background:#FFC2D4;color:#4A1030;font-family:Fredoka,sans-serif}
+main{position:relative;width:390px;height:844px;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;width:390px;height:844px;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
+.back{position:absolute;left:22px;top:42px;width:48px;height:48px;display:grid;place-items:center;color:var(--ink)}
+h1{position:absolute;left:76px;right:76px;top:42px;margin:0;text-align:center;font-size:44px;line-height:48px;font-weight:700;color:var(--ink);pointer-events:none;white-space:nowrap}
+h1.hop{animation:hop .22s ease-out}
+@keyframes hop{35%{transform:scale(1.14)}}
+.end{position:absolute;inset:0;display:grid;place-items:center;background:#4A10306B}
+.end[hidden]{display:none}
+.end>div{width:315px;box-sizing:border-box;padding:24px 14px 16px;border-radius:28px;background:#FFF6E6;color:#4A1030;display:flex;flex-direction:column;align-items:center;text-align:center;animation:up .28s cubic-bezier(.2,1.3,.5,1)}
+@keyframes up{from{transform:translateY(40px) scale(.94);opacity:0}}
+.end svg{overflow:visible}
+.end p{margin:0}
+.end .big{margin-top:6px;font-size:54px;line-height:1.1;font-weight:700}
+.end .best{margin:0 0 18px;font-size:18px;line-height:1.4;font-weight:500}
+.end button,.end a{min-height:48px;box-sizing:border-box;padding:10px 28px;border:0;border-radius:30px;font:600 20px/28px Fredoka,sans-serif;cursor:pointer;text-decoration:none}
+.end button{background:#4A1030;color:#fff}
+.end button:active{transform:scale(.985)}
+.end a{margin-top:4px;font-size:18px;color:#4A1030}
+a:focus-visible,button:focus-visible{outline:3px solid #4A1030;outline-offset:3px;border-radius:30px}
+@media (prefers-reduced-motion:reduce){h1.hop,.end>div{animation:none}}
