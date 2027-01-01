@@ -83,8 +83,8 @@ export function barcodeOf(text: string): string | null {
   return own ? null : whole;
 }
 
-/** A bar code in a text, also as "4 902505 214813". */
-const CODES = /(?<!\d)(?:\d \d{6} \d{6}|\d{8,})(?!\d)/g;
+/** A bar code in a text, also in groups such as "4 902505 214813", the ways that they are printed. */
+const CODES = /(?<!\d)(?:\d[ -]?\d{6}[ -]?\d{6}|\d[ -]\d{5}[ -]\d{5}[ -]\d|\d{4}[ -]\d{4}|\d{8,})(?!\d)/g;
 
 /** None of the whole bar codes fits its last digit, so the small print was misread. */
 const misread = (line: string, barcode: string) => {
@@ -102,7 +102,7 @@ function nameOn(line: string, article: string): string {
     const spelled = [...letters].map(letter => letter.replace(/[^\p{L}\p{N}]/u, '\\$&')).join('[\\s-]*');
     name = line.replace(new RegExp(`(?<![\\p{L}\\p{N}])${spelled}(?![\\p{L}\\p{N}])`, 'giu'), ' ');
   }
-  const tidy = (text: string) => text.replace(new RegExp(`${CODES.source}(?:\\s*/\\s*\\d+(?![\\p{L}\\d.,]))*`, 'gu'), ' ').replace(/\s+/g, ' ').trim();
+  const tidy = (text: string) => text.replace(new RegExp(`${CODES.source}(?:\\s*/\\s*(?:${CODES.source}|\\d+(?![\\p{L}\\d.,])))*`, 'gu'), ' ').replace(/\s+/g, ' ').trim();
   // Without any number left, only the article number may tell one tip from another. Then it stays, and the label does not count
   return /\d/.test(tidy(name)) ? tidy(name) : tidy(line);
 }
@@ -123,11 +123,13 @@ export function checkShelf(answer: unknown, list: PriceList, today: string, uncl
   if (!Array.isArray(labels) || labels.length > 300) return fail('labels');
   return labels.flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
-    const line = nameOn(printed, typeof label!.article === 'string' ? label!.article : '').slice(0, LONGEST).trim();
+    const line = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
     const barcode = text(label!.barcode, 'barcode');
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
-    const guess = (flag(label!.sure, 'sure') && inList) || text(label!.name, 'name');
+    const name = whole(label!.name, 'name');
+    // One that is cut could lose the number that tells it from another
+    const guess = (flag(label!.sure, 'sure') && inList) || (name.length > LONGEST ? '' : name);
     const sizeless = flag(label!.no_pack_size, 'no_pack_size');
     const [normal, offer] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
     const end = text(label!.offer_until, 'offer_until');
@@ -139,7 +141,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string, uncl
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
     const clear = flag(label!.clear, 'clear') && !flag(label!.by_weight, 'by_weight');
     const wrong = misread(printed, whole(label!.barcode, 'barcode'));
-    if (!clear || wrong || !line || price <= 0) {
+    if (!clear || wrong || !line || line.length > LONGEST || price <= 0) {
       unclear.push(`${line || 'no name'}${wrong ? ' (the bar code does not fit, so it was misread)' : ''}`);
       return [];
     }
