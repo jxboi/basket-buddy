@@ -121,7 +121,7 @@ describe('reading', () => {
   });
 
   test('the price file takes every name on the picture sheet, and earlier ones', () => {
-    const names = [...Object.entries(PICTURES), ['Greens', 'greens'], ['Kopi', 'kopi'], ['Carrots', 'carrots']];
+    const names = [...Object.entries(PICTURES), ['Greens', 'greens'], ['Sweets', 'mochi'], ['Paper', 'towel'], ['Kopi', 'kopi'], ['Carrots', 'carrots']];
     const { products, problems } = readPrices(HEAD + names.map(([name], i) => `Product ${i},,${name},,,,,\n`).join(''), TODAY);
     expect(problems).toEqual([]);
     expect(products.map(p => p.picture as string)).toEqual(names.map(([, id]) => id!));

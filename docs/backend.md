@@ -133,7 +133,7 @@ product,size,picture,other names,checked,FairPrice,Sheng Siong,Giant,Cold Storag
 SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 ```
 
-- `picture` is one of the drawings the app has, such as Rice or Milk, with the names in `42-item-pictures.png`. Names from before, such as Kopi and Greens, still work. When it is empty, the picture that the AI picked is used.
+- `picture` is one of the drawings the app has, such as Rice or Milk, with the names in `42-item-pictures.png`. Names from before, such as Kopi, Greens and Sweets, still work. When it is empty, the picture that the AI picked is used.
 - `server/data/` is not in the repo. `server/prices.start.csv` is, with products and no prices, for the owner to start from. So is `server/prices.example.csv`, with the invented sample prices. They say `example` in place of a day, and such a line is never used as real.
 - The server reads the file again within seconds when it changes, and names the line when something in it is wrong.
 - For each product and shop the newest price counts, from the file or from a receipt. A price older than 28 days counts as old, see [when-unsure.md](when-unsure.md).

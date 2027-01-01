@@ -82,10 +82,10 @@ export const PICTURES = {
   Rice: 'rice', Noodles: 'noodles', Pasta: 'pasta', Bread: 'bread', Pastries: 'pastries', Cereal: 'cereal', Flour: 'flour', Sugar: 'sugar',
   Eggs: 'eggs', Milk: 'milk', Cheese: 'cheese', Yogurt: 'yogurt', Butter: 'butter', Tofu: 'tofu', Seaweed: 'seaweed', Nuts: 'nuts',
   Oil: 'oil', Sauce: 'soy', Ketchup: 'ketchup', Spices: 'spices', Jam: 'jam', Honey: 'honey', Cans: 'cans', Snacks: 'snacks',
-  Biscuits: 'biscuits', Chocolate: 'chocolate', Candy: 'candy', Sweets: 'mochi', Cake: 'cake', 'Ice cream': 'icecream', Coffee: 'kopi', Tea: 'tea',
+  Biscuits: 'biscuits', Chocolate: 'chocolate', Candy: 'candy', Desserts: 'mochi', Cake: 'cake', 'Ice cream': 'icecream', Coffee: 'kopi', Tea: 'tea',
   Water: 'water', Drinks: 'drinks', Juice: 'juice', 'Bubble tea': 'bubbletea', Beer: 'beer', Wine: 'wine', Meals: 'meals', Pizza: 'pizza',
-  Burger: 'burger', Fries: 'fries', Sushi: 'sushi', Paper: 'towel', Tissues: 'tissues', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Soap: 'soap',
-  Shampoo: 'shampoo', Toothpaste: 'toothpaste', 'Make-up': 'makeup', Pads: 'pads', Nappies: 'nappies', Medicine: 'medicine', 'Pet food': 'petfood', Flowers: 'flowers',
+  Burger: 'burger', Fries: 'fries', Sushi: 'sushi', 'Kitchen towel': 'towel', Tissues: 'tissues', 'Toilet rolls': 'rolls', Cleaning: 'detergent', Soap: 'soap',
+  Shampoo: 'shampoo', Toothpaste: 'toothpaste', 'Make-up': 'makeup', Pads: 'pads', Diapers: 'nappies', Medicine: 'medicine', 'Pet food': 'petfood', Flowers: 'flowers',
   Clothes: 'clothes', Shoes: 'shoes', Kitchenware: 'kitchenware', Batteries: 'batteries', Electronics: 'electronics', Stationery: 'stationery', Books: 'books', Toys: 'toys',
 } as const;
 

@@ -1195,6 +1195,6 @@
       "A receipt saved before this version opens with the pictures it had. Names, amounts, savings and coins stay as they were",
       "A receipt with new pictures opens the same after a reload. One of its items can be liked, and has the same picture in Items I like"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]

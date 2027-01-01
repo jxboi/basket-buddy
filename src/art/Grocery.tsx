@@ -408,6 +408,7 @@ const SMALL: Record<PictureId, ReactNode> = {
     <>
       <path d="M60 36V10" stroke="#6B3420" strokeWidth="7" strokeLinecap="round" />
       <path d="M62 28Q74 4 104 12Q96 36 62 28Z" fill="#2F9E6A" />
+      <path d="M30 46H90L74 112H46Z" fill="#7A56C8" />
       <circle cx="22" cy="54" r="18" fill="#7A56C8" />
       <circle cx="98" cy="54" r="18" fill="#7A56C8" />
       <circle cx="48" cy="48" r="18" fill="#9A7AE0" />
@@ -511,12 +512,10 @@ const SMALL: Record<PictureId, ReactNode> = {
   ),
   sausages: (
     <>
-      <path d="M14 38L2 28V58L14 48ZM106 38L118 28V58L106 48Z" fill="#8E3424" />
-      <rect x="10" y="20" width="100" height="46" rx="23" fill="#AD4630" />
-      <path d="M12 98L0 86V116L12 106ZM108 98L120 86V116L108 106Z" fill="#B04A32" />
-      <rect x="6" y="72" width="108" height="58" rx="29" fill="#D9694A" />
-      <path d="M26 92Q30 84 38 82" stroke="#F0A088" strokeWidth="6" strokeLinecap="round" />
-      <Face y={97} />
+      <path d="M15 40L11 28M105 40L109 28" stroke="#8E3424" strokeWidth="8" strokeLinecap="round" />
+      <path d="M19 56C34 102 86 102 101 56" stroke="#CF5F42" strokeWidth="36" strokeLinecap="round" />
+      <path d="M12 68L28 54M25 88L39 70M108 68L92 54M95 88L81 70" stroke="#8E3424" strokeWidth="6" strokeLinecap="round" />
+      <Face y={87} />
     </>
   ),
   prawns: (
@@ -531,7 +530,7 @@ const SMALL: Record<PictureId, ReactNode> = {
   dumplings: (
     <>
       <path d="M8 102C2 78 12 60 20 56Q22 42 36 42Q44 30 60 32Q76 30 84 42Q98 42 100 56C108 60 118 78 112 102Z" fill="#FFF8E8" />
-      <path d="M26 58Q36 62 40 74M44 44Q50 52 50 62M76 44Q70 52 70 62M94 58Q84 62 80 74" stroke="#E5C796" strokeWidth="5" strokeLinecap="round" />
+      <path d="M26 58Q36 62 40 74M46 42Q51 48 51 56M74 42Q69 48 69 56M94 58Q84 62 80 74" stroke="#E5C796" strokeWidth="5" strokeLinecap="round" />
       <path d="M2 100H118V126Q118 134 110 134H10Q2 134 2 126Z" fill="#B98350" />
       <path d="M2 112H118" stroke="#96632F" strokeWidth="5" />
       <Face y={80} />
@@ -586,8 +585,8 @@ const SMALL: Record<PictureId, ReactNode> = {
   ),
   honey: (
     <>
-      <path d="M78 36L96 10" stroke="#8A4B2A" strokeWidth="7" strokeLinecap="round" />
-      <path d="M88 5L106 15M84 13L102 23" stroke="#B5683A" strokeWidth="6" strokeLinecap="round" />
+      <path d="M42 36L24 10" stroke="#8A4B2A" strokeWidth="7" strokeLinecap="round" />
+      <path d="M32 5L14 15M36 13L18 23" stroke="#B5683A" strokeWidth="6" strokeLinecap="round" />
       <path d="M28 44C6 62 6 118 30 136H90C114 118 114 62 92 44Z" fill="#E88A1E" />
       <path d="M22 30H98Q104 30 104 36V42Q104 48 98 48H22Q16 48 16 42V36Q16 30 22 30Z" fill="#FFF4DA" />
       <path d="M24 48H96V58Q90 70 84 58Q80 52 76 60V66Q70 78 64 66V60Q60 54 56 58Q50 64 46 58Q42 54 38 64Q30 74 24 58Z" fill="#FFE08A" />
@@ -845,7 +844,7 @@ const SMALL: Record<PictureId, ReactNode> = {
   ),
   kitchenware: (
     <>
-      <path d="M20 76H8Q2 76 2 82V88Q2 94 8 94H20M100 76H112Q118 76 118 82V88Q118 94 112 94H100" stroke="#345FB8" strokeWidth="8" />
+      <path d="M20 76H11Q5 76 5 82V88Q5 94 11 94H20M100 76H109Q115 76 115 82V88Q115 94 109 94H100" stroke="#345FB8" strokeWidth="8" />
       <path d="M16 62H104V118Q104 136 86 136H34Q16 136 16 118Z" fill="#6FA8F5" />
       <circle cx="60" cy="26" r="10" fill="#6B3420" />
       <path d="M12 62Q14 34 60 34Q106 34 108 62Z" fill="#C9DDFA" />
@@ -875,7 +874,7 @@ const SMALL: Record<PictureId, ReactNode> = {
   ),
   books: (
     <>
-      <path d="M30 110H104V130H30Q14 130 14 120Z" fill="#FFF8EA" />
+      <path d="M30 106H104V132H30Q16 132 16 120Q16 106 30 106Z" fill="#FFF8EA" />
       <path d="M36 117H104M36 124H104" stroke="#E0CFB0" strokeWidth="2.5" />
       <path d="M14 22Q14 6 30 6H104V110H30Q20 110 20 120Q20 130 30 130H104V136H30Q14 136 14 120Z" fill="#8E6BD8" />
       <path d="M30 6V110Q20 110 14 118V22Q14 6 30 6Z" fill="#6A49B0" />
@@ -892,7 +891,7 @@ const SMALL: Record<PictureId, ReactNode> = {
       <circle cx="26" cy="26" r="8" fill="#F0CFA2" />
       <circle cx="94" cy="26" r="8" fill="#F0CFA2" />
       <ellipse cx="60" cy="54" rx="46" ry="42" fill="#C97B45" />
-      <ellipse cx="60" cy="67" rx="17" ry="14" fill="#F0CFA2" />
+      <ellipse cx="60" cy="69" rx="14" ry="11" fill="#F0CFA2" />
       <Face y={54} />
     </>
   ),
