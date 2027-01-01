@@ -1,16 +1,17 @@
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { addressOf, type Accounts } from './accounts';
-import type { Book } from './book';
+import type { Book, NewLine } from './book';
 import { dayOf } from './days';
 import type { Mail } from './mail';
 import type { Places } from './map';
 import { agree } from './naming';
 import type { PriceFile, PriceList } from './priceFile';
 import { ReaderError } from './openrouter';
-import { BadAnswer, check, type Read, type Reader } from './receipt';
+import { BadAnswer, check, type Ask, type Reader } from './receipt';
 import type { Second } from './second';
 import type { Settings } from './settings';
+import { checkShelf, whereFrom } from './shelf';
 
 export const BIGGEST = 8 * 1024 * 1024;
 /** The most an account can keep, in bytes. A receipt takes about 2 KB. */
@@ -23,7 +24,7 @@ const FOR_NAMES = 3_800;
 const TO_ANSWER = 2_000;
 
 interface Parts {
-  settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'app' | 'reader' | 'nearKm'>;
+  settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'shelves' | 'app' | 'reader' | 'nearKm'>;
   file: Pick<PriceFile, 'now'>;
   book: Book;
   places: Pick<Places, 'find'>;
@@ -64,7 +65,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     c.header('Cache-Control', 'no-store');
     return next();
   });
-  app.use(cors({ origin: origin => (mayUse(origin) ? origin : null), allowHeaders: ['Authorization', 'Content-Type', 'X-Account'], allowMethods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 86_400 }));
+  app.use(cors({ origin: origin => (mayUse(origin) ? origin : null), allowHeaders: ['Authorization', 'Content-Type', 'X-Account', 'X-Shop'], allowMethods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 86_400 }));
 
   // Only in memory. Tailscale says who asks, and replaces what the sender claims.
   const wrong = new Map<string, { times: number; until: number }>();
@@ -95,30 +96,32 @@ export function serverApp({ settings, file, book, places, reader, second = null,
   app.get('/health', c => {
     const code = c.req.header('Authorization') === undefined ? '' : enter(c);
     if (typeof code === 'number') return c.body(null, code);
-    return c.json({ ok: true, ...(accounts && { accounts: true }) });
+    return c.json({ ok: true, ...(accounts && { accounts: true }), ...(settings.shelves && { shelves: true }) });
   });
 
-  /** The names of new lines. It never fails, and what comes too late for the phone counts from the next receipt on. */
-  const nameLines = async (read: Read, list: PriceList, today: string, fake: string | undefined) => {
+  /** The names of new lines. It never fails, and what comes too late for the phone counts from the next photo on. Says whether the second AI broke. */
+  const nameLines = async (shop: string | null, lines: NewLine[], list: PriceList, today: string, fake: string | undefined): Promise<boolean> => {
+    if (!lines.length || !second || shop === null) return false;
     const whole = book.whole(list);
-    const lines = book.unnamed(read, whole);
-    if (!lines.length || !second || read.shop === null) return;
     const started = performance.now();
     const took = () => `${((performance.now() - started) / 1000).toFixed(1)} s`;
     try {
-      const { named, trouble } = await agree({ shop: read.shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
+      const { named, trouble } = await agree({ shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
       lines.forEach((line, i) => {
         const { product } = named[i]!;
-        if (product !== undefined) book.setNamed(read.shop!, line, product, list, today);
+        if (product !== undefined) book.setNamed(shop, line, product, list, today);
       });
       if (trouble) say(`The second AI did not name every new line, ${took()}: ${reason(trouble)}`);
       else say(`New names: ${named.filter(n => n.product).length} known, ${named.filter(n => n.product === null).length} left out, ${took()}`);
+      return trouble !== undefined;
     } catch (error) {
       say(`New names could not be kept, ${took()}: ${reason(error)}`);
+      return true;
     }
   };
 
-  app.post('/receipts', async c => {
+  /** What both kinds of photos have in common: who may send one, what it is, how many there were today, and what happens when it goes wrong. */
+  const withPhoto = async (c: Context, work: (ask: Omit<Ask, 'list'> & { list: PriceList; today: string; since: () => number; took: () => string; left: AbortSignal }) => Promise<Response>) => {
     const code = enter(c);
     if (typeof code === 'number') return c.body(null, code);
 
@@ -136,32 +139,69 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     }
 
     const started = performance.now();
-    const took = () => `${((performance.now() - started) / 1000).toFixed(1)} s`;
+    const since = () => performance.now() - started;
+    const took = () => `${(since() / 1000).toFixed(1)} s`;
     const left = c.req.raw.signal;
     try {
       const list = file.now();
       book.settle(list, today);
-      const whole = book.whole(list);
-      const { answer } = await reader({ photo: { bytes, type }, list: whole, fake, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
-      const read = check(answer, whole, today);
-      if (typeof read === 'string') {
-        say(`A photo was ${read}, ${took()}`);
-        return c.json({ problem: read });
-      }
-      const wait = Math.min(FOR_NAMES, patience - TO_ANSWER - (performance.now() - started));
-      await Promise.race([nameLines(read, list, today, fake), Bun.sleep(Math.max(0, wait))]);
-      if (read.postal !== null && book.needsPlace(read, book.whole(list))) book.addBranch(read.shop ?? '', read.postal);
-      await places.find(book.placesFor(read, list, today), today);
-      // Whoever has left sends the photo again, and its prices should be new then
-      left.throwIfAborted();
-      const newPrices = book.learn(read, list, today);
-      say(`A${read.cut ? ' cut-off' : ''} receipt with ${read.items.length} items, ${took()}`);
-      return c.json(book.answer(read, newPrices, list, today, settings.nearKm));
+      return await work({ photo: { bytes, type }, list, fake, today, since, took, left, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
     } catch (error) {
       say(`A photo could not be read, ${took()}: ${reason(error, left)}`);
       return c.json({ problem: 'failed' }, 502);
     }
-  });
+  };
+
+  app.post('/receipts', c => withPhoto(c, async ({ photo, list, fake, signal, today, since, took, left }) => {
+    const whole = book.whole(list);
+    const { answer } = await reader({ photo, list: whole, fake, signal });
+    const read = check(answer, whole, today);
+    if (typeof read === 'string') {
+      say(`A photo was ${read}, ${took()}`);
+      return c.json({ problem: read });
+    }
+    const wait = Math.min(FOR_NAMES, patience - TO_ANSWER - since());
+    await Promise.race([nameLines(read.shop, book.unnamed(read, book.whole(list)), list, today, fake), Bun.sleep(Math.max(0, wait))]);
+    if (read.postal !== null && book.needsPlace(read, book.whole(list))) book.addBranch(read.shop ?? '', read.postal);
+    await places.find(book.placesFor(read, list, today), today);
+    // Whoever has left sends the photo again, and its prices should be new then
+    left.throwIfAborted();
+    const newPrices = book.learn(read, list, today);
+    say(`A${read.cut ? ' cut-off' : ''} receipt with ${read.items.length} items, ${took()}`);
+    return c.json(book.answer(read, newPrices, list, today, settings.nearKm));
+  }));
+
+  if (settings.shelves) {
+    /** To suggest while somebody types the shop. */
+    app.get('/shops', c => {
+      const code = enter(c);
+      return typeof code === 'number' ? c.body(null, code) : c.json({ shops: book.shelves(dayOf(now())) });
+    });
+
+    app.post('/shelves', async c => {
+      const typed = whereFrom(c.req.header('X-Shop'), file.now());
+      if (!typed) return c.json({ problem: 'no-shop' }, 400);
+      return withPhoto(c, async ({ photo, list, fake, signal, today, since, took, left }) => {
+        const where = book.known(typed);
+        const whole = book.whole(list);
+        const { answer } = await reader({ photo, list: whole, fake, signal, shelf: today });
+        const labels = checkShelf(answer, whole, today);
+        if (!labels.length) {
+          say(`A shelf had no label to read, ${took()}`);
+          return c.json({ problem: 'unreadable' });
+        }
+        // A new shelf has only new names, so the phone waits for them as long as it can
+        const late = Bun.sleep(Math.max(0, patience - TO_ANSWER - since())).then(() => true);
+        const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list, today), list, today, fake), late]);
+        left.throwIfAborted();
+        const shelf = book.learnShelf(where, labels, list, today);
+        say(`A shelf with ${labels.length} labels, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
+        // Going closer would not help, and the same photo can be read a moment later
+        if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
+        return c.json(book.answerShelf(where, shelf, list, today, settings.nearKm));
+      });
+    });
+  }
 
   if (accounts) accountRoutes(accounts);
   function accountRoutes({ book: people, mail }: NonNullable<typeof accounts>) {

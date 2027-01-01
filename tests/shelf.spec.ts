@@ -1,0 +1,206 @@
+import { expect, test, type Page } from '@playwright/test';
+import { SHELF_FAKES, type ShelfFake } from '../src/fakes';
+
+// Snapping the price labels on a shelf. The samples first, then testers with the server's fake reader on port 4174
+
+const SERVER = 'http://localhost:4174';
+const phone = (page: Page) => page.locator('.phone .screen:not(.covered)').last();
+const main = (page: Page, name: string | RegExp) => page.locator('.phone').getByRole('button', { name, exact: true });
+const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
+const field = (page: Page) => page.getByLabel('Shop and place');
+const coins = (page: Page) => page.locator('.opening .coin-tag');
+const earnedTag = (page: Page) => page.locator('.shelf-answer .coin-tag');
+// Receipts come first in the test control, and some names are in both lists
+const pretend = (page: Page, fake: ShelfFake) => page.locator('.test-control').getByRole('button', { name: SHELF_FAKES[fake], exact: true }).last().evaluate((el: HTMLElement) => el.click());
+/** The app ignores the second half of a double tap. */
+const tap = async (page: Page, name: string | RegExp) => {
+  await page.waitForTimeout(300);
+  await main(page, name).tap();
+};
+const start = async (page: Page, line: string) => {
+  await tap(page, 'or snap a shelf');
+  await field(page).fill(line);
+  await tap(page, 'Next');
+  await heading(page, 'Go close');
+};
+const sample = async (page: Page) => {
+  await tap(page, 'Snap the shelf');
+  await tap(page, 'Take photo');
+  await expect(phone(page)).toHaveClass(/shelf-answer/, { timeout: 8_000 });
+};
+
+let problems: string[] = [];
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', e => problems.push(e.message));
+});
+test.afterEach(() => expect(problems).toEqual([]));
+
+test.describe('samples', () => {
+  test.beforeEach(({ page }) => page.goto('/?test') as Promise<never>);
+
+  test('shelf-start: the line under the big button, and one line for the shop', async ({ page }) => {
+    const line = main(page, 'or snap a shelf');
+    expect((await line.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await tap(page, 'or snap a shelf');
+    await heading(page, 'Which shop?');
+    await expect(field(page)).toBeFocused();
+    await expect(main(page, 'Next')).toHaveAttribute('aria-disabled', 'true');
+    // Above the keyboard of a phone, which takes about half of the screen
+    const next = (await main(page, 'Next').boundingBox())!;
+    expect(next.y + next.height).toBeLessThan(page.viewportSize()!.height / 2);
+    // A few letters are enough to find a shop that the app knows
+    await field(page).fill('fai');
+    await tap(page, 'FairPrice');
+    await expect(field(page)).toHaveValue('FairPrice');
+    await field(page).fill('Giant at Suntec City');
+    await field(page).press('Enter');
+    await heading(page, 'Go close');
+    await expect(main(page, 'Giant at Suntec City. Change the shop')).toBeVisible();
+  });
+
+  test('shelf-answer: what is cheaper elsewhere, the number of prices, and a coin for each', async ({ page }) => {
+    await start(page, 'Giant at Suntec City');
+    await sample(page);
+    await expect(page.locator('.shelf-answer')).toContainText('18 prices added');
+    await expect(page.locator('.shelf-answer')).toContainText('−$0.90');
+    await expect(earnedTag(page)).toHaveText('+18');
+    // The same answer is not earned again after a reload, because it is gone
+    await tap(page, 'Close');
+    await expect(coins(page)).toHaveText('138');
+    // In the same visit the app does not ask for the shop again
+    await tap(page, 'or snap a shelf');
+    await heading(page, 'Go close');
+  });
+
+  test('shelf-again: the same shelf earns nothing, and the shop can be changed', async ({ page }) => {
+    await start(page, 'Giant at Suntec City');
+    for (const text of ['18 prices added', '15 prices added', 'No new prices']) {
+      await sample(page);
+      await expect(page.locator('.shelf-answer')).toContainText(text);
+      await tap(page, 'Snap the next shelf');
+      await heading(page, 'Go close');
+    }
+    await tap(page, 'Giant at Suntec City. Change the shop');
+    await expect(field(page)).toHaveValue('Giant at Suntec City');
+    await field(page).fill('Popular at Bedok Mall');
+    await tap(page, 'Next');
+    await sample(page);
+    await expect(page.locator('.shelf-answer')).toContainText('18 prices added');
+    await tap(page, 'Close');
+    await expect(coins(page)).toHaveText('171');
+  });
+
+  test('shelf-hour: the app asks for the shop again after an hour', async ({ page }) => {
+    await start(page, 'Giant at Suntec City');
+    await tap(page, 'Close');
+    await page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem('basket-buddy/v1')!);
+      state.visit.at -= 3_600_000;
+      localStorage.setItem('basket-buddy/v1', JSON.stringify(state));
+    });
+    await page.reload();
+    await tap(page, 'or snap a shelf');
+    await heading(page, 'Which shop?');
+    await expect(field(page)).toHaveValue('');
+    await expect(main(page, 'Giant at Suntec City')).toBeVisible();
+  });
+
+  test('shelf-leaves-no-trace: no receipt and no shop, only the coins and what was liked', async ({ page }) => {
+    await start(page, 'Giant at Suntec City');
+    const kept = () => page.evaluate(() => { const s = JSON.parse(localStorage.getItem('basket-buddy/v1')!); return { receipts: s.receipts.length, map: s.map, likes: s.likes.length }; });
+    const before = await kept();
+    await sample(page);
+    await page.locator('.shelf-answer').getByRole('button', { name: /^Like/ }).first().tap();
+    await expect.poll(kept).toEqual({ ...before, likes: before.likes + 1 });
+    // The answer itself is gone when the app is opened again
+    await page.reload();
+    await heading(page, "I'll find where it's cheaper");
+  });
+});
+
+test.describe('testers', () => {
+  const photo = async (page: Page) => Buffer.from(await page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 120, height: 90 });
+    canvas.getContext('2d')!.fillRect(0, 0, 60, 60);
+    const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg'));
+    return [...new Uint8Array(await blob!.arrayBuffer())];
+  }));
+  const snap = async (page: Page, fake: ShelfFake) => {
+    await pretend(page, fake);
+    await page.waitForTimeout(450);
+    const picker = page.waitForEvent('filechooser');
+    await main(page, 'Snap the shelf').tap();
+    if (await main(page, 'OK').isVisible()) await main(page, 'OK').tap();
+    await (await picker).setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
+  };
+  /** A shop of its own for each run, since the server remembers the prices of earlier ones. */
+  const shop = () => `Shop ${Math.random().toString(36).slice(2, 8)} at Bedok Mall`;
+  test.beforeEach(({ page }) => page.goto('/?try=test&test') as Promise<never>);
+
+  test('shelf-real: the prices count, and again they do not', async ({ page }) => {
+    await start(page, shop());
+    await snap(page, 'shelf');
+    await expect(page.locator('.shelf-answer')).toContainText('11 prices added');
+    await expect(page.locator('.shelf-answer')).toContainText('SongHe Thai');
+    await expect(earnedTag(page)).toHaveText('+11');
+    await tap(page, 'Snap the next shelf');
+    await snap(page, 'shelf');
+    await expect(page.locator('.shelf-answer')).toContainText('No new prices');
+    await expect(earnedTag(page)).toHaveCount(0);
+    await tap(page, 'Close');
+    await expect(coins(page)).toHaveText('11');
+  });
+
+  test('shelf-nothing-cheaper: the basket says how many prices were added', async ({ page }) => {
+    await start(page, shop());
+    await snap(page, 'shelf-none');
+    await heading(page, '5 prices added');
+    await expect(page.locator('.shelf-answer .receipt')).toHaveCount(0);
+  });
+
+  test('shelf-unreadable: go a bit closer', async ({ page }) => {
+    await start(page, shop());
+    await snap(page, 'unread');
+    await heading(page, "I can't read these labels");
+    await expect(page.locator('.trouble')).toContainText('Go a bit closer');
+    await expect(page.locator('.coin-tag')).toHaveCount(0);
+    await tap(page, 'Try again');
+    await heading(page, 'Go close');
+    await snap(page, 'shelf-none');
+    await heading(page, '5 prices added');
+  });
+
+  test('shelf-trouble: a broken server adds nothing', async ({ page }) => {
+    await start(page, shop());
+    await snap(page, 'broken');
+    await heading(page, "I can't read it right now");
+    // The same photo goes again, also when only the second AI was down
+    await pretend(page, 'shelf-down');
+    await tap(page, 'Try again');
+    await expect(page.locator('.loading')).toBeVisible();
+    await heading(page, "I can't read it right now");
+    await pretend(page, 'shelf-none');
+    await tap(page, 'Try again');
+    await heading(page, '5 prices added');
+  });
+
+  test('shelf-long: long names and a long place fit', async ({ page }) => {
+    await start(page, 'Samplebrand Wholesale Supermarket at Jurong Point Shopping');
+    await snap(page, 'shelf-long');
+    await expect(page.locator('.shelf-answer')).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test('shelf-off: a server that does not read shelves shows no line for it', async ({ page }) => {
+    await page.route(`${SERVER}/health`, route => route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } }));
+    await page.evaluate(() => localStorage.removeItem('basket-buddy/shelves'));
+    await page.goto('/?test');
+    await heading(page, "I'll find where it's cheaper");
+    await page.waitForTimeout(600);
+    await expect(main(page, 'or snap a shelf')).toHaveCount(0);
+    await page.goto('/?test#/shelf');
+    await heading(page, "I'll find where it's cheaper");
+  });
+});

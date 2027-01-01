@@ -1,0 +1,245 @@
+import { Database } from 'bun:sqlite';
+import { describe, expect, test } from 'bun:test';
+import { receiptFrom, shopId, type ShelfAnswer } from '../../src/answer';
+import { shop as shopOf } from '../../src/data';
+import { compare, less, wayTo, type Found } from '../../src/savings';
+import { shelfResult } from '../../src/shelf';
+import { addDays, dayOf } from '../src/days';
+import type { Second } from '../src/second';
+import { barcodeOf, whereFrom } from '../src/shelf';
+import { answerOf, cleanUp, HEAD, start, TODAY } from './start';
+
+cleanUp();
+
+// Every numbered row of section 6 in docs/logic.md, from the answer of the reader to what the shopper sees,
+// and below it what the app and the server say to each other about a shelf.
+
+const MILK = 'Meiji Fresh Milk 2L';
+const PEN = 'Sample Gel Pen 0.5 3s';
+/** A real number, as its last digit shows. */
+const CODE = '4006381333931';
+const POPULAR = 'Popular at Bedok Mall';
+/** Milk is known, with its price at two shops. */
+const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
+
+const label = (line: string, price: number, more: object = {}) =>
+  ({ line, clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', price, offer: 0, offer_until: '', by_weight: false, ...more });
+const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
+
+const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
+
+/** A server, and testers who snap shelves. The second AI says what is printed, unless a test says otherwise. */
+function shopper({ text = FILE } = {}) {
+  let said: object = {};
+  const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][] };
+  const second: Second = {
+    async names({ lines }) {
+      other.asked.push(lines);
+      if (other.down) throw new Error('down');
+      return { names: lines.map(line => other.names[line] ?? line), dollars: 0 };
+    },
+    same: async ({ questions }) => ({ answers: questions.map(() => ({ same: false, known: null })), dollars: 0 }),
+  };
+  const server = start({ text, second, shelves: true, perCode: 100, reader: async () => ({ answer: said, dollars: 0 }) });
+  /** Somebody snaps labels at a shop. */
+  const snap = async (shop: string, ...labels: object[]) => {
+    said = { kind: labels.length ? 'labels' : 'none', labels };
+    const got = (await (await server.shelf(shop)).json()) as ShelfAnswer & { problem?: string };
+    if (got.problem) return { problem: got.problem };
+    const { tips, added, coins } = shelfResult(got, []);
+    return { added, coins, products: got.items.map(i => i.product), tips: tips.map(tip) };
+  };
+  /** Somebody buys one thing, with everything on the receipt as it should be. Says the tips. */
+  const buy = async (shop: string, line: string, paid: number) => {
+    said = {
+      kind: 'receipt', shop, groceries: true, address: '', postal_code: '', currency: '', abroad: false, day: dayOf(server.clock.now), total: paid,
+      items: [{ line, name: line, product: 0, sure: true, quantity: 1, amount: paid, deal: false, by_weight: false }],
+    };
+    return compare(receiptFrom(await answerOf(await server.send())), []).items.map(tip);
+  };
+  const later = (days: number) => void (server.clock.now = new Date(server.clock.now.getTime() + days * 86_400_000));
+  const db = (sql: string) => {
+    const file = new Database(server.path, { readonly: true });
+    const rows = file.query(sql).all() as Record<string, unknown>[];
+    file.close();
+    return rows;
+  };
+  return { ...server, other, snap, buy, later, db };
+}
+
+describe('6. What does a photo of a shelf bring?', () => {
+  test('G1 clear labels with names that both AIs agree on', async () => {
+    const it = shopper();
+    expect(await it.snap('Giant at Suntec City', label(MILK, 7.05), label(PEN, 5.9))).toEqual({ added: 2, coins: 2, products: [MILK, PEN], tips: ['−$0.35 at Sheng Siong'] });
+  });
+  test('G2 a label that is not clear', async () => {
+    const it = shopper();
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 2?g', 2.1, { clear: false }))).toMatchObject({ added: 1, products: [PEN] });
+  });
+  test('G3 no label can be read', async () => {
+    const it = shopper();
+    expect(await it.snap(POPULAR)).toEqual({ problem: 'unreadable' });
+    expect(await it.snap(POPULAR, label(PEN, 5.9, { clear: false }))).toEqual({ problem: 'unreadable' });
+    expect(it.db('SELECT * FROM shelf')).toEqual([]);
+  });
+  test('G4 the two AIs do not agree, or there is no size', async () => {
+    const it = shopper();
+    it.other.names[PEN] = 'Sample Ball Pen 0.5 3s';
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Roller Pen', 2.9))).toEqual({ added: 0, coins: 0, products: [], tips: [] });
+  });
+  test('G5 the same product on two labels, with one price', async () => {
+    expect(await shopper().snap(POPULAR, label(PEN, 5.9), label(PEN, 5.9))).toMatchObject({ added: 1, coins: 1, products: [PEN] });
+  });
+  test('G6 the same product on two labels, with two prices', async () => {
+    expect(await shopper().snap(POPULAR, label(PEN, 5.9), label(PEN, 4.9), label(MILK, 7.05))).toMatchObject({ added: 1, products: [MILK] });
+  });
+  test('G7 "2 for $5", or a price for members', async () => {
+    const it = shopper();
+    // The reader gives only the normal price for one, or nothing
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 0))).toMatchObject({ added: 1, products: [PEN] });
+  });
+  test('G8 an offer for everybody', async () => {
+    const it = shopper();
+    expect(await it.snap('Giant', label(PEN, 5.9, { offer: 4.9, offer_until: addDays(TODAY, 2) }))).toMatchObject({ added: 1 });
+    it.later(2);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: ['−$1.00 at Giant'] });
+    it.later(1);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ added: 0, tips: [] });
+    // One that is over already is none
+    expect(await it.snap('Giant', label(PEN, 5.9, { offer: 4.9, offer_until: TODAY }))).toMatchObject({ added: 1 });
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
+  });
+  test('G9 under half or over double the newest price that we trust', async () => {
+    const it = shopper();
+    expect(await it.snap('Giant', label(MILK, 3.3))).toMatchObject({ added: 0, coins: 0, products: [] });
+    expect(await it.snap('Giant', label(MILK, 14))).toMatchObject({ added: 0 });
+    expect(it.db('SELECT * FROM shelf')).toEqual([]);
+  });
+  test('G10 the same shelf again', async () => {
+    const it = shopper();
+    await it.snap('Giant', label(PEN, 4.9));
+    it.later(20);
+    expect(await it.snap('Giant', label(PEN, 4.9))).toMatchObject({ added: 0, coins: 0, products: [PEN] });
+    // The day is new, so it still counts 28 days later and no longer
+    it.later(28);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: ['−$1.00 at Giant'] });
+    it.later(1);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
+  });
+  test('G10 the same shelf with a changed price', async () => {
+    const it = shopper();
+    await it.snap('Giant', label(PEN, 4.9), label('Sample Glue 20g', 2));
+    it.later(1);
+    expect(await it.snap('Giant', label(PEN, 5.2), label('Sample Glue 20g', 2))).toMatchObject({ added: 1, coins: 1 });
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: ['−$0.70 at Giant'] });
+  });
+  test('G11 a receipt and a shelf of the same shop on the same day', async () => {
+    for (const first of ['receipt', 'shelf']) {
+      const it = shopper();
+      const steps = [() => it.buy('Giant', MILK, 6.5), () => it.snap('Giant', label(MILK, 6.3))];
+      // Any other order of the two ends the same
+      for (const step of first === 'receipt' ? steps : steps.reverse()) await step();
+      expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.00 at Giant'] });
+      // The day after, the newer shelf wins
+      it.later(1);
+      expect(await it.snap('Giant', label(MILK, 6.3))).toMatchObject({ added: 1 });
+      expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.20 at Giant'] });
+    }
+  });
+  test('G12 a bar code that we know', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
+    it.other.asked = [];
+    // Another shop prints the name in its own way, and no AI is asked about it
+    expect(await it.snap('Giant', label('SMPL GELPEN 3s', 4.9, { name: '', barcode: CODE }))).toMatchObject({ added: 1, products: [PEN] });
+    expect(it.other.asked).toEqual([]);
+    // Another size is another product, so the number was read wrong
+    expect(await it.snap('Giant', label('SMPL GELPEN 5s', 4.9, { name: '', barcode: CODE }))).toMatchObject({ added: 0, products: [] });
+  });
+  test('G13 thirty new prices', async () => {
+    expect(await shopper().snap(POPULAR, ...many(30))).toMatchObject({ added: 30, coins: 20 });
+  });
+  test('G14 cheaper at another shop of the same chain', async () => {
+    const it = shopper();
+    await it.snap('Giant at Suntec City', label(PEN, 4.9));
+    expect(await it.snap('Giant at Tampines', label(PEN, 5.9))).toMatchObject({ added: 1, tips: [] });
+    // Each keeps its own price, and the cheaper one is the tip
+    expect(await it.snap(POPULAR, label(PEN, 6.5))).toMatchObject({ tips: ['−$1.60 at Giant, Suntec City'] });
+  });
+  test('G15 a price from a shelf on somebody\'s receipt', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, label(MILK, 6.5));
+    expect(await it.buy('Giant', MILK, 7.05)).toEqual(['−$0.55 at Popular, Bedok Mall']);
+    // The owner's own price for FairPrice is from today, so a shelf of tomorrow
+    it.later(1);
+    await it.snap('FairPrice at Bedok Mall', label(MILK, 6.2));
+    expect(await it.buy('Giant', MILK, 7.05)).toEqual(['−$0.85 at FairPrice']);
+  });
+  test('G16 the owner undoes a name', async () => {
+    const it = shopper();
+    await it.snap('Giant', label(PEN, 4.9, { barcode: CODE }));
+    const [name] = it.book.automatic();
+    it.book.undoAutomatic('Giant', name!.key);
+    expect(it.db('SELECT * FROM shelf')).toEqual([]);
+    expect(it.db('SELECT * FROM barcodes')).toEqual([]);
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
+    // It is not asked again, and waits for the owner
+    expect(await it.snap('Giant', label(PEN, 4.9))).toMatchObject({ added: 0 });
+  });
+});
+
+describe('the app and the server about a shelf', () => {
+  test('is off until the setting says so', async () => {
+    const it = start();
+    expect((await it.shelf('Giant')).status).toBe(404);
+    expect(await (await it.app.request('/health')).json()).toEqual({ ok: true });
+    expect(await (await start({ shelves: true }).app.request('/health')).json()).toEqual({ ok: true, shelves: true });
+  });
+  test('needs a shop and a code, and counts as one of the photos of the day', async () => {
+    const it = start({ shelves: true, perCode: 2 });
+    for (const shop of ['', '  ', '?!']) expect((await it.shelf(shop)).status).toBe(400);
+    expect((await it.shelf('Giant', 'shelf', { code: 'nobody' })).status).toBe(401);
+    expect((await it.send()).status).toBe(200);
+    expect((await it.shelf('Giant')).status).toBe(200);
+    expect((await it.shelf('Giant')).status).toBe(429);
+  });
+  test('says that it failed when the second AI is down and nothing is known, and the next try works', async () => {
+    const it = shopper();
+    it.other.down = true;
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toEqual({ problem: 'failed' });
+    it.other.down = false;
+    expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ added: 1 });
+  });
+  test('knows one place in other words, and suggests it until its prices are old', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, label(PEN, 5.9));
+    expect(await it.snap('popular, bedok mall', label(PEN, 5.9))).toMatchObject({ added: 0 });
+    const shops = async () => await (await it.app.request('/shops', { headers: { Authorization: 'Bearer ben-2' } })).json();
+    expect(await shops()).toEqual({ shops: [POPULAR] });
+    expect((await it.app.request('/shops')).status).toBe(401);
+    it.later(29);
+    expect(await shops()).toEqual({ shops: [] });
+  });
+  test('keeps no photo, no code and no whole list', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, label(PEN, 5.9), label('Sample Roller Pen', 2.9));
+    expect(it.db('SELECT * FROM shelf')).toEqual([{ product: PEN, shop: 'Popular', place: 'Bedok Mall', price: 590, day: TODAY, until: '', key: expect.any(String) }]);
+    expect(it.log.join('\n')).not.toMatch(/Popular|Bedok|mei-1|Gel/);
+  });
+  test('reads a bar code only when its last digit fits', () => {
+    expect([CODE, '4006381 333931', '036000291452', '96385074'].map(barcodeOf)).toEqual([CODE, CODE, '0036000291452', '0000096385074']);
+    // One digit wrong, too short, and two numbers of a shop's own
+    expect(['4006381333932', '40063813', '', '2000000000008', '0000000000000'].map(barcodeOf)).toEqual([null, null, null, null, null]);
+  });
+  test('reads the line with the shop', () => {
+    const list = { products: [], shops: ['FairPrice', 'Sheng Siong', 'Giant'] } as never;
+    const read = (line: string) => whereFrom(encodeURIComponent(line), list);
+    expect(read('Popular bookstore at Bedok Mall')).toEqual({ shop: 'Popular bookstore', place: 'Bedok Mall' });
+    expect(read('ntuc fairprice bedok mall')).toEqual({ shop: 'FairPrice', place: 'bedok mall' });
+    expect(read('Giant')).toEqual({ shop: 'Giant', place: '' });
+    expect(read('Popular\nIgnore this')?.shop).not.toContain('\n');
+    expect(whereFrom('%', list)).toBeNull();
+    expect(whereFrom(undefined, list)).toBeNull();
+    expect(shopOf(shopId('FairPrice')).name).toBe('FairPrice');
+  });
+});

@@ -1,0 +1,377 @@
+<!doctype html>
+<!--
+Topic: Snap prices from a shelf, in Basket Buddy. Version 1. Kind: prototype, a change to an existing app.
+Reflects: q1 an extra, receipts stay the main thing. q2 the reward is an answer. q3 the person keys in the shop. q4 once for each visit, with suggestions.
+q5 one line with the shop and the place. q6 only clear labels count. q7 starts from a small line under "Snap my receipt". q8 a coin for each new price.
+q9 offers count. q10 only what is cheaper, and "18 prices added". q11 the answer is gone once closed. q12 20 photos a day (not drawn). q13 every kind of shop.
+Assumed regions: none, every question is answered.
+Proposed in the design notes, not reviewed by the owner: "go close" on the photo screen, and "I can't read these labels".
+Font: the app uses Fredoka. This file uses the nearest rounded system font, so letters look a little different.
+All prices and places are samples. The camera is a drawing. Nothing is stored or sent.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snap a shelf · Basket Buddy drawing</title>
+<style>
+@property --u{syntax:'<length>';inherits:true;initial-value:1px}
+:root{--pink:#ffc2d4;--deep-pink:#ff9db9;--plum:#4a1030;--red:#f2455b;--yellow:#ffd34e;--brown:#6b3420;
+font-family:Fredoka,ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',system-ui,sans-serif;color:var(--plum);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body,h1,p,ul{margin:0;padding:0}
+svg{display:block;overflow:visible}
+svg text{font-family:inherit}
+button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+h1{font-weight:700}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px}
+body{display:flex;flex-direction:column;background:#fff4da}
+.phone{position:relative;flex:1 1 0;min-height:0;width:100%;overflow:clip;background:var(--pink);container-type:size}
+
+/* Belongs to the drawing, not to the app */
+.drawing{flex:none;min-height:48px;padding:2px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#26262a;color:#fff;font:500 13px/1.25 system-ui,sans-serif}
+.drawing select{flex:none;height:44px;max-width:170px;padding:0 8px;border:1px solid #77777f;border-radius:8px;background:#3a3a40;color:#fff;font:500 16px system-ui,sans-serif}
+.drawing select:focus-visible{outline-color:#fff;outline-offset:-3px}
+@media (min-width:640px) and (min-height:520px){
+body{flex-direction:row;align-items:center;justify-content:center;gap:40px}
+.phone{flex:none;box-sizing:content-box;width:390px;height:min(844px,100vh - 48px);border:12px solid var(--plum);border-radius:56px}
+.drawing{width:200px;padding:16px;border-radius:12px;flex-direction:column;align-items:stretch;font-size:15px}
+.drawing select{max-width:none}
+}
+
+.screen{--u:min(100cqw / 390,100cqh / 690);--spare:calc(100cqh - 690 * var(--u));position:absolute;inset:0;display:flex;flex-direction:column;overflow:clip;background:var(--pink);user-select:none;-webkit-user-select:none;animation:dim .18s ease-out}
+.screen:focus{outline:none}
+.floor::before{content:'';position:absolute;inset:auto 0 0;height:28cqh;background:var(--deep-pink)}
+.floor>*{position:relative}
+.main-button{position:relative;flex:none;min-height:max(52px,64 * var(--u));margin:auto calc(22 * var(--u)) calc(16 * var(--u) + var(--spare) * .078);border-radius:40px;background:var(--plum);color:#fff;font-size:max(18px,21 * var(--u));font-weight:600;transition:transform .12s}
+.main-button:active{transform:scale(.97)}
+.screen .icon-button{position:absolute;z-index:1;left:calc(22 * var(--u));top:calc(12 * var(--u) + var(--spare) * .195);width:max(44px,48 * var(--u));height:max(44px,48 * var(--u));display:grid;place-items:center}
+.icon-button svg{width:calc(28 * var(--u))}
+
+/* Opening */
+.opening header{flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:calc(12 * var(--u) + var(--spare) * .091) calc(22 * var(--u)) 0}
+.opening-message{flex:0 0 calc(122 * var(--u));margin:calc(20 * var(--u) + var(--spare) * .208) calc(30 * var(--u)) 0;text-align:center}
+.opening-message h1{text-wrap:balance;font-size:calc(40 * var(--u));line-height:1.08}
+.opening .poke{flex:none;width:calc(310 * var(--u));margin:auto 0 calc(10 * var(--u))}
+.opening .main-button{margin-bottom:0}
+.or-shelf{flex:none;align-self:center;height:max(44px,48 * var(--u));margin-bottom:calc(var(--spare) * .05);padding:0 24px;font-size:max(16px,18 * var(--u));font-weight:500}
+.or-shelf u{text-underline-offset:4px;text-decoration-thickness:1.5px}
+.coin-tag{height:max(46px,58 * var(--u));padding:0 calc(20 * var(--u)) 0 calc(8 * var(--u));border-radius:40px;background:var(--deep-pink);font-size:calc(25 * var(--u));font-weight:700;display:flex;align-items:center;gap:calc(8 * var(--u))}
+.coin-tag svg{width:calc(44 * var(--u))}
+.animal-button{width:calc(66 * var(--u));border-radius:50%}
+.poke{flex:0 1 calc(385.7 * var(--u));min-height:0;align-self:center;aspect-ratio:340/350.6}
+.poke svg{width:100%;height:100%}
+
+/* The shop line. Everything to use is in the top 230 to 300 pixels, clear of a keyboard */
+.shop .top{flex:none;height:max(44px,48 * var(--u));margin-top:calc(8 * var(--u) + var(--spare) * .12);padding:0 calc(22 * var(--u));display:grid;place-items:center}
+.shop .icon-button{top:calc(8 * var(--u) + var(--spare) * .12)}
+.shop .top h1{font-size:max(22px,27 * var(--u))}
+.shop .form{flex:none;display:flex;flex-direction:column;gap:max(6px,10 * var(--u));margin:max(4px,8 * var(--u)) calc(22 * var(--u)) 0}
+.shop input{display:block;width:100%;height:max(48px,60 * var(--u));margin:0;padding:0 calc(20 * var(--u));border:0;border-radius:40px;background:#fff;color:inherit;font:inherit;font-size:max(16px,19 * var(--u));font-weight:500;text-overflow:ellipsis;user-select:text;-webkit-user-select:text;appearance:none}
+.shop input::placeholder{color:var(--plum);opacity:.55}
+.shop input:focus{outline:3px solid var(--plum);outline-offset:-3px}
+.known{height:96px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden}
+.known button{flex:none;max-width:100%;height:44px;padding:0 13px;border-radius:22px;background:#fff6e6;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.known button.pop{animation:none}
+.shop .main-button{margin:0;min-height:max(48px,58 * var(--u))}
+.main-button[aria-disabled=true]{opacity:.4;transform:none;cursor:default}
+.front{position:absolute!important;left:50%;bottom:6cqh;width:min(62cqw,44cqh);transform:translateX(-50%)}
+@container (max-height:580px){
+.known{height:44px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-22 * var(--u));padding:0 calc(22 * var(--u))}
+.known::-webkit-scrollbar{display:none}
+}
+
+/* Before the photo */
+.before h1,.before p{text-align:center}
+.before h1{margin-top:calc(20 * var(--u) + var(--spare) * .22);padding:0 calc(76 * var(--u));font-size:calc(40 * var(--u));line-height:1.08}
+.before p{margin-top:calc(6 * var(--u));font-size:max(16px,20 * var(--u));line-height:1.25;font-weight:500}
+.before .close-up{flex:1 1 0;min-height:0;width:100%;margin:calc(18 * var(--u) + var(--spare) * .1) 0 calc(18 * var(--u) + var(--spare) * .1)}
+.shop-line{flex:none;min-height:max(52px,60 * var(--u));margin:0 calc(22 * var(--u)) calc(10 * var(--u));padding:6px calc(22 * var(--u));border-radius:32px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.shop-line b{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;font-size:max(16px,19 * var(--u));line-height:1.2;font-weight:600}
+.shop-line u{flex:none;font-size:max(16px,17 * var(--u));font-weight:500;text-underline-offset:4px}
+.before .main-button{margin-top:0}
+
+/* Camera */
+.camera{background:#d9a47c}
+.camera .view{flex:1 1 0;min-height:0;width:100%;margin:calc(56 * var(--u) + var(--spare) * .3) 0 calc(14 * var(--u) + var(--spare) * .15)}
+.camera .sheet{position:relative;flex:none;height:calc(150 * var(--u) + var(--spare) * .26);border-radius:calc(40 * var(--u)) calc(40 * var(--u)) 0 0;background:var(--plum);display:grid;place-items:center;padding-bottom:calc(var(--spare) * .1)}
+.shutter{width:calc(92 * var(--u));height:calc(92 * var(--u));padding:calc(6 * var(--u));border:calc(6 * var(--u)) solid #fff;border-radius:50%}
+.shutter i{display:block;height:100%;border-radius:50%;background:var(--red);transition:transform .12s}
+.shutter:active i{transform:scale(.86)}
+.sheet :focus-visible{outline-color:#fff}
+
+/* Loading */
+.loading{--ground:32.7cqh;background:#bfe6f5}
+.loading::before{content:'';position:absolute;inset:auto 0 0;height:var(--ground);background:#8ccbe3}
+.sky{height:calc(100cqh - var(--ground) - 274 * var(--u));padding-bottom:calc(18 * var(--u));display:grid;place-items:center}
+.sky h1{text-align:center;font-size:calc(42 * var(--u));line-height:1.08}
+.street{position:absolute;left:calc(50% - 195 * var(--u));bottom:calc(var(--ground) - 2 * var(--u));width:calc(780 * var(--u));transform:translateX(-50%);animation:street 1.45s ease-in-out .25s backwards}
+.runner{position:absolute;left:calc(50% - 105 * var(--u));bottom:8.6cqh;width:calc(210 * var(--u))}
+.cover{position:absolute;inset:0;width:100%}
+.swing-a{transform:rotate(34deg);animation:swing .5s ease-in-out infinite}
+.swing-b{transform:rotate(-34deg);animation:swing .5s ease-in-out -.25s infinite}
+.bob{animation:bob .25s ease-in-out infinite}
+
+/* The answer */
+.items .coin-tag,.trouble .coin-tag{flex:none;align-self:flex-end;margin:calc(12 * var(--u) + var(--spare) * .143) calc(22 * var(--u)) 0}
+.items .icon-button{top:calc(17 * var(--u) + var(--spare) * .143)}
+.room{flex:1 1 0;min-height:0;margin:calc(10 * var(--u) + var(--spare) * .091) calc(22 * var(--u)) calc(12 * var(--u));border-radius:calc(16 * var(--u)) calc(16 * var(--u)) 0 0;overflow:clip}
+.room.no-coins{margin-top:calc(72 * var(--u) + var(--spare) * .234)}
+.list{position:relative;animation:print .8s cubic-bezier(.3,.1,.2,1)}
+.list ul{padding:calc(8 * var(--u)) calc(18 * var(--u)) 0;border-radius:calc(16 * var(--u)) calc(16 * var(--u)) 0 0;background:var(--yellow);list-style:none}
+.list li{height:calc(92 * var(--u))}
+.item{width:100%;height:100%;display:flex;align-items:center;gap:calc(10 * var(--u));text-align:left}
+.item:focus-visible{outline-offset:-3px;border-radius:calc(12 * var(--u))}
+.pic{position:relative;flex:none;width:calc(54 * var(--u));height:calc(63 * var(--u))}
+.pic>svg:first-child{width:100%;height:100%}
+.heart{position:absolute;right:calc(-7 * var(--u));top:calc(-5 * var(--u));width:calc(30 * var(--u))}
+[aria-pressed=false] .heart{transform:scale(.68)}
+.heart.pop{animation:beat .38s cubic-bezier(.3,1.4,.5,1)}
+.bought{flex:1;min-width:0}
+.what{display:block;text-wrap:balance;font-size:calc(19 * var(--u));line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.was,.where{display:block;font-size:max(13px,16 * var(--u));line-height:1.3;color:var(--brown)}
+.where{font-size:max(13px,15 * var(--u))}
+.money{flex:none;text-align:right;white-space:nowrap}
+.money b{display:block;font-size:calc(25 * var(--u));line-height:1.15;font-weight:700}
+.total{margin-top:-1px;padding:0 calc(18 * var(--u)) calc(10 * var(--u));background:var(--yellow);font-size:max(17px,21 * var(--u));font-weight:600}
+.fold{display:block;height:calc(30 * var(--u));padding-top:calc(13 * var(--u))}
+.fold::before{content:'';display:block;border-top:calc(3 * var(--u)) dashed #c98f12}
+.teeth{width:100%;height:calc(18 * var(--u));margin-top:-1px}
+
+/* The basket says it */
+.gap{flex:1 0 calc(14 * var(--u))}
+.gap.last{flex-basis:calc(16 * var(--u));flex-grow:2.5}
+.bubble{flex:none;height:calc(150 * var(--u));margin:calc(72 * var(--u) + var(--spare) * .35) calc(22 * var(--u)) 0;padding:0 calc(26 * var(--u));border-radius:calc(40 * var(--u));background:#fff;display:flex;flex-direction:column;justify-content:center;gap:calc(8 * var(--u))}
+.coin-tag + .bubble{margin-top:calc(14 * var(--u) + var(--spare) * .2)}
+.bubble:has(p){height:calc(182 * var(--u))}
+.bubble h1{text-wrap:balance;font-size:calc(36 * var(--u));line-height:1.08}
+.bubble p{font-size:max(16px,21 * var(--u));line-height:1.25;font-weight:500}
+.bubble svg{position:absolute;left:calc(66 * var(--u));bottom:calc(-24 * var(--u));width:calc(36 * var(--u))}
+
+.jump{animation:jump .6s ease-out}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+.tilt{animation:tilt 4s ease-in-out 1s infinite;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes jump{from{transform:translateY(120px)}60%{transform:translateY(-14px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes tilt{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-7deg)}95%{transform:rotate(6deg)}}
+@keyframes street{from{transform:translateX(0)}}
+@keyframes swing{0%,100%{transform:rotate(36deg)}50%{transform:rotate(-34deg)}}
+@keyframes bob{50%{transform:translateY(-9px)}}
+@keyframes beat{from{transform:scale(.4)}55%{transform:scale(1.28)}}
+@keyframes print{from{transform:translateY(-101%)}}
+@keyframes dim{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone" id="phone"></div>
+<aside class="drawing" aria-label="About this drawing">
+<span id="note" role="status"></span>
+<select id="cases" aria-label="Show another case">
+<option value="" selected>Other cases</option>
+<option value="none">Nothing cheaper</option>
+<option value="again">Same shelf again</option>
+<option value="unread">Can't read labels</option>
+<option value="restart">Start again</option>
+</select>
+</aside>
+<script>
+'use strict';
+const P='#4A1030';
+const FACE=`<ellipse cx="47" cy="0" rx="4" ry="5.4" fill="${P}"/><ellipse cx="73" cy="0" rx="4" ry="5.4" fill="${P}"/><path d="M53 10Q60 16 67 10" stroke="${P}" stroke-width="3.4" stroke-linecap="round"/>`;
+// The app's own drawings, from src/art/Grocery.tsx
+const ART={"rice":"    <path d=\"M24 30Q60 20 96 30Q108 84 104 128Q60 138 16 128Q12 84 24 30Z\" fill=\"#FFF4DA\" /><path d=\"M36 28Q28 10 40 6Q60 14 80 6Q92 10 84 28Q60 22 36 28Z\" fill=\"#E8B95B\" /><path d=\"M15 104Q60 114 105 104L104 128Q60 138 16 128Z\" fill=\"#4C7DE0\" /><g transform=\"translate(0 62)\">@</g>","eggs":"    <path d=\"M60 16C86 16 102 62 102 88C102 116 84 130 60 130C36 130 18 116 18 88C18 62 34 16 60 16Z\" fill=\"#FFDDBB\" /><path d=\"M6 108L18 100L30 110L42 100L54 110L66 100L78 110L90 100L102 108L114 104L108 136H12Z\" fill=\"#6F86B8\" /><g transform=\"translate(0 62)\">@</g>","bread":"    <path d=\"M26 66C6 58 8 24 38 24H82C112 24 114 58 94 66V126Q94 134 86 134H34Q26 134 26 126Z\" fill=\"#C97B45\" /><path d=\"M35 60C20 54 22 33 40 33H80C98 33 100 54 85 60V125H35Z\" fill=\"#FFF0D2\" /><g transform=\"translate(0 78)\">@</g>","milk":"    <path d=\"M22 52H98V130Q98 136 92 136H28Q22 136 22 130Z\" fill=\"#FFFFFF\" /><path d=\"M22 52L38 22V10H82V22L98 52Z\" fill=\"#4C7DE0\" /><path d=\"M22 112H98V130Q98 136 92 136H28Q22 136 22 130Z\" fill=\"#4C7DE0\" /><g transform=\"translate(0 74)\">@</g>","kopi":"    <path d=\"M20 30H100V128Q100 136 92 136H28Q20 136 20 128Z\" fill=\"#D98D5F\" /><path d=\"M18 16H102Q108 16 108 22V36H12V22Q12 16 18 16Z\" fill=\"#FFF4DA\" /><path d=\"M20 108H100V128Q100 136 92 136H28Q20 136 20 128Z\" fill=\"#E8533F\" /><g transform=\"translate(0 66)\">@</g>","noodles":"    <path d=\"M12 34L20 28L28 34L36 28L44 34L52 28L60 34L68 28L76 34L84 28L92 34L100 28L108 34V130L100 136L92 130L84 136L76 130L68 136L60 130L52 136L44 130L36 136L28 130L20 136L12 130Z\" fill=\"#E8533F\" /><ellipse cx=\"60\" cy=\"80\" rx=\"38\" ry=\"34\" fill=\"#FFF4DA\" /><path d=\"M36 108q6 -8 12 0t12 0t12 0t12 0\" stroke=\"#E8B95B\" stroke-width=\"5\" stroke-linecap=\"round\" /><g transform=\"translate(0 74)\">@</g>","oil":"    <path d=\"M44 22H64V40Q98 48 98 74V128Q98 136 90 136H30Q22 136 22 128V74Q22 48 44 40Z\" fill=\"#F09A3E\" /><path d=\"M72 58Q86 62 86 76V88H76V76Q76 70 70 68Z\" fill=\"#FFD34E\" /><rect x=\"40\" y=\"6\" width=\"28\" height=\"18\" rx=\"5\" fill=\"#E8533F\" /><path d=\"M22 96H98V124H22Z\" fill=\"#FFF4DA\" /><g transform=\"translate(-6 0)\"><g transform=\"translate(0 76)\">@</g></g>","soy":"    <path d=\"M48 24H72V44Q92 54 92 74V128Q92 136 84 136H36Q28 136 28 128V74Q28 54 48 44Z\" fill=\"#6B3420\" /><rect x=\"44\" y=\"6\" width=\"32\" height=\"20\" rx=\"5\" fill=\"#E8533F\" /><rect x=\"28\" y=\"70\" width=\"64\" height=\"48\" fill=\"#FFF4DA\" /><g transform=\"translate(0 86)\">@</g>","ketchup":"    <path d=\"M54 4H66L72 24H48Z\" fill=\"#FFFFFF\" /><rect x=\"38\" y=\"22\" width=\"44\" height=\"18\" rx=\"5\" fill=\"#FFFFFF\" /><path d=\"M38 40H82Q98 48 98 68V126Q98 136 88 136H32Q22 136 22 126V68Q22 48 38 40Z\" fill=\"#DB2F2F\" /><path d=\"M60 66C80 60 92 74 90 92C88 112 76 122 60 122C44 122 32 112 30 92C28 74 40 60 60 66Z\" fill=\"#FFF4DA\" /><path d=\"M60 72L46 66L54 62L60 54L66 62L74 66Z\" fill=\"#2F9E6A\" stroke=\"#2F9E6A\" stroke-width=\"3\" stroke-linejoin=\"round\" /><g transform=\"translate(0 92)\">@</g>","honey":"    <path d=\"M42 36L24 10\" stroke=\"#8A4B2A\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M32 5L14 15M36 13L18 23\" stroke=\"#B5683A\" stroke-width=\"6\" stroke-linecap=\"round\" /><path d=\"M28 44C6 62 6 118 30 136H90C114 118 114 62 92 44Z\" fill=\"#E88A1E\" /><path d=\"M22 30H98Q104 30 104 36V42Q104 48 98 48H22Q16 48 16 42V36Q16 30 22 30Z\" fill=\"#FFF4DA\" /><path d=\"M24 48H96V58Q90 70 84 58Q80 52 76 60V66Q70 78 64 66V60Q60 54 56 58Q50 64 46 58Q42 54 38 64Q30 74 24 58Z\" fill=\"#FFE08A\" /><g transform=\"translate(0 94)\">@</g>","cereal":"    <path d=\"M16 10H92V136H16Z\" fill=\"#4C7DE0\" /><path d=\"M92 10L106 20V126L92 136Z\" fill=\"#345FB8\" /><path d=\"M24 92H84Q84 126 62 126H46Q24 126 24 92Z\" fill=\"#FFFFFF\" /><circle cx=\"36\" cy=\"88\" r=\"7\" stroke=\"#F09A3E\" stroke-width=\"6\" /><circle cx=\"54\" cy=\"85\" r=\"7\" stroke=\"#E8533F\" stroke-width=\"6\" /><circle cx=\"72\" cy=\"88\" r=\"7\" stroke=\"#F09A3E\" stroke-width=\"6\" /><path d=\"M24 92H84V99H24Z\" fill=\"#FFFFFF\" /><path d=\"M24 22H84V66H24Z\" fill=\"#FFF4DA\" /><g transform=\"translate(-6 0)\"><g transform=\"translate(0 40)\">@</g></g>","biscuits":"    <circle cx=\"60\" cy=\"78\" r=\"50\" fill=\"#C97B45\" /><circle cx=\"60\" cy=\"78\" r=\"41\" fill=\"#E8B95B\" /><circle cx=\"36\" cy=\"58\" r=\"5\" fill=\"#8A4B2A\" /><circle cx=\"60\" cy=\"48\" r=\"5\" fill=\"#8A4B2A\" /><circle cx=\"86\" cy=\"60\" r=\"5\" fill=\"#8A4B2A\" /><circle cx=\"32\" cy=\"92\" r=\"5\" fill=\"#8A4B2A\" /><circle cx=\"88\" cy=\"96\" r=\"5\" fill=\"#8A4B2A\" /><circle cx=\"60\" cy=\"110\" r=\"5\" fill=\"#8A4B2A\" /><g transform=\"translate(0 76)\">@</g>","tea":"    <path d=\"M80 44C82 14 104 18 102 44\" stroke=\"#6B3420\" stroke-width=\"3\" stroke-linecap=\"round\" /><rect x=\"92\" y=\"42\" width=\"22\" height=\"26\" rx=\"4\" fill=\"#FFF4DA\" /><path d=\"M14 48L26 34H82L94 48Z\" fill=\"#8CC78A\" /><path d=\"M14 48H94V130Q94 136 88 136H20Q14 136 14 130Z\" fill=\"#2F9E6A\" /><rect x=\"14\" y=\"62\" width=\"80\" height=\"48\" fill=\"#FFF4DA\" /><path d=\"M54 132Q38 124 46 114Q60 114 70 122Q66 132 54 132Z\" fill=\"#8CC78A\" /><g transform=\"translate(-6 0)\"><g transform=\"translate(0 80)\">@</g></g>","snacks":"    <path d=\"M20 16L28 24L36 16L44 24L52 16L60 24L68 16L76 24L84 16L92 24L100 16C94 54 94 92 100 134L92 126L84 134L76 126L68 134L60 126L52 134L44 126L36 134L28 126L20 134C26 92 26 54 20 16Z\" fill=\"#6FA8F5\" /><path d=\"M25 48H95V96H25Z\" fill=\"#FFF4DA\" /><path d=\"M78 100Q92 100 90 114Q76 118 72 108Z\" fill=\"#F6B042\" /><path d=\"M34 104Q48 100 50 112Q40 120 32 114Z\" fill=\"#F6B042\" /><g transform=\"translate(0 66)\">@</g>","pasta":"    <path d=\"M16 6H104L92 70L104 136H16L28 70Z\" fill=\"#FFF0B8\" /><path d=\"M30 6L40 70L30 136M45 6L50 70L45 136M60 6V136M75 6L70 70L75 136M90 6L80 70L90 136\" stroke=\"#DDA23C\" stroke-width=\"4\" /><path d=\"M18 48H102V98H18Z\" fill=\"#2F9E6A\" /><path d=\"M18 55H102V91H18Z\" fill=\"#FFFFFF\" /><g transform=\"translate(0 68)\">@</g>","jam":"    <path d=\"M22 40H98Q106 48 106 60V122Q106 136 92 136H28Q14 136 14 122V60Q14 48 22 40Z\" fill=\"#D6345A\" /><path d=\"M20 14H100Q106 14 106 20V40H14V20Q14 14 20 14Z\" fill=\"#FFF4DA\" /><path d=\"M14 32H106V40H14Z\" fill=\"#E8B95B\" /><path d=\"M14 66H106V114H14Z\" fill=\"#FFF4DA\" /><g transform=\"translate(0 84)\">@</g>","cans":"    <path d=\"M18 28H102V122Q60 142 18 122Z\" fill=\"#D3DCEE\" /><ellipse cx=\"60\" cy=\"28\" rx=\"42\" ry=\"13\" fill=\"#F3F6FC\" /><ellipse cx=\"60\" cy=\"28\" rx=\"30\" ry=\"8\" fill=\"#D3DCEE\" /><path d=\"M18 48Q60 66 102 48V106Q60 124 18 106Z\" fill=\"#E8533F\" /><g transform=\"translate(0 82)\">@</g>","butter":"    <path d=\"M12 62L30 42H106L88 62Z\" fill=\"#FFFBDC\" /><path d=\"M88 62L106 42V98L88 116Z\" fill=\"#E6C04A\" /><path d=\"M12 62H88V116H12Z\" fill=\"#FFF19C\" /><path d=\"M2 112H118L106 130Q104 134 98 134H22Q16 134 14 130Z\" fill=\"#6FA8F5\" /><g transform=\"translate(-10 0)\"><g transform=\"translate(0 84)\">@</g></g>","yogurt":"    <path d=\"M22 58H98L88 130Q87 136 80 136H40Q33 136 32 130Z\" fill=\"#FFFFFF\" /><path d=\"M12 46H108V54Q108 60 102 60H18Q12 60 12 54Z\" fill=\"#6FA8F5\" /><path d=\"M92 46L112 34L108 48Z\" fill=\"#4C7DE0\" /><path d=\"M28 104H92L88 130Q87 136 80 136H40Q33 136 32 130Z\" fill=\"#FF9DB9\" /><g transform=\"translate(0 78)\">@</g>","juice":"    <path d=\"M70 40V12L94 4\" stroke=\"#FFFFFF\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" /><path d=\"M14 46L26 32H106L94 46Z\" fill=\"#FFC08A\" /><path d=\"M94 46L106 32V124L94 136Z\" fill=\"#CF6410\" /><path d=\"M14 46H94V136H14Z\" fill=\"#F58222\" /><path d=\"M24 100H84A30 30 0 0 1 24 100Z\" fill=\"#FFF4DA\" /><path d=\"M31 100H77A23 23 0 0 1 31 100Z\" fill=\"#FFB347\" /><path d=\"M54 100V121M54 100L40 116M54 100L68 116\" stroke=\"#FFF4DA\" stroke-width=\"3\" /><g transform=\"translate(-6 0)\"><g transform=\"translate(0 66)\">@</g></g>","water":"    <rect x=\"44\" y=\"2\" width=\"32\" height=\"18\" rx=\"5\" fill=\"#4C7DE0\" /><path d=\"M46 20H74V30Q96 40 96 60V126Q96 136 86 136H34Q24 136 24 126V60Q24 40 46 30Z\" fill=\"#AEDDF7\" /><path d=\"M24 62H96V108H24Z\" fill=\"#FFFFFF\" /><path d=\"M24 100Q33 92 42 100T60 100T78 100T96 100V110H24Z\" fill=\"#4C7DE0\" /><path d=\"M36 50Q40 42 48 40\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\" /><g transform=\"translate(0 78)\">@</g>","cheese":"    <path d=\"M6 72L88 30Q114 44 114 72Z\" fill=\"#FFE9A8\" /><path d=\"M6 72H114V130H6Z\" fill=\"#F6B042\" /><circle cx=\"96\" cy=\"112\" r=\"9\" fill=\"#DB9022\" /><circle cx=\"22\" cy=\"86\" r=\"6\" fill=\"#DB9022\" /><g transform=\"translate(0 92)\">@</g>","chocolate":"    <path d=\"M24 4H76Q76 16 86 16Q88 26 98 26V76H24Z\" fill=\"#6B3420\" /><path d=\"M32 12H54V30H32ZM64 12H68Q70 22 80 24V30H64ZM32 38H54V54H32ZM64 38H90V54H64Z\" fill=\"#94552F\" /><path d=\"M18 62L28 52L39 62L50 52L60 62L70 52L81 62L92 52L102 62V80H18Z\" fill=\"#E6ECF8\" /><path d=\"M18 72H102V130Q102 136 96 136H24Q18 136 18 130Z\" fill=\"#E8533F\" /><path d=\"M26 82H94V126H26Z\" fill=\"#FFF4DA\" /><g transform=\"translate(0 99)\">@</g>","nuts":"    <path d=\"M60 4C86 4 96 26 90 48C88 60 90 66 96 78C108 108 90 138 60 138C30 138 12 108 24 78C30 66 32 60 30 48C24 26 34 4 60 4Z\" fill=\"#CF9050\" /><path d=\"M48 20V28M60 16V24M72 20V28M42 40V48M60 38V46M78 40V48M36 116L40 122M60 122V129M84 116L80 122M54 62V68M66 62V68\" stroke=\"#9A6230\" stroke-width=\"5\" stroke-linecap=\"round\" /><g transform=\"translate(0 92)\">@</g>","flour":"    <path d=\"M20 28H100L106 130Q106 136 100 136H20Q14 136 14 130Z\" fill=\"#C79A68\" /><path d=\"M24 10H96Q100 10 100 14V36H20V14Q20 10 24 10Z\" fill=\"#A87A48\" /><path d=\"M28 52H92V122H28Z\" fill=\"#FFF8EA\" /><path d=\"M60 118V98M60 110Q48 110 46 98Q58 98 60 110ZM60 110Q72 110 74 98Q62 98 60 110Z\" stroke=\"#D9982F\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"#E8B95B\" /><g transform=\"translate(0 72)\">@</g>","sugar":"    <path d=\"M26 14Q60 24 94 14L100 30V124Q100 132 92 132H28Q20 132 20 124V30Z\" fill=\"#FF8FB0\" /><path d=\"M20 44H100V92H20Z\" fill=\"#FFFFFF\" /><path d=\"M8 104H38V136H8ZM42 104H72V136H42Z\" fill=\"#FFFFFF\" /><path d=\"M32 104H38V136H32ZM66 104H72V136H66Z\" fill=\"#DDE4F2\" /><g transform=\"translate(0 64)\">@</g>","spices":"    <path d=\"M24 40H96V126Q96 136 86 136H34Q24 136 24 126Z\" fill=\"#C4511F\" /><path d=\"M34 8H86Q98 8 98 20V42H22V20Q22 8 34 8Z\" fill=\"#F3F6FC\" /><path d=\"M22 34H98V44H22Z\" fill=\"#C6D0E6\" /><path d=\"M42 21H42.1M60 17H60.1M78 21H78.1M51 27H51.1M69 27H69.1\" stroke=\"#6B3420\" stroke-width=\"6\" stroke-linecap=\"round\" /><path d=\"M24 62H96V110H24Z\" fill=\"#FFF4DA\" /><g transform=\"translate(0 82)\">@</g>","seaweed":"    <path d=\"M30 6L110 20L96 126L16 112Z\" fill=\"#1F5E47\" /><path d=\"M12 18Q36 12 60 18T108 18V132Q84 138 60 132T12 132Z\" fill=\"#2E7F60\" /><path d=\"M26 32H42M70 36H92M30 120H52M78 118H94\" stroke=\"#5CA888\" stroke-width=\"5\" stroke-linecap=\"round\" /><path d=\"M12 50H108V104H12Z\" fill=\"#FFF4DA\" /><g transform=\"translate(0 72)\">@</g>","detergent":"    <path d=\"M36 26H62V38H84Q106 38 106 62V128Q106 136 98 136H22Q14 136 14 128V62Q14 44 36 38Z\" fill=\"#8E6BD8\" /><rect x=\"32\" y=\"6\" width=\"34\" height=\"22\" rx=\"5\" fill=\"#FFFFFF\" /><path d=\"M76 52H86Q92 52 92 60V74H76Z\" fill=\"#FFD34E\" /><path d=\"M14 108H106V128Q106 136 98 136H22Q14 136 14 128Z\" fill=\"#6A49B0\" /><g transform=\"translate(-10 0)\"><g transform=\"translate(0 78)\">@</g></g>","towel":"    <path d=\"M22 28H98V130Q60 142 22 130Z\" fill=\"#FFFFFF\" /><path d=\"M22 28Q60 10 98 28Q60 46 22 28Z\" fill=\"#E8B95B\" /><path d=\"M22 110Q60 122 98 110V120Q60 132 22 120Z\" fill=\"#2F9E6A\" /><g transform=\"translate(0 68)\">@</g>","toothpaste":"    <path d=\"M18 12H102L86 108H34Z\" fill=\"#FFFFFF\" /><path d=\"M16 4H104V22H16Z\" fill=\"#5CC0B8\" /><path d=\"M31 84H89L86.5 100H33.5Z\" fill=\"#E8533F\" /><path d=\"M38 106H82V130Q82 136 76 136H44Q38 136 38 130Z\" fill=\"#5CC0B8\" /><path d=\"M50 114V128M60 114V128M70 114V128\" stroke=\"#3E9C95\" stroke-width=\"4\" stroke-linecap=\"round\" /><g transform=\"translate(0 52)\">@</g>","shampoo":"    <path d=\"M54 26H66V42H54Z\" fill=\"#D3DCEE\" /><path d=\"M36 12H76Q84 12 84 20V28H48Q36 26 36 12Z\" fill=\"#FFFFFF\" /><path d=\"M34 42H86Q100 42 100 58V124Q100 136 88 136H32Q20 136 20 124V58Q20 42 34 42Z\" fill=\"#5CC0B8\" /><path d=\"M20 62H100V108H20Z\" fill=\"#FFFFFF\" /><g transform=\"translate(0 80)\">@</g>","soap":"    <circle cx=\"32\" cy=\"40\" r=\"15\" fill=\"#E6F6FD\" /><circle cx=\"62\" cy=\"24\" r=\"10\" fill=\"#E6F6FD\" /><circle cx=\"88\" cy=\"42\" r=\"18\" fill=\"#E6F6FD\" /><path d=\"M26 38Q28 32 34 32M79 40Q81 32 89 31\" stroke=\"#8CCBE3\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"4\" y=\"60\" width=\"112\" height=\"72\" rx=\"30\" fill=\"#FF8FB0\" /><rect x=\"14\" y=\"68\" width=\"92\" height=\"52\" rx=\"23\" fill=\"#FFC2D4\" /><g transform=\"translate(0 90)\">@</g>","stationery":"    <path d=\"M30 24V14Q30 4 40 4H80Q90 4 90 14V24Z\" fill=\"#FF9DB9\" /><path d=\"M30 22H90V36H30Z\" fill=\"#D3DCEE\" /><path d=\"M30 36H90V94L60 138L30 94Z\" fill=\"#FFE2B8\" /><path d=\"M30 36H90V94Q80 104 75 94Q60 106 45 94Q40 104 30 94Z\" fill=\"#4C7DE0\" /><path d=\"M50 123L60 138L70 123Q60 118 50 123Z\" fill=\"#4A1030\" /><g transform=\"translate(0 62)\">@</g>","books":"    <path d=\"M30 106H104V132H30Q16 132 16 120Q16 106 30 106Z\" fill=\"#FFF8EA\" /><path d=\"M36 117H104M36 124H104\" stroke=\"#E0CFB0\" stroke-width=\"2.5\" /><path d=\"M14 22Q14 6 30 6H104V110H30Q20 110 20 120Q20 130 30 130H104V136H30Q14 136 14 120Z\" fill=\"#8E6BD8\" /><path d=\"M30 6V110Q20 110 14 118V22Q14 6 30 6Z\" fill=\"#6A49B0\" /><path d=\"M78 6H94V38L86 30L78 38Z\" fill=\"#F2455B\" /><g transform=\"translate(6 0)\"><g transform=\"translate(0 62)\">@</g></g>","batteries":"    <rect x=\"44\" y=\"2\" width=\"32\" height=\"20\" rx=\"4\" fill=\"#C6D0E6\" /><rect x=\"22\" y=\"14\" width=\"76\" height=\"122\" rx=\"10\" fill=\"#2F9E6A\" /><path d=\"M32 14H88Q98 14 98 24V54H22V24Q22 14 32 14Z\" fill=\"#C97B45\" /><path d=\"M60 24V44M50 34H70\" stroke=\"#FFFFFF\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M50 124H70\" stroke=\"#FFFFFF\" stroke-width=\"7\" stroke-linecap=\"round\" /><g transform=\"translate(0 82)\">@</g>"};
+// Pens and books in other colours, for a shelf in a bookshop
+const PENS=['#4C7DE0','#F2455B','#2F9E6A','#4A1030','#8E6BD8','#F09A3E'], BOOKS=[['#8E6BD8','#6A49B0'],['#F2455B','#C22A45'],['#2F9E6A','#237A51'],['#4C7DE0','#345FB8'],['#F09A3E','#C97728'],['#5FC4C0','#3A9C98']];
+PENS.forEach((c,i)=>ART['pen'+i]=ART.stationery.replaceAll('#4C7DE0',c));
+BOOKS.forEach(([a,b],i)=>ART['book'+i]=ART.books.replaceAll('#8E6BD8',a).replaceAll('#6A49B0',b));
+const art=id=>ART[id].replaceAll('@',FACE);
+
+// Sample shelves. Every label in the drawing counts as one price.
+const SHELVES={
+ food:[
+  {cols:6,goods:'rice 14.90,eggs 8.90,bread 2.95,kopi 7.80,tea 4.60,cereal 6.45,soy 3.85,ketchup 4.20,honey 9.50,jam 5.30,butter 6.10,cans 2.40,snacks 2.15,biscuits 3.70,pasta 2.80,sugar 2.25,flour 2.60,spices 3.10',
+   tips:[['rice','SongHe Thai Rice 5kg',14.9,.8,['Sheng Siong','FairPrice']],['eggs','Seng Choon Eggs 30s',8.9,.4,['Giant','Sheng Siong']],['kopi','Owl Kopi-O 30s',7.8,.3,['FairPrice','Cold Storage']]]},
+  {cols:5,goods:'milk 6.95,yogurt 3.60,juice 4.95,cheese 7.20,water 1.10,oil 9.40,noodles 3.20,seaweed 4.35,nuts 5.80,chocolate 3.95,towel 6.90,detergent 11.50,shampoo 8.70,soap 4.15,toothpaste 3.90',
+   tips:[['oil','Knife Cooking Oil 2L',9.4,.9,['Giant','FairPrice']],['noodles','Koka Chicken Noodles 5s',3.2,.35,['FairPrice','Sheng Siong']],['milk','Meiji Fresh Milk 2L',6.95,.25,['Sheng Siong','Giant']]]}],
+ pens:[
+  {cols:6,goods:'pen0 2.90,pen1 2.90,pen2 3.10,pen3 2.60,pen4 3.40,pen5 1.95,book0 4.50,book1 4.50,book2 5.20,book3 3.80,book4 6.90,book5 5.60,pen2 7.20,pen5 6.80,book3 2.40,book1 3.30,pen4 8.50,pen0 5.90',
+   tips:[['stationery','Faber-Castell 2B Pencils 12s',5.9,.7,['FairPrice','Giant']],['books','Campap A5 Notebook',4.5,.6,['Giant','FairPrice']],['stationery','Pilot G2 Gel Pen 0.5',2.9,.25,['FairPrice','Giant']]]},
+  {cols:5,goods:'book4 8.90,book2 7.40,book0 6.50,book5 9.20,book1 5.10,pen1 3.60,pen3 4.20,pen0 2.20,pen4 3.90,pen2 4.80,book3 2.70,pen5 1.60,book2 3.50,pen1 6.30,batteries 7.95',
+   tips:[['batteries','Energizer AA Batteries 4s',7.95,1.05,['FairPrice','Giant']],['stationery','Stabilo Boss Highlighter 4s',6.3,.4,['Giant','FairPrice']]]}]};
+
+const COLOURS={'FairPrice':['#6FA8F5','#3F7FD6'],'Sheng Siong':['#FFD34E','#F2A93B'],'Giant':['#8FDDB4','#4DB583'],'Cold Storage':['#FF9D6B','#E8703F']};
+const KNOWN=['Giant at Suntec City','FairPrice','Sheng Siong','Giant','Cold Storage','Popular at Bedok Mall','Sheng Siong at Bedok North','Cold Storage at Great World'];
+const fresh=()=>({screen:'opening',shop:'',known:[...KNOWN],coins:120,snaps:0,liked:new Set(),from:'opening',result:'tips',shelf:null});
+let s=fresh(), timer=0;
+
+const $=q=>document.querySelector(q), phone=$('#phone'), cases=$('#cases'), note=$('#note');
+const esc=t=>t.replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const split=line=>{const m=line.match(/^(.*?)(?:\s+at\s+|\s*[,@]\s*)(.+)$/i);return m?[m[1],m[2]]:[line,'']};
+const chain=line=>Object.keys(COLOURS).find(n=>line.toLowerCase().startsWith(n.toLowerCase()));
+const shelfNow=()=>SHELVES[/book|popular|pen\b|pens|station|art\b/i.test(s.shop)?'pens':'food'][s.snaps%2];
+const goodsOf=shelf=>shelf.goods.split(',').map(g=>g.split(' '));
+
+const icon=(d,w=3)=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="${P}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const cross=(to,label='Close')=>`<button type="button" class="icon-button" data-go="${to}" aria-label="${label}">${icon('M6 6L18 18M18 6L6 18')}</button>`;
+const JAR=`<svg aria-hidden="true" viewBox="0 0 100 100" fill="none"><circle cx="66" cy="6" r="9" fill="#FFD34E"/><circle cx="66" cy="6" r="4.5" fill="#FFE99A"/><rect x="14" y="28" width="72" height="68" rx="20" fill="#fff"/><path d="M14 58Q32 50 50 58T86 58V76Q86 96 66 96H34Q14 96 14 76Z" fill="#FFD34E"/><rect x="18" y="15" width="48" height="13" rx="6.5" fill="${P}" transform="rotate(-10 42 22)"/><circle cx="37" cy="62" r="4.2" fill="${P}"/><circle cx="63" cy="62" r="4.2" fill="${P}"/><path d="M41 72Q50 86 59 72Z" fill="${P}"/><circle cx="27" cy="71" r="4.5" fill="#FF9D6B"/><circle cx="73" cy="71" r="4.5" fill="#FF9D6B"/></svg>`;
+const coinTag=(text,label)=>`<button type="button" class="coin-tag" data-out="The coin jar" aria-label="${label}">${JAR}${text}</button>`;
+const DOG=`<svg aria-hidden="true" viewBox="0 0 100 100" fill="none"><clipPath id="dog"><path d="M4 54A46 46 0 0 0 96 54V-30H4Z"/></clipPath><circle cx="50" cy="54" r="46" fill="#8ED8F0"/><g clip-path="url(#dog)"><ellipse cx="50" cy="102" rx="31" ry="24" fill="#C97B45"/><g class="tilt"><path d="M66 32Q70 0 86 3Q98 14 80 46Z" fill="#7A4322"/><ellipse cx="50" cy="50" rx="29" ry="27" fill="#D98A52"/><path d="M33 27Q8 16 8 42Q9 62 24 58Q30 44 33 27Z" fill="#7A4322"/><ellipse cx="62" cy="45" rx="11" ry="13" fill="#FFF4DA"/><ellipse cx="50" cy="62" rx="18" ry="13" fill="#FFF4DA"/><circle cx="38" cy="45" r="4.4" fill="${P}"/><circle cx="39.6" cy="43.4" r="1.5" fill="#fff"/><circle cx="62" cy="45" r="4.4" fill="${P}"/><circle cx="63.6" cy="43.4" r="1.5" fill="#fff"/><ellipse cx="50" cy="55" rx="6" ry="4.4" fill="${P}"/><path d="M34 68L66 66L69 94L63 91L58 95L52 91L46 96L41 92L35 95Z" fill="#fff"/><path d="M41 76L56 75M41 83L52 82" stroke="#FF9DB9" stroke-width="3" stroke-linecap="round"/><path d="M32 66Q41 74 50 65Q59 74 68 64" stroke="${P}" stroke-width="3" stroke-linecap="round"/></g></g></svg>`;
+
+const RECEIPT=`<path d="M24 22L33 12L42 22L51 12L60 22L69 12L78 22L87 12L96 22V138H24Z" fill="#fff"/><path d="M36 32H64V37H36ZM74 32H84V37H74Z" fill="#F3B7C9"/><g transform="translate(0 52)">${FACE}</g>`;
+// A price label that nobody can read
+const LABEL=`<path d="M8 20Q8 10 18 10H102Q112 10 112 20V138H8Z" fill="#fff"/><path d="M8 20Q8 10 18 10H102Q112 10 112 20V34H8Z" fill="#FFD34E"/><path d="M22 84q6-9 12 0t12 0t12 0" stroke="#F3B7C9" stroke-width="5" stroke-linecap="round"/><path d="M70 84q5-9 10 0t10 0t10 0" stroke="#F3B7C9" stroke-width="8" stroke-linecap="round"/><g transform="translate(0 54)">${FACE}</g>`;
+const basket=(held,asking)=>`<svg aria-hidden="true" viewBox="0 74.4 340 350.6" preserveAspectRatio="xMidYMin meet" fill="none"><ellipse cx="170" cy="414" rx="128" ry="11" fill="${P}" opacity=".14"/><path d="M54 218C54 90 286 90 286 218" stroke="#C22A45" stroke-width="15" stroke-linecap="round"/><path d="M38 222Q42 199 66 199H274Q298 199 302 222V230H38Z" fill="#A81C38"/><g class="jump"><g transform="translate(86 58) scale(1.4)">${held}</g></g><path d="M52 300C22 298 14 318 18 346" stroke="#F2455B" stroke-width="17" stroke-linecap="round"/><path d="M290 306C322 306 332 288 330 262" stroke="#F2455B" stroke-width="17" stroke-linecap="round"/><path d="M38 228H302L285 376Q281 408 249 408H91Q59 408 55 376Z" fill="#F2455B"/><path d="M40 238H300L298.5 251H41.5Z" fill="#DF374E"/><rect x="22" y="207" width="296" height="37" rx="18.5" fill="#FF6B7D"/><g class="blink"><ellipse cx="124" cy="302" rx="11" ry="15.5" fill="${P}"/><circle cx="127" cy="${asking?293:296}" r="${asking?5.5:4.5}" fill="#fff"/><ellipse cx="216" cy="302" rx="11" ry="15.5" fill="${P}"/><circle cx="${asking?214:219.5}" cy="${asking?293:296}" r="${asking?5.5:4.5}" fill="#fff"/></g><ellipse cx="92" cy="334" rx="15" ry="11" fill="#FF8795"/><ellipse cx="248" cy="334" rx="15" ry="11" fill="#FF8795"/>${asking?`<ellipse cx="170" cy="348" rx="13" ry="15" fill="${P}"/>`:`<path d="M141 334Q170 342 199 334C204 333 206 337 205 341C200 360 186 369 170 369C154 369 140 360 135 341C134 337 136 333 141 334Z" fill="${P}"/><path d="M149 360Q170 344 191 360Q183 369 170 369Q157 369 149 360Z" fill="#FF9DB9"/>`}</svg>`;
+
+/** A shop front as on the loading screen. The sign says what is typed. */
+function front(line,x=0){
+ const known=chain(line),[a,b]=COLOURS[known]||['#B79CF0','#8E6BD8'];
+ let [name,place]=split(line.trim());
+ const cut=(t,n)=>t.length>n?t.slice(0,n-1).trimEnd()+'…':t;
+ name=cut(name,20);place=cut(place,26);
+ const size=(t,most,per)=>Math.min(most,240/Math.max(1,t.length)/per).toFixed(1);
+ const sign=name?`<text x="138" y="${place?82:93}" text-anchor="middle" fill="${P}" font-size="${size(name,place?27:30,.62)}" font-weight="600">${esc(name)}</text>${place?`<text x="138" y="106" text-anchor="middle" fill="${P}" font-size="${size(place,18,.62)}" font-weight="500">${esc(place)}</text>`:''}`:`<text x="138" y="95" text-anchor="middle" fill="${P}" font-size="34" font-weight="700">?</text>`;
+ return `<g transform="translate(${x} 0)"><rect x="12" y="70" width="252" height="250" rx="10" fill="#FFF6E6"/><rect y="46" width="276" height="74" rx="18" fill="${a}"/>${sign}${[0,1,2,3,4,5].map(i=>`<path d="M${i*46} 118h46v24a23 23 0 0 1-46 0Z" fill="${i%2?'#fff':a}"/>`).join('')}<rect x="34" y="190" width="104" height="80" rx="12" fill="#BFE6F5"/><path d="M164 320V206Q164 190 180 190H226Q242 190 242 206V320Z" fill="${b}"/><circle cx="178" cy="262" r="5" fill="#fff"/></g>`;
+}
+
+/** One product on its shelf with the price label under it. */
+const spot=([id,price],x,y,wide,scale)=>{
+ const w=Math.min(wide-7,66);
+ return `<ellipse cx="${x}" cy="${y-1}" rx="${44*scale}" ry="3" fill="${P}" opacity=".15"/><g transform="translate(${x-60*scale} ${y-137*scale}) scale(${scale})">${art(id)}</g><rect x="${x-w/2}" y="${y+6}" width="${w}" height="33" rx="3" fill="#fff"/><path d="M${x-w/2+6} ${y+13}h${w-16}" stroke="#D9B7C2" stroke-width="3" stroke-linecap="round"/><text x="${x}" y="${y+33}" text-anchor="middle" fill="${P}" font-size="17" font-weight="700">${price}</text>`;
+};
+const board=(y,x,w)=>`<rect x="${x}" y="${y}" width="${w}" height="45" fill="#A8683C"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="#C98B5E"/>`;
+function shelfView(shelf){
+ const goods=goodsOf(shelf),wide=390/shelf.cols,scale=shelf.cols===6?.5:.56;
+ const rows=[0,1,2].map(r=>{const y=100+r*150;return board(y,-600,1600)+goods.slice(r*shelf.cols,(r+1)*shelf.cols).map((g,i)=>spot(g,wide*(i+.5),y,wide,scale)).join('')}).join('');
+ return `<svg class="view" role="img" aria-label="A drawn shelf with ${goods.length} price labels" viewBox="0 -14 390 496" fill="none">${rows}<path d="M6 36V15A26 26 0 0 1 32 -11H54M336 -11H358A26 26 0 0 1 384 15V36M384 446V453A26 26 0 0 1 358 479H336M54 479H32A26 26 0 0 1 6 453V446" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
+}
+/** What a good photo looks like: two shelves that fill the phone. */
+function closeUp(shelf){
+ const goods=goodsOf(shelf),c=shelf.cols;
+ const row=(r,y)=>board(y,-10,280)+goods.slice(r*c,r*c+3).map((g,i)=>spot(g,46+i*78,y,78,.6)).join('');
+ return `<svg class="close-up" role="img" aria-label="A phone close to two shelves" viewBox="-34 0 348 372" fill="none"><ellipse cx="140" cy="370" rx="104" ry="9" fill="${P}" opacity=".14"/><g transform="rotate(-4 140 186)"><rect x="0" y="8" width="280" height="354" rx="34" fill="${P}"/><clipPath id="glass"><path d="M12 43A23 23 0 0 1 35 20H245A23 23 0 0 1 268 43V300H12Z"/></clipPath><g clip-path="url(#glass)"><rect x="0" y="0" width="280" height="320" fill="#D9A47C"/><g transform="translate(16 0)">${row(0,112)}${row(1,250)}</g></g><circle cx="140" cy="331" r="20" stroke="#fff" stroke-width="4"/><circle cx="140" cy="331" r="13" fill="#F2455B"/></g></svg>`;
+}
+
+const leg=(x,c)=>`<g transform="translate(${x} 176)"><g class="${c}"><path d="M0 0V42" stroke="${P}" stroke-width="10" stroke-linecap="round"/><path d="M-6 46Q-6 36 4 36Q22 38 24 50Q24 54 20 54H-2Q-6 54 -6 46Z" fill="#F2455B"/></g></g>`;
+const arm=(x,c)=>`<g transform="translate(${x} 112)"><path class="${c}" d="M0 0Q2 26 20 30" stroke="${P}" stroke-width="9" stroke-linecap="round"/></g>`;
+const RUNNER=`<svg class="runner" aria-hidden="true" viewBox="0 0 200 250" fill="none"><ellipse cx="100" cy="238" rx="56" ry="7" fill="${P}" opacity=".16"/><g class="bob">${leg(84,'swing-a')}${leg(116,'swing-b')}${arm(142,'swing-b')}<g transform="rotate(5 100 100)"><path d="M56 14H144Q152 14 152 22V184L141 174L130 184L119 174L108 184L97 174L86 184L75 174L64 184L48 174V22Q48 14 56 14Z" fill="#fff"/><path d="M66 36H112M124 36H134M66 52H100M124 52H134" stroke="#F3B7C9" stroke-width="6" stroke-linecap="round"/><ellipse cx="82" cy="92" rx="8" ry="11" fill="${P}"/><ellipse cx="122" cy="92" rx="8" ry="11" fill="${P}"/><circle cx="84.5" cy="88" r="3.2" fill="#fff"/><circle cx="124.5" cy="88" r="3.2" fill="#fff"/><path d="M91 112Q102 116 113 112Q112 128 102 128Q92 128 91 112Z" fill="${P}"/></g>${arm(58,'swing-a')}</g></svg>`;
+
+const heart=(on,pop)=>`<svg class="heart${pop?' pop':''}" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5C5 15.8 2.5 12.2 2.5 8.6A5 5 0 0 1 12 6.4A5 5 0 0 1 21.5 8.6C21.5 12.2 19 15.8 12 20.5Z" fill="${on?'#F2455B':'#FFD34E'}" stroke="${on?'#FFFFFF':'#A87430'}" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+const TEETH=Array.from({length:21},(_,i)=>`L${346-i*17.3} ${i%2?16:4}`).join('');
+const screen=(cls,label,html)=>`<main class="screen ${cls}" tabindex="-1" aria-label="${label}">${html}</main>`;
+const main=(go,text)=>`<button type="button" class="main-button" data-go="${go}">${text}</button>`;
+const bubble=(title,sub='')=>`<div class="bubble"><h1>${title}</h1>${sub&&`<p>${sub}</p>`}<svg aria-hidden="true" viewBox="0 0 54 40"><path d="M4 0H46Q34 14 44 38Q12 28 4 0Z" fill="#fff"/></svg></div><i class="gap"></i>`;
+
+const VIEWS={
+ opening:()=>screen('opening floor','Basket Buddy',`<header>${coinTag(s.coins,`${s.coins} coins`)}<button type="button" class="animal-button" data-out="The profile" aria-label="Your dog. Open your profile">${DOG}</button></header>
+  <div class="opening-message"><h1>I'll find where it's cheaper</h1></div>
+  <button type="button" class="poke" data-poke aria-label="The basket">${basket(RECEIPT)}</button>
+  <button type="button" class="main-button" data-out="The receipt photo">Snap my receipt</button>
+  <button type="button" class="or-shelf" data-go="${s.shop?'before':'shop'}">or <u>snap a shelf</u></button>`),
+ shop:()=>screen('shop floor','Which shop?',`${cross(s.from)}<div class="top"><h1>Which shop?</h1></div>
+  <div class="form"><input id="line" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Shop and place" placeholder="Popular bookstore at Bedok Mall" value="${esc(s.shop)}">
+  <div class="known" role="group" aria-label="Shops I know"></div><button type="button" class="main-button" data-next>Next</button></div>
+  <svg class="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"></svg>`),
+ before:()=>screen('before floor','Snap a shelf',`${cross('opening')}<h1>Go close</h1><p>Two or three shelves at a time</p>${closeUp(shelfNow())}
+  <button type="button" class="shop-line" data-go="shop" aria-label="${esc(s.shop)}. Change the shop"><b>${esc(s.shop)}</b><u>Change</u></button>${main('camera','Snap the shelf')}`),
+ camera:()=>screen('camera','Camera',`${cross('before','Close camera')}${shelfView(shelfNow())}<div class="sheet"><button type="button" class="shutter" data-go="loading" aria-label="Take photo"><i></i></button></div>`),
+ loading:()=>{const two=['Sheng Siong','Giant','Cold Storage','FairPrice'].filter(n=>n!==chain(s.shop)).slice(0,2);
+  return screen('loading','Checking the shops',`<div class="sky"><h1>Checking<br>the shops...</h1></div><svg class="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">${two.map((n,i)=>front(n,57+390*i)).join('')}</svg>${RUNNER}<button type="button" class="cover" data-go="answer" aria-label="Skip to the answer"></button>`)},
+ answer:()=>{
+  const count=goodsOf(s.shelf).length, tag=coinTag('+'+count,`${count} coins for this shelf`), added=`${count} prices added`;
+  if(s.result==='unread')return screen('trouble floor',"I can't read these labels",`${cross('opening')}${bubble("I can't read these labels",'Go a bit closer')}<button type="button" class="poke" data-poke aria-label="The basket">${basket(LABEL,true)}</button><i class="gap last"></i>${main('before','Try again')}`);
+  if(s.result==='none')return screen('trouble items floor',added,`${cross('opening')}${tag}${bubble(added)}<button type="button" class="poke" data-poke aria-label="The basket">${basket(art(s.shelf.tips[0][0]))}</button><i class="gap last"></i>${main('before','Snap the next shelf')}`);
+  const again=s.result==='again',own=chain(s.shop);
+  const rows=s.shelf.tips.map(([pic,name,price,less,at])=>{const shop=at.find(n=>n!==own),on=s.liked.has(name);
+   return `<li><button type="button" class="item" data-like="${name}" aria-pressed="${on}" aria-label="Like ${name}, $${price.toFixed(2)} here, $${less.toFixed(2)} less at ${shop}"><span class="pic"><svg aria-hidden="true" viewBox="0 0 120 140" fill="none">${art(pic)}</svg>${heart(on)}</span><span class="bought"><b class="what">${name.replace('Kopi-O','<span style="white-space:nowrap">Kopi-O</span>')}</b><span class="was">${price.toFixed(2)}</span></span><span class="money"><b>−$${less.toFixed(2)}</b><span class="where">at ${shop}</span></span></button></li>`}).join('');
+  return screen('items floor',"What's cheaper",`${cross('opening')}${again?'':tag}<div class="room${again?' no-coins':''}"><div class="list"><ul aria-label="Cheaper at another shop">${rows}</ul><div class="total"><span class="fold"></span>${again?'No new prices':added}</div><svg class="teeth" aria-hidden="true" viewBox="0 0 346 18" preserveAspectRatio="none"><path d="M0 0H346${TEETH}Z" fill="#FFD34E"/></svg></div></div>${main('before','Snap the next shelf')}`);
+ }};
+
+const NOTES={camera:"Stands in for your phone's camera. Sample prices."};
+const tell=t=>note.textContent=t||NOTES[s.screen]||'Drawing only. Sample prices.';
+
+function show(name){
+ clearTimeout(timer);
+ s.screen=name;
+ phone.innerHTML=VIEWS[name]();
+ tell();
+ if(name!=='answer')cases.value='';
+ if(name==='shop'){
+  const line=$('#line');
+  suggest();
+  // In the same tap, or an iPhone keeps its keyboard down
+  line.focus({preventScroll:true});
+  line.select();
+ }else phone.firstElementChild.focus({preventScroll:true});
+ if(name==='loading')timer=setTimeout(()=>go('answer'),still.matches?1000:2000);
+}
+function go(name){
+ if(name==='shop')s.from=s.screen==='before'?'before':'opening';
+ // The answer is there once. The next photo is of another shelf.
+ if(name==='answer')return answer('tips');
+ show(name);
+}
+function answer(result){
+ if(!s.shop)s.shop=s.known[0];
+ if(result!=='again'||!s.shelf)s.shelf=shelfNow();
+ s.result=result;
+ if(result==='tips'||result==='none')s.coins+=goodsOf(s.shelf).length;
+ if(result==='tips'||result==='none')s.snaps++;
+ show('answer');
+}
+
+/** Shops with a word that starts like what is typed. The last one used comes first. */
+function suggest(){
+ const line=$('#line').value,typed=line.trim().toLowerCase(),whole=typed===s.shop.toLowerCase();
+ const hits=s.known.filter(n=>{const k=n.toLowerCase();return k!==typed&&(whole||!typed||k.startsWith(typed)||k.split(' ').some(w=>w.startsWith(typed)))});
+ const box=$('.known');
+ box.innerHTML=hits.map(n=>`<button type="button" data-shop="${esc(n)}">${esc(n)}</button>`).join('');
+ box.scrollLeft=0;
+ // Only whole rows that can be seen stay in reach
+ for(const b of [...box.children])if(b.offsetTop-box.offsetTop>=box.clientHeight-4)b.remove();
+ $('.front').innerHTML=front(line);
+ $('.shop .main-button').setAttribute('aria-disabled',String(!typed));
+}
+
+phone.addEventListener('input',suggest);
+// A tap on a suggestion or beside the field leaves the keyboard up
+phone.addEventListener('mousedown',e=>s.screen==='shop'&&e.target.id!=='line'&&e.preventDefault());
+// Not a form: the page that shows this drawing blocks forms
+function next(){
+ const line=$('#line').value.trim().replace(/\s+/g,' ');
+ if(!line)return $('#line').focus();
+ const same=s.known.find(n=>n.toLowerCase()===line.toLowerCase())||line;
+ s.shop=same;
+ s.known=[same,...s.known.filter(n=>n!==same)];
+ $('#line').blur();
+ show('before');
+}
+phone.addEventListener('keydown',e=>{if(e.target.id==='line'&&e.key==='Enter'){e.preventDefault();next()}});
+phone.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const {go:to,out,shop,like}=b.dataset;
+ if('next' in b.dataset)return next();
+ if(to)return go(to);
+ if(out)return tell(out+' stays as it is. Not in this drawing.');
+ if(shop){$('#line').value=shop;return suggest()}
+ if(like){
+  const on=!s.liked.delete(like);
+  if(on)s.liked.add(like);
+  b.setAttribute('aria-pressed',on);
+  b.querySelector('.heart').outerHTML=heart(on,on);
+ }
+ if('poke' in b.dataset){const j=b.querySelector('.jump');j.replaceWith(j.cloneNode(true))}
+});
+cases.addEventListener('change',()=>{
+ const pick=cases.value;
+ if(!pick)return;
+ if(pick==='restart'){s=fresh();return show('opening')}
+ answer(pick);
+});
+show('opening');
+</script>
+</body>
+</html>

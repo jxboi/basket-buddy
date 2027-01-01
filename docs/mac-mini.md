@@ -102,6 +102,14 @@ For the owner. The builder keeps this page true and tries every command that doe
 
     The accounts are in `data/accounts.db`, with the email addresses and receipts of your testers. Treat that folder as private, also in a backup. The mails with the codes stay in the Sent folder of that mailbox until you delete them.
 
+16. **Let testers snap shelves.** Until you do this, nobody but the samples shows "or snap a shelf". Try it first on about five photos of your own, taken close, two or three shelves in each. Put the photos from one shop in a folder outside the repo:
+
+    ```sh
+    bun run try --shelf "Popular at Bedok Mall" ~/shelves
+    ```
+
+    It prints each label with its price, what both AIs say, the seconds and the cost, and keeps nothing. Compare it with the photos. When the prices are right, add `SHELVES=on` to `.env` and run `bun run restart`. `/health` then also shows `"shelves":true`.
+
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 
 **When Claude does that:** the owner lets Claude reach this Mac. After a change in `server/` is verified and on `main`, Claude may run the line above and then check that `/health` answers, on the Mac and at its public address. If it does not answer, go back to the commit that ran before, restart, and tell the owner. Nothing else on the Mac is part of this:

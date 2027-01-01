@@ -1279,5 +1279,57 @@
       "Names without a model number, such as \"100PLUS\", and sizes such as \"5kg\", \"1000GM\" or \"12ROLLS\", show as they did before"
     ],
     "status": "passing"
+  },
+  {
+    "id": "shelf-start",
+    "screen": "shelf",
+    "description": "Start from \"or snap a shelf\", and type the shop in one line",
+    "checks": [
+      "A small line \"or snap a shelf\" stands under \"Snap my receipt\", easy to tap and calmer than the button. It fits at 390×844 and 320×568",
+      "\"Which shop?\" opens with the field ready to type. The field, the suggestions and \"Next\" are in the upper half of the screen, above a phone's keyboard",
+      "A few letters, such as \"fai\", suggest FairPrice, and a tap fills it in. A shop that the app does not know can be typed in full. The little shop below shows the name and the place on its sign. Without a letter or a digit, \"Next\" does nothing",
+      "\"Go close\" says \"Two or three shelves at a time\" and shows the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
+      "Closing, the phone's back gesture and a reload never leave a broken or empty screen"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "shelf-answer",
+    "screen": "shelf",
+    "description": "What is cheaper elsewhere, and a coin for each price",
+    "checks": [
+      "On the samples a drawn shelf stands in for the camera, and nothing leaves the phone. Its answer after Giant shows what is cheaper, \"18 prices added\" and \"+18\", and the jar has 18 more afterwards",
+      "Each item has the saving and the shop, and a heart that puts it under Likes. \"Snap the next shelf\" keeps the shop",
+      "With nothing cheaper the basket says how many prices were added, and there is no empty yellow list. The same shelf again says \"No new prices\", with no jar and no coins",
+      "The answer is gone once it is closed. It is not in My receipts or the coin jar's receipts, and puts no shop on the map",
+      "Long names and long places do not touch a price and are not cut off in an odd way, at both phone sizes. With reduced motion the finished screen shows at once"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "shelf-real",
+    "screen": "shelf",
+    "description": "Testers snap real shelves, when the server allows it",
+    "checks": [
+      "With the fake reader, a tester picks a photo, and the prices, coins and tips of each choice in the test control are as its name says. The first photo brings the privacy sheet, as for receipts",
+      "A photo without a clear label says \"I can't read these labels\" and \"Go a bit closer\". A failure says so, and \"Try again\" sends the same photo. Neither brings coins",
+      "With `SHELVES` off, `/health` does not say `shelves`, a tester never sees \"or snap a shelf\", and `/shelves` and `/shops` answer 404. Receipts work as before",
+      "Coins of shelves come back after signing out and in, and two phones in one account add up",
+      "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "shelf-rules",
+    "screen": "server",
+    "description": "Section 6 of docs/logic.md holds in the running server",
+    "checks": [
+      "Every arrow of the drawing and the rows G1 to G16 hold, compared with the running server and not only with its tests",
+      "A price from a shelf appears on somebody's receipt with its place, such as \"at Popular, Bedok Mall\", and FairPrice without one",
+      "Undo on the owner's page takes the shelf prices of that name back",
+      "The rows of sections 1 to 5 hold as before",
+      "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
+    ],
+    "status": "failing"
   }
 ]

@@ -1,0 +1,198 @@
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { drawingOf } from '../art/Grocery';
+import { CrossIcon } from '../art/Icons';
+import { TypedFront } from '../art/Shops';
+import { shop } from '../data';
+import { back, go, isBelow, returnTo } from '../router';
+import { amount } from '../savings';
+import { forgetShelf, sampleShelf, shelf, whereOf, type Good, type SampleShelf } from '../shelf';
+import { LONGEST_LINE, tidy } from '../shopLine';
+import { allShops, getState, update, visitNow, visitShop, type State } from '../store';
+import { knownShops, TESTER } from '../tester';
+import { EarnedTag } from './CoinTag';
+import { PickShelf } from './PhotoPicker';
+import { ResultList } from './ResultList';
+import { MainButton, Screen } from './Screen';
+import { Says } from './Trouble';
+
+// Snapping the price labels in a shop: which shop, go close, and what is cheaper elsewhere
+
+const Close = ({ onClick, label = 'Close' }: { onClick(): void; label?: string }) => (
+  <button type="button" className="icon-button" aria-label={label} onClick={onClick}><CrossIcon /></button>
+);
+
+const sameLine = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+/** The lines from before, the last one first, then those of other testers, and then the shops without a place. */
+const linesOf = (state: State, others: string[]) =>
+  [...(state.visit?.lines ?? []), ...others, ...allShops(state).map(({ id }) => shop(id).name)].filter((line, i, all) => all.findIndex(other => sameLine(line, other)) === i);
+
+/** The ones with a word that starts like what is typed. */
+function suggest(lines: string[], text: string, before: string): string[] {
+  const typed = tidy(text).toLowerCase();
+  const start = (line: string) => line.startsWith(typed) || line.split(' ').some(word => word.startsWith(typed));
+  return lines.filter(line => !sameLine(line, typed) && (!typed || sameLine(typed, before) || start(line.toLowerCase())));
+}
+
+export function ShelfShop() {
+  const [before] = useState(() => visitNow(getState())?.line ?? '');
+  const [text, setText] = useState(before);
+  const [others, setOthers] = useState<string[]>([]);
+  const field = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const lines = linesOf(getState(), others);
+  const found = suggest(lines, text, before);
+  const line = tidy(text);
+  const ready = /[\p{L}\p{N}]/u.test(line);
+  useLayoutEffect(() => {
+    field.current!.focus({ preventScroll: true });
+    field.current!.select();
+  }, []);
+  useEffect(() => {
+    if (!TESTER) return;
+    const left = new AbortController();
+    knownShops(left.signal).then(shops => left.signal.aborted || setOthers(shops));
+    return () => left.abort();
+  }, []);
+  useLayoutEffect(() => {
+    // Only whole rows that can be seen stay in reach
+    const el = box.current!;
+    el.scrollLeft = 0;
+    for (const one of el.children as Iterable<HTMLElement> & HTMLCollection) one.style.visibility = one.offsetTop - el.offsetTop + one.offsetHeight > el.clientHeight + 1 ? 'hidden' : '';
+  }, [found.join('\n')]);
+  const next = () => {
+    if (!ready) return field.current!.focus({ preventScroll: true });
+    update(state => visitShop(state, lines.find(known => sameLine(known, line)) ?? line));
+    field.current!.blur();
+    if (isBelow('shelf')) returnTo('shelf');
+    else go('shelf', { replace: true });
+  };
+  return (
+    <Screen name="shelf-shop floor" label="Which shop?">
+      <Close onClick={() => back('')} />
+      <div className="top"><h1>Which shop?</h1></div>
+      {/* A tap on a suggestion or beside the field leaves the keyboard up */}
+      <div className="form" onMouseDown={e => (e.target as Element).tagName !== 'INPUT' && e.preventDefault()}>
+        <input
+          ref={field} type="text" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={LONGEST_LINE}
+          aria-label="Shop and place" placeholder="Popular bookstore at Bedok Mall" value={text} onChange={e => setText(e.target.value.slice(0, LONGEST_LINE))}
+          onKeyDown={e => {
+            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            next();
+          }}
+        />
+        <div ref={box} className="known" role="group" aria-label="Shops I know">
+          {found.map(line => <button key={line} type="button" onClick={() => setText(line)}>{line}</button>)}
+        </div>
+        <button type="button" className="main-button" aria-disabled={!ready} onClick={next}>Next</button>
+      </div>
+      <svg className="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"><TypedFront {...whereOf(text)} /></svg>
+    </Screen>
+  );
+}
+
+/** One thing on its board, with its price label under it. */
+function Spot({ good, x, y, wide, scale }: { good: Good; x: number; y: number; wide: number; scale: number }) {
+  const w = Math.min(wide - 7, 66);
+  return (
+    <>
+      <ellipse cx={x} cy={y - 1} rx={44 * scale} ry="3" fill="#4A1030" opacity=".15" />
+      <g transform={`translate(${x - 60 * scale} ${y - 137 * scale}) scale(${scale})`}>{drawingOf(good.picture)}</g>
+      <rect x={x - w / 2} y={y + 6} width={w} height="33" rx="3" fill="#FFFFFF" />
+      <path d={`M${x - w / 2 + 6} ${y + 13}h${w - 16}`} stroke="#D9B7C2" strokeWidth="3" strokeLinecap="round" />
+      <text x={x} y={y + 33} textAnchor="middle" fill="#4A1030" fontSize="17" fontWeight="700">{amount(good.cents)}</text>
+    </>
+  );
+}
+const Board = ({ y, x, w }: { y: number; x: number; w: number }) => (
+  <>
+    <rect x={x} y={y} width={w} height="45" fill="#A8683C" />
+    <rect x={x} y={y} width={w} height="5" fill="#C98B5E" />
+  </>
+);
+
+/** What a good photo looks like: two boards that fill the phone. */
+function CloseUp({ shelf: { goods, cols } }: { shelf: SampleShelf }) {
+  const row = (r: number, y: number) => (
+    <>
+      <Board y={y} x={-10} w={280} />
+      {goods.slice(r * cols, r * cols + 3).map((good, i) => <Spot key={i} good={good} x={46 + i * 78} y={y} wide={78} scale={0.6} />)}
+    </>
+  );
+  return (
+    <svg className="close-up" role="img" aria-label="A phone close to two shelves" viewBox="-34 0 348 372" fill="none">
+      <ellipse cx="140" cy="370" rx="104" ry="9" fill="#4A1030" opacity=".14" />
+      <g transform="rotate(-4 140 186)">
+        <rect x="0" y="8" width="280" height="354" rx="34" fill="#4A1030" />
+        <clipPath id="glass"><path d="M12 43A23 23 0 0 1 35 20H245A23 23 0 0 1 268 43V300H12Z" /></clipPath>
+        <g clipPath="url(#glass)">
+          <rect x="0" y="0" width="280" height="320" fill="#D9A47C" />
+          <g transform="translate(16 0)">{row(0, 112)}{row(1, 250)}</g>
+        </g>
+        <circle cx="140" cy="331" r="20" stroke="#FFFFFF" strokeWidth="4" />
+        <circle cx="140" cy="331" r="13" fill="#F2455B" />
+      </g>
+    </svg>
+  );
+}
+
+/** Close photos have names that can be read, and the shop stays in view so that nobody forgets to change it. */
+export function ShelfClose() {
+  const pick = useContext(PickShelf);
+  const [line] = useState(() => visitNow(getState())?.line ?? '');
+  return (
+    <Screen name="shelf-close floor" label="Snap a shelf">
+      <Close onClick={() => returnTo('')} />
+      <h1>Go close</h1>
+      <p>Two or three shelves at a time</p>
+      <CloseUp shelf={sampleShelf(line, getState())} />
+      <button type="button" className="shop-line" aria-label={`${line}. Change the shop`} onClick={() => go('shelf-shop')}><b>{line}</b><u>Change</u></button>
+      <MainButton onClick={() => pick(line)}>Snap the shelf</MainButton>
+    </Screen>
+  );
+}
+
+/** A drawn shelf stands in for the camera, for everybody without an invite. */
+export function ShelfCamera() {
+  const [{ goods, cols }] = useState(() => sampleShelf(visitNow(getState())?.line ?? '', getState()));
+  const wide = 390 / cols;
+  return (
+    <Screen name="camera" label="Camera">
+      <Close label="Close camera" onClick={() => back('shelf')} />
+      <svg className="view" role="img" aria-label={`A sample shelf with ${goods.length} price labels`} viewBox="0 -14 390 496" fill="none">
+        {[0, 1, 2].map(r => (
+          <g key={r}>
+            <Board y={100 + r * 150} x={-600} w={1600} />
+            {goods.slice(r * cols, (r + 1) * cols).map((good, i) => <Spot key={i} good={good} x={wide * (i + 0.5)} y={100 + r * 150} wide={wide} scale={cols === 6 ? 0.5 : 0.56} />)}
+          </g>
+        ))}
+        <path d="M6 36V15A26 26 0 0 1 32 -11H54M336 -11H358A26 26 0 0 1 384 15V36M384 446V453A26 26 0 0 1 358 479H336M54 479H32A26 26 0 0 1 6 453V446" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
+      </svg>
+      <div className="sheet only-shutter">
+        <button type="button" className="shutter" aria-label="Take photo" onClick={() => go('shelf-loading', { replace: true })}><i /></button>
+      </div>
+    </Screen>
+  );
+}
+
+/** What is cheaper at another shop, while there is still time to put it back. It is gone once it is closed. */
+export function ShelfAnswer() {
+  const [result] = useState(() => shelf.result!);
+  const { tips, added, coins } = result;
+  const words = added ? `${added} ${added === 1 ? 'price' : 'prices'} added` : 'No new prices';
+  const top = (
+    <>
+      <Close onClick={() => returnTo('', forgetShelf)} />
+      {coins > 0 && <EarnedTag coins={coins} from="shelf" />}
+    </>
+  );
+  const next = <MainButton onClick={() => returnTo('shelf', forgetShelf)}>Snap the next shelf</MainButton>;
+  if (!tips.length) return <Screen name={`question trouble items floor shelf-answer${coins ? '' : ' no-coins'}`} label={words}>{top}<Says title={words} holds={result.holds ?? 'label'} asking={false} />{next}</Screen>;
+  return (
+    <Screen name={`items floor shelf-answer${coins ? '' : ' no-coins'}`} label="What's cheaper">
+      {top}
+      <ResultList from={result.shop} result={{ paid: 0, items: tips, rest: [] }} printing added={words} />
+      {next}
+    </Screen>
+  );
+}

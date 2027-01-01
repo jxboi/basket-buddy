@@ -218,6 +218,8 @@ export interface ReceiptItem extends Bought {
   away?: Partial<Record<ShopId, number>>;
   /** Prices at shops that are far. One counts only when no other shop is cheaper. */
   far?: Partial<Record<ShopId, { price: number; away: number }>>;
+  /** The mall or the street of the shops in `prices` whose price was seen on a shelf. */
+  places?: Partial<Record<ShopId, string>>;
 }
 
 /** An item the app could not read for certain, and what it would ask: "Is this the 2 litre milk?" */

@@ -1,6 +1,6 @@
 # How the server decides
 
-The owner does not read code. He checks the logic here, in drawings and examples, so this page has to be true. It covers real receipts from invited testers. The rules for everything around it are in [backend.md](backend.md).
+The owner does not read code. He checks the logic here, in drawings and examples, so this page has to be true. It covers real receipts and photos of shelves from invited testers. The rules for everything around it are in [backend.md](backend.md).
 
 ## The short version
 
@@ -9,10 +9,11 @@ The owner does not read code. He checks the logic here, in drawings and examples
 3. **Trust.** A price is recommended only when the shop, the day and the total are right. One that we doubt is kept for history.
 4. **Tip.** The same product, cheaper at another shop, with how far it is.
 5. **Account.** Six numbers by mail open it, and then the receipts are the same on every phone.
+6. **Shelf.** Price labels can be snapped too, without buying anything. Only clear ones count, and each new price brings a coin.
 
 When in doubt, we say nothing. A missing tip costs little, and a wrong one costs trust.
 
-**What this means at the start:** a tip needs the price of the same product at a second shop. The prices that the owner collects by hand give the first ones. They count for 28 days, and after that the receipts of the testers have to be enough.
+**What this means at the start:** a tip needs the price of the same product at a second shop. The prices that the owner collects by hand give the first ones. They count for 28 days, and after that the receipts and shelves of the testers have to be enough.
 
 Purple is a question, green a good end, yellow a side exit. The examples are folded away.
 
@@ -218,6 +219,7 @@ flowchart TD
 - **Far ones** come last in the list, in a lighter colour, and are not counted in "All together".
 - **FairPrice** says that it charges the same everywhere, so its tips never say how far, and the newest price from any FairPrice counts.
 - For every shop with its place, the newest price counts. Another branch of the same chain is not compared.
+- **A price from a shelf** names the place in place of how far it is, "at Popular, Bedok Mall". See section 6.
 
 <details>
 <summary>Examples E1 to E14, tested</summary>
@@ -290,6 +292,63 @@ flowchart TD
 
 </details>
 
+## 6. What does a photo of a shelf bring?
+
+Status: Planned
+
+A tester can also snap the price labels on a shelf, without buying anything. They type the shop first, such as "Popular bookstore at Bedok Mall". It works in every kind of shop. On this page "shelf" always means such a photo.
+
+```mermaid
+flowchart TD
+  label[One price label,<br>for one piece] --> clear{Every letter and<br>digit clear?}
+  clear -- No --> out[Left out]
+  clear -- Yes --> name{Do we know the product?<br>By its bar code, its name,<br>or because two AIs agree}
+  name -- No --> out
+  name -- Yes --> twice{On this photo with<br>another price too?}
+  twice -- Yes --> out
+  twice -- No --> range{A normal price?<br>Not under half, not over double}
+  range -- No --> out
+  range -- Yes --> new{New or changed<br>at this shop?}
+  new -- Yes --> coin[It counts for 28 days,<br>and brings a coin]
+  new -- No --> again[It counts for 28 days<br>from today, without a coin]
+  classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
+  classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
+  class clear,name,twice,range,new ask
+  class coin,again good
+  class out side
+```
+
+- **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
+- **Names** go the way of section 2, with two differences. Shops of every kind count, not only those that sell groceries. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
+- **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt of the same shop from the same day wins. So does a price that the owner checked that day.
+- **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
+- **The suggestions** while somebody types are their own shops, and those where testers have snapped a shelf in the last 28 days. Nothing says who was there.
+
+<details>
+<summary>Examples G1 to G16, tested</summary>
+
+| | What is on the photo | What happens |
+|---|---|---|
+| G1 | Two clear labels at Giant. Both AIs agree on both names, and the milk is cheaper at Sheng Siong | "2 prices added", 2 coins, and the milk with "at Sheng Siong" |
+| G2 | One clear label, and one with a digit that cannot be read | Only the clear one counts |
+| G3 | No label that can be read | "I can't read these labels. Go a bit closer". Nothing is kept, and no coins |
+| G4 | The two AIs do not agree on a name, or no size is printed | Left out. The owner can fix the name on his page |
+| G5 | The same product on two labels, both $5.90 | One price, and one coin |
+| G6 | The same product on two labels, $5.90 and $4.90 | Neither counts |
+| G7 | "2 for $5", or a price only for members | It does not count. If the label also has the normal price for one, that one does |
+| G8 | $4.90 in place of $5.90 for everybody, until 30 Dec | $4.90 counts up to and on 30 Dec. From 31 Dec it is gone. Without a day on the label it counts for 28 days |
+| G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
+| G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |
+| G11 | $6.30 on the shelf, and $6.50 on a receipt from the same shop and day | $6.50 counts, whichever came first. A shelf from the day after wins over it |
+| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, the number does not count |
+| G13 | 30 new prices | "30 prices added" and 20 coins, the most for one photo |
+| G14 | Cheaper at another Giant | No tip. Each Giant keeps its own price, and at other shops the cheaper one is the tip, "at Giant, Suntec City" |
+| G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice" |
+| G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
+
+</details>
+
 ## Later, when real receipts ask for it
 
-Left out on purpose, so that this stays easy to check: deals such as "2 for $5", how far the closest FairPrice is, knowing a branch by its name, picking the shop when it is missing, and goods by weight.
+Left out on purpose, so that this stays easy to check: deals such as "2 for $5", how far the closest FairPrice is, how far a shop with only a mall or a street is, knowing a branch by its name, picking the shop when it is missing, and goods by weight.

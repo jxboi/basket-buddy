@@ -9,6 +9,8 @@ export interface Found extends Bought {
   away?: number;
   /** Further than most people go for it, so it is only a hint and not counted. */
   far?: true;
+  /** The mall or the street, for a price that was seen on a shelf. */
+  place?: string;
 }
 
 /** Any other item on the receipt. */
@@ -41,13 +43,15 @@ export interface Result {
 export interface Price {
   shop: ShopId;
   price: number;
+  /** The mall or the street, for a price that was seen on a shelf. */
+  place?: string;
   /** The currency of a receipt that is not from Singapore. */
   foreign?: string;
 }
 
 export function priceOf(item: Found | Other, from: ShopId, foreign?: string): Price {
   const one = item.quantity ?? 1;
-  if ('shop' in item) return { shop: item.shop, price: item.price / one };
+  if ('shop' in item) return { shop: item.shop, price: item.price / one, ...(item.place && { place: item.place }) };
   return { shop: from, price: item.paid / one, ...(foreign !== undefined && { foreign }) };
 }
 
@@ -63,6 +67,9 @@ const distance = (metres: number) => (metres < 1000 ? `${metres} m` : `${Number(
 
 /** "600 m away", or "Far, 18 km". Empty when nobody knows. */
 export const howFar = ({ away, far }: Pick<Found, 'away' | 'far'>) => (away === undefined ? '' : far ? `Far, ${distance(away)}` : `${distance(away)} away`);
+
+/** What stands under the shop: how far it is, or else where. */
+export const wayTo = (item: Pick<Found, 'away' | 'far' | 'place'>) => howFar(item) || (item.place ?? '');
 
 export const paidTotal = (receipt: Receipt) => receipt.real?.total || receipt.items.reduce((sum, i) => sum + i.paid, 0);
 
@@ -84,7 +91,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false, 
   const rest: Other[] = [];
   let compared = 0;
   for (const item of receipt.items) {
-    const { id, paid, prices, old: oldPrices, away, far } = item;
+    const { id, paid, prices, old: oldPrices, away, far, places } = item;
     if (id === receipt.unclear?.id && !sure) {
       // Nobody knows what a real one is, so it keeps the words of the receipt
       rest.push(item.name === undefined ? { id, paid } : { id, name: item.printed, paid });
@@ -95,7 +102,7 @@ export function compare(receipt: Receipt, off: readonly ShopId[], sure = false, 
     if (shops.some(shop => prices[shop] !== undefined || far?.[shop] !== undefined)) compared++;
     for (const shop of shops) {
       const price = prices[shop];
-      if (price !== undefined && price < (best?.price ?? paid)) best = { ...about, shop, paid, price, ...(away?.[shop] !== undefined && { away: away[shop] }) };
+      if (price !== undefined && price < (best?.price ?? paid)) best = { ...about, shop, paid, price, ...(away?.[shop] !== undefined && { away: away[shop] }), ...(places?.[shop] && { place: places[shop] }) };
     }
     if (!best) {
       for (const shop of shops) {

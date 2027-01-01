@@ -1,6 +1,7 @@
 import { PICTURES } from '../../src/data';
 import type { PriceList } from './priceFile';
 import { BadAnswer, SHAPE, shopNames, type Reader } from './receipt';
+import { SHELF_SHAPE, shelfWords } from './shelf';
 
 const URL = 'https://openrouter.ai/api/v1/chat/completions';
 
@@ -93,12 +94,12 @@ export async function chat({ key, model, zdr, url = URL }: Way, { setting, conte
   }
 }
 
-export const openRouter = (way: Way): Reader => ({ photo, list, signal }) => {
+export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf }) => {
   const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
   return chat(way, {
     setting: 'MODEL',
-    content: [{ type: 'text', text: words(list) }, { type: 'image_url', image_url: { url: image } }],
-    shape: { name: 'receipt', schema: SHAPE },
+    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf) : words(list) }, { type: 'image_url', image_url: { url: image } }],
+    shape: shelf ? { name: 'shelf', schema: SHELF_SHAPE } : { name: 'receipt', schema: SHAPE },
     signal,
   });
 };

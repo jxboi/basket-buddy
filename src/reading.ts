@@ -1,31 +1,37 @@
-import type { Answer } from './answer';
-import { invite, sendPhoto } from './tester';
+import type { Answer, ShelfAnswer } from './answer';
+import { invite, sendPhoto, sendShelf } from './tester';
 
 // A tester's photo on its way to an answer. It is only in the memory of the open app, and gone after a reload.
 
 /** From the tap to the answer, in milliseconds. The walk ends within 30 seconds. */
 const PATIENCE = 29_000;
 
-export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many';
-export type Outcome = { answer: Answer } | { trouble: Trouble } | { invite: 'unknown' };
+export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many' | 'unreadable';
+export type Outcome = { answer: Answer } | { shelf: ShelfAnswer } | { trouble: Trouble } | { invite: 'unknown' };
 
-export const photo: { taken: Blob | null; trouble: Trouble | null } = { taken: null, trouble: null };
+/** `shelf` is the line with the shop, for a photo of a shelf. */
+export const photo: { taken: Blob | null; trouble: Trouble | null; shelf?: string } = { taken: null, trouble: null };
 
 export function forgetPhoto() {
   photo.taken = photo.trouble = null;
+  delete photo.shelf;
 }
 
 const isAnswer = (v: any): v is Answer =>
   (v?.shop === null || typeof v?.shop === 'string') && Number.isFinite(v.total) && Number.isFinite(v.newPrices) && typeof v.prices === 'object' && Array.isArray(v.items) &&
   v.items.every((i: any) => typeof i?.line === 'string' && Number.isFinite(i.paid) && Number.isFinite(i.quantity));
 
+const isShelf = (v: any): v is ShelfAnswer =>
+  typeof v?.shop === 'string' && typeof v.place === 'string' && Number.isFinite(v.added) && typeof v.prices === 'object' && Array.isArray(v.items) &&
+  v.items.every((i: any) => typeof i?.product === 'string' && Number.isFinite(i.price));
+
 /** Sends the photo. Whatever goes wrong becomes an outcome, except when `left` is aborted: then nobody waits for one. */
-export async function readPhoto(taken: Blob, left: AbortSignal): Promise<Outcome> {
+export async function readPhoto({ taken, shelf }: { taken: Blob; shelf?: string }, left: AbortSignal): Promise<Outcome> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), PATIENCE);
   left.addEventListener('abort', () => stop.abort());
   try {
-    const response = await sendPhoto(taken, stop.signal);
+    const response = await (shelf === undefined ? sendPhoto(taken, stop.signal) : sendShelf(taken, shelf, stop.signal));
     if (response.status === 401) {
       invite.unknown = true;
       return { invite: 'unknown' };
@@ -36,6 +42,8 @@ export async function readPhoto(taken: Blob, left: AbortSignal): Promise<Outcome
     if (said.problem === 'blurred') return { trouble: 'blurred' };
     if (said.problem === 'cut-off') return { trouble: 'cut-off' };
     if (said.problem === 'not-a-receipt') return { trouble: 'not-a-receipt' };
+    if (said.problem === 'unreadable') return { trouble: 'unreadable' };
+    if (shelf !== undefined) return isShelf(said) ? { shelf: said } : { trouble: 'failed' };
     return isAnswer(said) ? { answer: said } : { trouble: 'failed' };
   } catch {
     return { trouble: 'failed' };

@@ -48,10 +48,10 @@ export function LikedItems() {
           <li key={nameFor(like)}>
             <button
               type="button" style={{ height }} aria-pressed={isLiked(state, like)} onClick={() => update(s => toggleListed(s, list, like))}
-              aria-label={`Like ${nameFor(like)}, ${price}${like.shop === NO_SHOP ? '' : ` at ${seenShop(like.shop).name}`}`}
+              aria-label={`Like ${nameFor(like)}, ${price}${like.shop === NO_SHOP ? '' : ` at ${seenShop(like.shop).name}${like.place ? `, ${like.place}` : ''}`}`}
             >
               <Grocery id={pictureFor(like)} />
-              {like.name === undefined && isShort(like.shop) && nameFor(like).length <= SHORT ? (
+              {like.name === undefined && !like.place && isShort(like.shop) && nameFor(like).length <= SHORT ? (
                 <><b className="what">{nameFor(like)}</b> <span className="money"><b>{price}</b> <span className="where">at {seenShop(like.shop).name}</span></span></>
               ) : <NameAndMoney item={like} money={price} room={BESIDE} letters={19} />}
             </button>

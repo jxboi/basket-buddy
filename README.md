@@ -39,7 +39,7 @@ With the fake reader there is also a stand-in mailbox. Sign in with any invented
 
 For testers, “Snap my receipt” explains what happens to a photo the first time. Press “OK” to open the phone’s picker on iPhone and iPad, the camera or photos menu on Android, or the file picker on a computer. Try a generated JPEG, PNG or WebP. With the fake reader the choice in the test control determines the result. Without an invite the sample camera stays on screen and no file is requested.
 
-`bun run try <folder>` reads every photo in a folder, and all settings are explained in `server/.env.example`. Setting up the real server is in [docs/mac-mini.md](docs/mac-mini.md).
+`bun run try <folder>` reads every photo in a folder, `bun run try --shelf "Popular at Bedok Mall" <folder>` does it for photos of shelves, and all settings are explained in `server/.env.example`. Setting up the real server is in [docs/mac-mini.md](docs/mac-mini.md).
 
 ## Publish it
 

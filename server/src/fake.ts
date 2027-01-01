@@ -119,11 +119,11 @@ const ALSO: Record<string, string> = {
 /** Stands in for the second AI. */
 export const fakeSecond: Second = {
   async names({ lines, signal, fake }) {
-    if (fake === 'names-down') throw new Error('The stand-in for the second AI is asked to fail');
+    if (fake === 'names-down' || fake === 'shelf-down') throw new Error('The stand-in for the second AI is asked to fail');
     if (fake === 'names-late') await wait(6_000, signal);
     // It says Milk or Choco for the same line, so that both can be tried
     const panda = `Meiji Hello Panda ${fake === 'new-names' || fake === 'names-giant' ? 'Choco' : 'Milk'} 50g`;
-    return { names: lines.map(line => (line === 'MJ HELLO P/DA.MLK50G' ? panda : SECOND[line] ?? '')), dollars: 0 };
+    return { names: lines.map(line => (line === 'MJ HELLO P/DA.MLK50G' ? panda : SECOND[line] ?? (fake?.startsWith('shelf') ? line : ''))), dollars: 0 };
   },
   async same({ questions }) {
     const one = (name: string) => ALSO[name] ?? name;
@@ -194,6 +194,53 @@ function answerFor(fake: Fake, list: PriceList, today: string) {
   return receipt(shop(sample.shop).name, rows, { total: paidTotal(sample) / 100, ...(sample.shop === 'shengsiong' && { postal_code: FAR }) });
 }
 
+interface FakeLabel {
+  line: string;
+  picture?: keyof typeof PICTURES;
+  cents: number;
+  offer?: number;
+  until?: string;
+  barcode?: string;
+  clear?: boolean;
+  name?: string;
+}
+
+/** Food at a shop that is a little dearer than others, and things for a desk. Nothing that a sample receipt has no other price for, or it would get one. */
+const FOOD: FakeLabel[] = [
+  { picture: 'Rice', line: 'SongHe Thai Rice 5kg', cents: 1490 }, { picture: 'Eggs', line: 'Seng Choon Eggs 30s', cents: 890 }, { picture: 'Coffee', line: 'Owl Kopi-O 30s', cents: 790 },
+  { picture: 'Milk', line: 'Meiji Fresh Milk 2L', cents: 699 }, { picture: 'Noodles', line: 'Koka Chicken Noodles 5s', cents: 320 }, { picture: 'Oil', line: 'Knife Cooking Oil 2L', cents: 899 },
+  { picture: 'Biscuits', line: 'Sample Crackers 300g', cents: 370 }, { picture: 'Cans', line: 'Sample Tuna 185g', cents: 340 }, { picture: 'Toothpaste', line: 'Sample Toothpaste 120g', cents: 420 },
+  { picture: 'Honey', line: 'Sample Honey 500g', cents: 950 }, { picture: 'Jam', line: 'HL Roselle Jam 340g', cents: 480 },
+  // Not clear, so it does not count
+  { picture: 'Snacks', line: 'Sample Crisps 1?0g', cents: 215, clear: false },
+];
+const DESK: FakeLabel[] = [
+  { picture: 'Pens', line: 'Sample Gel Pen 0.5 Blue 3s', cents: 590, barcode: '4006381333931' }, { picture: 'Notebooks', line: 'Sample A5 Notebook 80 sheets', cents: 450 },
+  { picture: 'Batteries', line: 'Sample AA Batteries 4s', cents: 795 },
+  // Without a size nobody can tell what it is
+  { picture: 'Pens', line: 'Sample Roller Pen', cents: 290 },
+];
+
+function shelfFor(fake: string | undefined, list: PriceList, today: string) {
+  const labels: FakeLabel[] = ({
+    'shelf-none': FOOD.slice(6, 11),
+    'shelf-pens': DESK, 'shelf-down': DESK,
+    'shelf-offers': [
+      { ...FOOD[0]!, offer: 1300, until: today }, { ...FOOD[1]!, offer: 790 }, { ...FOOD[2]!, offer: 700, until: addDays(today, -1) },
+      // Only a price for members or for several, so nothing for one
+      { ...FOOD[3]!, cents: 0 },
+    ],
+    'shelf-twice': [FOOD[0]!, FOOD[0]!, FOOD[1]!, { ...FOOD[1]!, cents: 690 }, FOOD[3]!],
+    'shelf-long': [...FOOD.slice(0, 2), { picture: 'Electronics', line: 'Samplebrand Extra Long Lasting Rechargeable Batteries 12s', cents: 2490 }],
+  } as Record<string, FakeLabel[]>)[fake ?? ''] ?? FOOD;
+  return {
+    kind: 'labels',
+    labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', barcode = '', clear = true, name = line }) => ({
+      line, clear, name, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, barcode, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
+    })),
+  };
+}
+
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const timer = setTimeout(resolve, ms);
@@ -204,7 +251,9 @@ const wait = (ms: number, signal: AbortSignal) =>
   });
 
 /** Answers with sample receipts, so that everything can be built and tried without a key. */
-export const fakeReader = (now: () => Date): Reader => async ({ list, signal, fake }) => {
+export const fakeReader = (now: () => Date): Reader => async ({ list, signal, fake, shelf }) => {
+  if (shelf && fake === 'unread') return { answer: { kind: 'none', labels: [] }, dollars: 0 };
+  if (shelf && fake !== 'broken' && fake !== 'stuck') return { answer: shelfFor(fake, list, shelf), dollars: 0 };
   const wanted: Fake = isFake(fake) ? fake : 'fairprice';
   if (wanted === 'broken') throw new Error('The fake reader is asked to fail');
   if (wanted === 'slow') await wait(8_000, signal);

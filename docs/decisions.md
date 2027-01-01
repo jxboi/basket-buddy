@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-01: The owner chose to let testers snap the price labels on a shelf, because receipts bring prices too slowly at the start. It stays an extra beside receipts. They type the shop in one line, see what is cheaper elsewhere, and earn 1 coin for each new or changed price, 20 at most. Every kind of shop counts, and only clear labels that both AIs agree on.
+- 2027-01-01: Claude chose, for shelves, and told the owner: "Go close" before the photo, two different prices for one product cancel each other, 28 days as for receipts, an offer ends on its day, a receipt of the same day wins, and the place is shown in tips, except for FairPrice.
+- 2027-01-01: Claude chose: a known bar code says what a product is without the second AI, because its last digit shows most wrong readings. When the size on the label is another one, it does not count. Numbers that a shop makes for itself are not used.
+- 2027-01-01: Claude chose: shelves are off for testers until they were tried on real photos, with a setting. A wrong price from a shelf has no total that would show it.
+- 2027-01-01: Claude chose: the coins of shelves are kept as one number for each phone, because the photo itself leaves no receipt to keep them with. Two phones in one account add up, and nothing counts twice.
+- 2027-01-01: Claude chose: the shops to suggest include those of other testers from the last 28 days, without a word about who was there, so that one shop does not get two names.
 - 2027-01-01: The owner asked for three times as many item pictures again, after a washer and a fridge had none. There are 288 now: the 96 from before, unchanged, and 192 new ones.
 - 2027-01-01: Claude chose what the 192 show: things for the home first, such as appliances, furniture, tools and cleaning, then clothes, care, pharmacy, baby, pets, sports and gifts, and more food. Most had only a general picture or none.
 - 2027-01-01: Claude chose: the AI reads the names of the pictures in the question, and the shape of its answer has no fixed list any more. Gemini can turn a request away when that list is long, and then no photo would be read. A word that is no picture already counted as none.

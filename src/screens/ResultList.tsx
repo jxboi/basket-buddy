@@ -2,8 +2,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
 import { nameFor, NO_SHOP, pictureFor, titleFor, type About, type Bought, type ShopId } from '../data';
-import { oneLine, twoLines, useLetters, widthOf } from '../names';
-import { amount, biggestFirst, dollars, howFar, itemCount, less, money, priceOf, readableCount, savingOf, type Found, type Other, type Result } from '../savings';
+import { oneLine, start, twoLines, useLetters, widthOf } from '../names';
+import { amount, biggestFirst, dollars, howFar, itemCount, less, money, priceOf, readableCount, savingOf, wayTo, type Found, type Other, type Result } from '../savings';
 import { isLiked, seenShop, shortDate, toggleLike, update, useApp } from '../store';
 import { isShort } from './ShopName';
 
@@ -33,7 +33,7 @@ export function TwoLines({ name }: { name: string }) {
 }
 
 interface RowProps {
-  item: Bought & Pick<Found, 'shop' | 'away' | 'far'>;
+  item: Bought & Pick<Found, 'shop' | 'away' | 'far' | 'place'>;
   /** What stands above the shop. */
   money: string;
   /** For the name and what is at the right, in design pixels. */
@@ -46,6 +46,8 @@ interface RowProps {
 const GAP = 12;
 /** What a shop with a long name always keeps. */
 const SHOP = 92;
+/** The most for the mall or the street under the shop. */
+const PLACE = 118;
 /** The air at both ends of the tag of a far shop. */
 const TAG = 20;
 
@@ -58,7 +60,8 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
   const real = item.name !== undefined || !known;
   const width = widthOf(letters, 600);
   const [saved, where] = [widthOf(25, 600)(money), at ? widthOf(16, 400)(`at ${at}`) : 0];
-  const way = howFar(item);
+  // A place has any length
+  const way = howFar(item) || start(item.place ?? '', PLACE, widthOf(16, 400));
   const wide = !way ? 0 : item.far ? widthOf(15, 600)(way) + TAG : widthOf(16, 400)(way);
   const kept = Math.max(known ? where : Math.min(where, SHOP), wide);
   const second = room - GAP - Math.max(kept, saved);
@@ -177,7 +180,7 @@ function note({ foreign, unknown, newPrices = 0 }: Result, again: boolean) {
  * Each item can be liked, and `from` is the shop on the receipt.
  * With `printing` it comes out like a receipt from a till, and with `pegged` it hangs from a red peg.
  */
-export function ResultList({ result, from, printing = false, pegged = false, again = false, retry }: { result: Result; from: ShopId; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean }) {
+export function ResultList({ result, from, printing = false, pegged = false, again = false, retry, added }: { result: Result; from: ShopId; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean; /** For a shelf: the line under the list, in place of a sum. */ added?: string }) {
   const { paid, rest, cut, compared } = result;
   // Receipts from before 31 December 2026 were kept in the order of the shops
   const items = biggestFirst(result.items);
@@ -196,12 +199,12 @@ export function ResultList({ result, from, printing = false, pegged = false, aga
   };
   const heart = (item: About) => <Heart liked={isLiked(state, item)} className={isLiked(state, item) && popped === nameFor(item) ? 'heart pop' : 'heart'} />;
   const purchases = !items.length;
-  const [list, room] = useRoom(items.length, rest.length, items.some(item => item.away !== undefined));
+  const [list, room] = useRoom(items.length, rest.length, items.some(item => wayTo(item) !== ''));
   const content = items.length * room.item + room.line + rest.length * room.rest;
   const high = Math.min(content, room.most);
   const long = content > high + 1;
 
-  const total = (
+  const total = added !== undefined ? <><span className="fold" aria-hidden="true" /><b className="added">{added}</b></> : (
     <>
       <span className="fold" aria-hidden="true" />
       {purchases ? (
@@ -224,7 +227,7 @@ export function ResultList({ result, from, printing = false, pegged = false, aga
         <ul aria-label={purchases ? 'What you bought' : rest.length ? 'The whole receipt, what costs less elsewhere first' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
           {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
-            const way = howFar(item);
+            const way = wayTo(item);
             return (
               <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button

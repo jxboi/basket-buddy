@@ -6,9 +6,11 @@ import { isFree, nudge, road, settle, SHOP, spotsFor, toShare, type Spots } from
 import { fitName, oneLine, placeName, start, twoLines } from './names';
 import { amount, biggestFirst, coinsFor, compare, dollars, howFar, less, money, priceOf, question, savingOf, type Result } from './savings';
 import {
+  coinsForShelf, earnShelf, visitNow, visitShop,
   answer, askOnce, bringBack, chooseAnimal, deleteAccount, deleteReceipt, earn, earned, firstState, moreShops, mustAsk, nameTaken, newest, newShopper, newTester, parse, putInView, readBelongings, rebase, belongings, renameShop, repeated, seen, seenShop, setPlaces,
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
+import { lineOf, readLine } from './shopLine';
 
 const ALL = SHOPS.map(s => s.id);
 const names = (result: Result) => result.items.map(i => i.id).join(' ');
@@ -453,6 +455,51 @@ describe('state', () => {
       { inView: 'corner shop' }, { nextPhoto: 'upside down' },
     ];
     for (const bad of [null, '', '{', '{}', '[]', ...damaged.map(d => JSON.stringify({ ...kept, ...d }))]) expect(parse(bad), String(bad).slice(0, 80)).toEqual(firstState());
+  });
+});
+
+describe('a shelf', () => {
+  const HOUR = 3_600_000;
+  it('gives a coin for each price, 20 at most, and a sample shelf only once', () => {
+    expect([0, 1, 18, 20, 30].map(coinsForShelf)).toEqual([0, 1, 18, 20, 20]);
+    const once = earnShelf(newShopper(), 18, 'sample giant food 1');
+    expect(totalCoins(once)).toBe(18);
+    expect(earnShelf(once, 18, 'sample giant food 1')).toBe(once);
+    const phone = earnShelf(earnShelf(newTester(), 5), 7);
+    expect([totalCoins(phone), Object.keys(phone.shelves)]).toEqual([12, [phone.phone]]);
+    expect(earnShelf(newTester(), 0)).toEqual(newTester());
+    expect(parse(JSON.stringify(phone), true)).toEqual(phone);
+  });
+  it('joins two phones without losing a coin or counting one twice', () => {
+    const one = earnShelf({ ...newTester(), phone: 'one' }, 5);
+    const two = { ...earnShelf({ ...newTester(), phone: 'two' }, 7), account: belongings(one) };
+    const both = signIn(two);
+    expect([both.shelves, totalCoins(both)]).toEqual([{ one: 5, two: 7 }, 12]);
+    // The first phone has 3 more by now, and joins again
+    const more = signIn({ ...earnShelf(one, 3), account: belongings(both) });
+    expect([more.shelves, totalCoins(more)]).toEqual([{ one: 8, two: 7 }, 15]);
+  });
+  it('still opens when an older page dropped the coins of shelves that were spent', () => {
+    const rich = unlock(earnShelf(newShopper(), 90, 'sample giant food 1'), 'cat');
+    expect(rich.spent).toBeGreaterThan(0);
+    const { shelves: _, ...older } = rich;
+    const opened = parse(JSON.stringify(older));
+    expect([opened.animals.includes('cat'), totalCoins(opened), opened.shelves]).toEqual([true, 0, {}]);
+  });
+  it('remembers the shop for an hour', () => {
+    const state = visitShop(visitShop(newTester(), 'Giant at Suntec City', 1000), 'Popular at Bedok Mall', 2000);
+    expect(visitNow(state, 2000 + HOUR - 1)?.line).toBe('Popular at Bedok Mall');
+    expect(visitNow(state, 2000 + HOUR)).toBeUndefined();
+    expect(visitShop(state, 'giant at suntec city', 3000).visit!.lines).toEqual(['giant at suntec city', 'Popular at Bedok Mall']);
+    expect(parse(JSON.stringify(state), true)).toEqual(state);
+  });
+  it('tells the shop from its place', () => {
+    const chains = SHOPS.map(s => s.name);
+    const read = (line: string) => Object.values(readLine(line, chains)).join(' | ');
+    expect(['Popular bookstore at Bedok Mall', 'Popular, Bedok Mall', 'Giant Suntec City', 'NTUC FairPrice', 'sheng siong supermarket bedok', 'Giantess Books', 'Popular', '@ home'].map(read)).toEqual([
+      'Popular bookstore | Bedok Mall', 'Popular | Bedok Mall', 'Giant | Suntec City', 'FairPrice | ', 'Sheng Siong | bedok', 'Giantess Books | ', 'Popular | ', '@ home | ',
+    ]);
+    for (const line of ['Popular at Bedok Mall', 'FairPrice']) expect(lineOf(readLine(line, chains))).toBe(line);
   });
 });
 

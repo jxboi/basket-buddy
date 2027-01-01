@@ -11,6 +11,8 @@ export interface Settings {
   codes: string[];
   perCode: number;
   perDay: number;
+  /** Testers can snap the price labels on a shelf. */
+  shelves: boolean;
   /** The address of the app, as a browser sends it. */
   app: string;
   port: number;
@@ -51,6 +53,8 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
   const fake = reader === 'fake';
   const zdr = text('ZDR', 'on');
   if (zdr !== 'on' && zdr !== 'off') throw new Error('ZDR in .env is "on" or "off"');
+  const shelves = text('SHELVES', fake ? 'on' : 'off');
+  if (shelves !== 'on' && shelves !== 'off') throw new Error('SHELVES in .env is "on" or "off"');
   const key = text('OPENROUTER_API_KEY', '');
   if (!fake && !key) throw new Error('OPENROUTER_API_KEY is missing in .env. To try without a key: READER=fake bun start');
   const port = whole('PORT', env.PORT, 3000);
@@ -80,6 +84,7 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     codes: text('CODES', fake ? 'test' : '').split(',').map(code => code.trim()).filter(Boolean),
     perCode: whole('PER_CODE', env.PER_CODE, 20),
     perDay: whole('PER_DAY', env.PER_DAY, 100),
+    shelves: shelves === 'on',
     app: site(text('APP', 'https://jxboi.github.io')),
     port,
     namesPort,
