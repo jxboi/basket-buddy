@@ -109,6 +109,13 @@ const typed = (name: string) => name.replace(/(?<!\d)\s+|\s+(?!\d)/g, '').toLowe
 /** One shop at one place. */
 const atOf = ({ shop, postal, place = '' }: Omit<Trusted, 'price' | 'day'>) => [postal || plain(place), shop].join(' ');
 
+/**
+ * A receipt or the owner said otherwise on that day or later. Nobody knows whether a receipt is from the place
+ * that was typed for the shelf, so it counts for the whole chain: its total was checked, and a label has none.
+ */
+const isOverruled = (shelf: Omit<Trusted, 'postal'>, checked: Trusted[]) =>
+  checked.some(one => plain(one.shop) === plain(shelf.shop) && one.day >= shelf.day && one.price !== shelf.price);
+
 /** What receipts and the owner taught, and how many photos came today. Nothing in it says who paid a price, or what was bought together. */
 export class Book {
   private db: Database;
@@ -312,16 +319,17 @@ export class Book {
 
   // ---- Prices: section 3 of docs/logic.md
 
-  /** In the order of their days. Of one day the last one counts: a receipt before a shelf, because its total was checked. */
+  /** In the order of their days. Of one day the last one counts. */
   private trusted(product: string, list: PriceList, today: string): Trusted[] {
     const inFile = list.products.find(p => p.name === product);
-    return [
-      // After its last day an offer is gone, as if nobody had seen it
-      ...(this.db.query("SELECT shop, '' AS postal, place, price, day FROM shelf WHERE product = $product AND (until = '' OR until >= $today)").all({ product, today }) as Trusted[]),
+    const checked: Trusted[] = [
       ...Object.entries(inFile?.prices ?? {}).map(([shop, price]) => ({ shop, postal: '', price, day: inFile!.checked })),
       ...(this.db.query(`SELECT shop, '' AS postal, price, day FROM prices WHERE product = $product UNION ALL SELECT shop, postal, price, day FROM placed WHERE product = $product
         UNION ALL SELECT w.shop, iif(w.shop = $everywhere, '', w.postal), w.price, w.day FROM names n JOIN waiting w ON w.shop = n.shop AND w.key = n.key WHERE n.state = 'automatic' AND n.product = $product AND w.why = '' ORDER BY day`).all({ product, everywhere: SAME_EVERYWHERE }) as Trusted[]),
     ];
+    // After its last day an offer is gone, as if nobody had seen it
+    const shelves = this.db.query("SELECT shop, '' AS postal, place, price, day FROM shelf WHERE product = $product AND (until = '' OR until >= $today)").all({ product, today }) as Trusted[];
+    return [...shelves.filter(one => !isOverruled(one, checked)), ...checked];
   }
 
   private tableFor = (postal: string) => (postal ? { table: 'placed', at: ' AND postal = $postal' } : { table: 'prices', at: '' });
@@ -459,7 +467,8 @@ export class Book {
     const newest = new Map<string, Trusted>();
     for (const one of this.trusted(product, list, today)) {
       const at = atOf(one);
-      if (one.shop !== not && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
+      // A receipt prints "POPULAR" where somebody typed "Popular" for a shelf
+      if ((not === null || plain(one.shop) !== plain(not)) && !(newest.get(at)?.day! > one.day)) newest.set(at, one);
     }
     return [...newest.values()];
   }
@@ -546,9 +555,8 @@ export class Book {
         const shown = product.picture ?? picture;
         items.push({ product: product.name, ...(shown && { picture: shown }), price });
         if (barcode) this.db.query('INSERT OR IGNORE INTO barcodes VALUES ($barcode, $product, $shop, $key)').run({ barcode, product: product.name, shop, key });
+        if (isOverruled(seen, this.trusted(product.name, list, today).filter(one => one.place === undefined))) continue;
         const now = this.newest(product.name, null, list, today).find(one => atOf(one) === atOf(seen) && !isOld(one.day, today));
-        // A receipt or the owner said otherwise today, and that one stays
-        if (now && now.price !== price && now.day === today && now.place === undefined) continue;
         if (now?.price !== price) added++;
         this.db.query('INSERT OR REPLACE INTO shelf VALUES ($product, $shop, $place, $price, $today, $until, $key)').run({ product: product.name, shop, place, price, today, until: until ?? '', key });
       }

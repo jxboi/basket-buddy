@@ -72,7 +72,7 @@ const food = (at: ShopId): SampleShelf[] => [
 ];
 const DESK: SampleShelf[] = [
   { name: 'desk 1', cols: 6, goods: mix([
-    thing('Faber-Castell 2B Pencils 12s', 'stationery', 590, { fairprice: 520, giant: 540 }), thing('Campap A5 Notebook 80 sheets', 'notebooks', 450, { giant: 390, fairprice: 410 }), thing('Pilot G2 Gel Pens 3s', 'pens', 870, { fairprice: 845, giant: 860 }),
+    thing('Faber-Castell 2B Pencils 12s', 'stationery', 590, { fairprice: 520, giant: 540 }), thing('Campap Notebook 80 sheets', 'notebooks', 450, { giant: 390, fairprice: 410 }), thing('Pilot G2 Gel Pens 3s', 'pens', 870, { fairprice: 845, giant: 860 }),
   ], other('books:12.90 pens:2.90 notebooks:3.80 stationery:1.95 books:18.50 scissors:4.90 calculator:19.90 glue:2.10 tape:1.80 pens:3.40 artsupplies:8.90 greetingcards:3.50 books:9.90 notebooks:5.20 stationery:2.60')) },
   { name: 'desk 2', cols: 5, goods: mix([
     thing('Energizer AA Batteries 4s', 'batteries', 795, { fairprice: 690, giant: 720 }), thing('Stabilo Boss Highlighters 4s', 'pens', 630, { giant: 590, fairprice: 610 }),

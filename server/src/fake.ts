@@ -215,7 +215,7 @@ const FOOD: FakeLabel[] = [
   { picture: 'Snacks', line: 'Sample Crisps 1?0g', cents: 215, clear: false },
 ];
 const DESK: FakeLabel[] = [
-  { picture: 'Pens', line: 'Sample Gel Pen 0.5 Blue 3s', cents: 590, barcode: '4006381333931' }, { picture: 'Notebooks', line: 'Sample A5 Notebook 80 sheets', cents: 450 },
+  { picture: 'Pens', line: 'Sample Gel Pen 0.5 Blue 3s', cents: 590, barcode: '4006381333931' }, { picture: 'Notebooks', line: 'Sample Notebook 80 sheets', cents: 450 },
   { picture: 'Batteries', line: 'Sample AA Batteries 4s', cents: 795 },
   // Without a size nobody can tell what it is
   { picture: 'Pens', line: 'Sample Roller Pen', cents: 290 },

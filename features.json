@@ -1291,7 +1291,7 @@
       "\"Go close\" says \"Two or three shelves at a time\" and shows the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-answer",
@@ -1317,7 +1317,7 @@
       "Coins of shelves come back after signing out and in, and two phones in one account add up",
       "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-rules",

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Grocery } from '../art/Grocery';
 import { Heart } from '../art/Icons';
 import { nameFor, NO_SHOP, pictureFor, titleFor, type About, type Bought, type ShopId } from '../data';
-import { oneLine, start, twoLines, useLetters, widthOf } from '../names';
+import { clip, oneLine, twoLines, useLetters, widthOf } from '../names';
 import { amount, biggestFirst, dollars, howFar, itemCount, less, money, priceOf, readableCount, savingOf, wayTo, type Found, type Other, type Result } from '../savings';
 import { isLiked, seenShop, shortDate, toggleLike, update, useApp } from '../store';
 import { isShort } from './ShopName';
@@ -60,8 +60,8 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
   const real = item.name !== undefined || !known;
   const width = widthOf(letters, 600);
   const [saved, where] = [widthOf(25, 600)(money), at ? widthOf(16, 400)(`at ${at}`) : 0];
-  // A place has any length
-  const way = howFar(item) || start(item.place ?? '', PLACE, widthOf(16, 400));
+  // A place has any length. Part of its second word says more than none of it
+  const way = howFar(item) || clip(item.place ?? '', PLACE, widthOf(16, 400));
   const wide = !way ? 0 : item.far ? widthOf(15, 600)(way) + TAG : widthOf(16, 400)(way);
   const kept = Math.max(known ? where : Math.min(where, SHOP), wide);
   const second = room - GAP - Math.max(kept, saved);

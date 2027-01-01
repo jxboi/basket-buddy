@@ -321,7 +321,7 @@ flowchart TD
 
 - **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
 - **Names** go the way of section 2, with two differences. Shops of every kind count, not only those that sell groceries. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
-- **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt of the same shop from the same day wins. So does a price that the owner checked that day.
+- **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
 - **The suggestions** while somebody types are their own shops, and those where testers have snapped a shelf in the last 28 days. Nothing says who was there.
 
@@ -340,11 +340,11 @@ flowchart TD
 | G8 | $4.90 in place of $5.90 for everybody, until 30 Dec | $4.90 counts up to and on 30 Dec. From 31 Dec it is gone. Without a day on the label it counts for 28 days |
 | G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
 | G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |
-| G11 | $6.30 on the shelf, and $6.50 on a receipt from the same shop and day | $6.50 counts, whichever came first. A shelf from the day after wins over it |
-| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, the number does not count |
+| G11 | $6.30 on the shelf at Giant, Suntec City, and $6.50 on a receipt from any Giant on the same day | $6.50 counts, whichever came first. A shelf from the day after counts again, until a newer receipt says otherwise |
+| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, the number does not count. A printed name that was left out before stays left out, as in B11 |
 | G13 | 30 new prices | "30 prices added" and 20 coins, the most for one photo |
 | G14 | Cheaper at another Giant | No tip. Each Giant keeps its own price, and at other shops the cheaper one is the tip, "at Giant, Suntec City" |
-| G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice" |
+| G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice". Never on a receipt from Popular itself, also when it prints "POPULAR" |
 | G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
 
 </details>

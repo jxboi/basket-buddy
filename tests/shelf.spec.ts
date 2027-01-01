@@ -185,12 +185,29 @@ test.describe('testers', () => {
     await heading(page, '5 prices added');
   });
 
-  test('shelf-long: long names and a long place fit', async ({ page }) => {
+  test('shelf-long: long names and long places stay clear of the prices', async ({ page }) => {
+    const shops = ['Blk 824 Tampines Street 81', 'Parkway Parade Shopping Centre', 'Bedok Mall'];
+    const names = ['Samplebrand Retractable Gel Ink Pen 0.7mm Blue 3s', 'Samplebrand Extra Long Lasting Rechargeable Batteries 12s', 'Sample Notebook 80 sheets'];
+    await page.route(`${SERVER}/shelves*`, route => route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: {
+        shop: 'Samplebrand Books', place: 'Jurong Point', added: 3, items: names.map((product, i) => ({ product, picture: null, price: 1990 + i })),
+        prices: Object.fromEntries(names.map((name, i) => [name, { Popular: { price: 1000, day: new Date().toISOString().slice(0, 10), place: shops[i] } }])),
+      },
+    }));
     await start(page, 'Samplebrand Wholesale Supermarket at Jurong Point Shopping');
     await snap(page, 'shelf-long');
-    await expect(page.locator('.shelf-answer')).toBeVisible();
-    await page.waitForTimeout(500);
+    await expect(page.locator('.shelf-answer .item')).toHaveCount(3);
+    await page.waitForTimeout(600);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const rows = await page.locator('.shelf-answer .item').evaluateAll(items => items.map(item => {
+      const box = (el: Element) => el.getBoundingClientRect();
+      const [name, money] = [[...item.querySelectorAll('.what > span')].map(box), [...item.querySelectorAll('.money > *')].map(box)];
+      return { touch: name.some(a => money.some(b => a.right > b.left && a.top < b.bottom - 1 && b.top < a.bottom - 1)), way: item.querySelector('.way')!.textContent };
+    }));
+    expect(rows.map(r => r.touch)).toEqual([false, false, false]);
+    // The biggest saving first
+    expect(rows.map(r => r.way)).toEqual(['Bedok Mall', expect.stringMatching(/^Parkway P/), expect.stringMatching(/^Blk 824 T/)]);
   });
 
   test('shelf-off: a server that does not read shelves shows no line for it', async ({ page }) => {

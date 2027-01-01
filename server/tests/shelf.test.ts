@@ -146,6 +146,25 @@ describe('6. What does a photo of a shelf bring?', () => {
       expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.20 at Giant'] });
     }
   });
+  test('G11 also when the place of the shelf was typed, and a price that the owner checked', async () => {
+    for (const first of ['receipt', 'shelf']) {
+      const it = shopper();
+      const steps = [() => it.buy('Giant', MILK, 6.5), () => it.snap('Giant at Suntec City', label(MILK, 6.3))];
+      for (const step of first === 'receipt' ? steps : steps.reverse()) await step();
+      expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.00 at Giant'] });
+      it.later(1);
+      expect(await it.snap('Giant at Suntec City', label(MILK, 6.3))).toMatchObject({ added: 1 });
+      expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.20 at Giant, Suntec City'] });
+      // And a later receipt wins again
+      it.later(1);
+      await it.buy('Giant', MILK, 6.5);
+      expect(await it.snap(POPULAR, label(MILK, 7.5)), first).toMatchObject({ tips: ['−$1.00 at Giant'] });
+    }
+    // The file says 6.70 at Sheng Siong today
+    const it = shopper();
+    expect(await it.snap('Sheng Siong at Bedok', label(MILK, 6))).toMatchObject({ added: 0 });
+    expect(await it.snap(POPULAR, label(MILK, 7.5))).toMatchObject({ tips: ['−$0.80 at Sheng Siong'] });
+  });
   test('G12 a bar code that we know', async () => {
     const it = shopper();
     await it.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
@@ -155,6 +174,13 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(it.other.asked).toEqual([]);
     // Another size is another product, so the number was read wrong
     expect(await it.snap('Giant', label('SMPL GELPEN 5s', 4.9, { name: '', barcode: CODE }))).toMatchObject({ added: 0, products: [] });
+  });
+  test('G12 a name that was left out before stays left out', async () => {
+    const it = shopper();
+    it.other.names['ZD PEN 3s'] = '';
+    await it.snap('Giant', label('ZD PEN 3s', 4.9, { barcode: CODE }));
+    await it.snap(POPULAR, label(PEN, 5.9, { barcode: CODE }));
+    expect(await it.snap('Giant', label('ZD PEN 3s', 4.9, { barcode: CODE }))).toMatchObject({ added: 0 });
   });
   test('G13 thirty new prices', async () => {
     expect(await shopper().snap(POPULAR, ...many(30))).toMatchObject({ added: 30, coins: 20 });
@@ -172,6 +198,8 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.buy('Giant', MILK, 7.05)).toEqual(['−$0.55 at Popular, Bedok Mall']);
     // The owner's own price for FairPrice is from today, so a shelf of tomorrow
     it.later(1);
+    // Never the shop itself, however a receipt prints its name
+    expect(await it.buy('POPULAR', MILK, 7.05)).toEqual(['−$0.35 at Sheng Siong']);
     await it.snap('FairPrice at Bedok Mall', label(MILK, 6.2));
     expect(await it.buy('Giant', MILK, 7.05)).toEqual(['−$0.85 at FairPrice']);
   });
