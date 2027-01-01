@@ -173,9 +173,8 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const price = offered ? offer : normal;
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
-    // Clear, and still something that it could not read, is not clear. A size that is not there at all can come with the bar code
-    const allRead = label!.missing === 'nothing' || (label!.missing === 'size' && !sizesIn(line));
-    const clear = flag(label!.clear, 'clear') && allRead && !flag(label!.by_weight, 'by_weight');
+    // Clear, and still something that it could not read, is not clear
+    const clear = flag(label!.clear, 'clear') && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
     // With one price only, the day is about that one, and nobody knows what it costs after it
     const over = !offer && until !== null && until < today;
     const wrong = misread(printed, whole(label!.barcode, 'barcode'));

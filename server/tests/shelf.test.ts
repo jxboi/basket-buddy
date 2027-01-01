@@ -96,6 +96,7 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap(POPULAR, label(PEN, 5.9, { clear: false }))).toEqual({ problem: 'unreadable' });
     // Also when the AI calls it clear, and still says what it could not read
     for (const missing of ['name', 'price', 'several', 'size']) expect(await it.snap(POPULAR, label(PEN, 5.9, { missing })), missing).toHaveProperty('problem');
+    for (const line of ['Sample Roller Pen Red', 'Sample Canola Oil']) expect(await it.snap(POPULAR, label(line, 5.9, { missing: 'size', no_pack_size: true })), line).toEqual({ problem: 'no-size' });
     expect(it.db('SELECT * FROM shelf')).toEqual([]);
   });
   test('G4 the two AIs do not agree, or a size is missing', async () => {
