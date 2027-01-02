@@ -179,8 +179,8 @@ test.describe('testers', () => {
   });
 
   for (const [fake, title, advice] of [
-    ['shelf-crowd', 'Too many labels', 'Get about 10 in the photo'], ['shelf-no-size', 'I need the size too', 'Show the front of the pack'],
-    ['shelf-no-price', "I can't see the price", 'Get the price sign in the photo'], ['shelf-no-name', "I can't tell what it is", 'Show the product next to its price'],
+    ['shelf-crowd', 'Too many labels', 'Get about 10 in the photo'], ['shelf-no-size', 'I need the size too', 'Show the size on the label'],
+    ['shelf-no-price', "I can't see the price", 'Get the price sign in the photo'], ['shelf-no-name', "I can't tell what it is", 'Show the name on the label'], ['shelf-sign', "I can't read these labels", 'Go a bit closer'],
   ] as const)
     test(`${fake}: says what helps`, async ({ page }) => {
       await start(page, shop());
@@ -191,12 +191,6 @@ test.describe('testers', () => {
       await tap(page, 'Try again');
       await heading(page, 'Go close');
     });
-
-  test('shelf-sign: one sign with its product brings one price', async ({ page }) => {
-    await start(page, shop());
-    await snap(page, 'shelf-sign');
-    await heading(page, '1 price added');
-  });
 
   test('shelf-trouble: a broken server adds nothing', async ({ page }) => {
     await start(page, shop());
