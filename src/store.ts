@@ -454,6 +454,10 @@ export function earnShelf(state: State, coins: number, name?: string): State {
   return { ...state, ...(!name && { phone }), shelves: { ...state.shelves, [by]: (state.shelves[by] ?? 0) + coins } };
 }
 
+/** For the test control: coins to try the games and animals with. They are kept beside those of shelves, so that an account keeps them too. */
+export const TEST_COINS = 1000;
+export const addTestCoins = (state: State): State => ({ ...state, shelves: { ...state.shelves, test: (state.shelves.test ?? 0) + TEST_COINS } });
+
 /** How long the app remembers in which shop somebody is, in milliseconds. */
 const VISIT = 3_600_000;
 const LINES = 12;

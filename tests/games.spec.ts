@@ -202,3 +202,20 @@ test('game-durians: throws, goes on after a cleared level, and tries again', asy
   await expect(card).toHaveCount(0);
   await expect(title).toHaveText('Durian down!, Level 2');
 });
+
+test('test-coins: the test control adds 1000 coins that stay and can be spent', async ({ page }) => {
+  await settle(page);
+  const add = page.getByRole('button', { name: 'Add 1000 coins' });
+  await add.tap();
+  await coins(page, 1120);
+  await settle(page);
+  await add.tap();
+  await coins(page, 2120);
+  await settle(page);
+  await unlock(page, 'durians', 150);
+  await coins(page, 1970);
+  await page.goto('/#/jar');
+  await page.reload();
+  await coins(page, 1970);
+  await expect(add).toHaveCount(0);
+});

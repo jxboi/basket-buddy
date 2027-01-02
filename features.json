@@ -1362,5 +1362,18 @@
       "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
     "status": "passing"
+  },
+  {
+    "id": "test-coins",
+    "screen": "jar",
+    "description": "The test control adds 1000 coins, to try the games and animals",
+    "checks": [
+      "With `?test` in the address, \"Add 1000 coins\" opens the coin jar with 1000 coins more, for the samples and for a tester. Each tap adds another 1000",
+      "Receipts, shops, likes, and unlocked animals and games stay as they were, and the coins are still there after a reload and can be spent",
+      "The coins stay with the account after signing out and in",
+      "Without `?test` there is no such button",
+      "The larger numbers fit in the coin jar and on the opening screen at 320 and 390 pixels wide"
+    ],
+    "status": "failing"
   }
 ]

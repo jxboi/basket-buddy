@@ -17,7 +17,7 @@ import { Question } from './screens/Question';
 import { ShelfAnswer, ShelfCamera, ShelfClose, ShelfShop } from './screens/Shelf';
 import { Code, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, tripQuestion, update, useApp, visitNow, type State } from './store';
+import { addTestCoins, firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, TEST_COINS, tripQuestion, update, useApp, visitNow, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
@@ -207,6 +207,7 @@ function TesterControl({ open }: { open(route: Route, change: (state: State) => 
   return (
     <aside className="test-control" aria-label="Test control">
       <h2>Test control</h2>
+      <button type="button" onClick={() => open('jar', addTestCoins)}>Add {TEST_COINS} coins</button>
       <h3 id="fake">What the fake reader sees</h3>
       <div role="group" aria-labelledby="fake">
         {FAKE_IDS.map(id => <button key={id} type="button" aria-pressed={fake === id} onClick={() => setFake((pretend.fake = id))}>{FAKES[id]}</button>)}
@@ -232,6 +233,7 @@ function TestControl({ state, open }: { state: State; open(route: Route, change:
   return (
     <aside className="test-control" aria-label="Test control">
       <h2>Test control</h2>
+      <button type="button" onClick={() => open('jar', addTestCoins)}>Add {TEST_COINS} coins</button>
       <h3 id="receipts">Receipt to snap</h3>
       <div role="group" aria-labelledby="receipts">
         {RECEIPT_IDS.map(id => (
