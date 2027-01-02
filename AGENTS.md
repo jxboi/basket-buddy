@@ -9,12 +9,13 @@ A phone web app for people who do the weekly shop in Singapore. Snap a supermark
 This file has the rules for both, and there is no `CLAUDE.md`. Never add one: Claude would then stop reading this file.
 
 - **They take turns.** Pull the latest `main` before you start, and never work while the other one does.
-- **Hand over through the repo.** Before you stop, push your work and leave `features.json`, `docs/decisions.md` and `docs/for-owner.md` true. Whoever comes next knows only what is there. Half-done work goes on a branch, with its name and what is missing in `docs/for-owner.md`.
+- **Hand over through the repo.** Before you stop, push your work and leave `features.json`, `docs/decisions.md`, `docs/for-owner.md` and `docs/hand-over.md` true. Whoever comes next knows only what is there. Half-done work goes on a branch, with its name and what is missing in `docs/for-owner.md`.
 - **Skills** are in `.agents/skills/`. `.claude/skills/` only links to them.
 - **Helpers** are in `.claude/agents/` for Claude and `.codex/agents/` for Codex. Change both together.
 
 ## Read before you work
 
+- `docs/hand-over.md`: where things stand and what is open. Read first.
 - `docs/vision.md`: who it is for and what it must never be. Read before planning or adding a feature.
 - `docs/design.md`: look, wording and motion. Read before touching anything a user sees.
 - `docs/first-slice.md`: scope, behaviour and sample data for the current build. Read before building or testing.
@@ -26,6 +27,7 @@ This file has the rules for both, and there is no `CLAUDE.md`. Never add one: Cl
 - `features.json`: what is done and what is next.
 - `docs/roadmap.md`: what comes after the first slice. Read when every feature passes or is blocked.
 - `docs/decisions.md`: choices already made and why. Read before reopening one.
+- `docs/lessons.md`: traps in the browser tests, and what was tried for reading shelves. Read when a test fails for no clear reason, and before touching how shelves are read.
 
 ## How work gets done
 
@@ -53,6 +55,12 @@ Once the build status is GO, the owner does not want to be asked for approval. D
 Some things stay outside this build, whatever the reason: spending money, creating accounts, using secrets, collecting real people's receipts or data in any way that `docs/backend.md` does not describe, scraping supermarket sites, promising what coins can buy, publishing the app anywhere but GitHub Pages, and force-pushing or deleting history. When work needs one of these, build as far as sample data allows, note the need in `docs/for-owner.md`, and move on.
 
 A decision belongs to the owner only when a wrong guess would change what the product is or could not be undone. Put it in `docs/for-owner.md`, message the owner once with your recommendation, and carry on with other work while you wait.
+
+## What the owner asked for along the way
+
+- **A mock-up first.** Before a new or changed screen is built, the owner wants to see it, and then says go.
+- **Test it yourself.** Do not ask the owner to try what you can try.
+- **Plain words.** The owner does not read code. `docs/logic.md` stays true and simple, with no rules that the owner did not choose.
 
 ## Keep the repo true
 
