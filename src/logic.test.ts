@@ -11,7 +11,9 @@ import {
   shortDate, shouldAsk, signIn, signOut, SLOTS, snap, snapReal, takeOff, toggleLike, unlockGame, keepScore, pack, toggleListed, totalCoins, tripReceipt, tripResult, unlock, type Like, type State,
 } from './store';
 import { sampleResult, sampleShelf } from './shelf';
-import { lineOf, readLine } from './shopLine';
+import places from './places.json';
+import { lineOf, LONGEST_LINE, readLine } from './shopLine';
+import { asPrinted, nextLine, spellOut, suggest } from './suggest';
 
 const ALL = SHOPS.map(s => s.id);
 const names = (result: Result) => result.items.map(i => i.id).join(' ');
@@ -528,6 +530,56 @@ describe('a shelf', () => {
       'Popular bookstore | Bedok Mall', 'Popular | Bedok Mall', 'Giant | Suntec City', 'FairPrice | ', 'Sheng Siong | bedok', 'Giantess Books | ', 'Popular | ', '@ home | ',
     ]);
     for (const line of ['Popular at Bedok Mall', 'FairPrice']) expect(lineOf(readLine(line, chains))).toBe(line);
+  });
+});
+
+describe('suggestions for the shop and the place', () => {
+  const known = ['Giant at Suntec City', 'Corner Minimart at Blk 12', 'Popular at Bedok Mall', 'FairPrice', 'Corner Minimart'];
+  const rows = (line: string, rubbing = false) => suggest(line, known, rubbing).options.map(o => o.text);
+  const next = (line: string) => nextLine(line, known, suggest(line, known).full);
+
+  it('shows nothing before the first letter of the shop and of the place', () => {
+    for (const line of ['', ' ', 'Giant at ', 'Giant ', 'Giant a', 'Giant at']) expect([line, suggest(line, known)]).toEqual([line, { options: [], rest: '', full: '' }]);
+  });
+  it('completes the shop, and then the place', () => {
+    expect(suggest('pop', known)).toMatchObject({ rest: 'ular Bookstore', full: 'Popular Bookstore at ' });
+    expect(next('pop')).toEqual({ line: 'Popular Bookstore at ', done: false });
+    expect(rows('gi')).toEqual(['Giant', 'Giant at Suntec City']);
+    expect(rows('Giant at be')).toContain('Bedok Mall');
+    expect(next('Giant at jurong po')).toEqual({ line: 'Giant at Jurong Point', done: true });
+    expect(next('Giant ang mo kio avenue 3')).toEqual({ line: 'Giant at Ang Mo Kio Avenue 3', done: true });
+    expect(rows('corner')).toEqual(['Corner Minimart', 'Corner Minimart at Blk 12']);
+    expect(rows('Corner Minimart at bl')[0]).toBe('Blk 12');
+  });
+  it('puts the places where the chain has a shop first', () => {
+    expect(rows('Popular Bookstore at ju')[0]).toBe('Jurong Point');
+    expect(rows('Popular Bookstore at b')[0]).toBe('Bedok Mall');
+  });
+  it('gets every chain to its place', () => {
+    for (const name of places.shops) expect(next(name)).toEqual({ line: `${name} at `, done: false });
+    expect(next('FairPrice at ')).toEqual({ line: 'FairPrice', done: true });
+    expect(rows('ntuc').slice(0, 3)).toEqual(['FairPrice', 'FairPrice Finest', 'FairPrice Xtra']);
+    expect(rows('fairprice f')).toEqual(['FairPrice Finest']);
+  });
+  it('leaves alone what somebody types in full', () => {
+    expect(next('Ah Seng Provision at Blk 5')).toEqual({ line: 'Ah Seng Provision at Blk 5', done: true });
+    expect(next('Ah Seng Provision')).toEqual({ line: 'Ah Seng Provision', done: true });
+    expect(next('Giant at bedok')).toEqual({ line: 'Giant at Bedok', done: true });
+    expect(suggest('gian', known, true)).toMatchObject({ rest: '', full: '' });
+    for (const odd of ['(', '[a', '\\', '*', 'h&', 'x at (', 'valu$']) expect(() => suggest(odd, known)).not.toThrow();
+  });
+  it('spells the shop out after "at", when only one fits', () => {
+    expect(['pop at ', 'fairprice at ', 'co at ', 'pop at b', 'zzz at ', 'pop '].map(line => spellOut(line, known))).toEqual(['Popular Bookstore at ', 'FairPrice at ', 'co at ', 'pop at b', 'zzz at ', 'pop ']);
+  });
+  it('sends Popular as its receipts print it', () => {
+    expect(['Popular Bookstore at Bedok Mall', 'popular bookstore', 'Popular Bookstores', 'Giant'].map(asPrinted)).toEqual(['Popular at Bedok Mall', 'Popular', 'Popular Bookstores', 'Giant']);
+  });
+  it('has only names that fit, each one once', () => {
+    const all = [...places.places, ...places.streets];
+    expect(new Set(all.map(name => name.toLowerCase())).size).toBe(all.length);
+    const longest = Math.max(...places.shops.map(name => name.length)) + 4 + Math.max(...all.map(name => name.length));
+    expect(longest).toBeLessThanOrEqual(LONGEST_LINE);
+    for (const [name, at] of Object.entries(places.branches)) expect([places.shops.includes(name), at.every(i => i < places.places.length)]).toEqual([true, true]);
   });
 });
 

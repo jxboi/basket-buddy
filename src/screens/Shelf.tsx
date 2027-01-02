@@ -6,7 +6,8 @@ import { shop } from '../data';
 import { back, go, isBelow, returnTo } from '../router';
 import { amount } from '../savings';
 import { forgetShelf, sampleShelf, shelf, whereOf, type Good, type SampleShelf } from '../shelf';
-import { LONGEST_LINE, tidy } from '../shopLine';
+import { LONGEST_LINE } from '../shopLine';
+import { nextLine, spellOut, suggest, withoutAt } from '../suggest';
 import { allShops, getState, update, visitNow, visitShop, type State } from '../store';
 import { knownShops, TESTER } from '../tester';
 import { EarnedTag } from './CoinTag';
@@ -26,23 +27,19 @@ const sameLine = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const linesOf = (state: State, others: string[]) =>
   [...(state.visit?.lines ?? []), ...others, ...allShops(state).map(({ id }) => shop(id).name)].filter((line, i, all) => all.findIndex(other => sameLine(line, other)) === i);
 
-/** The ones with a word that starts like what is typed. */
-function suggest(lines: string[], text: string, before: string): string[] {
-  const typed = tidy(text).toLowerCase();
-  const start = (line: string) => line.startsWith(typed) || line.split(' ').some(word => word.startsWith(typed));
-  return lines.filter(line => !sameLine(line, typed) && (!typed || sameLine(typed, before) || start(line.toLowerCase())));
-}
-
 export function ShelfShop() {
   const [before] = useState(() => visitNow(getState())?.line ?? '');
   const [text, setText] = useState(before);
   const [others, setOthers] = useState<string[]>([]);
   const field = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const ghost = useRef<HTMLDivElement>(null);
   const lines = linesOf(getState(), others);
-  const found = suggest(lines, text, before);
-  const line = tidy(text);
-  const ready = /[\p{L}\p{N}]/u.test(line);
+  const [rubbing, setRubbing] = useState(false);
+  // The shop from before is complete, and nothing drops down until somebody types
+  const untouched = text === before;
+  const { options, rest, full } = untouched ? { options: [], rest: '', full: '' } : suggest(text, lines, rubbing);
+  const ready = /[\p{L}\p{N}]/u.test(text);
   useLayoutEffect(() => {
     field.current!.focus({ preventScroll: true });
     field.current!.select();
@@ -54,13 +51,20 @@ export function ShelfShop() {
     return () => left.abort();
   }, []);
   useLayoutEffect(() => {
-    // Only whole rows that can be seen stay in reach
-    const el = box.current!;
-    el.scrollLeft = 0;
-    for (const one of el.children as Iterable<HTMLElement> & HTMLCollection) one.style.visibility = one.offsetTop - el.offsetTop + one.offsetHeight > el.clientHeight + 1 ? 'hidden' : '';
-  }, [found.join('\n')]);
+    if (box.current) box.current.scrollTop = 0;
+    // A long line scrolls inside its field, and the grey letters can't follow
+    const el = field.current!;
+    if (ghost.current) ghost.current.style.visibility = el.scrollWidth > el.clientWidth ? 'hidden' : '';
+  }, [text]);
+  const fill = (line: string) => {
+    setRubbing(false);
+    setText(line.slice(0, LONGEST_LINE));
+    field.current!.focus({ preventScroll: true });
+  };
   const next = () => {
     if (!ready) return field.current!.focus({ preventScroll: true });
+    const { line, done } = untouched ? { line: text, done: true } : nextLine(text, lines, full);
+    if (!done) return fill(line);
     update(state => visitShop(state, lines.find(known => sameLine(known, line)) ?? line));
     field.current!.blur();
     if (isBelow('shelf')) returnTo('shelf');
@@ -72,21 +76,35 @@ export function ShelfShop() {
       <div className="top"><h1>Which shop?</h1></div>
       {/* A tap on a suggestion or beside the field leaves the keyboard up */}
       <div className="form" onMouseDown={e => (e.target as Element).tagName !== 'INPUT' && e.preventDefault()}>
-        <input
-          ref={field} type="text" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={LONGEST_LINE}
-          aria-label="Shop and place" placeholder="Popular bookstore at Bedok Mall" value={text} onChange={e => setText(e.target.value.slice(0, LONGEST_LINE))}
-          onKeyDown={e => {
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-            e.preventDefault();
-            next();
-          }}
-        />
-        <div ref={box} className="known" role="group" aria-label="Shops I know">
-          {found.map(line => <button key={line} type="button" onClick={() => setText(line)}>{line}</button>)}
+        <div className="typing">
+          {rest && <div ref={ghost} className="ghost" aria-hidden="true"><i>{text}</i><span>{rest}</span></div>}
+          <input
+            ref={field} type="text" autoComplete="off" autoCorrect="off" autoCapitalize="words" spellCheck={false} enterKeyHint="next" maxLength={LONGEST_LINE}
+            aria-label="Shop and place" placeholder="Popular Bookstore at Bedok Mall" value={text}
+            onChange={e => {
+              const line = e.target.value.slice(0, LONGEST_LINE);
+              const fewer = /^delete/.test((e.nativeEvent as InputEvent).inputType ?? '');
+              setRubbing(fewer);
+              setText(fewer || e.target.selectionStart !== line.length ? line : spellOut(line, lines).slice(0, LONGEST_LINE));
+            }}
+            onKeyDown={e => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              next();
+            }}
+          />
         </div>
+        {options.length > 0 && (
+          <div ref={box} className="known" role="group" aria-label="Suggestions">
+            {options.map(({ text, line, bold: [from, to] }) => (
+              <button key={text} type="button" onClick={() => fill(line)}>{text.slice(0, from)}<b>{text.slice(from, to)}</b>{text.slice(to)}</button>
+            ))}
+          </div>
+        )}
         <button type="button" className="main-button" aria-disabled={!ready} onClick={next}>Next</button>
       </div>
-      <svg className="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"><TypedFront {...whereOf(text)} /></svg>
+      <svg className="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"><TypedFront {...whereOf(withoutAt(text))} /></svg>
+      <p className="credit">Map data: Overture, © OpenStreetMap</p>
     </Screen>
   );
 }
