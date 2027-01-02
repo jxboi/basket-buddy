@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner moves from Claude to Codex for now. What a newcomer cannot see in the code is in `docs/hand-over.md` and `docs/lessons.md`, and the rules stay in `AGENTS.md` alone, so that no two copies drift apart.
 - 2027-01-02: The owner chose one stronger AI for shelves in place of two that have to agree, after the two lost most labels of a razor shelf. In one try, Gemini 4 Hydrogen brought 10 of 11 prices, all right, for 3.6 US cents. Two more tries brought 9 each. GPT-6.1 Terra, at a third of the cost, brought 4 and 5, so the owner kept Hydrogen. It replaces reading each photo twice, and the choice that pens count without a size, because that needed two AIs. Receipts stay with two.
 - 2027-01-02: Claude chose, for that: the size and every number in a name have to be those of the label, and packs such as "(4+2)" with "1S" are left out. Nothing else would notice a slip of one AI.
 - 2027-01-02: Claude chose: at most 20 labels are read on one photo, and the phone waits up to 50 seconds. The stronger AI takes about 1.5 seconds for each label.
