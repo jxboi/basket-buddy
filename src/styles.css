@@ -6,6 +6,17 @@
 }
 
 /* One design pixel. The mock-ups are 390 by 844; a smaller phone scales everything, down to a height of 690. */
+/* How big the walk is, and how high its ground. Typed, so that both can glide from one size to the next */
+@property --k {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --ground {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 @property --u {
   syntax: '<length>';
   inherits: true;
@@ -97,11 +108,14 @@ h2 {
   font-size: 16px;
   line-height: 1.35;
 }
+.phone:has(.m-confirm) + .outside {
+  background: var(--pink);
+}
 .phone:has(.camera) + .outside {
   background: var(--plum);
   color: #fff;
 }
-.phone:has(.loading) + .outside {
+.phone:has(:is(.loading, .m-walk)) + .outside {
   background: #8ccbe3;
 }
 .phone:has(.profile) + .outside {
@@ -459,35 +473,125 @@ h2 {
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
 }
-/* Everything to use is in the top 300 pixels, clear of a keyboard */
-.shelf-shop .top {
-  flex: none;
-  height: max(44px, 48 * var(--u));
-  margin-top: calc(8 * var(--u) + var(--spare) * 0.12);
-  padding: 0 calc(22 * var(--u));
-  display: grid;
-  place-items: center;
+/* One wait in three sizes: the whole street, a part of it over a question, and a strip over the field */
+.wait {
+  background: #8ccbe3;
 }
-.shelf-shop .icon-button {
+.scene {
+  --k: 1;
+  --ground: 32.7cqh;
+  --w: calc(var(--u) * var(--k));
+  position: relative;
+  flex: none;
+  height: 100cqh;
+  overflow: clip;
+  background: #bfe6f5;
+  transition:
+    height 0.4s ease,
+    --k 0.4s ease,
+    --ground 0.4s ease;
+}
+.scene::before {
+  content: '';
   position: absolute;
-  top: calc(8 * var(--u) + var(--spare) * 0.12);
+  inset: auto 0 0;
+  height: var(--ground);
+  background: #8ccbe3;
 }
-.shelf-shop h1 {
-  font-size: max(22px, 27 * var(--u));
+.scene .sky {
+  position: absolute;
+  inset: 0 0 calc(var(--ground) + 274 * var(--w));
+  height: auto;
 }
-.shelf-shop .form {
-  z-index: 1;
-  flex: none;
+.scene h1 {
+  font-size: max(28px * min(1, var(--k) * 2), 42 * var(--w));
+}
+.scene h1,
+.scene .street text {
+  transition: opacity 0.2s;
+}
+.scene .runner {
+  bottom: calc(var(--ground) * 0.263);
+}
+.m-confirm .scene {
+  --k: 0.62;
+  --ground: 20.3cqh;
+  height: calc(100cqh - 290 * var(--u));
+}
+.m-type .scene {
+  --k: 0.165;
+  --ground: 14px;
+  height: 64px;
+}
+/* Too small to read there */
+.m-type .scene h1,
+.m-type .scene .street text {
+  opacity: 0;
+}
+.wait > .icon-button {
+  position: absolute;
+  z-index: 2;
+}
+.m-type > .icon-button {
+  top: 66px;
+}
+.wait > .shop-line {
+  position: absolute;
+  inset: auto 0 max(4px, 1cqh);
+  width: fit-content;
+  margin: auto;
+  padding: 4px 12px;
+  animation: dim 0.3s ease-out;
+}
+.ask {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: clip;
+  background: var(--pink);
+}
+.ask > * {
+  animation: dim 0.3s ease-out;
+}
+.confirm {
   display: flex;
   flex-direction: column;
-  gap: max(6px, 10 * var(--u));
-  margin: max(4px, 8 * var(--u)) calc(22 * var(--u)) 0;
+  justify-content: center;
+  text-align: center;
+}
+.confirm h2 {
+  margin: 0 calc(26 * var(--u)) calc(22 * var(--u));
+  font-size: calc(32 * var(--u));
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.confirm .main-button {
+  margin-block: 0;
+}
+.confirm .or-shelf {
+  margin: calc(4 * var(--u)) 0 0;
+}
+/* Everything to use is in the top 340 pixels, clear of a keyboard */
+.which h2 {
+  height: 40px;
+  margin-top: 6px;
+  display: grid;
+  place-items: center;
+  font-size: max(22px, 25 * var(--u));
+}
+.which .form {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px calc(22 * var(--u)) 0;
 }
 /* At least 16px, or Safari zooms in */
-.shelf-shop input {
+.which input {
   display: block;
   width: 100%;
-  height: max(48px, 60 * var(--u));
+  height: 54px;
   margin: 0;
   padding: 0 calc(20 * var(--u));
   border: 0;
@@ -502,21 +606,21 @@ h2 {
   -webkit-user-select: text;
   appearance: none;
 }
-.shelf-shop input::placeholder {
+.which input::placeholder {
   color: var(--plum);
   opacity: 0.6;
 }
-.shelf-shop input:focus {
+.which input:focus {
   outline: 3px solid var(--plum);
   outline-offset: -3px;
 }
 /* The grey letters lie under the field, and start where the typed ones end */
-.shelf-shop .typing {
+.which .typing {
   position: relative;
   border-radius: 40px;
   background: #fff;
 }
-.shelf-shop .typing input {
+.which .typing input {
   position: relative;
   background: none;
 }
@@ -540,9 +644,9 @@ h2 {
   text-overflow: ellipsis;
   opacity: 0.6;
 }
-/* Half a row at the bottom shows that there are more */
+/* Half a row at the bottom shows that there are more. In Safari a phone has less room above its keyboard */
 .known {
-  max-height: 168px;
+  max-height: 110px;
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: 22px;
@@ -551,7 +655,7 @@ h2 {
 .known button {
   display: block;
   width: 100%;
-  height: 48px;
+  height: 44px;
   padding: 0 calc(20 * var(--u));
   font-size: max(16px, 18 * var(--u));
   font-weight: 500;
@@ -580,29 +684,50 @@ h2 {
   font-size: 12px;
   line-height: 1.3;
 }
-.shelf-shop .main-button {
+.which .main-button {
   margin: 0;
-  min-height: max(48px, 58 * var(--u));
+  min-height: 50px;
 }
-.shelf-shop .main-button[aria-disabled='true'] {
+.which .main-button[aria-disabled='true'] {
   opacity: 0.4;
   transform: none;
   cursor: default;
 }
-.screen > .front {
+.which > .front {
   position: absolute;
   left: 50%;
   bottom: 6cqh;
-  width: min(62cqw, 44cqh);
+  width: min(56cqw, 30cqh);
   transform: translateX(-50%);
 }
-/* In Safari a phone has less room above its keyboard */
-@container (max-height: 760px) {
-  .known {
-    max-height: 110px;
+/* On the smallest phones all of it still ends above the middle */
+@container (max-height: 600px) {
+  .m-confirm .scene {
+    --k: 0.55;
   }
-  .known button {
+  .m-type .scene {
+    --k: 0.13;
     height: 44px;
+  }
+  .m-type > .icon-button {
+    top: 42px;
+  }
+  .which h2 {
+    margin-top: 0;
+  }
+  .which input,
+  .which .main-button {
+    height: 46px;
+    min-height: 46px;
+  }
+  .which .known {
+    max-height: 88px;
+  }
+}
+/* Little room, as with a phone on its side */
+@container (max-height: 500px) {
+  .which > .front {
+    display: none;
   }
 }
 .shelf-close > .icon-button,
@@ -611,9 +736,25 @@ h2 {
 }
 .shelf-close h1 {
   margin-top: calc(14.4 * var(--u) + var(--spare) * 0.195);
+  padding: 0 calc(68 * var(--u));
   text-align: center;
+  text-wrap: balance;
   font-size: calc(40 * var(--u));
   line-height: 1.08;
+}
+.shelf-close.failed h1 {
+  font-size: calc(33 * var(--u));
+}
+.shelf-close.failed p {
+  margin-top: calc(6 * var(--u));
+  text-align: center;
+  font-size: max(16px, 21 * var(--u));
+  line-height: 1.25;
+  font-weight: 500;
+}
+/* No line under its button */
+.shelf-close .main-button:last-child {
+  margin-bottom: calc(16 * var(--u) + var(--spare) * 0.078);
 }
 .close-up {
   flex: 1 1 0;
@@ -623,14 +764,10 @@ h2 {
 .shelf-close .main-button {
   margin-block: 0;
 }
-/* The whole line is centred, so that "Change" follows the name also when it takes two lines */
+/* "Change" follows the name also when it takes two lines */
 .shop-line {
-  flex: none;
-  align-self: center;
   max-width: calc(100% - 44 * var(--u));
-  min-height: max(48px, 56 * var(--u));
-  margin: calc(4 * var(--u)) 0 calc(4 * var(--u) + var(--spare) * 0.05);
-  padding: 6px 8px;
+  min-height: 48px;
   overflow-wrap: anywhere;
   text-wrap: balance;
   font-size: max(16px, 17 * var(--u));
@@ -793,6 +930,7 @@ h2 {
 
 .loading {
   --ground: 32.7cqh;
+  --w: var(--u);
   background: #bfe6f5;
 }
 .loading::before {
@@ -815,28 +953,28 @@ h2 {
 }
 .street {
   position: absolute;
-  left: calc(50% - 195 * var(--u));
-  bottom: calc(var(--ground) - 2 * var(--u));
-  width: calc(780 * var(--u));
+  left: calc(50% - 195 * var(--w));
+  bottom: calc(var(--ground) - 2 * var(--w));
+  width: calc(780 * var(--w));
   transform: translateX(-50%);
   animation: street 1.45s ease-in-out 0.25s backwards;
 }
 /* For as long as the answer takes */
 .street.endless {
-  width: calc(1170 * var(--shops) * var(--u));
-  transform: translateX(calc(-390 * var(--shops) * var(--u)));
+  width: calc(1170 * var(--shops) * var(--w));
+  transform: translateX(calc(-390 * var(--shops) * var(--w)));
   animation: endless calc(1.3s * var(--shops)) linear infinite;
 }
 @keyframes endless {
   to {
-    transform: translateX(calc(-780 * var(--shops) * var(--u)));
+    transform: translateX(calc(-780 * var(--shops) * var(--w)));
   }
 }
 .runner {
   position: absolute;
-  left: calc(50% - 105 * var(--u));
+  left: calc(50% - 105 * var(--w));
   bottom: 8.6cqh;
-  width: calc(210 * var(--u));
+  width: calc(210 * var(--w));
 }
 .cover {
   position: absolute;

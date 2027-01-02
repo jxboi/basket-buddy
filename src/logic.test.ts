@@ -515,6 +515,10 @@ describe('a shelf', () => {
     expect(visitShop(state, 'giant at suntec city', 3000).visit!.lines).toEqual(['giant at suntec city', 'Popular at Bedok Mall']);
     expect(parse(JSON.stringify(state), true)).toEqual(state);
   });
+  it('keeps the sample shelf that was snapped, whichever shop follows', () => {
+    const { name } = sampleShelf('', newShopper());
+    expect(sampleResult('Popular at Bedok Mall', newShopper(), name).name).toBe(`sample popularatbedokmall ${name}`);
+  });
   it('shows no picture twice on a sample shelf', () => {
     for (const line of ['Giant', 'Popular at Bedok Mall']) {
       const first = sampleShelf(line, newShopper());

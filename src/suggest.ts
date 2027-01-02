@@ -148,6 +148,9 @@ export function spellOut(line: string, known: readonly string[]): string {
   return name === shop ? line : withAt(name);
 }
 
+/** FairPrice charges the same everywhere, so its place says nothing. FairPrice Finest and FairPrice Xtra have prices of their own. */
+export const withoutNeedlessPlace = (line: string) => (/^(?:ntuc\s+)?fairprice(?:\s+at\b.*)?$/i.test(tidy(line)) ? 'FairPrice' : line);
+
 /** What "Next" does: the line goes on being typed when `done` is false. */
 export function nextLine(line: string, known: readonly string[], full: string): { line: string; done: boolean } {
   const { shops } = memory(known);

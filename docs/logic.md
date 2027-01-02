@@ -296,7 +296,7 @@ flowchart TD
 
 Status: Built
 
-A tester can also snap the price labels on a shelf, without buying anything. They type the shop first, such as "Popular bookstore at Bedok Mall". It works in every kind of shop. On this page "shelf" always means such a photo.
+A tester can also snap the price labels on a shelf, without buying anything. The photo comes first. While it is read, they type the shop, such as "Popular bookstore at Bedok Mall". It works in every kind of shop. On this page "shelf" always means such a photo.
 
 ```mermaid
 flowchart TD
@@ -320,11 +320,12 @@ flowchart TD
 ```
 
 - **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
+- **The shop** is asked once for each visit. For an hour after it was typed, or after the last shelf that worked, the app takes the same one. After that it asks "Still at Giant, Suntec City?". Until the answer shows, the shop can be changed, and the prices go only to the last one. Without a shop nothing is saved, and what was read is forgotten after an hour. A photo that brings nothing says so at once, also before the shop is typed.
 - **The name on the pack** does not count, also not on a photo of one price sign with the product held up to it. In a test the AI read a size on a bottle that nobody can read, and was sure of it. The second AI only sees the words, so it could not notice.
 - **When no label is clear** the app says what would help, one thing at a time: fewer labels, the size, the price, the name, or going closer. Nothing is kept, and there are no coins.
 - **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. Every number in the name on its label, such as the 0.7 of a pen's tip or the 2 of 2B, has to be in both names. Article numbers, such as SXN-150, and bar codes are no part of that name. If an article number slips in, or no other number is printed, the label is left out. So is one with a name of more than 60 letters. Food with no size printed stays left out. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
-- **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
+- **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so the app does not ask for its place. FairPrice Finest and FairPrice Xtra are asked for theirs.
 - **The suggestions** while somebody types are their own shops, those where testers have snapped a shelf in the last 28 days, and a list inside the app of common shops, malls, areas and streets in Singapore. Nothing says who was there. The list comes from a free map. That map misses some shops and still has some that closed, so it only decides what stands first. Any other shop or place can be typed.
 - **"Popular Bookstore"** is saved as "Popular", because its receipts say so. That way it stays one shop.
 

@@ -34,8 +34,8 @@ export function newFolder() {
   return folder;
 }
 
-export function start({ reader, second = fakeSecond, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, locate = fakeMap, withMail = false, shelves = false, mail, kind = 'fake' as 'fake' | 'openrouter' }: {
-  reader?: Reader; second?: Second | null; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; locate?: Locate | null; withMail?: boolean; shelves?: boolean; mail?: Mail; kind?: 'fake' | 'openrouter';
+export function start({ reader, second = fakeSecond, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, forShop, locate = fakeMap, withMail = false, shelves = false, mail, kind = 'fake' as 'fake' | 'openrouter' }: {
+  reader?: Reader; second?: Second | null; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; forShop?: number; locate?: Locate | null; withMail?: boolean; shelves?: boolean; mail?: Mail; kind?: 'fake' | 'openrouter';
 } = {}) {
   const log: string[] = [];
   const clock = { now };
@@ -52,7 +52,7 @@ export function start({ reader, second = fakeSecond, now = NOON, text = fakePric
   const names = namesApp({ file, book, now: () => clock.now });
   const app = serverApp({
     settings: { codes: ['mei-1', 'ben-2'], perCode, perDay, shelves, app: 'https://jxboi.github.io', reader: kind, nearKm: 2 },
-    file, book, places, second, now: () => clock.now, say, patience,
+    file, book, places, second, now: () => clock.now, say, patience, forShop,
     accounts: withMail ? { book: people, mail: mail ?? (async (to, code) => void mails.push({ to, code })) } : null,
     reader: ask => {
       asked.push(ask.fake ?? '');
@@ -61,8 +61,11 @@ export function start({ reader, second = fakeSecond, now = NOON, text = fakePric
   });
   const send = (fake = '', { code = 'mei-1', body = JPEG as string | Uint8Array<ArrayBuffer>, headers = {}, signal }: { code?: string; body?: string | Uint8Array<ArrayBuffer>; headers?: Record<string, string>; signal?: AbortSignal } = {}) =>
     Promise.resolve(app.request(`/receipts${fake && `?fake=${fake}`}`, { method: 'POST', body, signal, headers: { ...(code && { Authorization: `Bearer ${code}` }), ...headers } }));
-  const shelf = (shop: string, fake = 'shelf', { code = 'mei-1' } = {}) =>
-    Promise.resolve(app.request(`/shelves?fake=${fake}`, { method: 'POST', body: JPEG, headers: { Authorization: `Bearer ${code}`, 'X-Shop': encodeURIComponent(shop) } }));
-  return { app, shelf, names, book, file, folder, log, clock, asked, send, path, mails, people };
+  const shelf = (shop: string | null, fake = 'shelf', { code = 'mei-1' } = {}) =>
+    Promise.resolve(app.request(`/shelves?fake=${fake}`, { method: 'POST', body: JPEG, headers: { Authorization: `Bearer ${code}`, ...(shop !== null && { 'X-Shop': encodeURIComponent(shop) }) } }));
+  /** The shop of a shelf that was read before. */
+  const shopOf = (waiting: string, shop: string, { code = 'mei-1', signal }: { code?: string; signal?: AbortSignal } = {}) =>
+    Promise.resolve(app.request(`/shelves/${waiting}`, { method: 'POST', signal, headers: { Authorization: `Bearer ${code}`, 'X-Shop': encodeURIComponent(shop) } }));
+  return { app, shelf, shopOf, names, book, file, folder, log, clock, asked, send, path, mails, people };
 }
 export const answerOf = async (response: Response) => (await response.json()) as Answer;

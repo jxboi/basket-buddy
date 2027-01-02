@@ -2,6 +2,12 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner went through every tap of snapping a shelf and chose, from eight questions: the shop is asked while the photo is read, "Still at ...?" on another day, "Go close" only before the first shelf and after a photo that failed, the camera at once without the iPhone's menu, one shelf at a time, no place for FairPrice, a tap on a place is enough, and one screen after a failed photo. Another day in the same shop now takes 4 taps and no typing, in place of 7 taps and about 4 letters. The drawing is `59-simpler-shelf.html`. This changes the choices below about the shop first, "Go close" before every photo, and "at" after FairPrice.
+- 2027-01-02: Claude chose, for that: what was read waits for the shop in the server's memory and not on the phone, because a phone could send other prices. It waits an hour at most, like the visit.
+- 2027-01-02: Claude chose: a cross beside "Which shop?" and "Still at ...?". The drawing has none, but this wait has no end, and an app on the Home Screen has no back button.
+- 2027-01-02: Claude chose: "I can't read it right now" and "That's all for today" stay with the basket, because a closer photo does not help there. The first still sends the same photo again.
+- 2027-01-02: Claude chose: when a photo fails while somebody types, the message comes at once and the letters are there again at the next photo.
+- 2027-01-02: Claude chose: "or pick from my photos" only shows for testers, because the samples have a drawn shelf and no photos.
 - 2027-01-02: The owner asked that the text on the opening screen is not the same every time. Claude chose: only the big line changes. Six lines take turns, so the same one never comes twice in a row, and a new phone starts with "I'll find where it's cheaper". Coming back to a page that stayed open also brings the next one, because phones keep pages open.
 - 2027-01-02: The owner asked that a few letters are enough for the shop and the place, with a list to choose from when several fit, and chose mock-up 58. The list comes only after the first letter, and "at" stands after every shop, FairPrice too.
 - 2027-01-02: The owner asked for real shops and places from the web. Claude chose Overture Maps, which is free and open, and no scraping of websites. The list is a file in the app, so it answers at once and costs nothing. Streets are in it, and no block numbers.

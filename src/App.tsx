@@ -10,15 +10,16 @@ import { Camera } from './screens/Camera';
 import { CoinJar } from './screens/CoinJar';
 import { Game } from './screens/Game';
 import { Items } from './screens/Items';
-import { Loading, Reading, ShelfWalk } from './screens/Loading';
+import { Loading, Reading } from './screens/Loading';
 import { Opening } from './screens/Opening';
 import { PhotoPicker } from './screens/PhotoPicker';
 import { Profile } from './screens/Profile';
 import { Question } from './screens/Question';
-import { ShelfAnswer, ShelfCamera, ShelfClose, ShelfShop } from './screens/Shelf';
+import { ShelfAnswer, ShelfCamera, ShelfClose } from './screens/Shelf';
+import { ShelfWait } from './screens/ShelfWait';
 import { Code, SignIn, Terms, TRY_OUT, typed } from './screens/SignIn';
 import { Invite, Trouble } from './screens/Trouble';
-import { addTestCoins, firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, TEST_COINS, tripQuestion, update, useApp, visitNow, type State } from './store';
+import { addTestCoins, firstState, hasAnimal, hasGame, moreShops, mustAsk, newShopper, newTester, PHOTOS, putInView, readShopRoute, receiptsFrom, setNextPhoto, TEST_COINS, tripQuestion, update, useApp, type State } from './store';
 import { invite, pretend, TESTER } from './tester';
 
 const RECEIPT = 'receipt/';
@@ -75,16 +76,13 @@ function allowed(path: string, state: State): Route {
     case 'camera/cut-off':
       return TESTER ? '' : 'camera';
     case 'loading':
-      return (TESTER ? photo.taken && photo.shelf === undefined : state.trip) ? path : '';
-    case 'shelf-shop':
-      return getAccount().shelves ? path : '';
+      return (TESTER ? photo.taken && !photo.ofShelf : state.trip) ? path : '';
     case 'shelf':
     case 'shelf-camera':
       if (!getAccount().shelves) return '';
-      if (!visitNow(state)) return 'shelf-shop';
       return TESTER ? 'shelf' : path;
     case 'shelf-loading':
-      return TESTER ? (photo.taken && photo.shelf !== undefined ? path : '') : visitNow(state) ? path : '';
+      return (TESTER ? photo.taken && photo.ofShelf : shelf.sample) ? path : '';
     case 'shelf-answer':
       return shelf.result ? path : '';
     case 'trouble':
@@ -133,10 +131,9 @@ function Current({ route: address, state }: { route: Route; state: State }) {
     case '': return <Opening />;
     case 'camera': return <Camera />;
     case 'loading': return TESTER ? <Reading /> : <Loading />;
-    case 'shelf-shop': return <ShelfShop />;
     case 'shelf': return <ShelfClose />;
     case 'shelf-camera': return <ShelfCamera />;
-    case 'shelf-loading': return TESTER ? <Reading /> : <ShelfWalk />;
+    case 'shelf-loading': return <ShelfWait />;
     case 'shelf-answer': return <ShelfAnswer />;
     case 'trouble': return <Trouble />;
     case 'invite': return <Invite />;
