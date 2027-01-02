@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: Claude chose, with names from the pack switched off: "Show the size on the label" and "Show the name on the label" in place of advice to show the pack, because that no longer helps.
 - 2027-01-02: Claude chose: the AI gives the size of a label in a field of its own and says where it read it, because many labels print it apart from the name. Only a size from where the name is counts. On photos of cans the AI had filled in sizes that it only knew.
 - 2027-01-02: The owner chose to put the new shelf reading live after the try-out with ten photos, and to try those once more before the size fix goes live.
 - 2027-01-02: Claude chose, after the real AI read ten photos for 2 US cents: a name that was read in part asks to go closer, and not to show the product, because it is on the photo already. 9 labels would count, none with a wrong price or product. The sign with the blurry bottle was read as 5L and did not count. Most of the loss is a size that stands apart from the name on the label, which the AI left out of the line.

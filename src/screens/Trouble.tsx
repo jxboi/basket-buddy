@@ -24,9 +24,9 @@ const WORDS: Record<Kind, string> = {
 /** What a better photo of a shelf shows. */
 const ADVICE: Partial<Record<Kind, string>> = {
   'too-many-labels': 'Get about 10 in the photo',
-  'no-size': 'Show the front of the pack',
+  'no-size': 'Show the size on the label',
   'no-price': 'Get the price sign in the photo',
-  'no-name': 'Show the product next to its price',
+  'no-name': 'Show the name on the label',
   unreadable: 'Go a bit closer',
 };
 

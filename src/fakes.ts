@@ -27,7 +27,7 @@ export const isFake = (v: unknown): v is Fake => typeof v === 'string' && Object
 /** The same for a photo of a shelf. */
 export const SHELF_FAKES = {
   shelf: 'A shelf', 'shelf-none': 'Nothing cheaper', 'shelf-pens': 'New products', 'shelf-offers': 'Offers', 'shelf-twice': 'Same product twice',
-  'shelf-long': 'Long names', 'shelf-sign': 'A sign and its product', 'shelf-crowd': 'Too many labels', 'shelf-no-size': 'No size', 'shelf-no-price': 'No price', 'shelf-no-name': 'No name', unread: 'No clear label', 'shelf-down': 'Second AI broken', broken: 'Broken', stuck: 'No answer', 'too-many': 'Too many photos',
+  'shelf-long': 'Long names', 'shelf-sign': 'Name only on the pack', 'shelf-crowd': 'Too many labels', 'shelf-no-size': 'No size', 'shelf-no-price': 'No price', 'shelf-no-name': 'No name', unread: 'No clear label', 'shelf-down': 'Second AI broken', broken: 'Broken', stuck: 'No answer', 'too-many': 'Too many photos',
 } as const;
 export type ShelfFake = keyof typeof SHELF_FAKES;
 export const SHELF_FAKE_IDS = Object.keys(SHELF_FAKES) as ShelfFake[];

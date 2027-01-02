@@ -171,14 +171,12 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
   if (typeof answer !== 'object' || answer === null) return fail('no object');
   const { kind, seen: counted, one_product, labels } = answer as Record<string, unknown>;
   if (!Number.isInteger(counted)) return fail('seen');
-  const oneProduct = flag(one_product, 'one_product');
+  flag(one_product, 'one_product');
   if (kind !== 'none' && kind !== 'labels') return fail('kind');
   if (!Array.isArray(labels) || labels.length > 300) return fail('labels');
   const seen = Math.max(counted as number, labels.length);
   const unclear: string[] = [];
   const problems = new Set<Problem>();
-  /** A pack beside a price that may not be its own. */
-  let doubtful = false;
   const clearOnes = (kind === 'none' ? [] : labels).flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
     const named = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
@@ -207,22 +205,22 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // "SAVE $6" is no price. Something that costs exactly half is left out with it
     const saved = saving > 0 && saving === price;
     if (label!.name_from !== 'label' && label!.name_from !== 'pack') return fail('name_from');
-    // With a second sign or a second product nobody can tell which price belongs to the pack
-    const stray = label!.name_from === 'pack' && !(oneProduct && seen === 1 && flag(label!.pack_fits, 'pack_fits'));
-    if (!clear || wrong || over || stray || saved || !line || line.length > LONGEST || price <= 0) {
+    flag(label!.pack_fits, 'pack_fits');
+    // The AI called a size on a bottle clear that nobody can read, and nothing else would notice that. So only a name on the label counts
+    const pack = label!.name_from === 'pack';
+    if (!clear || wrong || over || pack || saved || !line || line.length > LONGEST || price <= 0) {
       // With a name that was read in part, the product is on the photo already, and only going closer helps
       const missing = !sizeClear ? 'no-size' : label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
-      const problem = stray ? 'no-name' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
+      const problem = pack ? 'unreadable' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
       problems.add(problem);
-      doubtful ||= stray;
-      const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : stray ? 'nobody can tell if the pack belongs to the price' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
+      const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
       return [];
     }
     return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
   if (clearOnes.length) return { labels: clearOnes, seen, unclear };
-  const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : doubtful ? 'no-name' : problems.size === 1 ? [...problems][0]! : 'unreadable';
+  const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : problems.size === 1 ? [...problems][0]! : 'unreadable';
   return { labels: [], seen, unclear, problem };
 }
 
