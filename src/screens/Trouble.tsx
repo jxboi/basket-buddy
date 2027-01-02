@@ -4,7 +4,6 @@ import { CrossIcon } from '../art/Icons';
 import type { PictureId } from '../data';
 import { forgetPhoto, photo, type Trouble as Kind } from '../reading';
 import { go, returnTo } from '../router';
-import { shelf } from '../shelf';
 import { lookAround } from '../tester';
 import { PickPhoto } from './PhotoPicker';
 import { MainButton, Screen } from './Screen';
@@ -32,10 +31,7 @@ const ADVICE: Partial<Record<Kind, string>> = {
   unreadable: 'Go a bit closer',
 };
 
-const leave = () => returnTo('', () => {
-  forgetPhoto();
-  delete shelf.typed;
-});
+const leave = () => returnTo('', forgetPhoto);
 
 /** The basket says that there is no answer. The photo is still there for another try. */
 export function Trouble() {

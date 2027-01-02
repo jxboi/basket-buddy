@@ -323,6 +323,42 @@ test.describe('testers', () => {
     expect(shops).not.toContain(wrong);
   });
 
+  test('shelf-change-fast: also right after "Next", when everything was read long ago', async ({ page }) => {
+    const [wrong, right] = [shop(), shop()];
+    await tap(page, 'or snap a shelf');
+    await snap(page, 'shelf-none');
+    await question(page, 'Which shop?');
+    await page.waitForTimeout(2_500);
+    await field(page).fill(wrong);
+    await main(page, 'Next').tap();
+    await page.waitForTimeout(400);
+    await main(page, `${wrong}. Change the shop`).tap();
+    await say(page, right);
+    await heading(page, '5 prices added');
+    const { shops } = await (await page.request.get(`${SERVER}/shops`, { headers: { Authorization: 'Bearer test' } })).json();
+    expect(shops).toContain(right);
+    expect(shops).not.toContain(wrong);
+  });
+
+  test('shelf-double-tap: on a shop still leaves room for its place', async ({ page }) => {
+    await tap(page, 'or snap a shelf');
+    await snap(page, 'shelf-none');
+    await question(page, 'Which shop?');
+    await page.waitForTimeout(300);
+    for (const button of ['Giant', 'Next']) {
+      await field(page).fill('');
+      await field(page).pressSequentially('gia');
+      const box = (await main(page, button).boundingBox())!;
+      const [x, y] = [box.x + 60, box.y + box.height / 2];
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(100);
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(400);
+      await expect(field(page)).toHaveValue('Giant at ');
+      await expect(field(page)).toBeFocused();
+    }
+  });
+
   test('shelf-trouble: a broken server adds nothing', async ({ page }) => {
     await start(page, 'broken', shop());
     await heading(page, "I can't read it right now");

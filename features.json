@@ -1332,7 +1332,7 @@
       "A small line \"or snap a shelf\" stands under \"Snap my receipt\", easy to tap and calmer than the button. It fits at 390×844 and 320×568",
       "\"Go close\" comes only before the first shelf: a picture of two shelves with two products each, \"Snap the shelf\", and for testers \"or pick from my photos\". Later \"or snap a shelf\" and \"Snap the next shelf\" open the camera in the same tap, for testers without a menu. Closing the camera without a photo leads to \"Go close\"",
       "After the first photo, \"Checking the shops...\" gets small and \"Which shop?\" stands under it with the field ready to type. The answer waits for the shop, however long it takes. When the shop comes first, the walk goes on",
-      "On another day, or after an hour, it asks \"Still at Giant, Suntec City?\" with \"Yes\" and \"Change\". Within an hour it asks nothing and shows the shop small, with \"Change\". A change until the answer shows counts, and nothing is saved for the shop before it",
+      "On another day, or after an hour, it asks \"Still at Giant, Suntec City?\" with \"Yes\" and \"Change\". Within an hour it asks nothing and shows the shop small, with \"Change\". A change counts until the prices are saved, which is right before the answer shows, and then nothing is saved for the shop before it",
       "The street gets bigger and smaller without a jump, and at once with reduced motion",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen, and without a shop nothing is saved and there are no coins"
     ],
@@ -1364,7 +1364,7 @@
       "The answer is gone once it is closed. It is not in My receipts or the coin jar's receipts, and puts no shop on the map",
       "Long names and long places do not touch a price and are not cut off in an odd way, at both phone sizes. With reduced motion the finished screen shows at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-real",
@@ -1377,7 +1377,7 @@
       "Coins of shelves come back after signing out and in, and two phones in one account add up",
       "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-rules",

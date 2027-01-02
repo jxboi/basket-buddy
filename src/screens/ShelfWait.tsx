@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { TypedFront } from '../art/Shops';
 import { shop } from '../data';
@@ -77,20 +77,28 @@ export function ShelfWait() {
     });
     return () => left.abort();
   }, []);
-  // Another shop takes the place of the one before, as long as its prices are not saved
+  /** How long the walk still has to go, in milliseconds. */
+  const toGo = () => Math.max(started.current + WALK, settled.current + OPENS) - performance.now();
+  // Another shop takes the place of the one before. The server saves the prices right before it answers, so it
+  // gets the shop only when the answer can show at once. Until then "Change" is in time.
   useEffect(() => {
     setAnswer(null);
     if (!read || line === null) return;
     if (read === 'sample') return setAnswer({ ...sampleResult(line, getState(), shelf.sample), line });
     const left = new AbortController();
-    nameShop(read, line, left.signal).then(said => left.signal.aborted || setAnswer('shelf' in said ? { result: shelfResult(said.shelf, getState().off), line } : said));
-    return () => left.abort();
+    const timer = setTimeout(() => {
+      nameShop(read, line, left.signal).then(said => left.signal.aborted || setAnswer('shelf' in said ? { result: shelfResult(said.shelf, getState().off), line } : said));
+    }, toGo());
+    return () => {
+      clearTimeout(timer);
+      left.abort();
+    };
   }, [read, line]);
   // A photo that brings nothing says so at once, also while somebody types
   const came = failed ?? (line === null ? null : answer);
   useEffect(() => {
     if (!came) return;
-    const timer = setTimeout(() => arrive(came, typed.current), Math.max(started.current + WALK, 'result' in came ? settled.current + OPENS : 0) - performance.now());
+    const timer = setTimeout(() => arrive(came, typed.current), 'result' in came ? toGo() : started.current + WALK - performance.now());
     return () => clearTimeout(timer);
   }, [came]);
 
@@ -110,14 +118,15 @@ export function ShelfWait() {
     setAsks('type');
     setLine(null);
   });
+  const leave = <Close onClick={() => returnTo('', forgetPhoto)} />;
   return (
     <Screen name={`wait m-${mode}`} label="Checking the shops">
       <div ref={scene} className="scene">
         <div className="sky"><h1>Checking<br />the shops...</h1></div>
         <Endless shops={shops} />
         <Runner shelf />
+        {mode === 'confirm' && leave}
       </div>
-      {mode !== 'walk' && <Close onClick={() => returnTo('', forgetPhoto)} />}
       {line !== null && (
         <>
           {came && <button type="button" className="cover" aria-label="Skip to the result" onClick={() => arrive(came, undefined)} />}
@@ -126,22 +135,23 @@ export function ShelfWait() {
       )}
       {mode === 'confirm' && (
         <div className="ask confirm">
-          <h2>Still at {last.replace(/ at /i, ', ')}?</h2>
+          <h2 className={last.length > 34 ? 'long' : undefined}>Still at {last.replace(/ at /i, ', ')}?</h2>
           <MainButton onClick={() => settle(last)}>Yes</MainButton>
           <button type="button" className="or-shelf" onClick={change}><u>Change</u></button>
         </div>
       )}
-      {mode === 'type' && <WhichShop before={getState().visit ? withoutNeedlessPlace(getState().visit!.line) : ''} draft={draft} onType={text => void (typed.current = text)} onDone={settle} />}
+      {mode === 'type' && <WhichShop before={getState().visit ? withoutNeedlessPlace(getState().visit!.line) : ''} draft={draft} onType={text => void (typed.current = text)} onDone={settle}>{leave}</WhichShop>}
     </Screen>
   );
 }
 
-function WhichShop({ before, draft, onType, onDone }: { before: string; draft?: string; onType(text: string | undefined): void; onDone(line: string): void }) {
+function WhichShop({ before, draft, onType, onDone, children }: { children: ReactNode; before: string; draft?: string; onType(text: string | undefined): void; onDone(line: string): void }) {
   const [text, setText] = useState(draft ?? before);
   const [others, setOthers] = useState<string[]>([]);
   const field = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
+  const filled = useRef(-Infinity);
   const lines = linesOf(getState(), others);
   const [rubbing, setRubbing] = useState(false);
   // The shop from before is complete, and nothing drops down until somebody types
@@ -167,8 +177,11 @@ function WhichShop({ before, draft, onType, onDone }: { before: string; draft?: 
   }, [text]);
   /** A shop still needs its place, so the line goes on. With its place, or without the need for one, it is done. */
   const take = (taken: string, done = !/\sat\s$/i.test(taken)) => {
+    // The list closes and "Next" moves up, so the second half of a double tap would press that
+    if (performance.now() - filled.current < 300) return;
     const line = withoutNeedlessPlace(taken);
     if (done || line !== taken) return onDone(lines.find(known => sameLine(known, line)) ?? line);
+    filled.current = performance.now();
     setRubbing(false);
     setText(line.slice(0, LONGEST_LINE));
     field.current!.focus({ preventScroll: true });
@@ -180,10 +193,11 @@ function WhichShop({ before, draft, onType, onDone }: { before: string; draft?: 
     take(line, done);
   };
   return (
-    <div className="ask which floor">
+    // A tap on a suggestion or beside the field leaves the keyboard up
+    <div className="ask which floor" onMouseDown={e => (e.target as Element).tagName !== 'INPUT' && e.preventDefault()}>
+      {children}
       <h2>Which shop?</h2>
-      {/* A tap on a suggestion or beside the field leaves the keyboard up */}
-      <div className="form" onMouseDown={e => (e.target as Element).tagName !== 'INPUT' && e.preventDefault()}>
+      <div className="form">
         <div className="typing">
           {rest && <div ref={ghost} className="ghost" aria-hidden="true"><i>{text}</i><span>{rest}</span></div>}
           <input

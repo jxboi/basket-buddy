@@ -6,6 +6,7 @@ import { shop, tipsFor } from '../data';
 import { useHello } from '../hello';
 import { start, useLetters, widthOf } from '../names';
 import { go } from '../router';
+import { shelf } from '../shelf';
 import { seenShop, totalCoins, useApp } from '../store';
 import { useAccount } from '../account';
 import { TESTER } from '../tester';
@@ -25,7 +26,11 @@ export function Opening() {
   const [pokes, setPokes] = useState(0);
   // Once, right after signing in
   const [welcome] = useState(() => greeting.say);
-  useEffect(() => void (greeting.say = ''), []);
+  useEffect(() => {
+    greeting.say = '';
+    // Letters from a shelf that was left
+    delete shelf.typed;
+  }, []);
   // The tips have invented prices, so a tester never sees them
   const tips = TESTER ? [] : tipsFor(state.off);
   const tipping = pokes > 0 && tips.length > 0;

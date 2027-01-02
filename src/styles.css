@@ -474,8 +474,9 @@ h2 {
   text-decoration-thickness: 1.5px;
 }
 /* One wait in three sizes: the whole street, a part of it over a question, and a strip over the field */
+/* Pink until the street has covered it */
 .wait {
-  background: #8ccbe3;
+  background: var(--pink);
 }
 .scene {
   --k: 1;
@@ -503,7 +504,7 @@ h2 {
   inset: 0 0 calc(var(--ground) + 274 * var(--w));
   height: auto;
 }
-.scene h1 {
+.scene .sky h1 {
   font-size: max(28px * min(1, var(--k) * 2), 42 * var(--w));
 }
 .scene h1,
@@ -528,12 +529,9 @@ h2 {
 .m-type .scene .street text {
   opacity: 0;
 }
-.wait > .icon-button {
+.which > .icon-button {
   position: absolute;
-  z-index: 2;
-}
-.m-type > .icon-button {
-  top: 66px;
+  top: 2px;
 }
 .wait > .shop-line {
   position: absolute;
@@ -565,6 +563,9 @@ h2 {
   line-height: 1.12;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.confirm h2.long {
+  font-size: calc(26 * var(--u));
 }
 .confirm .main-button {
   margin-block: 0;
@@ -706,11 +707,11 @@ h2 {
     --k: 0.55;
   }
   .m-type .scene {
-    --k: 0.13;
-    height: 44px;
+    --k: 0.11;
+    height: 36px;
   }
-  .m-type > .icon-button {
-    top: 42px;
+  .which > .icon-button {
+    top: -2px;
   }
   .which h2 {
     margin-top: 0;
@@ -721,7 +722,7 @@ h2 {
     min-height: 46px;
   }
   .which .known {
-    max-height: 88px;
+    max-height: 98px;
   }
 }
 /* Little room, as with a phone on its side */
