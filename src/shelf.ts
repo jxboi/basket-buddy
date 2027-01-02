@@ -16,7 +16,13 @@ export interface ShelfResult {
   /** One thing from the shelf, for the basket when nothing is cheaper. */
   holds?: PictureId;
 }
-export const shelf: { result: ShelfResult | null } = { result: null };
+export const shelf: {
+  result: ShelfResult | null;
+  /** The sample shelf that was snapped, by its name. */
+  sample?: string;
+  /** What somebody was typing when the photo turned out to bring nothing, for the next one. */
+  typed?: string;
+} = { result: null };
 export const forgetShelf = () => void (shelf.result = null);
 
 export const CHAINS = SHOPS.map(s => s.name);
@@ -87,9 +93,9 @@ export function sampleShelf(line: string, { shelves }: State): SampleShelf {
   return all.find(one => shelves[key(line, one)] === undefined) ?? all[0]!;
 }
 
-/** What it brings, and the name it earns its coins under. */
-export function sampleResult(line: string, state: State): { result: ShelfResult; name: string } {
-  const one = sampleShelf(line, state);
+/** What it brings, and the name it earns its coins under. `seen` is the one that was snapped, before the shop was known. */
+export function sampleResult(line: string, state: State, seen?: string): { result: ShelfResult; name: string } {
+  const one = [...food(shopOf(line)), ...DESK].find(({ name }) => name === seen) ?? sampleShelf(line, state);
   const name = key(line, one);
   const added = state.shelves[name] === undefined ? one.goods.length : 0;
   const shop = shopOf(line);

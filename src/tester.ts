@@ -70,9 +70,12 @@ export const pretend = { fake: FAKE_IDS[0]! as Fake, shelf: SHELF_FAKE_IDS[0]! a
 export const sendPhoto = (photo: Blob, signal: AbortSignal) =>
   ask(`/receipts${pretend.on ? `?fake=${pretend.fake}` : ''}`, { method: 'POST', body: photo, signal });
 
-/** A photo of a shelf, with the shop that somebody typed. It is not in the address, because addresses end up in logs. */
-export const sendShelf = (photo: Blob, line: string, signal: AbortSignal) =>
-  ask(`/shelves${pretend.on ? `?fake=${pretend.shelf}` : ''}`, { method: 'POST', body: photo, signal }, { 'X-Shop': encodeURIComponent(asPrinted(line)) });
+const ofShelf = () => (pretend.on ? `?fake=${pretend.shelf}` : '');
+export const sendShelf = (photo: Blob, signal: AbortSignal) => ask(`/shelves${ofShelf()}`, { method: 'POST', body: photo, signal });
+
+/** The shop of a shelf that was read, as somebody typed it. It is not in the address, because addresses end up in logs. */
+export const sendShop = (waiting: string, line: string, signal: AbortSignal) =>
+  ask(`/shelves/${encodeURIComponent(waiting)}`, { method: 'POST', signal }, { 'X-Shop': encodeURIComponent(asPrinted(line)) });
 
 /** The shops and places that testers snapped before, to suggest them. Without an answer there are none. */
 export async function knownShops(signal: AbortSignal): Promise<string[]> {

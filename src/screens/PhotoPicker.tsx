@@ -1,14 +1,16 @@
 import { createContext, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { AlbumIcon } from '../art/Icons';
 import { forgetPhoto, photo, shrinkFile } from '../reading';
-import { go, isAt, type Route } from '../router';
+import { go, isAt, returnTo, type Route } from '../router';
+import { forgetShelf } from '../shelf';
 import { getState, update } from '../store';
 
 const android = /Android/i.test(navigator.userAgent);
 export const PickPhoto = createContext(() => go('camera', { replace: isAt('profile/menu') }));
 
-/** The same for a shelf, in the shop of this line. */
-export const PickShelf = createContext((_line: string) => go('shelf-camera'));
+type From = 'camera' | 'album';
+/** The same for a shelf. In front of one the camera opens at once. */
+export const PickShelf = createContext((_from: From) => go('shelf-camera', isAt('shelf-answer') ? { replace: true, change: forgetShelf } : {}));
 
 /** Keep both inputs mounted. Safari needs the picker in the tap itself, even when
  * it closes the choices sheet. */
@@ -20,8 +22,8 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
   const [busy, setBusy] = useState(false);
   const last = useRef(-Infinity);
   const from = useRef<Route>('');
-  /** The line with the shop, when it is a photo of a shelf. */
-  const shelf = useRef<string>(undefined);
+  /** Where a photo of a shelf comes from. Not there for a receipt. */
+  const shelf = useRef<From>(undefined);
   const show = (kind: 'promise' | 'choices') => {
     if (!sheet) history.pushState({ ...history.state, photoChoices: true }, '');
     setSheet(kind);
@@ -80,14 +82,26 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
     last.current = performance.now();
     input.click();
   };
-  const choose = () => android ? show('choices') : open(album.current!);
-  const pick = (line?: string) => {
+  const choose = () => shelf.current ? open((shelf.current === 'camera' ? camera : album).current!) : android ? show('choices') : open(album.current!);
+  const pick = (ofShelf?: From) => {
     if (busy || sheet || performance.now() - last.current < 400) return;
     from.current = isAt('') ? '' : route;
-    shelf.current = line;
+    shelf.current = ofShelf;
     if (getState().told) choose();
     else show('promise');
   };
+
+  // Somebody closed the camera without a photo of the shelf. Older phones do not say so, and then the screen stays.
+  useEffect(() => {
+    const input = camera.current!;
+    const closed = () => {
+      if (!shelf.current || !isAt(from.current)) return;
+      if (from.current === '') go('shelf');
+      else if (from.current !== 'shelf') returnTo('shelf', from.current === 'trouble' ? forgetPhoto : forgetShelf);
+    };
+    input.addEventListener('cancel', closed);
+    return () => input.removeEventListener('cancel', closed);
+  }, []);
 
   const send = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -104,18 +118,21 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
     if (taken) photo.taken = taken;
     else photo.trouble = 'unopened';
     const ofShelf = shelf.current !== undefined;
-    if (ofShelf) photo.shelf = shelf.current;
-    go(!taken ? 'trouble' : ofShelf ? 'shelf-loading' : 'loading', { replace: from.current === 'trouble' || from.current === 'profile/menu' });
+    if (ofShelf) photo.ofShelf = true;
+    go(!taken ? 'trouble' : ofShelf ? 'shelf-loading' : 'loading', {
+      replace: ['trouble', 'profile/menu', 'shelf-answer'].includes(from.current),
+      ...(ofShelf && { change: forgetShelf }),
+    });
   };
 
   return (
     <PickPhoto.Provider value={() => pick()}>
       <PickShelf.Provider value={pick}>{children}</PickShelf.Provider>
       <input hidden ref={album} type="file" accept="image/jpeg,image/png,image/webp" onChange={send} />
-      {android && <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={send} />}
+      <input hidden ref={camera} type="file" accept="image/*" capture="environment" onChange={send} />
       <dialog
         ref={dialog} className={`photo-dialog ${sheet ?? ''}`} aria-labelledby={sheet === 'promise' ? 'promise' : undefined}
-        aria-label={sheet === 'choices' ? (shelf.current === undefined ? 'Your receipt' : 'The shelf') : undefined}
+        aria-label={sheet === 'choices' ? 'Your receipt' : undefined}
         onKeyDown={e => e.stopPropagation()} onCancel={e => { e.preventDefault(); dismiss(); }}
         onClick={e => { if (e.target === e.currentTarget) dismiss(); }}>
         {sheet && (sheet === 'promise' ? (

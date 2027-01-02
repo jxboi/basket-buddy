@@ -11,7 +11,8 @@ import { ReaderError } from './openrouter';
 import { BadAnswer, check, type Ask, type Reader } from './receipt';
 import type { Second } from './second';
 import type { Settings } from './settings';
-import { bothSay, checkShelf, noSize, whereFrom } from './shelf';
+import { bothSay, checkShelf, noSize, whereFrom, type Label } from './shelf';
+import type { Where } from '../../src/shopLine';
 
 export const BIGGEST = 8 * 1024 * 1024;
 /** The most an account can keep, in bytes. A receipt takes about 2 KB. */
@@ -22,6 +23,8 @@ const PATIENCE = 30_000;
 const FOR_NAMES = 3_800;
 /** The app gives up soon after its answer is due, so it gets one before that. */
 const TO_ANSWER = 2_000;
+/** How long the labels of a shelf wait for the shop, in milliseconds. The app remembers a shop for as long. */
+const FOR_SHOP = 3_600_000;
 
 interface Parts {
   settings: Pick<Settings, 'codes' | 'perCode' | 'perDay' | 'shelves' | 'app' | 'reader' | 'nearKm'>;
@@ -37,6 +40,21 @@ interface Parts {
   /** Only ever gets what happened and how long it took: no photo, no code, and nothing from the receipt. */
   say?: (text: string) => void;
   patience?: number;
+  forShop?: number;
+}
+
+/** What was read on a photo of a shelf, without the photo. It is only in memory, until somebody says the shop. */
+interface Read {
+  code: string;
+  labels: Label[];
+  seen: number;
+  /** For the log: how many were left out, and why. */
+  out: string;
+  /** The day of the photo. */
+  today: string;
+  /** What is left for the names, in milliseconds. The time that somebody takes to type does not count. */
+  forNames: number;
+  fake: string | undefined;
 }
 
 /** What it is, from its first bytes. What the sender calls it does not count. */
@@ -60,7 +78,7 @@ const counted = (reasons: Record<string, number>) => {
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
-export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
+export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE, forShop = FOR_SHOP }: Parts) {
   const app = new Hono();
   const mayUse = (origin: string) => origin === settings.app || isLocal(origin);
 
@@ -129,7 +147,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
   };
 
   /** What both kinds of photos have in common: who may send one, what it is, how many there were today, and what happens when it goes wrong. */
-  const withPhoto = async (c: Context, work: (ask: Omit<Ask, 'list'> & { list: PriceList; today: string; since: () => number; took: () => string; left: AbortSignal }) => Promise<Response>) => {
+  const withPhoto = async (c: Context, work: (ask: Omit<Ask, 'list'> & { list: PriceList; code: string; today: string; since: () => number; took: () => string; left: AbortSignal }) => Promise<Response>) => {
     const code = enter(c);
     if (typeof code === 'number') return c.body(null, code);
 
@@ -153,7 +171,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     try {
       const list = file.now();
       book.settle(list, today);
-      return await work({ photo: { bytes, type }, list, fake, today, since, took, left, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
+      return await work({ photo: { bytes, type }, list, code, fake, today, since, took, left, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
     } catch (error) {
       say(`A photo could not be read, ${took()}: ${reason(error, left)}`);
       return c.json({ problem: 'failed' }, 502);
@@ -186,11 +204,41 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       return typeof code === 'number' ? c.body(null, code) : c.json({ shops: book.shelves(dayOf(now())) });
     });
 
+    const waiting = new Map<string, Read>();
+    const keep = (read: Read) => {
+      const id = crypto.randomUUID();
+      waiting.set(id, read);
+      setTimeout(() => waiting.delete(id), forShop).unref();
+      return id;
+    };
+
+    /** The names and the prices, once the shop is known. */
+    const finish = async (c: Context, typed: Where, { labels, seen, out, today, forNames, fake }: Read, onSaved = () => {}) => {
+      const started = performance.now();
+      const left = c.req.raw.signal;
+      const list = file.now();
+      const where = book.known(typed);
+      // A new shelf has only new names, so the phone waits for them as long as it can
+      const late = Bun.sleep(Math.max(0, forNames)).then(() => true);
+      const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list), list, today, fake), late]);
+      // Whoever has left, or taps "Change", did not mean this shop
+      left.throwIfAborted();
+      onSaved();
+      const shelf = book.learnShelf(where, labels, list, today);
+      say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added, ${((performance.now() - started) / 1000).toFixed(1)} s after the shop`);
+      // Going closer would not help, and the same photo can be read a moment later
+      if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
+      // A name without its size says nothing, and the next photo can show it
+      if (shelf.unknown === labels.length && noSize(labels)) return c.json({ problem: 'no-size' });
+      return c.json(book.answerShelf(where, shelf, list, today, settings.nearKm));
+    };
+
+    /** Reads the labels. The shop can come along, as from earlier versions of the app, or later. */
     app.post('/shelves', async c => {
-      const typed = whereFrom(c.req.header('X-Shop'), file.now());
-      if (!typed) return c.json({ problem: 'no-shop' }, 400);
-      return withPhoto(c, async ({ photo, list, fake, signal, today, since, took, left }) => {
-        const where = book.known(typed);
+      const header = c.req.header('X-Shop');
+      const typed = header === undefined ? null : whereFrom(header, file.now());
+      if (header !== undefined && !typed) return c.json({ problem: 'no-shop' }, 400);
+      return withPhoto(c, async ({ photo, list, code, fake, signal, today, since, took, left }) => {
         const whole = book.whole(list);
         // Each look makes other mistakes, so only what both say counts
         const looks = await Promise.all([false, true].map(again => reader({ photo, list: whole, fake, signal, shelf: today, again })));
@@ -201,18 +249,31 @@ export function serverApp({ settings, file, book, places, reader, second = null,
           say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear${out}, ${took()}`);
           return c.json({ problem });
         }
-        // A new shelf has only new names, so the phone waits for them as long as it can
-        const late = Bun.sleep(Math.max(0, patience - TO_ANSWER - since())).then(() => true);
-        const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list), list, today, fake), late]);
         left.throwIfAborted();
-        const shelf = book.learnShelf(where, labels, list, today);
-        say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
-        // Going closer would not help, and the same photo can be read a moment later
-        if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
-        // A name without its size says nothing, and the next photo can show it
-        if (shelf.unknown === labels.length && noSize(labels)) return c.json({ problem: 'no-size' });
-        return c.json(book.answerShelf(where, shelf, list, today, settings.nearKm));
+        const read: Read = { code, labels, seen, out, today, fake, forNames: patience - TO_ANSWER - since() };
+        if (typed) return finish(c, typed, read);
+        say(`A shelf was read: ${seen} labels seen, ${labels.length} clear, ${took()}`);
+        return c.json({ waiting: keep(read) });
       });
+    });
+
+    /** The shop of a shelf that was read. Until its prices are saved, another shop can still come. */
+    app.post('/shelves/:id', async c => {
+      const code = enter(c);
+      if (typeof code === 'number') return c.body(null, code);
+      const id = c.req.param('id');
+      const read = waiting.get(id);
+      if (read?.code !== code) return c.json({ problem: 'gone' }, 404);
+      const typed = whereFrom(c.req.header('X-Shop'), file.now());
+      if (!typed) return c.json({ problem: 'no-shop' }, 400);
+      try {
+        return await finish(c, typed, read, () => {
+          if (!waiting.delete(id)) throw new Error('Saved already');
+        });
+      } catch (error) {
+        say(`A shelf was not saved: ${reason(error, c.req.raw.signal)}`);
+        return c.json({ problem: 'failed' }, 502);
+      }
     });
   }
 
