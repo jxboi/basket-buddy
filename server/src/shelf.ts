@@ -85,7 +85,7 @@ The line: copy the whole name as the label prints it, from the first line to the
 
 The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
 The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. Give every number that the label prints in the name, such as the 5 of "HYD 5" and the 2 of "RZR+2CT", and no other number. Leave it empty when you cannot tell.
-The product: pick one from the list below only when brand, kind and size all fit, else 0.
+The product: pick one from the list below only when brand, kind and size all fit, else 0. When you pick one, give its name word for word as in the list.
 The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
 The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price, also when it says "was".
 The price for several: a label such as "2 for 4.30, was 2.40 each" has the price 2.40, no offer, several 2 and the price for several 4.30. The big number on it is what two cost together, so it is not the price for one. Never work out what one of them costs.
@@ -188,14 +188,18 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // It can say "5S+1S" too
     const name = withCount(whole(label!.name, 'name'), size)[0];
     // One that is cut could lose the number that tells it from another
-    const guess = (flag(label!.sure, 'sure') && inList) || (name.length > LONGEST ? '' : name);
+    // When it hesitates, nobody else would notice a slip. And a number in the list that does not fit its own name says nothing
+    const guess = !flag(label!.sure, 'sure') || name.length > LONGEST ? '' : inList && isSame(inList, name) ? inList : name;
     const [normal, given] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
     const several = label!.several;
     if (typeof several !== 'number' || !Number.isInteger(several)) return fail('several');
     const forAll = money(label!.several_price, 'several_price');
     // "2 for 4.30" is no price for one, and neither is the 2.15 that somebody would have to work out
-    const forSeveral = (cents: number) => several > 1 && forAll > 0 && (cents === forAll || Math.abs(cents * several - forAll) < several);
-    const offer = forSeveral(given) ? 0 : given;
+    const forSeveral = (cents: number) => several > 1 && forAll > 0 && (cents === forAll || Math.abs(cents * several - forAll) < several * 5);
+    // The two belong together. With only one of them, the price could be the one for several
+    const dealFits = several > 1 ? forAll > 0 : several === 0 && forAll <= 0;
+    // An offer that is not lower is none
+    const offer = forSeveral(given) || (normal > 0 && given >= normal) ? 0 : given;
     const end = text(label!.offer_until, 'offer_until');
     // Without an offer for one, the day is about the price for several
     const until = isDay(end) && !(forAll > 0 && !offer) ? end : null;
@@ -205,7 +209,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
     // Clear, and still something that it could not read, is not clear
-    const clear = flag(label!.clear, 'clear') && sizeClear && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
+    const clear = flag(label!.clear, 'clear') && sizeClear && dealFits && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
     // With one price only, the day is about that one, and nobody knows what it costs after it
     const over = !offer && until !== null && until < today;
     const saving = money(label!.saving, 'saving');
@@ -236,6 +240,14 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
 /** Several shavers that the shop counts as one pack, such as "(4+2)" with "1S". Nobody can compare that with a single one. */
 const isBundle = (line: string) => sizesIn(line) === '1 pieces' && /\d\s*\+\s*\d+(?![\p{L}\p{N}])/u.test(line);
 
+/** The size, with "320ML 12S" written as "12 x 320ml". */
+function packOf(text: string): string {
+  const sizes = sizesIn(text).split(', ');
+  const count = sizes.find(size => / pieces$/.test(size) && !size.includes(' x '));
+  const [one, ...more] = sizes.filter(size => size !== count);
+  return count && one && !more.length && !one.includes(' x ') && !/^1 pieces$/.test(count) ? `${count.replace(' pieces', '')} x ${one}` : sizes.join(', ');
+}
+
 /**
  * The product that a label stands for. One AI read it and named it, so what can be checked without an AI is checked here:
  * the size and every number have to be those of the label. Null for one that is left out.
@@ -245,7 +257,7 @@ export function nameOf({ line, guess }: Pick<Label, 'line' | 'guess'>, list: Pri
   const size = sizesIn(line);
   if (!guess) return out('no name');
   if (!size) return out('no size is printed');
-  if (sizesIn(guess) !== size) return out('not the same size');
+  if (packOf(guess) !== packOf(line)) return out('not the same size');
   if (isTwin(line)) return out('a twin pack');
   if (isBundle(line)) return out('a pack of several');
   const numbers = (text: string) => numbersIn(text).split(', ').filter(Boolean);

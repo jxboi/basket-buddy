@@ -41,7 +41,7 @@ function opinion({ second, product, why }: Named) {
 
 /** Everything about the price of a label as the AI gave it, to see why one does not count. */
 const raw = (all: Record<string, unknown>[]) =>
-  all.map(one => `    said       ${['line', 'size', 'size_from', 'price', 'offer', 'offer_until', 'several', 'several_price', 'saving', 'clear', 'missing', 'by_weight'].filter(key => key in one).map(key => `${key}=${JSON.stringify(one[key])}`).join(' ')}`);
+  all.map(one => `    said       ${['line', 'size', 'size_from', 'price', 'offer', 'offer_until', 'several', 'several_price', 'saving', 'clear', 'missing', 'by_weight', 'name', 'product', 'sure'].filter(key => key in one).map(key => `${key}=${JSON.stringify(one[key])}`).join(' ')}`);
 
 async function main() {
   const shelf = process.argv[2] === '--shelf';

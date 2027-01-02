@@ -139,7 +139,7 @@ export class Book {
     table('doubted', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'product, shop, postal, day, price, got, why');
     table('names', 'shop TEXT, key TEXT, line TEXT, state TEXT, guess TEXT, product TEXT, seen INTEGER', 'shop, key');
     table('automatic', 'shop TEXT, key TEXT, day TEXT', 'shop, key');
-    // Left out by the AIs and not by the owner. Only these are asked about again, when a shelf shows them
+    // Left out on a shelf, and never looked at by the owner. Only these can still get a name, when a shelf shows them again
     const first = !this.db.query("SELECT 1 FROM sqlite_master WHERE name = 'dropped'").get();
     table('dropped', 'shop TEXT, key TEXT', 'shop, key');
     // Also the prices of automatic names, so that they can be taken back with their name
@@ -188,20 +188,21 @@ export class Book {
     return [...lines.values()];
   }
 
-  /** The AIs did not agree on it, and the owner has said nothing about it. */
+  /** It was left out on a shelf, and the owner has said nothing about it. */
   private isDropped({ shop, key, state }: Pick<NameRow, 'shop' | 'key' | 'state'>): boolean {
     return state === 'left' && this.db.query('SELECT 1 FROM dropped WHERE shop = $shop AND key = $key').get({ shop, key }) !== null;
   }
 
   /** What came of a new line: a product that both AIs mean, or null when it is left out. Whatever the owner said meanwhile stays. */
-  setNamed(shop: string, { key, line, guess }: NewLine, product: string | null, list: PriceList, today: string) {
+  setNamed(shop: string, { key, line, guess }: NewLine, product: string | null, list: PriceList, today: string, shelf = false) {
     this.db.transaction(() => {
       const row = this.nameRow(shop, key) ?? { shop, key, line, state: 'waiting', guess, product: '', seen: 0 };
       const all = this.whole(list);
       if ((row.state !== 'waiting' && !this.isDropped(row)) || this.productFor(shop, line, all)) return;
       if (product === null) {
         this.setName({ ...row, guess: row.guess || guess, state: 'left' });
-        return void this.db.query('INSERT OR IGNORE INTO dropped VALUES ($shop, $key)').run({ shop, key });
+        if (shelf) this.db.query('INSERT OR IGNORE INTO dropped VALUES ($shop, $key)').run({ shop, key });
+        return;
       }
       this.db.query('DELETE FROM dropped WHERE shop = $shop AND key = $key').run({ shop, key });
       const known = all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
@@ -297,6 +298,8 @@ export class Book {
       const all = this.whole(list);
       const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
       const waited = this.takeWaiting(shop, key);
+      // From now on it is his, also after he takes this back
+      this.db.query('DELETE FROM dropped WHERE shop = $shop AND key = $key').run({ shop, key });
       this.setName({ ...name, state: product === null ? 'skipped' : 'approved', product: known });
       const step: Step = { id: crypto.randomUUID(), name, waited, wrote: [] };
       this.steps = [...this.steps, step].slice(-STEPS);

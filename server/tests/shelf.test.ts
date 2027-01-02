@@ -108,6 +108,7 @@ describe('6. What does a photo of a shelf bring?', () => {
       ['BLUE II P PIVOT D/RZ GILLETTE 5S', 'Gillette Blue II Plus Pivot Disposable Razor 5s', 1], ['HYD 5 S.PRT S/RAZOR SCHICK 1S', 'Schick Hydro 5 Skin Protect Razor 1s', 1],
       ['T/B D.RAZOR FOR MEN FAIRPRICE 5S', 'FairPrice Triple Blade Disposable Razor For Men 5s', 1], ['EXACTA 2 SEN DISP SCHICK 5S', 'Schick Exacta 2 Sensitive Disposable Razor 5s', 1],
       ['SKINGUARD CART RF D-GILLETTE 8S', 'Gillette SkinGuard Cartridge Refill 8s', 1], ['HOT&SPICY CALBEE 72 G', 'Calbee Hot & Spicy 72g', 1],
+      ['SAMPLE COLA 320ML 12S', 'Sample Cola 12 x 320ml', 1], ['SAMPLE COLA 320ML 12S', 'Sample Cola 320ml', null], ['SAMPLE COLA 320ML 12S', 'Sample Cola 10 x 320ml', null],
       // Six shavers in one pack are no single one
       ['3 DISP SHAVER (4+2) BIC 1S', 'Bic 3 Disposable Shaver 1s', null], ['3 DISP SHAVER (4+2) BIC 1S', 'Bic 3 Disposable Shaver (4+2) 1s', null],
       ['PROGLDE 5 PWR RZ+2CT GILLETTE 1S', 'Gillette ProGlide 5 Power Razor 1s', null], ['FUSION 5 RZR+2 GILLETTE 2S', 'Gillette Fusion 5 Razor 2s', null],
@@ -134,6 +135,11 @@ describe('6. What does a photo of a shelf bring?', () => {
     for (const price of [4.3, 2.15]) expect(await it.snap('Cold Storage', chips(price)), String(price)).toEqual({ problem: 'unreadable' });
     expect(await it.snap('Cold Storage', chips(2.4, { offer: 2.15 }))).toMatchObject({ added: 1 });
     expect(it.db("SELECT price FROM shelf WHERE shop = 'Cold Storage'")).toEqual([{ price: 240 }]);
+    // Where the answer does not fit together, what two cost could stand in the place of the price for one
+    for (const more of [{ several_price: 0 }, { several: 0 }, { several: 1 }]) expect(await it.snap('Cold Storage', chips(4.3, more)), JSON.stringify(more)).toEqual({ problem: 'unreadable' });
+    for (const price of [1.65, 1.67, 1.7]) expect(await it.snap('Cold Storage', chips(price, { several: 3, several_price: 5 })), String(price)).toEqual({ problem: 'unreadable' });
+    expect(await it.snap('Sheng Siong', chips(2.4, { several: 0, several_price: 0, offer: 4.3 }))).toMatchObject({ added: 1 });
+    expect(it.db("SELECT price FROM shelf WHERE shop = 'Sheng Siong'")).toEqual([{ price: 240 }]);
     // An offer for one on the same label still counts, with its day
     expect(await it.snap('Giant', chips(2.4, { offer: 2.2 }))).toMatchObject({ added: 1 });
     expect(it.db("SELECT price, until FROM shelf WHERE shop = 'Giant' AND place = ''")).toEqual([{ price: 220, until: TODAY }]);
@@ -255,6 +261,25 @@ describe('6. What does a photo of a shelf bring?', () => {
     // What the owner takes back stays so
     it.book.undoAutomatic('Giant', it.book.automatic()[0]!.key);
     expect(await it.snap('Giant', label(PEN, 5.9))).toMatchObject({ added: 0 });
+  });
+  test('G4 what the owner or the two AIs of receipts said stays', async () => {
+    const it = shopper();
+    const key = () => it.book.waiting()[0]!.key;
+    for (const product of [PEN, null]) {
+      const shop = product ? 'Giant' : 'Popular';
+      await it.snap(shop, label(PEN, 5.9, { name: '' }));
+      it.book.decide(shop, key(), product, it.file.now(), TODAY);
+      it.book.undo(it.book.lastStep);
+      expect(await it.snap(shop, label(PEN, 5.9)), shop).toMatchObject({ added: 0 });
+    }
+    it.book.setNamed('Sheng Siong', { key: PEN.replace(/\s/g, '').toLowerCase(), line: PEN, guess: PEN }, null, it.file.now(), TODAY);
+    expect(await it.snap('Sheng Siong', label(PEN, 5.9))).toMatchObject({ added: 0 });
+  });
+  test('G4 a name that the AI is not sure of, or that does not fit its number in the list', async () => {
+    const it = shopper();
+    expect(await it.snap('Giant', label(PEN, 5.9, { sure: false }))).toMatchObject({ added: 0 });
+    expect(await it.snap('Giant', label('MEIJI LOFAT MILK 2L', 6, { name: 'Meiji Low Fat Milk 2L', product: 1 }))).toMatchObject({ products: ['Meiji Low Fat Milk 2L'] });
+    expect(await it.snap('Giant', label('MEIJI FR MILK 2L', 7, { name: MILK, product: 1 }))).toMatchObject({ products: [MILK] });
   });
   test('G4 names that shelves left out before there was a list of them', () => {
     const path = join(newFolder(), 'prices.db');

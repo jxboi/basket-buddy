@@ -324,9 +324,9 @@ flowchart TD
 - **The name on the pack** does not count, also not on a photo of one price sign with the product held up to it. In a test the AI read a size on a bottle that nobody can read, and was sure of it.
 - **When no label is clear** the app says what would help, one thing at a time: fewer labels, the size, the price, the name, or going closer. Nothing is kept, and there are no coins.
 - **One strong AI** reads the photo once and says what each label stands for. There is no second AI as on receipts. In a test, two weaker ones lost most good labels, because they worded the names differently.
-- **What is checked without an AI:** the name has to have the size of the label, and every number that is printed there, such as the 5 of "HYD 5", and no other number. So a wrong size or number is left out. A wrong word, such as another flavour, is not noticed. The owner can take a name back on his page.
+- **What is checked without an AI:** the name has to have the size of the label, and every number that is printed there, such as the 5 of "HYD 5", and no other number. So a wrong size or number is left out. A name that the AI is not sure of is left out too. A wrong word that it is sure of, such as another flavour, is not noticed. The owner can take a name back on his page.
 - **Shops of every kind count,** not only those that sell groceries. Something without a printed size is left out, also a pen. So is a name of more than 60 letters. Article numbers, such as SXN-150, and bar codes are no part of a name.
-- **A name that was left out** gets another chance each time a shelf shows it, unless the owner took it back.
+- **A name that was left out** gets another chance each time a shelf shows it, unless the owner said something about it, or the two AIs left it out on a receipt.
 - **Numbers of bar codes** are not used. The AI gave long numbers that cannot be read on the labels.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so the app does not ask for its place. FairPrice Finest and FairPrice Xtra are asked for theirs.
@@ -354,7 +354,7 @@ flowchart TD
 | G14 | Cheaper at another Giant | No tip. Each Giant keeps its own price, and at other shops the cheaper one is the tip, "at Giant, Suntec City" |
 | G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice". Never on a receipt from Popular itself, also when it prints "POPULAR" |
 | G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
-| G17 | "Sample Roller Pen 0.7 Red", with no pack size | Left out. When no label on the photo has a size: "I need the size too" |
+| G17 | "Sample Roller Pen 0.7 Red" with no pack size | Left out, unless its name was known already. When no label on the photo has a size: "I need the size too" |
 | G18 | "3 DISP SHAVER (4+2)" with "1S" in the corner | Left out. The shop counts the pack as one, but there are six in it, so it cannot be compared with a single one |
 | G19 | One sign with "14.50", its name too small to read, and a bottle held up to it that says "Canola Oil 3L" | Left out: "I can't read these labels. Go a bit closer" |
 | G20 | The same, and a clear label beside it | The clear label counts |

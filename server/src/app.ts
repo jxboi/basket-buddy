@@ -225,7 +225,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       for (const line of lines) {
         const { product, why } = nameOf(line, book.whole(list));
         if (product === null) reasons[why] = (reasons[why] ?? 0) + 1;
-        book.setNamed(where.shop, line, product, list, today);
+        book.setNamed(where.shop, line, product, list, today, true);
       }
       const dropped = Object.values(reasons).reduce((sum, n) => sum + n, 0);
       if (lines.length) say(`New names: ${lines.length - dropped} known, ${dropped} left out${counted(reasons)}`);

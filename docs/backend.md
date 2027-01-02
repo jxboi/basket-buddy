@@ -161,7 +161,7 @@ SongHe Thai Rice,5kg,Rice,SONGHE FRAGRANT RICE,2026-12-28,14.90,14.10,15.00,
 
 ## In the app, for testers
 
-- **Adding a receipt:** the app has no camera screen of its own for testers and never asks for the camera. See `38-add-receipt.png`, and play with `38-add-receipt.html`. Everything that opened the camera now does this instead, on the screen where it is: "Snap my receipt", "Snap a receipt" in the plus menu, the two dashed outlines, and "Try again" when another photo is needed.
+- **Adding a receipt:** the app has no camera screen of its own for testers and never asks for the camera. See `38-add-receipt.png`, and play with `38-add-receipt.html`. Everything that opened the camera now does this instead, on the screen where it is: "Snap my receipt", "Snap a receipt" in the plus menu, "or snap a shelf", "Snap the next shelf", the two dashed outlines, and "Try again" when another photo is needed.
   - **On an iPhone or iPad** the tap opens the phone's own menu with Photo Library, Take Photo and Choose File. A web page cannot change that menu. The app draws nothing.
   - **On other phones** a small glass menu comes up at the bottom of the screen, above the button: "Take a photo" opens the phone's camera, and "Pick from my photos" opens the photos. Chrome on newer Android phones shows only the photos otherwise, without a camera. A tap outside, Escape and the phone's own back close it.
   - **On a computer** the tap opens the file picker.
