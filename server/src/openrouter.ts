@@ -98,11 +98,11 @@ export async function chat({ key, model, zdr, url = URL }: Way, { setting, conte
   }
 }
 
-export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf }) => {
+export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf, again }) => {
   const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
   return chat(way, {
     setting: 'MODEL',
-    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf) : words(list) }, { type: 'image_url', image_url: { url: image } }],
+    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf, again) : words(list) }, { type: 'image_url', image_url: { url: image } }],
     shape: shelf ? { name: 'shelf', schema: SHELF_SHAPE } : { name: 'receipt', schema: SHAPE },
     signal,
   });

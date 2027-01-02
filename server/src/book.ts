@@ -5,7 +5,7 @@ import type { Answer, Known, ShelfAnswer } from '../../src/answer';
 import { isOld } from './days';
 import { inSteps, metres, type Point } from './map';
 import type { PriceList, Product } from './priceFile';
-import { byOtherName, keyOf, numbersIn, sizesIn } from './product';
+import { byOtherName, keyOf } from './product';
 import type { Read } from './receipt';
 import type { Label } from './shelf';
 import { lineOf, plain, type Where } from '../../src/shopLine';
@@ -146,7 +146,6 @@ export class Book {
     table('branches', 'shop TEXT, postal TEXT, lat REAL, lon REAL, tried TEXT', 'shop, postal');
     // From photos of shelves. Each keeps the line of its label, so that it goes when that name is undone. `until` is the last day of an offer, or empty
     table('shelf', 'product TEXT, shop TEXT, place TEXT, price INTEGER, day TEXT, until TEXT, key TEXT', 'product, shop, place');
-    table('barcodes', 'code TEXT, product TEXT, shop TEXT, key TEXT', 'code');
     table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
   }
 
@@ -238,7 +237,7 @@ export class Book {
 
   /** What came from the shelf through a name that is taken back. */
   private dropShelf(shop: string, key: string) {
-    for (const table of ['shelf', 'barcodes']) this.db.query(`DELETE FROM ${table} WHERE shop = $shop AND key = $key`).run({ shop, key });
+    this.db.query('DELETE FROM shelf WHERE shop = $shop AND key = $key').run({ shop, key });
   }
 
   /** The names that the owner can check: all that are not known. The ones that were seen most often come first. */
@@ -515,25 +514,14 @@ export class Book {
     return rows.filter(({ day }) => !isOld(day, today)).map(lineOf);
   }
 
-  private productAt(barcode: string | null, line: string, list: PriceList): Product | undefined {
-    const row = barcode && (this.db.query('SELECT product FROM barcodes WHERE code = $barcode').get({ barcode }) as { product: string } | null);
-    const product = row && list.products.find(p => typed(p.name) === typed(row.product));
-    // One digit of the number and the last one can both be read wrong. Then the sizes mostly differ
-    if (!product || (sizesIn(line) && sizesIn(line) !== sizesIn(product.name))) return undefined;
-    // The same for the tip of a pen
-    return numbersIn(line) && numbersIn(line) !== numbersIn(product.name) ? undefined : product;
-  }
-
-  /** The labels that the two AIs should name. One with a bar code that we know gets its name here. `list` is the price file. */
-  unnamedLabels(shop: string, labels: Label[], list: PriceList, today: string): NewLine[] {
+  /** The labels that the two AIs should name. `list` is the price file. */
+  unnamedLabels(shop: string, labels: Label[], list: PriceList): NewLine[] {
     const all = this.whole(list);
     const lines = new Map<string, NewLine>();
-    for (const { line, guess, sizeless, barcode } of labels) {
+    for (const { line, guess, sizeless } of labels) {
       const key = keyOf(line);
       if (lines.has(key) || this.productFor(shop, line, all) || (this.nameRow(shop, key)?.state ?? 'waiting') !== 'waiting') continue;
-      const product = this.productAt(barcode, line, all);
-      if (product) this.setNamed(shop, { key, line, guess }, product.name, list, today);
-      else lines.set(key, { key, line, guess, sizeless });
+      lines.set(key, { key, line, guess, sizeless });
     }
     return [...lines.values()];
   }
@@ -557,14 +545,13 @@ export class Book {
       }
       let added = 0;
       const items: Shelf['items'] = [];
-      for (const { label: { line, barcode, price, until, picture }, product, clash } of found.values()) {
+      for (const { label: { line, price, until, picture }, product, clash } of found.values()) {
         if (clash) continue;
         const seen = { shop, postal: '', place, price, day: today };
         if (this.doubt(product.name, { ...seen, got: today, why: '' }, list, today)) continue;
         const key = keyOf(line);
         const shown = product.picture ?? picture;
         items.push({ product: product.name, ...(shown && { picture: shown }), price });
-        if (barcode) this.db.query('INSERT OR IGNORE INTO barcodes VALUES ($barcode, $product, $shop, $key)').run({ barcode, product: product.name, shop, key });
         if (isOverruled(seen, this.trusted(product.name, list, today).filter(one => one.place === undefined))) continue;
         const now = this.newest(product.name, null, list, today).find(one => atOf(one) === atOf(seen) && !isOld(one.day, today));
         if (now?.price !== price) added++;

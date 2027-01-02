@@ -1,5 +1,5 @@
 import type { PriceList } from './priceFile';
-import { isSame, nearest, numbersIn, sizesIn, wordsIn } from './product';
+import { isSame, isTwin, nearest, numbersIn, saysExtras, sizesIn, wordsIn } from './product';
 import type { Second } from './second';
 
 // What does a new short name mean? Section 2 of docs/logic.md. Change that page in the same commit.
@@ -55,17 +55,25 @@ export async function agree({ shop, lines, second, list, signal, fake }: Ask): P
     const size = sizesIn(guess);
     if (size !== sizesIn(other)) return { ...both, product: null, why: 'not the same size' };
     if (size !== sizesIn(line)) return { ...both, product: null, why: 'the size is not printed like that' };
+    if (sizeless !== undefined) {
+      // "RZR+2" comes with 2 blades, and one with 4 is another product
+      if (![guess, other].every(name => saysExtras(name, line))) return { ...both, product: null, why: 'not the same numbers' };
+      // The names of "120G+120G" mostly say only 120g, and nobody else would notice
+      if (isTwin(line)) return { ...both, product: null, why: 'a twin pack' };
+    }
     if (!size) {
       if (!sizeless || !said!.sizeless?.[i]) return { ...both, product: null, why: 'no size is printed' };
       // The tip of a pen says which one it is, so no number may be lost or made up
       if ([guess, other].some(name => numbersIn(name) !== numbersIn(line))) return { ...both, product: null, why: 'not the same numbers' };
     }
+    // The first one only repeated the short form, and nobody should see that as the name of a product
+    const full = sizeless !== undefined && wordsIn(guess) === wordsIn(line) && wordsIn(other) !== wordsIn(line) ? other : guess;
     const known = list.products.find(p => isSame(p.name, guess) || isSame(p.name, other))?.name;
     if (known && wordsIn(guess) === wordsIn(other)) return { ...both, product: known, why: 'the same' };
     const likely = known ? [] : nearest(guess, { products: list.products.filter(p => sizesIn(p.name) === size && (size || numbersIn(p.name) === numbersIn(guess))) }, LIKELY);
-    if (wordsIn(guess) === wordsIn(other) && !likely.length) return { ...both, product: guess, why: 'the same' };
+    if (wordsIn(guess) === wordsIn(other) && !likely.length) return { ...both, product: full, why: 'the same' };
     // In other words, or maybe a product that we know under another name: only the second AI can tell
-    const result: Named = { ...both, product: known ?? guess, why: '' };
+    const result: Named = { ...both, product: known ?? full, why: '' };
     open.push({ named: result, names: [guess, other], known: likely });
     return result;
   });

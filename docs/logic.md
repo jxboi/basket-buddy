@@ -302,7 +302,9 @@ A tester can also snap the price labels on a shelf, without buying anything. The
 flowchart TD
   label[One price label,<br>for one piece] --> clear{Every letter and<br>digit clear?}
   clear -- No --> out[Left out]
-  clear -- Yes --> name{Do we know the product?<br>By its bar code, its name,<br>or because two AIs agree}
+  clear -- Yes --> look{The same in<br>both looks?}
+  look -- No --> out
+  look -- Yes --> name{Do we know the product?<br>By its name, or because<br>two AIs agree}
   name -- No --> out
   name -- Yes --> twice{On this photo with<br>another price too?}
   twice -- Yes --> out
@@ -314,7 +316,7 @@ flowchart TD
   classDef ask fill:#EEEDFE,stroke:#534AB7,color:#26215C
   classDef good fill:#EAF3DE,stroke:#3B6D11,color:#173404
   classDef side fill:#FAEEDA,stroke:#854F0B,color:#412402
-  class clear,name,twice,range,new ask
+  class clear,look,name,twice,range,new ask
   class coin,again good
   class out side
 ```
@@ -322,14 +324,16 @@ flowchart TD
 - **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
 - **The name on the pack** does not count, also not on a photo of one price sign with the product held up to it. In a test the AI read a size on a bottle that nobody can read, and was sure of it. The second AI only sees the words, so it could not notice.
 - **When no label is clear** the app says what would help, one thing at a time: fewer labels, the size, the price, the name, or going closer. Nothing is kept, and there are no coins.
-- **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. Every number in the name on its label, such as the 0.7 of a pen's tip or the 2 of 2B, has to be in both names. Article numbers, such as SXN-150, and bar codes are no part of that name. If an article number slips in, or no other number is printed, the label is left out. So is one with a name of more than 60 letters. Food with no size printed stays left out. And a bar code number that we know from another label says what the product is, without asking an AI. The last digit of such a number is a check on the others, so most wrongly read ones are noticed. Shops print numbers of their own too, and those are not used.
+- **Names** go the way of section 2, with three differences. Shops of every kind count, not only those that sell groceries. A thing that never has a pack size, such as a pen, a toy or a book, counts without one: both AIs have to say that it is such a thing, and agree on its full name. Every number in the name on its label, such as the 0.7 of a pen's tip or the 2 of 2B, has to be in both names. Article numbers, such as SXN-150, and bar codes are no part of that name. If an article number slips in, or no other number is printed, the label is left out. So is one with a name of more than 60 letters. Food with no size printed stays left out. When the first AI only repeats the short form on the label, the product gets the full name that the second one gives.
+- **Two looks.** The AI reads each photo twice, and a label counts only when both looks say the same name, size, price and last day. In a test it gave a label without a price the one of the label beside it, and its mistakes changed from one look to the next. A mistake that it makes twice still gets through. Small differences in the print do not matter: the order of the words, the signs between them, or one letter more in a long word.
+- **Numbers of bar codes** are not used. The AI gave long numbers that cannot be read on the labels.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so its place is left out.
 - **The suggestions** while somebody types are their own shops, those where testers have snapped a shelf in the last 28 days, and a list inside the app of common shops, malls, areas and streets in Singapore. Nothing says who was there. The list comes from a free map. That map misses some shops and still has some that closed, so it only decides what stands first. Any other shop or place can be typed.
 - **"Popular Bookstore"** is saved as "Popular", because its receipts say so. That way it stays one shop.
 
 <details>
-<summary>Examples G1 to G25, tested</summary>
+<summary>Examples G1 to G26, tested</summary>
 
 | | What is on the photo | What happens |
 |---|---|---|
@@ -344,20 +348,21 @@ flowchart TD
 | G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
 | G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |
 | G11 | $6.30 on the shelf at Giant, Suntec City, and $6.50 on a receipt from any Giant on the same day | $6.50 counts, whichever came first. A shelf from the day after counts again, until a newer receipt says otherwise |
-| G12 | A name printed in another way, with a bar code that we know | The same product, and no AI is asked. When the size on the label is another one, or the tip of a pen, the number does not count. A printed name that was left out before stays left out, as in B11 |
+| G12 | A label with a number, of a bar code or of the shop itself, such as 13210097 at FairPrice | The label counts as if the number were not there. It never says what the product is |
 | G13 | 30 new prices | "30 prices added" and 20 coins, the most for one photo |
 | G14 | Cheaper at another Giant | No tip. Each Giant keeps its own price, and at other shops the cheaper one is the tip, "at Giant, Suntec City" |
 | G15 | Nothing: somebody snaps a receipt, and the cheapest price is from a shelf | "at Popular, Bedok Mall". For FairPrice only "at FairPrice". Never on a receipt from Popular itself, also when it prints "POPULAR" |
 | G16 | A name that the owner undoes on his page | The prices that came in through it from shelves are gone too |
 | G17 | "Sample Roller Pen 0.7 Red", with no pack size. Both AIs say that such a pen never has one, and give the same full name | It counts, and a 0.5 is another product. When one of them leaves out the 0.7, or says another number, it is left out |
-| G18 | A label with a bar code number whose last digit does not fit the others | The small print was misread, so the whole label counts as not clear. With several whole numbers, one that fits is enough |
+| G18 | A label that is $5.90 in one look and $5.50 in the other, or has another size, name or last day, or is clear in only one of them | Left out. When no label is the same in both looks: "I can't read these labels. Go a bit closer" |
 | G19 | One sign with "14.50", its name too small to read, and a bottle held up to it that says "Canola Oil 3L" | Left out: "I can't read these labels. Go a bit closer" |
 | G20 | The same, and a clear label beside it | The clear label counts |
 | G21 | The only amount that was read is the 6 of "SAVE $6" | That is never a price, also not when something costs exactly half: "I can't see the price. Get the price sign in the photo" |
 | G22 | A whole wall, with 15 labels or more | The clear ones count. When none is clear: "Too many labels. Get about 10 in the photo" |
-| G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the size on the label". Not when another label counts. Also not when no size is printed at all and its bar code says what it is, or the first AI takes it for a thing without a pack size |
+| G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the size on the label". Not when another label counts. Also not when no size is printed at all and the first AI takes it for a thing without a pack size |
 | G24 | No price label on the photo, or one that misses only its price or its whole name | "I can't see the price. Get the price sign in the photo", or "I can't tell what it is. Show the name on the label" |
 | G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows, or one that is not the same in the name and in the corner: "I need the size too". The tip of a pen in a corner belongs to its name in the same way. Nobody notices a size that the AI itself puts into the printed name |
+| G26 | "BLUE II P D/RZ 5S+1S" with "6S" in the corner, "PG5 RZR+2S" with "1S", or "HYD 5 S.PRT" with "1S" | The corner says how many: 5 and 1 more are 6, the 2 blades come along with one razor, and "S.PRT" is a short word. So these are a pack of 6 and two single razors. Both names have to say a number that comes along after a word and a plus, such as the 2 of the blades. A twin pack such as "120G+120G" is always left out. Counts that do not fit together, such as "VIT C+30S" with "60S", are left out: "I need the size too" |
 
 </details>
 

@@ -81,9 +81,9 @@ describe('what it gets', () => {
 });
 
 test('sizes are compared by rule', () => {
-  for (const [a, b] of [['1 L', '1000 ml'], ['1.5L', '1500ML'], ['5 kg', '5000g'], ["20'S", '20 bags'], ['10 × 21 g', '21g x 10'], ['6X330ML', '330ml x 6'], ['200GM', '200g']]) expect(sizesIn(a!), `${a} and ${b}`).toBe(sizesIn(b!));
+  for (const [a, b] of [['1 L', '1000 ml'], ['1.5L', '1500ML'], ['5 kg', '5000g'], ["20'S", '20 bags'], ['10 × 21 g', '21g x 10'], ['6X330ML', '330ml x 6'], ['200GM', '200g'], ['5 S', '5s.']]) expect(sizesIn(a!), `${a} and ${b}`).toBe(sizesIn(b!));
   for (const [a, b] of [['50 g', '10 × 21 g'], ['210 g', '10 × 21 g'], ['50 g', '50 ml'], ['50 g', '5 g'], ['5s', '5 g']]) expect(sizesIn(a!), `${a} and ${b}`).not.toBe(sizesIn(b!));
-  for (const none of ['SGR340', 'UIC N/P DW S/F+RF&KT', '7UP', 'MILO 3IN1', 'NO.3 S/F', '']) expect(sizesIn(none), none).toBe('');
+  for (const none of ['SGR340', 'UIC N/P DW S/F+RF&KT', '7UP', 'MILO 3IN1', 'NO.3 S/F', 'HYD 5 S.PRT S/RAZOR', '']) expect(sizesIn(none), none).toBe('');
   expect(isSame('Pokka Green Tea 1L', 'POKKA Green-Tea 1000 ml')).toBe(true);
   expect(isSame('Pokka Green Tea 1L', 'Pokka Oolong Tea 1L')).toBe(false);
   expect(isSame('Sample Marker 1.0', 'Sample Marker 10')).toBe(false);
