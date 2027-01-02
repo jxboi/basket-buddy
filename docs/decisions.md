@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: Claude chose: a name from a shelf on which the AIs did not agree is asked about again on the next shelf. Before, one unlucky answer lost that label for good. On receipts it stays as it was, and what the owner takes back is never asked about again.
 - 2027-01-02: The owner chose to fix "2 for 4.30" labels, after a sharp one brought nothing. The AI now gives the price for several apart from the price for one, and the server never takes the one for the other.
 - 2027-01-02: Claude chose, for that: when one of the questions breaks twice, no new name of the photo counts, as before with one question for all. Otherwise one of two labels for the same product, with two prices, could count.
 - 2027-01-02: The owner asked why a shelf takes 17 seconds, and chose that the second AI is asked about all labels at the same time. About 10 of the 17 seconds went to its one long answer, and the checks stay as they are.

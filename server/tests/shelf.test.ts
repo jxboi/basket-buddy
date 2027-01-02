@@ -259,6 +259,19 @@ describe('6. What does a photo of a shelf bring?', () => {
     await it.snap('FairPrice at Bedok Mall', label(MILK, 6.2));
     expect(await it.buy('Giant', MILK, 7.05)).toEqual(['−$0.85 at FairPrice']);
   });
+  test('G4 a name that was left out is asked about again on the next shelf', async () => {
+    const it = shopper();
+    it.other.names[PEN] = 'Sample Ball Pen 0.5 3s';
+    for (const _ of [1, 2]) expect(await it.snap('Giant', label(PEN, 5.9))).toMatchObject({ added: 0 });
+    delete it.other.names[PEN];
+    expect(await it.snap('Giant', label(PEN, 5.9))).toMatchObject({ added: 1, products: [PEN] });
+    expect(it.other.asked).toHaveLength(3);
+    expect(it.db('SELECT * FROM dropped')).toEqual([]);
+    // What the owner takes back stays so
+    it.book.undoAutomatic('Giant', it.book.automatic()[0]!.key);
+    expect(await it.snap('Giant', label(PEN, 5.9))).toMatchObject({ added: 0 });
+    expect(it.other.asked).toHaveLength(3);
+  });
   test('G16 the owner undoes a name', async () => {
     const it = shopper();
     await it.snap('Giant', label(PEN, 4.9));
