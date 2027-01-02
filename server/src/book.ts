@@ -93,8 +93,6 @@ export interface NewLine {
   key: string;
   line: string;
   guess: string;
-  /** Only from a shelf: the first AI says that such a thing never has a pack size. */
-  sizeless?: boolean;
 }
 
 /** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
@@ -142,6 +140,7 @@ export class Book {
     table('names', 'shop TEXT, key TEXT, line TEXT, state TEXT, guess TEXT, product TEXT, seen INTEGER', 'shop, key');
     table('automatic', 'shop TEXT, key TEXT, day TEXT', 'shop, key');
     // Left out by the AIs and not by the owner. Only these are asked about again, when a shelf shows them
+    const first = !this.db.query("SELECT 1 FROM sqlite_master WHERE name = 'dropped'").get();
     table('dropped', 'shop TEXT, key TEXT', 'shop, key');
     // Also the prices of automatic names, so that they can be taken back with their name
     table('waiting', 'shop TEXT, key TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'shop, key, postal, day, price, got, why');
@@ -149,6 +148,8 @@ export class Book {
     // From photos of shelves. Each keeps the line of its label, so that it goes when that name is undone. `until` is the last day of an offer, or empty
     table('shelf', 'product TEXT, shop TEXT, place TEXT, price INTEGER, day TEXT, until TEXT, key TEXT', 'product, shop, place');
     table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
+    // Before there was a list of them. Only names that no receipt ever had are from a shelf, so the others stay as they are
+    if (first) this.db.run("INSERT INTO dropped SELECT shop, key FROM names WHERE state = 'left' AND seen = 0");
   }
 
   // ---- Names: section 2 of docs/logic.md
@@ -529,11 +530,11 @@ export class Book {
   unnamedLabels(shop: string, labels: Label[], list: PriceList): NewLine[] {
     const all = this.whole(list);
     const lines = new Map<string, NewLine>();
-    for (const { line, guess, sizeless } of labels) {
+    for (const { line, guess } of labels) {
       const key = keyOf(line);
       const row = this.nameRow(shop, key);
       if (lines.has(key) || this.productFor(shop, line, all) || (row && row.state !== 'waiting' && !this.isDropped(row))) continue;
-      lines.set(key, { key, line, guess, sizeless });
+      lines.set(key, { key, line, guess });
     }
     return [...lines.values()];
   }

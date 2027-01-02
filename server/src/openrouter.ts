@@ -57,7 +57,7 @@ export interface Way {
   url?: string;
   /** How long a model that reads photos may think. Left out is up to the model. */
   effort?: 'low';
-  /** The longest answer, for a try-out that may not cost more. */
+  /** The longest answer. What is longer breaks off, so that no photo costs much more than others. */
   most?: number;
 }
 
@@ -102,11 +102,11 @@ export async function chat({ key, model, zdr, url = URL, most = MOST_WORDS }: Wa
   }
 }
 
-export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf, again }) => {
+export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf }) => {
   const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
   return chat(way, {
-    setting: 'MODEL',
-    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf, again) : words(list) }, { type: 'image_url', image_url: { url: image } }],
+    setting: shelf ? 'SHELF_MODEL' : 'MODEL',
+    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf) : words(list) }, { type: 'image_url', image_url: { url: image } }],
     shape: shelf ? { name: 'shelf', schema: SHELF_SHAPE } : { name: 'receipt', schema: SHAPE },
     signal,
     ...(way.effort && { effort: way.effort }),

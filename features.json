@@ -1388,9 +1388,9 @@
       "A price from a shelf appears on somebody's receipt with its place, such as \"at Popular, Bedok Mall\", and FairPrice without one",
       "Undo on the owner's page takes the shelf prices of that name back",
       "The rows of sections 1 to 5 hold as before",
-      "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
+      "`bun run try --shelf` prints labels, what the AI says, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "test-coins",

@@ -1,9 +1,9 @@
 import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
-import { keyOf, numbersIn, readsAlike, sizesIn } from './product';
+import { extrasIn, isSame, isTwin, keyOf, numbersIn, saysExtras, sizesIn } from './product';
 import type { PriceList } from './priceFile';
-import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
+import { BadAnswer, LONGEST, object, shopNames } from './receipt';
 
 // A photo of the price labels on a shelf. Section 6 of docs/logic.md. Change that page in the same commit.
 
@@ -11,10 +11,8 @@ import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
 export interface Label {
   /** The name as printed, on the label or on the pack. */
   line: string;
-  /** What the reader thinks the product is. Only the first of two opinions, as on a receipt. */
+  /** What the reader thinks the product is. */
   guess: string;
-  /** The reader says that such a thing never has a pack size, like a pen. */
-  sizeless: boolean;
   /** What anybody pays for one, in cents. */
   price: number;
   /** The last day of an offer. */
@@ -41,6 +39,9 @@ export interface Checked {
 /** From so many labels on, a photo in which none is clear was taken from too far away. */
 const CROWD = 15;
 
+/** At most so many labels of one photo are read, so that the answer is there in time. */
+const MOST = 20;
+
 /** The fixed shape of an answer about a shelf. */
 export const SHELF_SHAPE = object({
   kind: { type: 'string', enum: ['labels', 'none'], description: '"none" only when there is no price label or price sign on the photo' },
@@ -50,7 +51,6 @@ export const SHELF_SHAPE = object({
     type: 'array',
     items: object({
       name_from: { type: 'string', enum: ['label', 'pack'], description: '"pack" only when the name on the one price sign cannot be read, and the line is read from the one product that belongs to it. Else "label"' },
-      pack_fits: { type: 'boolean', description: 'False when a word or a picture on the sign does not fit the product beside it. True when everything fits, or when the name is from the label' },
       line: { type: 'string', description: 'Every word of the name on the label, copied letter for letter, such as "BLUE II P D/RZ GILLETTE 6S", with the brand and the size. Short forms stay short. From the pack only when name_from is "pack". Without the article number and the digits of bar codes' },
       size: { type: 'string', description: 'The size of what the price buys, exactly as printed, such as "330ML", wherever it stands. Empty when none is printed there' },
       size_from: { type: 'string', enum: ['label', 'pack', 'nowhere'], description: 'Where you read that size. "nowhere" when it is not printed, or when you only know it' },
@@ -58,7 +58,6 @@ export const SHELF_SHAPE = object({
       clear: { type: 'boolean', description: 'True only when every letter of the name and every digit of the size and the price can be read for certain' },
       missing: { type: 'string', enum: ['nothing', 'name', 'size', 'price', 'several'], description: 'What cannot be read for certain or is not on the photo. "nothing" when it is clear, "several" when it is more than one of them' },
       name: { type: 'string', description: 'Brand, kind and size in full, such as "Meiji Hello Panda Milk 50g". Empty when you cannot tell' },
-      no_pack_size: { type: 'boolean', description: SIZELESS },
       product: { type: 'integer', description: 'The number of the product in the list, or 0 when none fits' },
       sure: { type: 'boolean', description: 'False when you hesitate, for example between two sizes' },
       picture: { type: 'string', description: 'The name of one drawing from the list, or none when nothing fits' },
@@ -73,11 +72,10 @@ export const SHELF_SHAPE = object({
   },
 });
 
-/** `again` is the second look at the same photo. It goes the other way round, so that a slip is less likely to come twice. */
-export const shelfWords = (products: string, today: string, again = false) => `This should be a photo of price labels on the shelves of a shop in Singapore. It can be any shop, such as a supermarket, a bookshop, a pharmacy or an electronics shop. Read each label.
+export const shelfWords = (products: string, today: string) => `This should be a photo of price labels on the shelves of a shop in Singapore. It can be any shop, such as a supermarket, a bookshop, a pharmacy or an electronics shop. Read each label.
 
-Give every label that is whole on the photo, also one whose name you cannot read for certain. It can be a photo of many small labels: go through them row by row${again ? ', from the last row up to the first one, and from right to left' : ''}. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, give what you can read and say that it is not clear. A label that something covers, even in part, is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts. There is one exception, below.
-When there are more than 40 labels, count them all, and give only the clear ones.
+Give every label that is whole on the photo, also one whose name you cannot read for certain. It can be a photo of many small labels: go through them row by row. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, give what you can read and say that it is not clear. A label that something covers, even in part, is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts. There is one exception, below.
+When there are more than ${MOST} labels, count them all, and give only the ${MOST} that are the clearest.
 The answer is "none", with no labels, only when there is no price label on the photo at all. Labels that are too small or too blurry to read are still labels.
 
 The exception is a photo of one price sign and one product that clearly belongs to it, such as a bottle that somebody holds up in front of a big sign. When the name on that sign can be read, use it as always. When it is too small, take the whole name and the size from the front of the pack, and say that the name is from the pack. Then it is clear when every letter of that name and every digit of that size and of the price can be read, also when the product covers a part of the sign that is not the price. Give the name as the pack prints it: brand, kind and variety, and the size that the pack says it holds. Never tell a size from how big the pack looks. Labels and products far behind them are not what the photo is of, so leave those out.
@@ -86,7 +84,7 @@ With two signs, or with two different products, nobody can tell which price belo
 The line: copy the whole name as the label prints it, from the first line to the last, such as "HYD 5 S.PRT S/RAZOR SCHICK". Leave no word out, also not the brand on a line of its own, and never write a short form out in full: "RZR" stays "RZR". What it stands for goes into the name, and only there.
 
 The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
-The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
+The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. Give every number that the label prints in the name, such as the 5 of "HYD 5" and the 2 of "RZR+2CT", and no other number. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
 The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price, also when it says "was".
@@ -191,7 +189,6 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const name = withCount(whole(label!.name, 'name'), size)[0];
     // One that is cut could lose the number that tells it from another
     const guess = (flag(label!.sure, 'sure') && inList) || (name.length > LONGEST ? '' : name);
-    const sizeless = flag(label!.no_pack_size, 'no_pack_size');
     const [normal, given] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
     const several = label!.several;
     if (typeof several !== 'number' || !Number.isInteger(several)) return fail('several');
@@ -215,7 +212,6 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // "SAVE $6" is no price. Something that costs exactly half is left out with it
     const saved = saving > 0 && saving === price;
     if (label!.name_from !== 'label' && label!.name_from !== 'pack') return fail('name_from');
-    flag(label!.pack_fits, 'pack_fits');
     // The AI called a size on a bottle clear that nobody can read, and nothing else would notice that. So only a name on the label counts
     const pack = label!.name_from === 'pack';
     const onlySeveral = !offered && forSeveral(normal);
@@ -230,41 +226,39 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
       return [];
     }
-    return [{ line, guess, sizeless, price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
+    return [{ line, guess, price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
   if (clearOnes.length) return { labels: clearOnes, seen, unclear, reasons };
   const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : problems.size === 1 ? [...problems][0]! : 'unreadable';
   return { labels: [], seen, unclear, reasons, problem };
 }
 
-/** What both looks at a photo say. A label counts only when both found it clear, with the same name, size, price and last day. */
-export function bothSay(one: Checked, two: Checked): Checked {
-  const left = [...two.labels];
-  // One that found nothing has no reasons of its own
-  const from = one.labels.length || one.unclear.length ? one : two;
-  const reasons = { ...from.reasons };
-  const unclear = [...from.unclear];
-  const reason = 'not the same in both looks';
-  if (from === two && two.labels.length) reasons[reason] = two.labels.length;
-  const labels = one.labels.flatMap((label): Label[] => {
-    const at = left.findIndex(other => other.price === label.price && other.until === label.until && readsAlike(other.line, label.line));
-    if (at < 0) {
-      reasons[reason] = (reasons[reason] ?? 0) + 1;
-      unclear.push(`${label.line} (${reason})`);
-      return [];
-    }
-    const [other] = left.splice(at, 1);
-    const picture = label.picture ?? other!.picture;
-    return [{ ...label, guess: label.guess || other!.guess, sizeless: label.sizeless && other!.sizeless, ...(picture && { picture }) }];
-  });
-  const seen = Math.max(one.seen, two.seen);
-  if (labels.length) return { labels, seen, unclear, reasons };
-  const problem = seen >= CROWD ? 'too-many-labels' : one.problem && one.problem === two.problem ? one.problem : 'unreadable';
-  return { labels, seen, unclear, reasons, problem };
+/** Several shavers that the shop counts as one pack, such as "(4+2)" with "1S". Nobody can compare that with a single one. */
+const isBundle = (line: string) => sizesIn(line) === '1 pieces' && /\d\s*\+\s*\d+(?![\p{L}\p{N}])/u.test(line);
+
+/**
+ * The product that a label stands for. One AI read it and named it, so what can be checked without an AI is checked here:
+ * the size and every number have to be those of the label. Null for one that is left out.
+ */
+export function nameOf({ line, guess }: Pick<Label, 'line' | 'guess'>, list: PriceList): { product: string | null; why: string } {
+  const out = (why: string) => ({ product: null, why });
+  const size = sizesIn(line);
+  if (!guess) return out('no name');
+  if (!size) return out('no size is printed');
+  if (sizesIn(guess) !== size) return out('not the same size');
+  if (isTwin(line)) return out('a twin pack');
+  if (isBundle(line)) return out('a pack of several');
+  const numbers = (text: string) => numbersIn(text).split(', ').filter(Boolean);
+  const [printed, named] = [numbers(line), numbers(guess)];
+  // "2UP" beside "2S" is the same 2 once more
+  const count = /^(\d+) pieces$/.exec(size)?.[1];
+  const lost = printed.some(n => !named.includes(n) && (n !== count || extrasIn(line).split(', ').includes(n)));
+  if (lost || named.some(n => !printed.includes(n)) || !saysExtras(guess, line)) return out('not the same numbers');
+  return { product: list.products.find(({ name }) => isSame(name, guess))?.name ?? guess, why: 'named' };
 }
 
-/** Labels for things that have a size, and none is printed. */
-export const noSize = (labels: Label[]) => labels.every(({ line, sizeless }) => !sizeless && !sizesIn(line));
+/** No label has a size. */
+export const noSize = (labels: Label[]) => labels.every(({ line }) => !sizesIn(line));
 
 /** The shop and the place that somebody typed, or null when there is no shop in it. */
 export function whereFrom(header: string | undefined, list: PriceList): Where | null {

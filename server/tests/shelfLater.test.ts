@@ -1,6 +1,5 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
-import type { Second } from '../src/second';
 import { cleanUp, start } from './start';
 
 cleanUp();
@@ -41,32 +40,6 @@ describe('a shelf whose shop comes later', () => {
     expect((await it.shopOf(waiting, '?!')).status).toBe(400);
     expect((await it.shopOf(waiting, 'Giant')).status).toBe(200);
     expect((await it.shelf(null)).status).toBe(429);
-  });
-  test('another shop can still come until the prices are saved', async () => {
-    // Each label has a question of its own, and all wait
-    const waits: (() => void)[] = [];
-    const go = () => waits.splice(0).forEach(done => done());
-    const slow: Second = {
-      names: async ({ lines }) => {
-        await new Promise<void>(done => void waits.push(done));
-        return { names: [...lines], sizeless: lines.map(() => false), dollars: 0 };
-      },
-      same: async ({ questions }) => ({ answers: questions.map(() => ({ same: true, known: null })), dollars: 0 }),
-    };
-    const it = start({ shelves: true, second: slow });
-    const { waiting } = await read(it);
-    const changed = new AbortController();
-    const wrong = it.shopOf(waiting, 'Giant at Suntec City', { signal: changed.signal }).catch(() => null);
-    await Bun.sleep(20);
-    changed.abort();
-    go();
-    await wrong;
-    expect(rows(it.path)).toEqual([]);
-    const right = it.shopOf(waiting, 'Popular at Bedok Mall');
-    await Bun.sleep(20);
-    go();
-    expect(await (await right).json()).toMatchObject({ shop: 'Popular', added: 5 });
-    expect(rows(it.path)).toEqual([{ shop: 'Popular', place: 'Bedok Mall' }]);
   });
   test('is forgotten when nobody says the shop', async () => {
     const it = start({ shelves: true, forShop: 30 });

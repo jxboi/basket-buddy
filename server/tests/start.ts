@@ -34,8 +34,8 @@ export function newFolder() {
   return folder;
 }
 
-export function start({ reader, second = fakeSecond, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, forShop, locate = fakeMap, withMail = false, shelves = false, mail, kind = 'fake' as 'fake' | 'openrouter' }: {
-  reader?: Reader; second?: Second | null; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; forShop?: number; locate?: Locate | null; withMail?: boolean; shelves?: boolean; mail?: Mail; kind?: 'fake' | 'openrouter';
+export function start({ reader, second = fakeSecond, now = NOON, text = fakePrices(EXAMPLE, TODAY), perCode = 20, perDay = 100, patience, forShelf, forShop, locate = fakeMap, withMail = false, shelves = false, mail, kind = 'fake' as 'fake' | 'openrouter' }: {
+  reader?: Reader; second?: Second | null; now?: Date; text?: string; perCode?: number; perDay?: number; patience?: number; forShelf?: number; forShop?: number; locate?: Locate | null; withMail?: boolean; shelves?: boolean; mail?: Mail; kind?: 'fake' | 'openrouter';
 } = {}) {
   const log: string[] = [];
   const clock = { now };
@@ -52,7 +52,7 @@ export function start({ reader, second = fakeSecond, now = NOON, text = fakePric
   const names = namesApp({ file, book, now: () => clock.now });
   const app = serverApp({
     settings: { codes: ['mei-1', 'ben-2'], perCode, perDay, shelves, app: 'https://jxboi.github.io', reader: kind, nearKm: 2 },
-    file, book, places, second, now: () => clock.now, say, patience, forShop,
+    file, book, places, second, now: () => clock.now, say, patience, forShelf, forShop,
     accounts: withMail ? { book: people, mail: mail ?? (async (to, code) => void mails.push({ to, code })) } : null,
     reader: ask => {
       asked.push(ask.fake ?? '');
