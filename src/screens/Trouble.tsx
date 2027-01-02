@@ -7,6 +7,7 @@ import { go, returnTo } from '../router';
 import { lookAround } from '../tester';
 import { PickPhoto } from './PhotoPicker';
 import { MainButton, Screen } from './Screen';
+import { ShelfFailed } from './Shelf';
 
 const WORDS: Record<Kind, string> = {
   blurred: 'This photo is blurry',
@@ -36,13 +37,15 @@ const leave = () => returnTo('', forgetPhoto);
 export function Trouble() {
   const pickAnother = useContext(PickPhoto);
   const kind = photo.trouble ?? 'failed';
-  const ofShelf = photo.shelf !== undefined;
+  const { ofShelf } = photo;
+  // Another photo helps, so what a good one looks like comes along
+  if (ofShelf && kind !== 'failed' && kind !== 'too-many') return <ShelfFailed title={WORDS[kind]} advice={ADVICE[kind]} onClose={leave} />;
   // The same photo would only fail again when it cannot be opened, or has no receipt on it
-  const again = kind === 'failed' ? () => go(ofShelf ? 'shelf-loading' : 'loading', { replace: true }) : ofShelf ? () => returnTo('shelf', forgetPhoto) : pickAnother;
+  const again = kind === 'failed' ? () => go(ofShelf ? 'shelf-loading' : 'loading', { replace: true }) : pickAnother;
   return (
     <Screen name="question trouble floor" label={WORDS[kind]}>
       {kind !== 'too-many' && <button type="button" className="icon-button" aria-label="Close" onClick={leave}><CrossIcon /></button>}
-      <Says title={WORDS[kind]} {...(ofShelf && { holds: 'label', sub: ADVICE[kind] })} />
+      <Says title={WORDS[kind]} {...(ofShelf && { holds: 'label' })} />
       {kind === 'too-many' ? <MainButton onClick={leave}>Done</MainButton> : <MainButton onClick={again}>Try again</MainButton>}
     </Screen>
   );

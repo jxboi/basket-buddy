@@ -6,7 +6,7 @@ import { calm } from './motion';
 /** What a screen has open on top of it is in the address too, so the phone's own back closes it. */
 export type Route =
   | '' | 'camera' | 'loading' | 'question' | 'items' | 'trouble' | 'invite'
-  | 'shelf' | 'shelf-shop' | 'shelf-camera' | 'shelf-loading' | 'shelf-answer'
+  | 'shelf' | 'shelf-camera' | 'shelf-loading' | 'shelf-answer'
   | 'profile' | 'profile/menu' | 'profile/shops' | 'profile/remove' | 'profile/rename' | `profile/rename/${string}` | 'profile/likes' | 'profile/receipts' | `profile/receipts/${string}` | 'profile/me' | 'profile/animals' | 'profile/sign-out' | 'profile/delete' | `profile/shop/${string}`
   | 'sign-in' | 'sign-in/code' | 'sign-in/terms'
   | 'jar' | `jar/reward/${string}` | `game/${GameId}` | `receipt/${string}`;
@@ -157,8 +157,7 @@ export function useRoute(): string {
       });
       // A receipt opens at once, and unrolls by itself
       const opens = screenOf(next) === 'receipt' && screenOf(before) === 'jar';
-      // An iPhone brings the keyboard only in the same moment as the tap
-      if (sameScreen || opens || next === 'shelf-shop' || !document.startViewTransition || calm() || document.hidden) return swap();
+      if (sameScreen || opens || !document.startViewTransition || calm() || document.hidden) return swap();
       // Skipping a fade because another one starts is fine
       document.startViewTransition(swap).ready.catch(() => {});
     };

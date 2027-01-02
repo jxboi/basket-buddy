@@ -1,5 +1,5 @@
 import type { Answer, ShelfAnswer } from './answer';
-import { invite, sendPhoto, sendShelf } from './tester';
+import { invite, sendPhoto, sendShelf, sendShop } from './tester';
 
 // A tester's photo on its way to an answer. It is only in the memory of the open app, and gone after a reload.
 
@@ -10,14 +10,17 @@ const PATIENCE = 29_000;
 export const SHELF_TROUBLES = ['too-many-labels', 'no-size', 'no-price', 'no-name', 'unreadable'] as const;
 export type ShelfTrouble = (typeof SHELF_TROUBLES)[number];
 export type Trouble = 'blurred' | 'cut-off' | 'failed' | 'unopened' | 'not-a-receipt' | 'too-many' | ShelfTrouble;
-export type Outcome = { answer: Answer } | { shelf: ShelfAnswer } | { trouble: Trouble } | { invite: 'unknown' };
+/** What the server says in the same words when a photo brings nothing. */
+const NOTHING = ['blurred', 'cut-off', 'not-a-receipt', ...SHELF_TROUBLES] as const;
+export type Failed = { trouble: Trouble } | { invite: 'unknown' };
+export type Outcome = { answer: Answer } | Failed;
 
-/** `shelf` is the line with the shop, for a photo of a shelf. */
-export const photo: { taken: Blob | null; trouble: Trouble | null; shelf?: string } = { taken: null, trouble: null };
+/** `ofShelf` is there for a photo of a shelf. */
+export const photo: { taken: Blob | null; trouble: Trouble | null; ofShelf?: true } = { taken: null, trouble: null };
 
 export function forgetPhoto() {
   photo.taken = photo.trouble = null;
-  delete photo.shelf;
+  delete photo.ofShelf;
 }
 
 const isAnswer = (v: any): v is Answer =>
@@ -28,13 +31,13 @@ const isShelf = (v: any): v is ShelfAnswer =>
   typeof v?.shop === 'string' && typeof v.place === 'string' && Number.isFinite(v.added) && typeof v.prices === 'object' && Array.isArray(v.items) &&
   v.items.every((i: any) => typeof i?.product === 'string' && Number.isFinite(i.price));
 
-/** Sends the photo. Whatever goes wrong becomes an outcome, except when `left` is aborted: then nobody waits for one. */
-export async function readPhoto({ taken, shelf }: { taken: Blob; shelf?: string }, left: AbortSignal): Promise<Outcome> {
+/** Asks the server. Whatever goes wrong becomes an outcome, except when `left` is aborted: then nobody waits for one. */
+async function asked<T>(send: (signal: AbortSignal) => Promise<Response>, understand: (said: any) => T | null, left: AbortSignal, patience = PATIENCE): Promise<T | Failed> {
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), PATIENCE);
+  const timer = setTimeout(() => stop.abort(), patience);
   left.addEventListener('abort', () => stop.abort());
   try {
-    const response = await (shelf === undefined ? sendPhoto(taken, stop.signal) : sendShelf(taken, shelf, stop.signal));
+    const response = await send(stop.signal);
     if (response.status === 401) {
       invite.unknown = true;
       return { invite: 'unknown' };
@@ -42,19 +45,32 @@ export async function readPhoto({ taken, shelf }: { taken: Blob; shelf?: string 
     if (response.status === 429) return { trouble: 'too-many' };
     const said = await response.json();
     if (!response.ok) return { trouble: 'failed' };
-    if (said.problem === 'blurred') return { trouble: 'blurred' };
-    if (said.problem === 'cut-off') return { trouble: 'cut-off' };
-    if (said.problem === 'not-a-receipt') return { trouble: 'not-a-receipt' };
-    const ofShelf = SHELF_TROUBLES.find(one => one === said.problem);
-    if (ofShelf) return { trouble: ofShelf };
-    if (shelf !== undefined) return isShelf(said) ? { shelf: said } : { trouble: 'failed' };
-    return isAnswer(said) ? { answer: said } : { trouble: 'failed' };
+    const trouble = NOTHING.find(one => one === said.problem);
+    return trouble ? { trouble } : understand(said) ?? { trouble: 'failed' };
   } catch {
     return { trouble: 'failed' };
   } finally {
     clearTimeout(timer);
   }
 }
+
+/** Sends the photo of a receipt. */
+export const readPhoto = (taken: Blob, left: AbortSignal): Promise<Outcome> =>
+  asked<Outcome>(signal => sendPhoto(taken, signal), said => (isAnswer(said) ? { answer: said } : null), left);
+
+/** What the server read on a shelf waits there under this name until it gets the shop. */
+export interface ShelfRead {
+  waiting: string;
+  /** What is left of the patience, in milliseconds. The time that somebody takes to type does not count. */
+  patience: number;
+}
+export function readShelf(taken: Blob, left: AbortSignal): Promise<ShelfRead | Failed> {
+  const started = performance.now();
+  return asked<ShelfRead>(signal => sendShelf(taken, signal), ({ waiting }) => (typeof waiting === 'string' ? { waiting, patience: PATIENCE - (performance.now() - started) } : null), left);
+}
+/** With the shop come the answer and the prices. Aborting it in time saves nothing, so that another shop can follow. */
+export const nameShop = ({ waiting, patience }: ShelfRead, line: string, left: AbortSignal): Promise<{ shelf: ShelfAnswer } | Failed> =>
+  asked<{ shelf: ShelfAnswer }>(signal => sendShop(waiting, line, signal), said => (isShelf(said) ? { shelf: said } : null), left, patience);
 
 /** A receipt stays readable at this size, and is quick to send. */
 const LONGEST = 2000;
