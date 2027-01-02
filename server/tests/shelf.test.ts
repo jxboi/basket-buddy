@@ -316,6 +316,12 @@ describe('6. What does a photo of a shelf bring?', () => {
     const [a, b] = [label('SAMPLE COLA 12X320ML', 9, { name: 'Sample Cola 12 x 320ml' }), label('SAMPLE COLA 320ML 12S', 10, { name: 'Sample Cola 320ml 12s' })];
     expect(await shopper().snap('Giant', a, b)).toMatchObject({ added: 0 });
   });
+  test('the same label with other words the next time is still one product', async () => {
+    const it = shopper();
+    const razor = (name: string, price: number) => label('HYD 5 S.PRT S/RAZOR SAMPLE', price, { size: '1S', size_from: 'label', name });
+    expect(await it.snap('FairPrice', razor('Sample Hydro 5 Skin Protect Razor 1s', 16.95))).toMatchObject({ products: ['Sample Hydro 5 Skin Protect Razor 1s'] });
+    expect(await it.snap('FairPrice', razor('Sample Hydro 5 Skin Protect Sensitive Razor 1s', 15.95))).toMatchObject({ products: ['Sample Hydro 5 Skin Protect Razor 1s'] });
+  });
   test('G17 a thing without a pack size', async () => {
     const it = shopper();
     expect(await it.snap(POPULAR, label('Sample Roller Pen 0.7 Red', 2.9))).toEqual({ problem: 'no-size' });
@@ -409,6 +415,8 @@ describe('6. Labels with two counts', () => {
       ['HYD 5 S.PRT S/RAZOR', '1S', 'Sample Hydro 5 Skin Protect Razor 1s'],
       ['HYD 5 S.PRT BLADES', '5S', 'Sample Hydro 5 Skin Protect Blades 5s'],
     ] as const) expect(await snap(line, size, name), line).toMatchObject({ products: [name] });
+    // The name that the real AI gave says the 6 only once
+    expect(await snap('SAMPLE PINK D/RZ 5S+1S', '6S', 'Sample Pink Disposable Razor 5s+1s 6s')).toMatchObject({ products: ['Sample Pink Disposable Razor 6s'] });
     // Counts that do not fit together, or a weight beside them
     for (const [line, size] of [['SAMPLE RED D/RZ 5S+1S', '8S'], ['SAMPLE RED D/RZ 5S+1S', '5S'], ['SAMPLE RED RZR 3S+2S', '1S'], ['SAMPLE SNACK 85G+2S', '1S'], ['SAMPLE RED RZR 2S', '1S'], ['VIT C+ 30S', '80S'], ['VIT C+30S', '60S'], ['DRY+ 52S DIAPER', '32S'], ['CLEAR+ 8S PADS', '1S'], ['TEA+20S', '25S'], ['RZR + 5S + 1S', '2S'], ['RZR+2S', '8S']] as const)
       expect(await it.snap('FairPrice', label(line, 6.95, { size, size_from: 'label' })), `${line} and ${size}`).toEqual({ problem: 'no-size' });

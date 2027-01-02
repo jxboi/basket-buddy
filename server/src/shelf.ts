@@ -130,14 +130,15 @@ function withCount(name: string, size: string): [name: string, fits: boolean] {
   if (!count || !name.includes('+')) return [name, true];
   let fits = true;
   const added = name.replace(/(?<![\p{L}\d.,+])(\d+)\s*['’]?s\s*\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, (sum, a: string, b: string) => {
-    if (Number(a) + Number(b) === count) return size;
+    // "5s+1s 6s" says the 6 already
+    if (Number(a) + Number(b) === count) return sizesIn(name.replace(sum, ' ')) === sizesIn(size) ? '' : size;
     fits = false;
     return sum;
   });
   // Only with one of something, and not in "VIT C+ 30S"
   const along = count === 1 ? name.replace(/(?<=\p{L})\+(\d)['’]?s(?![\p{L}\p{N}/+])/giu, '+$1') : name;
   // Any other size in the name, such as "85G", still makes both doubtful
-  return [fits && sizesIn(added) === sizesIn(size) ? added : sizesIn(along) === '' ? along : name, fits];
+  return [fits && sizesIn(added) === sizesIn(size) ? added.replace(/\s+/g, ' ').trim() : sizesIn(along) === '' ? along : name, fits];
 }
 
 /** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
