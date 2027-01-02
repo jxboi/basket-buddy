@@ -8,7 +8,7 @@ Chosen by the owner on 2027-01-01, after playing mock-ups: [Catch!](mockups/play
 - **Prices:** Catch! 30 coins, Tall tower 80, Chop chop! 100, Durian down! 150. A game is paid once and can be played as often as one likes.
 - **A tap on a locked game** opens the same card as for an animal, with "Unlock for 30 coins" or "20 more coins to go". After paying, the card stays and says "Play", so the coins are seen to go before the game starts.
 - **A tap on an unlocked game** starts it. Its slip says "Play" and has the mint checkmark.
-- **Games never earn coins.** Receipts stay the only way to get them, so that nobody opens the app only for the coins.
+- **Games never earn coins.** Receipts stay the only way to get them, so that nobody opens the app only for the coins. Only the test control, with `?test` in the address, can add coins to try things with.
 - **With an account** the games and best scores come back on another phone. A game that was unlocked on two phones is paid once, and the better score stays.
 - **An older version** of the app, still open somewhere, can save without a game that it does not know. Then the coins that were paid come back.
 

@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner asked for 1000 coins for testing. Claude chose a button in the test control, "Add 1000 coins", and not a change to one account. It works on any phone, can be tapped again when they are spent, and nobody meets it without `?test`.
 - 2027-01-02: Claude chose, after the real AI read ten photos for 2 US cents: a name that was read in part asks to go closer, and not to show the product, because it is on the photo already. 9 labels would count, none with a wrong price or product. The sign with the blurry bottle was read as 5L and did not count. Most of the loss is a size that stands apart from the name on the label, which the AI left out of the line.
 - 2027-01-01: The owner asked why so many shelf photos fail, and chose: on a photo of one price sign with one product that belongs to it, the name and the size may come from the pack. Both AIs still have to agree, and the second one gets only the words. Each kind of failed photo gets its own message.
 - 2027-01-01: The owner chose, against Claude's advice: a whole wall of labels is not cut into pieces, because nobody knows if those can be read and it costs more. When the size cannot be read, the app asks for another photo and not for a tap, because a wrong tap cannot be checked.
