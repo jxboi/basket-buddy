@@ -2,6 +2,8 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
+- **Shelf results and history.** The design interview is open on `codex/shelf-results-and-history-design`. The [draft](shelf-results-and-history-design.md) asks whether the result should show every item and whether Profile should group shelf uploads by scan. Storage, repeat scans and the mock-up are still open.
+
 - **Does your egg shelf work now?** Your Mac Mini has the fix since 2 January 2027, so a count and a total weight on the same label both count. It was only tried with sample labels. Snap the eggs again when you are at the shop: one photo costs about 1 to 4 US cents.
 - **The first real shelves of your testers.** You chose one stronger AI for shelves. It was tried on two photos only, and every price it counted was right. So look at "Automatic" on your page for names now and then, and undo a wrong one: its prices go too. To turn shelves off, take `SHELVES=on` out of `.env` and run `bun run restart`, see step 16 in [mac-mini.md](mac-mini.md).
 - **Does the phone's own menu open for a shelf on your iPhone?** Tap "or snap a shelf". The camera and your photos should be offered, as for a receipt. It was only tried in a test browser.
