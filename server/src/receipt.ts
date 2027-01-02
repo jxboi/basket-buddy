@@ -49,6 +49,8 @@ export interface Ask {
   fake?: string;
   /** The photo is of price labels on a shelf, and this is today. The answer then has the shape of `SHELF_SHAPE`. */
   shelf?: string;
+  /** The second look at the same shelf. */
+  again?: boolean;
 }
 
 /** Looks at a photo and answers in the shape of `SHAPE`. What comes back is never trusted: `check` looks at it first. */

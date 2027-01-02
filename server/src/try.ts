@@ -8,7 +8,7 @@ import { partsFor } from './parts';
 import { byOtherName } from './product';
 import { check, type ReadItem } from './receipt';
 import { settingsFrom } from './settings';
-import { checkShelf, noSize, whereFrom } from './shelf';
+import { bothSay, checkShelf, noSize, whereFrom } from './shelf';
 import { lineOf } from '../../src/shopLine';
 
 // Reads every photo in a folder and prints what was found. It keeps nothing, not even a price.
@@ -67,26 +67,37 @@ async function main() {
       if (!type) throw new Error('not a JPEG, PNG or WebP');
       if (bytes.length > BIGGEST) throw new Error('more than 8 MB');
       const today = dayOf(new Date());
-      const { answer, dollars } = await reader({ photo: { bytes, type }, list, signal: AbortSignal.timeout(30_000), ...(where && { shelf: today }) });
-      cost = dollars;
+      // A shelf is looked at twice, as in the app
+      const looks = await Promise.all((where ? [false, true] : [false]).map(again => reader({ photo: { bytes, type }, list, signal: AbortSignal.timeout(30_000), ...(where && { shelf: today, again }) })));
+      const { answer } = looks[0]!;
+      cost = looks.reduce((sum, { dollars }) => sum + dollars, 0);
       if (where) {
-        const { labels, seen, unclear, problem } = checkShelf(answer, list, today);
+        const checked = looks.map(look => checkShelf(look.answer, list, today));
+        const { labels, problem } = bothSay(checked[0]!, checked[1]!);
         // How many it saw, also those that are not clear
-        const { kind, one_product: one, labels: all } = answer as { kind?: unknown; one_product?: unknown; labels?: { name_from?: unknown; size?: unknown; size_from?: unknown }[] };
+        const each = looks.flatMap(({ answer }, i) => {
+          const { kind, one_product: one, labels: all } = answer as { kind?: unknown; one_product?: unknown; labels?: { name_from?: unknown; size?: unknown; size_from?: unknown }[] };
+          const { labels, seen, unclear } = checked[i]!;
+          return [
+            `  Look ${i + 1}: "${kind}", with ${all?.length ?? 0} labels of ${seen} seen, ${labels.length} of them clear${one ? ', one sign with its product' : ''}${all?.some(l => l.name_from === 'pack') ? ', the name is from the pack' : ''}`,
+            ...labels.map(({ line, price, until }) => `    clear      ${money(price)}  ${line}${until ? ` (until ${until})` : ''}`),
+            ...unclear.map(line => `    not clear  ${line}`),
+            ...(all?.some(l => l.size) ? [`    sizes: ${all.map(l => (l.size ? `${l.size} (${l.size_from})` : 'none')).join(', ')}`] : []),
+          ];
+        });
         const asked = second ? labels.filter(({ line }) => !byOtherName(line, list)) : [];
         const both = asked.length ? await agree({ shop: where.shop, lines: asked, second: second!, list, fake: 'shelf', signal: AbortSignal.timeout(30_000) }) : null;
         forNames = both?.dollars ?? 0;
         lines = [
-          `  The answer is "${kind}", with ${all?.length ?? 0} labels of ${seen} seen, ${labels.length} of them clear${one ? ', one sign with its product' : ''}${all?.some(l => l.name_from === 'pack') ? ', the name is from the pack' : ''}`,
+          ...each,
+          `  The same in both looks: ${labels.length}`,
           ...(problem ? [`  The app would say: ${problem}`] : noSize(labels) ? ['  The app would say: no-size, unless it knows the product already'] : []),
-          ...unclear.map(line => `  not clear  ${line}`),
-          ...(all?.some(l => l.size) ? [`  sizes: ${all.map(l => (l.size ? `${l.size} (${l.size_from})` : 'none')).join(', ')}`] : []),
           ...labels.flatMap(label => {
-            const { line, guess, sizeless, price, until, barcode } = label;
+            const { line, guess, sizeless, price, until } = label;
             const known = byOtherName(line, list);
             const one = both?.named[asked.indexOf(label)];
             return [
-              `  ${money(price).padStart(8)}  ${line}  →  ${guess || 'no idea'}${sizeless ? ' (no pack size)' : ''}${until ? ` (offer until ${until})` : ''}${barcode ? ` (bar code ${barcode})` : ''}`,
+              `  ${money(price).padStart(8)}  ${line}  →  ${guess || 'no idea'}${sizeless ? ' (no pack size)' : ''}${until ? ` (offer until ${until})` : ''}`,
               ...(known ? [`            known from your price file: ${known.name}`] : one ? [opinion(one)] : []),
             ];
           }),
