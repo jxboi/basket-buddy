@@ -55,6 +55,8 @@ export interface Way {
   zdr: boolean;
   /** For tests, which have a stand-in. */
   url?: string;
+  /** How long a model that reads photos may think. Left out is up to the model. */
+  effort?: 'low';
 }
 
 interface Question {
@@ -105,5 +107,6 @@ export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf, a
     content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf, again) : words(list) }, { type: 'image_url', image_url: { url: image } }],
     shape: shelf ? { name: 'shelf', schema: SHELF_SHAPE } : { name: 'receipt', schema: SHAPE },
     signal,
+    ...(way.effort && { effort: way.effort }),
   });
 };
