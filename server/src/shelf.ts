@@ -51,7 +51,7 @@ export const SHELF_SHAPE = object({
     items: object({
       name_from: { type: 'string', enum: ['label', 'pack'], description: '"pack" only when the name on the one price sign cannot be read, and the line is read from the one product that belongs to it. Else "label"' },
       pack_fits: { type: 'boolean', description: 'False when a word or a picture on the sign does not fit the product beside it. True when everything fits, or when the name is from the label' },
-      line: { type: 'string', description: 'The name of the product with its size, exactly as printed on the label, or on the pack when name_from is "pack", without the article number and the digits of bar codes' },
+      line: { type: 'string', description: 'Every word of the name on the label, copied letter for letter, such as "BLUE II P D/RZ GILLETTE 6S", with the brand and the size. Short forms stay short. From the pack only when name_from is "pack". Without the article number and the digits of bar codes' },
       size: { type: 'string', description: 'The size of what the price buys, exactly as printed, such as "330ML", wherever it stands. Empty when none is printed there' },
       size_from: { type: 'string', enum: ['label', 'pack', 'nowhere'], description: 'Where you read that size. "nowhere" when it is not printed, or when you only know it' },
       article: { type: 'string', description: 'The article number of the maker, such as "SXN-150-07" or "LJP-20S4-B/BB", which many labels print above or before the name. Empty if there is none' },
@@ -81,8 +81,10 @@ The answer is "none", with no labels, only when there is no price label on the p
 The exception is a photo of one price sign and one product that clearly belongs to it, such as a bottle that somebody holds up in front of a big sign. When the name on that sign can be read, use it as always. When it is too small, take the whole name and the size from the front of the pack, and say that the name is from the pack. Then it is clear when every letter of that name and every digit of that size and of the price can be read, also when the product covers a part of the sign that is not the price. Give the name as the pack prints it: brand, kind and variety, and the size that the pack says it holds. Never tell a size from how big the pack looks. Labels and products far behind them are not what the photo is of, so leave those out.
 With two signs, or with two different products, nobody can tell which price belongs to which, so there is no exception.
 
+The line: copy the whole name as the label prints it, from the first line to the last, such as "HYD 5 S.PRT S/RAZOR SCHICK". Leave no word out, also not the brand on a line of its own, and never write a short form out in full: "RZR" stays "RZR". What it stands for goes into the name, and only there.
+
 The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
-The name: give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
+The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
 The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
@@ -182,7 +184,8 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const sizeClear = countFits && sizeFits;
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
-    const name = whole(label!.name, 'name');
+    // It can say "5S+1S" too
+    const name = withCount(whole(label!.name, 'name'), size)[0];
     // One that is cut could lose the number that tells it from another
     const guess = (flag(label!.sure, 'sure') && inList) || (name.length > LONGEST ? '' : name);
     const sizeless = flag(label!.no_pack_size, 'no_pack_size');

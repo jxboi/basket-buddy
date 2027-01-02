@@ -67,12 +67,14 @@ export async function agree({ shop, lines, second, list, signal, fake }: Ask): P
       // The tip of a pen says which one it is, so no number may be lost or made up
       if ([guess, other].some(name => numbersIn(name) !== numbersIn(line))) return { ...both, product: null, why: 'not the same numbers' };
     }
+    // The first one only repeated the short form, and nobody should see that as the name of a product
+    const full = sizeless !== undefined && wordsIn(guess) === wordsIn(line) && wordsIn(other) !== wordsIn(line) ? other : guess;
     const known = list.products.find(p => isSame(p.name, guess) || isSame(p.name, other))?.name;
     if (known && wordsIn(guess) === wordsIn(other)) return { ...both, product: known, why: 'the same' };
     const likely = known ? [] : nearest(guess, { products: list.products.filter(p => sizesIn(p.name) === size && (size || numbersIn(p.name) === numbersIn(guess))) }, LIKELY);
-    if (wordsIn(guess) === wordsIn(other) && !likely.length) return { ...both, product: guess, why: 'the same' };
+    if (wordsIn(guess) === wordsIn(other) && !likely.length) return { ...both, product: full, why: 'the same' };
     // In other words, or maybe a product that we know under another name: only the second AI can tell
-    const result: Named = { ...both, product: known ?? guess, why: '' };
+    const result: Named = { ...both, product: known ?? full, why: '' };
     open.push({ named: result, names: [guess, other], known: likely });
     return result;
   });

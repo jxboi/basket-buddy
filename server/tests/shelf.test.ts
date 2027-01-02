@@ -36,13 +36,14 @@ function shopper({ text = FILE } = {}) {
   /** What the reader says about the whole photo. */
   let about: object = {};
   const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][], sizeless: true };
+  const agrees = { same: false };
   const second: Second = {
     async names({ lines }) {
       other.asked.push(lines);
       if (other.down) throw new Error('down');
       return { names: lines.map(line => other.names[line] ?? line), sizeless: lines.map(() => other.sizeless), dollars: 0 };
     },
-    same: async ({ questions }) => ({ answers: questions.map(() => ({ same: false, known: null })), dollars: 0 }),
+    same: async ({ questions }) => ({ answers: questions.map(() => ({ same: agrees.same, known: null })), dollars: 0 }),
   };
   const server = start({ text, second, shelves: true, perCode: 100, reader: async ask => ({ answer: (ask.again && again) || said, dollars: 0 }) });
   /** Somebody snaps labels at a shop. */
@@ -88,7 +89,7 @@ function shopper({ text = FILE } = {}) {
     about = {};
     return got;
   };
-  return { ...server, other, snap, differ, sign, blind, buy, later, db };
+  return { ...server, other, agrees, snap, differ, sign, blind, buy, later, db };
 }
 
 describe('6. What does a photo of a shelf bring?', () => {
@@ -112,6 +113,14 @@ describe('6. What does a photo of a shelf bring?', () => {
     const it = shopper();
     it.other.names[PEN] = 'Sample Ball Pen 0.5 3s';
     expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Fish Crackers', 2.9))).toEqual({ added: 0, coins: 0, products: [], tips: [] });
+  });
+  test('G4 a name that the first AI only copied from the label', async () => {
+    const it = shopper();
+    it.agrees.same = true;
+    it.other.names['FUSN MANUL RZR SAMPLE 2S'] = 'Sample Fusion Manual Razor 2s';
+    expect(await it.snap('Giant', label('FUSN MANUL RZR SAMPLE 2S', 17.7))).toMatchObject({ products: ['Sample Fusion Manual Razor 2s'] });
+    it.other.names['SMPL BLUE D/RZ 6S'] = 'Sample Blue Disposable Razor 6s';
+    expect(await it.snap('Giant', label('SMPL BLUE D/RZ 5S+1S', 6.95, { size: '6S', size_from: 'label', name: 'Sample Blue Razor 5S+1S' }))).toMatchObject({ products: ['Sample Blue Razor 6S'] });
   });
   test('G5 the same product on two labels, with one price', async () => {
     expect(await shopper().snap(POPULAR, label(PEN, 5.9), label(PEN, 5.9))).toMatchObject({ added: 1, coins: 1, products: [PEN] });
