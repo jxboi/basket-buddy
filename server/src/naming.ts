@@ -1,5 +1,5 @@
 import type { PriceList } from './priceFile';
-import { isSame, nearest, numbersIn, sizesIn, wordsIn } from './product';
+import { extrasIn, isSame, nearest, numbersIn, sizeCount, sizesIn, wordsIn } from './product';
 import type { Second } from './second';
 
 // What does a new short name mean? Section 2 of docs/logic.md. Change that page in the same commit.
@@ -55,9 +55,13 @@ export async function agree({ shop, lines, second, list, signal, fake }: Ask): P
     const size = sizesIn(guess);
     if (size !== sizesIn(other)) return { ...both, product: null, why: 'not the same size' };
     if (size !== sizesIn(line)) return { ...both, product: null, why: 'the size is not printed like that' };
-    // "RZR+2" comes with 2 blades, and one with 4 is another product
-    const along = sizeless === undefined ? undefined : /\p{L}\+(\d+)(?![\d.,])/u.exec(line)?.[1];
-    if (along && [guess, other].some(name => !numbersIn(name).split(', ').includes(along))) return { ...both, product: null, why: 'not the same numbers' };
+    if (sizeless !== undefined) {
+      // "RZR+2" comes with 2 blades, and one with 4 is another product
+      const extras = extrasIn(line);
+      if (extras && [guess, other].some(name => extras.split(', ').some(n => !numbersIn(name).split(', ').includes(n)))) return { ...both, product: null, why: 'not the same numbers' };
+      // "120G+120G" is a twin pack, and both names say only 120g
+      if (sizeCount(line) > size.split(', ').length) return { ...both, product: null, why: 'the size is printed twice' };
+    }
     if (!size) {
       if (!sizeless || !said!.sizeless?.[i]) return { ...both, product: null, why: 'no size is printed' };
       // The tip of a pen says which one it is, so no number may be lost or made up

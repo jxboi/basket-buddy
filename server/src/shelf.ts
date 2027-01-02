@@ -121,15 +121,20 @@ function nameOn(line: string, article: string): string {
 }
 
 /** What a name says beside the count in the corner: "5S+1S" is the 6S there, and "+2S" comes along, such as blades with a razor. So the corner is the only count. */
-function withCount(name: string, size: string): string {
+function withCount(name: string, size: string): [name: string, fits: boolean] {
   const pieces = (text: string) => Number(/^(\d+) pieces$/.exec(sizesIn(text))?.[1]);
   const count = pieces(size);
-  if (!count || !name.includes('+')) return name;
-  const added = name.replace(/(?<![\p{L}\d.,+])(\d+)\s*['’]?s\s*\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, (sum, a: string, b: string) => (Number(a) + Number(b) === count ? size : sum));
+  if (!count || !name.includes('+')) return [name, true];
+  let fits = true;
+  const added = name.replace(/(?<![\p{L}\d.,+])(\d+)\s*['’]?s\s*\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, (sum, a: string, b: string) => {
+    if (Number(a) + Number(b) === count) return size;
+    fits = false;
+    return sum;
+  });
   // Only with one of something, and not in "VIT C+ 30S"
   const along = count === 1 ? name.replace(/(?<=\p{L})\+(\d)['’]?s(?![\p{L}\p{N}/+])/giu, '+$1') : name;
-  // Any other size in the name, such as "85G" or the 5 of a "5S+1S" that is no 6S, still makes both doubtful
-  return sizesIn(added) === sizesIn(size) ? added : sizesIn(along) === '' ? along : name;
+  // Any other size in the name, such as "85G", still makes both doubtful
+  return [fits && sizesIn(added) === sizesIn(size) ? added : sizesIn(along) === '' ? along : name, fits];
 }
 
 /** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
@@ -172,7 +177,9 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const named = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
     const size = whole(label!.size, 'size');
     const same = label!.size_from === label!.name_from;
-    const [line, sizeClear] = withSize(same ? withCount(named, size) : named, size, same);
+    const [together, countFits] = same ? withCount(named, size) : [named, true];
+    const [line, sizeFits] = withSize(together, size, same);
+    const sizeClear = countFits && sizeFits;
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
     const name = whole(label!.name, 'name');
@@ -219,12 +226,15 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
 /** What both looks at a photo say. A label counts only when both found it clear, with the same name, size, price and last day. */
 export function bothSay(one: Checked, two: Checked): Checked {
   const left = [...two.labels];
-  const reasons = { ...one.reasons };
-  const unclear = [...one.unclear];
+  // One that found nothing has no reasons of its own
+  const from = one.labels.length || one.unclear.length ? one : two;
+  const reasons = { ...from.reasons };
+  const unclear = [...from.unclear];
+  const reason = 'not the same in both looks';
+  if (from === two && two.labels.length) reasons[reason] = two.labels.length;
   const labels = one.labels.flatMap((label): Label[] => {
     const at = left.findIndex(other => other.price === label.price && other.until === label.until && readsAlike(other.line, label.line));
     if (at < 0) {
-      const reason = 'not the same in both looks';
       reasons[reason] = (reasons[reason] ?? 0) + 1;
       unclear.push(`${label.line} (${reason})`);
       return [];

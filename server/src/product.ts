@@ -43,6 +43,12 @@ const NUMBERS = /(?<!\d)\d{8,}|(?:\d+|(?<!\p{L}))[.,]\d+|\d+/gu;
 export const numbersIn = (text: string) =>
   [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].filter(([n]) => !/^\d{8}/.test(n)).map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
 
+/** What comes along, such as the 2 blades of "RZR+2CT". A size is none, as in "VIT C+30S". */
+export const extrasIn = (text: string) => [...text.replace(SIZE, ' ').matchAll(/\+\s*(\d+)(?![\d.,])/g)].map(([, n]) => n!).sort().join(', ');
+
+/** How many sizes are printed, also when they are the same, as in the twin pack "120G+120G". */
+export const sizeCount = (text: string) => [...text.matchAll(SIZE)].length;
+
 /** Brand and kind, without the size. What stands between two numbers stays, because 1.0 is not 10. */
 export const wordsIn = (name: string) =>
   name.replace(SIZE, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, (mark, at: number, all: string) =>
@@ -56,7 +62,7 @@ const nearlySame = (a: string, b: string) => {
 
 /** Whether two looks at one label read the same: the same size, the same words and the same numbers, in any order and with any signs between them. */
 export function readsAlike(a: string, b: string): boolean {
-  if (sizesIn(a) !== sizesIn(b)) return false;
+  if (sizesIn(a) !== sizesIn(b) || sizeCount(a) !== sizeCount(b) || extrasIn(a) !== extrasIn(b)) return false;
   if (plain(a) === plain(b)) return numbersIn(a) === numbersIn(b);
   const words = (text: string) => text.replace(SIZE, ' ').toLowerCase().match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? [];
   const left = [...words(b)];

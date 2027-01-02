@@ -282,15 +282,19 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.differ([label(PEN, 5.9), glue], [glue])).toMatchObject({ products: ['Sample Glue 20g'] });
     expect(it.db('SELECT DISTINCT product FROM shelf')).toEqual([{ product: 'Sample Glue 20g' }]);
     expect(it.log.join('\n')).toContain('1 not the same in both looks');
+    for (const [a, b] of [['Sample Mint 120G', 'Sample Mint 120G+120G'], ['Sample Tissue 5S', 'Sample Tissue 5S+5S'], ['Sample Blade 1S RZ+2CT', 'Sample Blade 1S RZ-2CT']] as const)
+      expect(await it.differ([label(a, 7.9)], [label(b, 7.9)]), b).toEqual({ problem: 'unreadable' });
     // None is the same
     expect(await it.differ([label(PEN, 5.9)], [label(PEN, 5.5)])).toEqual({ problem: 'unreadable' });
     expect(await it.differ([label(PEN, 5.9)], [])).toEqual({ problem: 'unreadable' });
+    expect(await it.differ([], [label(PEN, 5.9)])).toEqual({ problem: 'unreadable' });
+    expect(it.log.at(-1)).toContain('0 clear (1 not the same in both looks)');
     expect(await it.differ([label(PEN, 5.9)], [], { seen: 40 })).toEqual({ problem: 'too-many-labels' });
     // A label of the second look stands for one of the first
     expect(await it.differ([label('SAMPLE TAPE 1s', 3), label('TAPE SAMPLE 1s', 3)], [label('SAMPLE TAPE 1s', 3)])).toMatchObject({ products: ['SAMPLE TAPE 1s'] });
     // The same in another order, with other signs, or with one letter more in a long word
     it.other.names['PROGLDE 5 RZ+2CT SAMPLE 1S'] = 'Sample Proglide 5 Razor 2 Cartridges 1s';
-    expect(await it.differ([label('PROGLDE 5 RZ+2CT SAMPLE 1S', 31.9, { name: 'Sample Proglide 5 Razor 2 Cartridges 1s' })], [label('SAMPLE PROGLIDE 5 RZ-2CT 1S', 31.9)])).toMatchObject({ added: 1 });
+    expect(await it.differ([label('PROGLDE 5 RZ+2CT SAMPLE 1S', 31.9, { name: 'Sample Proglide 5 Razor 2 Cartridges 1s' })], [label('SAMPLE PROGLIDE-5 RZ +2CT 1S', 31.9)])).toMatchObject({ added: 1 });
     expect(await it.differ([label('Sample Green Yogurt 1 L', 4)], [label('Sample Greek Yogurt 1000ml', 4)])).toEqual({ problem: 'unreadable' });
   });
 });
@@ -389,11 +393,22 @@ describe('6. Labels with two counts', () => {
       ['HYD 5 S.PRT BLADES', '5S', 'Sample Hydro 5 Skin Protect Blades 5s'],
     ] as const) expect(await snap(line, size, name), line).toMatchObject({ products: [name] });
     // Counts that do not fit together, or a weight beside them
-    for (const [line, size] of [['SAMPLE RED D/RZ 5S+1S', '8S'], ['SAMPLE RED RZR 3S+2S', '1S'], ['SAMPLE SNACK 85G+2S', '1S'], ['SAMPLE RED RZR 2S', '1S'], ['VIT C+ 30S', '80S'], ['VIT C+30S', '60S'], ['DRY+ 52S DIAPER', '32S'], ['CLEAR+ 8S PADS', '1S'], ['TEA+20S', '25S'], ['RZR + 5S + 1S', '2S'], ['RZR+2S', '8S']] as const)
+    for (const [line, size] of [['SAMPLE RED D/RZ 5S+1S', '8S'], ['SAMPLE RED D/RZ 5S+1S', '5S'], ['SAMPLE RED RZR 3S+2S', '1S'], ['SAMPLE SNACK 85G+2S', '1S'], ['SAMPLE RED RZR 2S', '1S'], ['VIT C+ 30S', '80S'], ['VIT C+30S', '60S'], ['DRY+ 52S DIAPER', '32S'], ['CLEAR+ 8S PADS', '1S'], ['TEA+20S', '25S'], ['RZR + 5S + 1S', '2S'], ['RZR+2S', '8S']] as const)
       expect(await it.snap('FairPrice', label(line, 6.95, { size, size_from: 'label' })), `${line} and ${size}`).toEqual({ problem: 'no-size' });
     // The blades that come along tell two razors apart
     it.other.names['SAMPLE PRO RZR+4 1S'] = 'Sample Pro Razor 1s';
     expect(await it.snap('FairPrice', label('SAMPLE PRO RZR+4S', 22, { size: '1S', size_from: 'label', name: 'Sample Pro Razor 1s' }))).toMatchObject({ products: [] });
+    // Also with a space before the plus, and in the words of both looks
+    it.other.names['SAMPLE ONE RZR +2CT 1S'] = 'Sample One Razor 1s';
+    expect(await it.snap('FairPrice', label('SAMPLE ONE RZR +2CT', 20, { size: '1S', size_from: 'label', name: 'Sample One Razor 1s' }))).toMatchObject({ products: [] });
+    // A size after a plus is the size, and nothing that comes along
+    for (const [line, size, name] of [['SAMPLE VIT C+30S', '30S', 'Sample Vitamin C+ 30s'], ['SAMPLE OIL+50G CREAM', '50G', 'Sample Oil+ Cream 50g'], ['SAMPLE PG RZR+2S', '2S', 'Sample PG Razor 2s']] as const) {
+      it.other.names[line] = name;
+      expect(await it.snap('FairPrice', label(line, 9, { size, size_from: 'label', name })), line).toMatchObject({ products: [name] });
+    }
+    // A twin pack is no single one
+    it.other.names['SAMPLE MINT 120G+120G'] = 'Sample Mint 120g';
+    expect(await it.snap('FairPrice', label('SAMPLE MINT 120G+120G', 7.9, { name: 'Sample Mint 120g' }))).toMatchObject({ products: [] });
     // The log says how many were left out and why, and never a name
     await it.snap('FairPrice', label('SAMPLE RED D/RZ 5S+1S', 6.95, { size: '8S', size_from: 'label' }), label('SAMPLE RED', 1, { clear: false }), label('Sample Crackers', 2));
     expect(it.log.slice(-2).join('\n')).toMatch(/0 known, 1 left out \(1 no size is printed\)[^]*3 labels seen, 1 clear \(1 no size, 1 not clear\), 0 known/);
