@@ -1,10 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { HELLO } from './hello';
+import { HELLOS } from '../src/hello';
 import { swipe } from './swipe';
 import { nameOf, RECEIPTS, type GroceryId } from '../src/data';
 
 // One test for each feature in features.json, using the app by touch
 
-const HELLO = "I'll find where it's cheaper";
 
 const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
 /** "rice kopi" as the full names in the list. */
@@ -110,6 +111,51 @@ test('tip-now: the greeting and each spoken tip leave space for the basket', asy
     expect(words.y + words.height + 14).toBeLessThan(start.y); // clear even at the top of the hop
     expect(await basket.boundingBox()).toEqual(start);
   }
+});
+
+test('opening-lines: other words each time, and the first ones on a new start', async ({ page }) => {
+  const basket = page.locator('.poke');
+  await heading(page, HELLOS[0]);
+  await page.evaluate(() => document.fonts.ready);
+  const place = await basket.boundingBox();
+  for (const line of [...HELLOS.slice(1), HELLOS[0]]) {
+    await page.reload();
+    await heading(page, line);
+    await page.evaluate(() => document.fonts.ready);
+    const lines = await page.getByRole('heading', { level: 1 }).evaluate(h => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+    expect(Math.round(lines), line).toBeLessThanOrEqual(2);
+    expect(await basket.boundingBox()).toEqual(place);
+  }
+  await page.waitForTimeout(300);
+  await page.locator('.animal-button').tap();
+  await heading(page, 'My receipts');
+  await page.goBack();
+  await heading(page, HELLOS[1]);
+
+  // Another app in front, and back again
+  const look = (hidden: boolean) => page.evaluate(hidden => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: hidden });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await look(true);
+  await heading(page, HELLOS[2]);
+  await look(false);
+  await heading(page, HELLOS[2]);
+  // Closed from there, as phones do: the line that nobody saw yet comes next
+  await look(true);
+  await heading(page, HELLOS[3]);
+  await page.reload();
+  await heading(page, HELLOS[3]);
+  // A tip stays, and no line is skipped for it
+  await basket.tap();
+  await look(true);
+  await look(false);
+  await heading(page, 'Psst! Eggs are $8.50 today');
+  await page.reload();
+  await heading(page, HELLOS[4]);
+
+  await choose(page, 'Start as a new shopper');
+  await heading(page, HELLOS[0]);
 });
 
 test('poke: grocery and words always match, however quick', async ({ page }) => {

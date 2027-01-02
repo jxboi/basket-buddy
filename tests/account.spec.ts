@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { HELLO } from './hello';
 import { FAKES, type Fake } from '../src/fakes';
 
 // Real accounts of testers, with the server's fake reader and stand-in mailbox on port 4174. Its code is always 123456
@@ -9,8 +10,7 @@ const tap = async (page: Page, name: string | RegExp) => {
   await page.waitForTimeout(300);
   await main(page, name).tap();
 };
-const heading = (page: Page, text: string) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
-const HELLO = "I'll find where it's cheaper";
+const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('heading', { level: 1 })).toHaveText(text);
 const coins = (page: Page) => page.locator('.coin-tag');
 const email = (page: Page) => page.getByRole('textbox', { name: 'Your email' });
 const code = (page: Page) => page.getByRole('textbox', { name: 'The six numbers' });

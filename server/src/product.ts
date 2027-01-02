@@ -48,6 +48,30 @@ export const wordsIn = (name: string) =>
   name.replace(SIZE, ' ').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, (mark, at: number, all: string) =>
     /\d$/.test(all.slice(0, at)) && /^\d/.test(all.slice(at + mark.length)) ? (/^[.,]$/.test(mark) ? '.' : ' ') : '');
 
+/** One letter more in a long word, as in "PROGLDE" and "PROGLIDE". Another letter is another word, as in "green" and "Greek". */
+const nearlySame = (a: string, b: string) => {
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  return short.length >= 5 && long.length === short.length + 1 && !/\d/.test(a + b) && [...long].some((_, i) => long.slice(0, i) + long.slice(i + 1) === short);
+};
+
+/** Whether two looks at one label read the same: the same size, the same words and the same numbers, in any order and with any signs between them. */
+export function readsAlike(a: string, b: string): boolean {
+  if (sizesIn(a) !== sizesIn(b)) return false;
+  if (plain(a) === plain(b)) return numbersIn(a) === numbersIn(b);
+  const words = (text: string) => text.replace(SIZE, ' ').toLowerCase().match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? [];
+  const left = [...words(b)];
+  const open = words(a).filter(word => {
+    const at = left.indexOf(word);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+  return open.length === left.length && open.every(word => {
+    const at = left.findIndex(other => nearlySame(word, other));
+    if (at >= 0) left.splice(at, 1);
+    return at >= 0;
+  });
+}
+
 /** The same words with the same size. */
 export const isSame = (a: string, b: string) => wordsIn(a) === wordsIn(b) && sizesIn(a) === sizesIn(b);
 

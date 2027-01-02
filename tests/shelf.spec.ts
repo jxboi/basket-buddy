@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { HELLO } from './hello';
 import { SHELF_FAKES, type ShelfFake } from '../src/fakes';
 
 // Snapping the price labels on a shelf. The samples first, then testers with the server's fake reader on port 4174
@@ -165,7 +166,7 @@ test.describe('samples', () => {
     await expect.poll(kept).toEqual({ ...before, likes: before.likes + 1 });
     // The answer itself is gone when the app is opened again
     await page.reload();
-    await heading(page, "I'll find where it's cheaper");
+    await heading(page, HELLO);
   });
 });
 
@@ -285,10 +286,10 @@ test.describe('testers', () => {
     await page.route(`${SERVER}/health`, route => route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } }));
     await page.evaluate(() => localStorage.removeItem('basket-buddy/shelves'));
     await page.goto('/?test');
-    await heading(page, "I'll find where it's cheaper");
+    await heading(page, HELLO);
     await page.waitForTimeout(600);
     await expect(main(page, 'or snap a shelf')).toHaveCount(0);
     await page.goto('/?test#/shelf');
-    await heading(page, "I'll find where it's cheaper");
+    await heading(page, HELLO);
   });
 });

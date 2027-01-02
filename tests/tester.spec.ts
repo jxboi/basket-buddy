@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { HELLO } from './hello';
 import { swipe } from './swipe';
 import type { Answer } from '../src/answer';
 import { FAKES, type Fake } from '../src/fakes';
@@ -65,7 +66,7 @@ test('invite: the code leaves the address, and the tester starts with nothing', 
   await expect(coins(page)).toHaveText('0');
   // The tips have invented prices
   await main(page, 'The basket').tap();
-  await heading(page, "I'll find where it's cheaper");
+  await heading(page, HELLO);
   // The samples are as they were
   await page.evaluate(() => localStorage.removeItem('basket-buddy/try'));
   await page.goto('/');

@@ -1,7 +1,7 @@
 import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
-import { keyOf, numbersIn, sizesIn } from './product';
+import { keyOf, numbersIn, readsAlike, sizesIn } from './product';
 import type { PriceList } from './priceFile';
 import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
 
@@ -15,8 +15,6 @@ export interface Label {
   guess: string;
   /** The reader says that such a thing never has a pack size, like a pen. */
   sizeless: boolean;
-  /** The number of the bar code, when it is a real one. */
-  barcode: string | null;
   /** What anybody pays for one, in cents. */
   price: number;
   /** The last day of an offer. */
@@ -64,7 +62,6 @@ export const SHELF_SHAPE = object({
       product: { type: 'integer', description: 'The number of the product in the list, or 0 when none fits' },
       sure: { type: 'boolean', description: 'False when you hesitate, for example between two sizes' },
       picture: { type: 'string', description: 'The name of one drawing from the list, or none when nothing fits' },
-      barcode: { type: 'string', description: 'The digits of the bar code as you read them, also without the bars. With several, only the first whole one. Empty if there are none' },
       price: { type: 'number', description: 'The normal price for one. 0 if it is not on the label' },
       offer: { type: 'number', description: 'A lower price that anybody pays for a single one now. 0 if there is none' },
       saving: { type: 'number', description: 'The amount that the label says one saves, such as 6 for "SAVE $6". It is never a price. 0 if there is none' },
@@ -74,9 +71,10 @@ export const SHELF_SHAPE = object({
   },
 });
 
-export const shelfWords = (products: string, today: string) => `This should be a photo of price labels on the shelves of a shop in Singapore. It can be any shop, such as a supermarket, a bookshop, a pharmacy or an electronics shop. Read each label.
+/** `again` is the second look at the same photo. It goes the other way round, so that a slip is less likely to come twice. */
+export const shelfWords = (products: string, today: string, again = false) => `This should be a photo of price labels on the shelves of a shop in Singapore. It can be any shop, such as a supermarket, a bookshop, a pharmacy or an electronics shop. Read each label.
 
-Give every label that is whole on the photo, also one whose name you cannot read for certain. It can be a photo of many small labels: go through them row by row. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, give what you can read and say that it is not clear. A label that something covers, even in part, is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts. There is one exception, below.
+Give every label that is whole on the photo, also one whose name you cannot read for certain. It can be a photo of many small labels: go through them row by row${again ? ', from the last row up to the first one, and from right to left' : ''}. A label is clear when you can read every letter of its name and every digit of its size and price. When you hesitate about one digit, give what you can read and say that it is not clear. A label that something covers, even in part, is not clear. Never guess, and never take a name or a size from the pack behind the label: only what is printed on the label counts. There is one exception, below.
 When there are more than 40 labels, count them all, and give only the clear ones.
 The answer is "none", with no labels, only when there is no price label on the photo at all. Labels that are too small or too blurry to read are still labels.
 
@@ -84,9 +82,9 @@ The exception is a photo of one price sign and one product that clearly belongs 
 With two signs, or with two different products, nobody can tell which price belongs to which, so there is no exception.
 
 The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
-The name: give brand, kind and size in full. Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
+The name: give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
-The price: what one costs for anybody. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
+The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
 The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
 Today is ${today}. The labels print the day before the month.
 The same product can have several labels. Give each of them.
@@ -102,30 +100,8 @@ ${products}`;
 /** What the reader misses on a label, and what the app says about it. */
 const MISSING: Record<string, Problem | undefined> = { name: 'no-name', size: 'no-size', price: 'no-price' };
 
-/** The last digit of a bar code is worked out from the others. */
-const fits = (digits: string) => [...digits].reverse().reduce((sum, digit, i) => sum + Number(digit) * (i % 2 ? 3 : 1), 0) % 10 === 0;
-
-/** As many digits as a bar code has. With 8 it could be one, but FairPrice prints a number of its own with 8 on every label, and its last digit says nothing. */
-const WHOLE = /^\d{12,13}$/;
-
-/** The number of a bar code, or null. Its last digit is worked out from the others, so most wrongly read ones are noticed. One that starts with 2 is a number of the shop's own. */
-export function barcodeOf(text: string): string | null {
-  const digits = text.replace(/[\s-]/g, '');
-  if (!WHOLE.test(digits)) return null;
-  const whole = digits.padStart(13, '0');
-  if (!fits(digits) || /^0+$/.test(whole)) return null;
-  return /^(?:2|02|04)/.test(whole) ? null : whole;
-}
-
 /** A bar code in a text, also in groups such as "4 902505 214813", the ways that they are printed. */
 const CODES = /(?<!\d)(?:\d[ -]?\d{6}[ -]?\d{6}|\d[ -]\d{5}[ -]\d{5}[ -]\d|\d{4}[ -]\d{4}|\d{8,})(?!\d)/g;
-
-/** None of the whole bar codes fits its last digit, so the small print was misread. */
-const misread = (line: string, barcode: string) => {
-  const parts = barcode.split(/[/,;]/).flatMap(part => (WHOLE.test(part.replace(/[\s-]/g, '')) ? [part] : part.match(CODES) ?? []));
-  const codes = [...(line.match(CODES) ?? []), ...parts].map(code => code.replace(/[\s-]/g, '')).filter(code => WHOLE.test(code));
-  return codes.length > 0 && !codes.some(fits);
-};
 
 /** A text inside a pattern, with the signs that mean something there made plain. */
 const plainly = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
@@ -150,7 +126,8 @@ function withCount(name: string, size: string): string {
   const count = pieces(size);
   if (!count || !name.includes('+')) return name;
   const added = name.replace(/(?<![\p{L}\d.,+])(\d+)\s*['’]?s\s*\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, (sum, a: string, b: string) => (Number(a) + Number(b) === count ? size : sum));
-  const along = name.replace(/(?<=\p{L}\s*)\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, '+$1');
+  // Only with one of something, and not in "VIT C+ 30S"
+  const along = count === 1 ? name.replace(/(?<=\p{L})\+(\d)['’]?s(?![\p{L}\p{N}/+])/giu, '+$1') : name;
   // Any other size in the name, such as "85G" or the 5 of a "5S+1S" that is no 6S, still makes both doubtful
   return sizesIn(added) === sizesIn(size) ? added : sizesIn(along) === '' ? along : name;
 }
@@ -168,7 +145,7 @@ function withSize(name: string, size: string, same: boolean): [line: string, fit
   }
   if (!same) return [name, true];
   // Also the tip of a pen, or a unit that is not used here, so that two things never look the same
-  return [there ? name : `${name} ${size}`, !several];
+  return [there && !sizesIn(size) ? name : `${name} ${size}`, !several];
 }
 
 /** Turns what a reader said into the clear labels, or throws when it is not in the right shape. */
@@ -196,7 +173,6 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const size = whole(label!.size, 'size');
     const same = label!.size_from === label!.name_from;
     const [line, sizeClear] = withSize(same ? withCount(named, size) : named, size, same);
-    const barcode = text(label!.barcode, 'barcode');
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
     const name = whole(label!.name, 'name');
@@ -215,7 +191,6 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const clear = flag(label!.clear, 'clear') && sizeClear && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
     // With one price only, the day is about that one, and nobody knows what it costs after it
     const over = !offer && until !== null && until < today;
-    const wrong = misread(printed, whole(label!.barcode, 'barcode'));
     const saving = money(label!.saving, 'saving');
     // "SAVE $6" is no price. Something that costs exactly half is left out with it
     const saved = saving > 0 && saving === price;
@@ -223,22 +198,45 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     flag(label!.pack_fits, 'pack_fits');
     // The AI called a size on a bottle clear that nobody can read, and nothing else would notice that. So only a name on the label counts
     const pack = label!.name_from === 'pack';
-    if (!clear || wrong || over || pack || saved || !line || line.length > LONGEST || price <= 0) {
+    if (!clear || over || pack || saved || !line || line.length > LONGEST || price <= 0) {
       // With a name that was read in part, the product is on the photo already, and only going closer helps
       const missing = !sizeClear ? 'no-size' : label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
-      const problem = pack ? 'unreadable' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
+      const problem = pack ? 'unreadable' : saved ? 'no-price' : missing ?? 'unreadable';
       problems.add(problem);
-      const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
+      const why = over ? 'the offer is over' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
       const reason = why ?? 'not clear';
       reasons[reason] = (reasons[reason] ?? 0) + 1;
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
       return [];
     }
-    return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
+    return [{ line, guess, sizeless, price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
   if (clearOnes.length) return { labels: clearOnes, seen, unclear, reasons };
   const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : problems.size === 1 ? [...problems][0]! : 'unreadable';
   return { labels: [], seen, unclear, reasons, problem };
+}
+
+/** What both looks at a photo say. A label counts only when both found it clear, with the same name, size, price and last day. */
+export function bothSay(one: Checked, two: Checked): Checked {
+  const left = [...two.labels];
+  const reasons = { ...one.reasons };
+  const unclear = [...one.unclear];
+  const labels = one.labels.flatMap((label): Label[] => {
+    const at = left.findIndex(other => other.price === label.price && other.until === label.until && readsAlike(other.line, label.line));
+    if (at < 0) {
+      const reason = 'not the same in both looks';
+      reasons[reason] = (reasons[reason] ?? 0) + 1;
+      unclear.push(`${label.line} (${reason})`);
+      return [];
+    }
+    const [other] = left.splice(at, 1);
+    const picture = label.picture ?? other!.picture;
+    return [{ ...label, guess: label.guess || other!.guess, sizeless: label.sizeless && other!.sizeless, ...(picture && { picture }) }];
+  });
+  const seen = Math.max(one.seen, two.seen);
+  if (labels.length) return { labels, seen, unclear, reasons };
+  const problem = seen >= CROWD ? 'too-many-labels' : one.problem && one.problem === two.problem ? one.problem : 'unreadable';
+  return { labels, seen, unclear, reasons, problem };
 }
 
 /** Labels for things that have a size, and none is printed. */

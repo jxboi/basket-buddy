@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { forget, getAccount, useAccount } from './account';
 import { type GameId, isGame, PRIZE_IDS, type PrizeId, RECEIPT_IDS, RECEIPTS, shop } from './data';
 import { FAKE_IDS, FAKES, SHELF_FAKE_IDS, SHELF_FAKES } from './fakes';
+import { resetHello } from './hello';
 import { photo } from './reading';
 import { shelf } from './shelf';
 import { cameFromApp, go, homeOfSignIn, isAt, isStrayClick, isStrayPress, useRoute, type Route } from './router';
@@ -173,6 +174,7 @@ export function App() {
   // The test control starts a screen afresh, also when it is already open
   const [fresh, setFresh] = useState(0);
   const open = (route: Route, change: (state: State) => State) => {
+    if (route === '') resetHello();
     update(change, { resetDrafts: route === '' });
     setFresh(n => n + 1);
     go(route);

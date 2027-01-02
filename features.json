@@ -38,6 +38,19 @@
     "status": "passing"
   },
   {
+    "id": "opening-lines",
+    "screen": "opening",
+    "description": "The opening screen says what the app does in other words each time",
+    "checks": [
+      "A phone that never had the app open starts with \"I'll find where it's cheaper\". Each time the screen opens after that, also after a reload, it says the next line listed under Opening in docs/design.md, and after the last one the first again",
+      "Coming back to a page that stayed open on the opening screen shows the next line. The line never changes while somebody looks at it",
+      "Every line fits on two lines at 390×844 and 320×568, also with \"or snap a shelf\" on the screen, and the basket and the button do not move from one line to the next",
+      "After a poke the tip stays, also after leaving the page and coming back to it. \"Welcome back!\" still shows once after signing in",
+      "\"Start over\" and \"Start as a new shopper\" begin with the first line again"
+    ],
+    "status": "passing"
+  },
+  {
     "id": "poke",
     "screen": "opening",
     "description": "Poking the basket brings a price tip",
@@ -1370,7 +1383,7 @@
     "screen": "server",
     "description": "Section 6 of docs/logic.md holds in the running server",
     "checks": [
-      "Every arrow of the drawing and the rows G1 to G27 hold, compared with the running server and not only with its tests",
+      "Every arrow of the drawing and the rows G1 to G26 hold, compared with the running server and not only with its tests",
       "A price from a shelf appears on somebody's receipt with its place, such as \"at Popular, Bedok Mall\", and FairPrice without one",
       "Undo on the owner's page takes the shelf prices of that name back",
       "The rows of sections 1 to 5 hold as before",

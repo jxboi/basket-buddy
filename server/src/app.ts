@@ -11,7 +11,7 @@ import { ReaderError } from './openrouter';
 import { BadAnswer, check, type Ask, type Reader } from './receipt';
 import type { Second } from './second';
 import type { Settings } from './settings';
-import { checkShelf, noSize, whereFrom } from './shelf';
+import { bothSay, checkShelf, noSize, whereFrom } from './shelf';
 
 export const BIGGEST = 8 * 1024 * 1024;
 /** The most an account can keep, in bytes. A receipt takes about 2 KB. */
@@ -192,8 +192,10 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       return withPhoto(c, async ({ photo, list, fake, signal, today, since, took, left }) => {
         const where = book.known(typed);
         const whole = book.whole(list);
-        const { answer } = await reader({ photo, list: whole, fake, signal, shelf: today });
-        const { labels, seen, reasons, problem } = checkShelf(answer, whole, today);
+        // Each look makes other mistakes, so only what both say counts
+        const looks = await Promise.all([false, true].map(again => reader({ photo, list: whole, fake, signal, shelf: today, again })));
+        const [one, two] = looks.map(({ answer }) => checkShelf(answer, whole, today));
+        const { labels, seen, reasons, problem } = bothSay(one!, two!);
         const out = counted(reasons);
         if (problem) {
           say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear${out}, ${took()}`);
@@ -201,7 +203,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
         }
         // A new shelf has only new names, so the phone waits for them as long as it can
         const late = Bun.sleep(Math.max(0, patience - TO_ANSWER - since())).then(() => true);
-        const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list, today), list, today, fake), late]);
+        const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list), list, today, fake), late]);
         left.throwIfAborted();
         const shelf = book.learnShelf(where, labels, list, today);
         say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
