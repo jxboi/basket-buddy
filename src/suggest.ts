@@ -105,7 +105,7 @@ export function suggest(line: string, known: readonly string[], rubbing = false)
   const { visits, shops, placesOf } = memory(known);
   const { shop, word: typed, bare } = typedIn(line, shops);
   const word = typed.trim();
-  if (!word || (bare && /^at?$/i.test(word))) return NOTHING;
+  if (!LETTER.test(word) || (bare && /^at?$/i.test(word))) return NOTHING;
   const first = (list: readonly string[]) => {
     const fits = list.flatMap(text => {
       const bold = placeOf(text, word);
@@ -124,8 +124,10 @@ export function suggest(line: string, known: readonly string[], rubbing = false)
     options = first(unique([...placesOf(name), ...own, ...ANYWHERE])).filter(({ text }) => !same(text, word)).map(one => ({ ...one, line: withAt(name) + one.text }));
   }
   // A place that is complete stays as it is, and "Bedok" does not turn into "Bedok Mall"
+  // After a sign that the name does not have, grey letters would read as another word
+  const goesOn = (text: string, to: number) => LETTER.test(word.at(-1)!) || low(text[to - 1]!) === low(word.at(-1)!);
   const complete = shop !== undefined && find(ANYWHERE, word) !== undefined;
-  const best = rubbing || complete || /\s$/.test(line) ? undefined : ntuc ? options[0] : options.find(({ bold }) => bold[0] === 0);
+  const best = rubbing || complete || /\s$/.test(line) ? undefined : ntuc ? options[0] : options.find(({ text, bold }) => bold[0] === 0 && goesOn(text, bold[1]));
   if (!best) return { options, rest: '', full: '' };
   return { options, rest: ntuc ? '' : best.text.slice(best.bold[1]), full: best.line };
 }
@@ -156,8 +158,9 @@ export function nextLine(line: string, known: readonly string[], full: string): 
   // After the shop comes its place, once
   if (/\sat\s$/i.test(next)) return { line: next, done: false };
   const { shop: name, word, bare } = typedIn(next, shops);
+  if (name !== undefined && !bare && !LETTER.test(word)) return { line: nameOf(name, shops), done: true };
   const place = find(ANYWHERE, tidy(word));
   // "Sheng Siong Supermarket" has no place in it, so it stays as it is
-  if (name === undefined || !tidy(word) || (bare && !place)) return { line: tidy(next), done: true };
+  if (name === undefined || (bare && !place)) return { line: tidy(next), done: true };
   return { line: withAt(nameOf(name, shops)) + (place ?? tidy(word)), done: true };
 }

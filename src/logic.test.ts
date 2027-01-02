@@ -539,7 +539,7 @@ describe('suggestions for the shop and the place', () => {
   const next = (line: string) => nextLine(line, known, suggest(line, known).full);
 
   it('shows nothing before the first letter of the shop and of the place', () => {
-    for (const line of ['', ' ', 'Giant at ', 'Giant ', 'Giant a', 'Giant at']) expect([line, suggest(line, known)]).toEqual([line, { options: [], rest: '', full: '' }]);
+    for (const line of ['', ' ', 'Giant at ', 'Giant ', 'Giant a', 'Giant at', '.', '-', '(', '...', '&', 'Giant at .', 'Giant at -', 'pop at (']) expect([line, suggest(line, known)]).toEqual([line, { options: [], rest: '', full: '' }]);
   });
   it('completes the shop, and then the place', () => {
     expect(suggest('pop', known)).toMatchObject({ rest: 'ular Bookstore', full: 'Popular Bookstore at ' });
@@ -581,6 +581,8 @@ describe('suggestions for the shop and the place', () => {
       ['Toys R Us', 'Toys R Us at '], ['FairPrice', 'FairPrice at '], ['FairPrice', 'FairPrice at '], ['H&M', 'H&M at '], ['H&M', 'H&M at '],
     ]);
     expect(rows('Giant at people’s')[0]).toBe("People's Park Centre");
+    expect(next('Giant at .')).toEqual({ line: 'Giant', done: true });
+    expect(suggest("Giant at George'", known).rest).toBe('');
     expect(suggest('h&', known).rest).toBe('M');
     expect(suggest('fair pri', known).rest).toBe('ce');
   });
