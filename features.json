@@ -48,7 +48,7 @@
       "After a poke the tip stays, also after leaving the page and coming back to it. \"Welcome back!\" still shows once after signing in",
       "\"Start over\" and \"Start as a new shopper\" begin with the first line again"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "poke",
