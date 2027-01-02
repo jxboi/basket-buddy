@@ -26,12 +26,8 @@ const say = async (page: Page, line: string) => {
   await field(page).fill(line);
   await tap(page, 'Next');
 };
-/** The first sample shelf ever. Later ones start in front of the camera. */
 const first = async (page: Page, line: string) => {
-  await tap(page, 'or snap a shelf');
-  await heading(page, 'Go close');
-  await tap(page, 'Snap the shelf');
-  await tap(page, 'Take photo');
+  await nextOne(page, 'or snap a shelf');
   await say(page, line);
   await phoneScreen(page, /shelf-answer/);
 };
@@ -63,18 +59,14 @@ test.afterEach(() => expect(problems).toEqual([]));
 test.describe('samples', () => {
   test.beforeEach(({ page }) => page.goto('/?test') as Promise<never>);
 
-  test('shelf-start: what a good photo looks like, the camera, and only then the shop', async ({ page }) => {
+  test('shelf-start: the camera first, and only then the shop', async ({ page }) => {
     const line = main(page, 'or snap a shelf');
     expect((await line.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await tap(page, 'or snap a shelf');
-    await heading(page, 'Go close');
-    await expect(page.locator('.close-up text')).toHaveCount(4);
-    // Closing the camera leads back there
-    await tap(page, 'Snap the shelf');
+    // Closing the camera leads back
     await tap(page, 'Close camera');
-    await heading(page, 'Go close');
-    await tap(page, 'Snap the shelf');
-    await tap(page, 'Take photo');
+    await heading(page, HELLO);
+    await nextOne(page, 'or snap a shelf');
     await question(page, 'Which shop?');
     await expect(field(page)).toBeFocused();
     await expect(main(page, 'Next')).toHaveAttribute('aria-disabled', 'true');
@@ -85,20 +77,17 @@ test.describe('samples', () => {
     await field(page).press('Enter');
     await expect(main(page, 'Giant at Suntec City. Change the shop')).toBeVisible();
     await phoneScreen(page, /shelf-answer/);
-    // Never again before a photo
-    await tap(page, 'Close');
-    await tap(page, 'or snap a shelf');
-    await expect(main(page, 'Take photo')).toBeVisible();
+    await tap(page, 'Snap the next shelf');
     await tap(page, 'Close camera');
-    await heading(page, 'Go close');
-    await tap(page, 'Close');
+    await heading(page, HELLO);
+    // An address of an earlier version
+    await page.goto('/?test#/shelf');
     await heading(page, HELLO);
   });
 
   test('shelf-complete: a few letters are enough for the shop, and a tap on the place is the end', async ({ page }) => {
     const rows = page.getByRole('group', { name: 'Suggestions' }).getByRole('button');
-    await tap(page, 'or snap a shelf');
-    await nextOne(page, 'Snap the shelf');
+    await nextOne(page, 'or snap a shelf');
     await question(page, 'Which shop?');
     await expect(rows).toHaveCount(0);
     await field(page).pressSequentially('pop');
@@ -124,8 +113,7 @@ test.describe('samples', () => {
   });
 
   test('shelf-fairprice: needs no place, and Finest does', async ({ page }) => {
-    await tap(page, 'or snap a shelf');
-    await nextOne(page, 'Snap the shelf');
+    await nextOne(page, 'or snap a shelf');
     await question(page, 'Which shop?');
     await field(page).pressSequentially('fairprice f');
     await tap(page, 'FairPrice Finest');
@@ -202,23 +190,21 @@ test.describe('testers', () => {
     const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg'));
     return [...new Uint8Array(await blob!.arrayBuffer())];
   }));
-  /** Every button that opens the camera does it in one tap, without a menu. */
-  const snap = async (page: Page, fake: ShelfFake, button = 'Snap the shelf') => {
+  /** Every button opens the same as "Snap my receipt": the phone's own menu, which offers the camera and the photos. */
+  const snap = async (page: Page, fake: ShelfFake, button = 'or snap a shelf') => {
     await pretend(page, fake);
     await page.waitForTimeout(450);
     const picker = page.waitForEvent('filechooser');
     await main(page, button).tap();
     if (await main(page, 'OK').isVisible()) await main(page, 'OK').tap();
     const chooser = await picker;
-    expect(await chooser.element().getAttribute('capture')).toBe(button.includes('my photos') ? null : 'environment');
+    expect(await chooser.element().getAttribute('capture')).toBeNull();
     await chooser.setFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo(page) });
   };
   const start = async (page: Page, fake: ShelfFake, line: string) => {
-    await tap(page, 'or snap a shelf');
     await snap(page, fake);
     await say(page, line);
   };
-  const closeCamera = (page: Page) => page.locator('input[capture]').evaluate(el => void el.dispatchEvent(new Event('cancel', { bubbles: true })));
   /** A shop of its own for each run, since the server remembers the prices of earlier ones. */
   const shop = () => `Shop ${Math.random().toString(36).slice(2, 8)} at Bedok Mall`;
   test.beforeEach(({ page }) => page.goto('/?try=test&test') as Promise<never>);
@@ -248,35 +234,38 @@ test.describe('testers', () => {
     expect(await held.boundingBox()).toEqual(before);
   });
 
-  test('shelf-closed: a camera that was closed leads to "Go close", with the photos from before', async ({ page }) => {
-    await start(page, 'shelf-none', shop());
-    await heading(page, '5 prices added');
-    const open = async (button: string) => {
+  test('shelf-closed: a menu that was closed changes nothing', async ({ page }) => {
+    const close = async (button: string) => {
       await page.waitForTimeout(450);
       const picker = page.waitForEvent('filechooser');
       await main(page, button).tap();
-      await picker;
-      await closeCamera(page);
-      await heading(page, 'Go close');
+      if (await main(page, 'OK').isVisible()) await main(page, 'OK').tap();
+      await (await picker).setFiles([]);
+      await page.locator('input[type=file]:not([capture])').dispatchEvent('cancel');
+      await page.waitForTimeout(300);
     };
-    await open('Snap the next shelf');
-    await tap(page, 'Close');
-    await open('or snap a shelf');
-    await snap(page, 'shelf-crowd', 'or pick from my photos');
+    await close('or snap a shelf');
+    await heading(page, HELLO);
+    await start(page, 'shelf-none', shop());
+    await heading(page, '5 prices added');
+    await close('Snap the next shelf');
+    await heading(page, '5 prices added');
+    await snap(page, 'shelf-crowd', 'Snap the next shelf');
     await heading(page, 'Too many labels');
-    await open('Try again');
-    await expect(phone(page)).not.toContainText('Too many');
+    // What a good photo looks like comes only now
+    await expect(page.locator('.close-up text')).toHaveCount(4);
+    await close('Try again');
+    await heading(page, 'Too many labels');
     await tap(page, 'Close');
     await heading(page, HELLO);
   });
 
   test('shelf-unreadable: the message while the shop is typed, and the letters stay', async ({ page }) => {
-    await tap(page, 'or snap a shelf');
     await snap(page, 'unread');
     await question(page, 'Which shop?');
     await field(page).pressSequentially('pop');
     await heading(page, "I can't read these labels");
-    await expect(page.locator('.failed')).toContainText('Go a bit closer');
+    await expect(page.locator('.shelf-failed')).toContainText('Go a bit closer');
     await expect(page.locator('.close-up')).toBeVisible();
     await expect(page.locator('.coin-tag')).toHaveCount(0);
     await snap(page, 'shelf-none', 'Try again');
@@ -295,7 +284,7 @@ test.describe('testers', () => {
       const line = shop();
       await start(page, fake, line);
       await heading(page, title);
-      await expect(page.locator('.failed')).toContainText(advice);
+      await expect(page.locator('.shelf-failed')).toContainText(advice);
       await expect(page.locator('.coin-tag')).toHaveCount(0);
       await snap(page, 'shelf-none', 'Try again');
       await expect(main(page, `${line}. Change the shop`)).toBeVisible();
@@ -325,7 +314,6 @@ test.describe('testers', () => {
 
   test('shelf-change-fast: also right after "Next", when everything was read long ago', async ({ page }) => {
     const [wrong, right] = [shop(), shop()];
-    await tap(page, 'or snap a shelf');
     await snap(page, 'shelf-none');
     await question(page, 'Which shop?');
     await page.waitForTimeout(2_500);
@@ -341,7 +329,6 @@ test.describe('testers', () => {
   });
 
   test('shelf-double-tap: on a shop still leaves room for its place', async ({ page }) => {
-    await tap(page, 'or snap a shelf');
     await snap(page, 'shelf-none');
     await question(page, 'Which shop?');
     await page.waitForTimeout(300);
@@ -405,5 +392,34 @@ test.describe('testers', () => {
     await expect(main(page, 'or snap a shelf')).toHaveCount(0);
     await page.goto('/?test#/shelf');
     await heading(page, HELLO);
+  });
+});
+
+test.describe('Android', () => {
+  test.use({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/120 Mobile Safari/537.36' });
+
+  test('shelf-android: the small menu of the app, as for a receipt', async ({ page }) => {
+    await page.goto('/?try=test&test');
+    await tap(page, 'or snap a shelf');
+    await main(page, 'OK').tap();
+    const menu = page.getByRole('dialog', { name: 'Your shelf' });
+    await expect(menu.getByRole('button')).toHaveText(['Take a photo', 'Pick from my photos']);
+    // Clear of the button, which the line under it pushes up
+    await page.waitForTimeout(500);
+    const [above, button] = await Promise.all(['.photo-menu', '.opening .main-button'].map(at => page.locator(at).boundingBox()));
+    const gap = button!.y - above!.y - above!.height;
+    expect(gap).toBeGreaterThan(8);
+    expect(gap).toBeLessThan(20);
+    await page.goBack();
+    await expect(menu).toHaveCount(0);
+    await heading(page, HELLO);
+    for (const [button, capture] of [['Take a photo', 'environment'], ['Pick from my photos', null]] as const) {
+      await page.waitForTimeout(420);
+      await main(page, 'or snap a shelf').tap();
+      const [picker] = await Promise.all([page.waitForEvent('filechooser'), main(page, button).tap()]);
+      expect(await picker.element().getAttribute('capture')).toBe(capture);
+      await picker.setFiles([]);
+      await expect(menu).toHaveCount(0);
+    }
   });
 });

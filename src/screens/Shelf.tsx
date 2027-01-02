@@ -5,14 +5,13 @@ import { go, returnTo } from '../router';
 import { amount } from '../savings';
 import { forgetShelf, sampleShelf, shelf, type Good, type SampleShelf } from '../shelf';
 import { getState } from '../store';
-import { TESTER } from '../tester';
 import { EarnedTag } from './CoinTag';
 import { PickShelf } from './PhotoPicker';
 import { ResultList } from './ResultList';
 import { MainButton, Screen } from './Screen';
 import { Says } from './Trouble';
 
-// Snapping the price labels in a shop: go close, the photo, and what is cheaper elsewhere. The shop is asked in between, in ShelfWait.tsx
+// Snapping the price labels in a shop: the photo, what a good one looks like when it failed, and what is cheaper elsewhere. The shop is asked in between, in ShelfWait.tsx
 
 export const Close = ({ onClick, label = 'Close' }: { onClick(): void; label?: string }) => (
   <button type="button" className="icon-button" aria-label={label} onClick={onClick}><CrossIcon /></button>
@@ -71,31 +70,16 @@ function CloseUp({ shelf: { goods, cols } }: { shelf: SampleShelf }) {
   );
 }
 
-/** Only before the first shelf, and after the camera was closed: later the camera opens at once. */
-export function ShelfClose() {
-  const pick = useContext(PickShelf);
-  return (
-    <Screen name="shelf-close" label="Snap a shelf">
-      <Close onClick={() => returnTo('')} />
-      <h1>Go close</h1>
-      <CloseUp shelf={sampleShelf(lastLine(), getState())} />
-      <MainButton onClick={() => pick('camera')}>Snap the shelf</MainButton>
-      {/* The samples have a drawn shelf, and no photos */}
-      {TESTER && <button type="button" className="or-shelf" onClick={() => pick('album')}>or <u>pick from my photos</u></button>}
-    </Screen>
-  );
-}
-
 /** What went wrong with the photo, and what a good one looks like. */
 export function ShelfFailed({ title, advice, onClose }: { title: string; advice?: string; onClose(): void }) {
   const pick = useContext(PickShelf);
   return (
-    <Screen name="shelf-close failed" label={title}>
+    <Screen name="shelf-failed" label={title}>
       <Close onClick={onClose} />
       <h1>{title}</h1>
       {advice && <p>{advice}</p>}
       <CloseUp shelf={sampleShelf(lastLine(), getState())} />
-      <MainButton onClick={() => pick('camera')}>Try again</MainButton>
+      <MainButton onClick={pick}>Try again</MainButton>
     </Screen>
   );
 }
@@ -106,7 +90,7 @@ export function ShelfCamera() {
   const wide = 390 / cols;
   return (
     <Screen name="camera" label="Camera">
-      <Close label="Close camera" onClick={() => returnTo('shelf')} />
+      <Close label="Close camera" onClick={() => returnTo('')} />
       <svg className="view" role="img" aria-label={`A sample shelf with ${goods.length} price labels`} viewBox="0 -14 390 496" fill="none">
         {[0, 1, 2].map(r => (
           <g key={r}>
@@ -138,7 +122,7 @@ export function ShelfAnswer() {
       {coins > 0 && <EarnedTag coins={coins} from="shelf" />}
     </>
   );
-  const next = <MainButton onClick={() => pick('camera')}>Snap the next shelf</MainButton>;
+  const next = <MainButton onClick={pick}>Snap the next shelf</MainButton>;
   if (!tips.length) return <Screen name={`question trouble items floor shelf-answer${coins ? '' : ' no-coins'}`} label={words}>{top}<Says title={words} holds={result.holds ?? 'label'} asking={false} />{next}</Screen>;
   return (
     <Screen name={`items floor shelf-answer${coins ? '' : ' no-coins'}`} label="What's cheaper">

@@ -64,7 +64,7 @@ export function Opening() {
         <Basket holds={tip.grocery} pokes={pokes} />
       </button>
       <MainButton onClick={pick}>Snap my receipt</MainButton>
-      {shelves && <button type="button" className="or-shelf" onClick={() => (state.visit ? pickShelf('camera') : go('shelf'))}>or <u>snap a shelf</u></button>}
+      {shelves && <button type="button" className="or-shelf" onClick={pickShelf}>or <u>snap a shelf</u></button>}
     </Screen>
   );
 }
