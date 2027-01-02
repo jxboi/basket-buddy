@@ -251,7 +251,7 @@ function shelfFor(fake: string | undefined, list: PriceList, today: string) {
     seen: fake === 'shelf-crowd' ? 190 : labels.length,
     one_product: labels.length === 1,
     labels: labels.map(({ line, picture = 'none', cents, offer = 0, until = '', clear = true, name = line, sizeless = false, pack = false, saving = 0, missing = clear ? 'nothing' : 'several' }) => ({
-      name_from: pack ? 'pack' : 'label', pack_fits: true, saving, missing, line, size: '', size_from: 'nowhere', article: '', clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
+      name_from: pack ? 'pack' : 'label', pack_fits: true, saving, several: 0, several_price: 0, missing, line, size: '', size_from: 'nowhere', article: '', clear, name, no_pack_size: sizeless, product: list.products.findIndex(p => p.name === name) + 1, sure: true, picture, price: cents / 100, offer: offer / 100, offer_until: until, by_weight: false,
     })),
   };
 }

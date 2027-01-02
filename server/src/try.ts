@@ -64,7 +64,7 @@ async function main() {
   const { file } = parts;
   const second = single ? null : parts.second;
   // A stronger model would think for longer than a shopper wants to wait
-  const reader = single && settings.reader !== 'fake' ? openRouter({ ...settings, effort: 'low' }) : parts.reader;
+  const reader = single && settings.reader !== 'fake' ? openRouter({ ...settings, effort: 'low', most: 8000 }) : parts.reader;
   const list = file.now();
   const where = shelf ? whereFrom(encodeURIComponent(typed!), list) : null;
   if (shelf && !where) throw new Error('There is no shop in the first words after --shelf');

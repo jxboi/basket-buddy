@@ -344,7 +344,7 @@ flowchart TD
 | G4 | The two AIs do not agree on a name, or no size is printed on something that has one, such as crackers | Left out. The owner can fix the name on his page |
 | G5 | The same product on two labels, both $5.90 | One price, and one coin |
 | G6 | The same product on two labels, $5.90 and $4.90 | Neither counts |
-| G7 | "2 for $5", or a price only for members | It does not count. If the label also has the normal price for one, that one does |
+| G7 | "2 for $5", or a price only for members | It does not count, and neither does half of it. If the label also has the normal price for one, that one does: "2 for 4.30, was 2.40 each" is $2.40. A day on such a label is about the price for two, so the $2.40 counts for 28 days. When there is an offer for one as well, the day is about that |
 | G8 | $4.90 in place of $5.90 for everybody, until 30 Dec | $4.90 counts up to and on 30 Dec. From 31 Dec it is gone. Without a day on the label it counts for 28 days. When the label has only the $4.90 and a day, the same goes for it |
 | G9 | Under half or over double the newest price that we trust at any shop | It does not count, and brings no coin |
 | G10 | The same shelf again, 20 days later | "No new prices" and no coins, but what is cheaper shows again. The prices count for another 28 days. Only a price that changed brings a coin |

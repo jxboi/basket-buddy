@@ -23,7 +23,7 @@ const POPULAR = 'Popular at Bedok Mall';
 const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
 
 const label = (line: string, price: number, more: object = {}) =>
-  ({ name_from: 'label', pack_fits: true, missing: 'nothing', saving: 0, line, size: '', size_from: 'nowhere', article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
+  ({ name_from: 'label', pack_fits: true, missing: 'nothing', saving: 0, line, size: '', size_from: 'nowhere', article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', no_pack_size: false, price, offer: 0, several: 0, several_price: 0, offer_until: '', by_weight: false, ...more });
 const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
 
 const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
@@ -133,6 +133,21 @@ describe('6. What does a photo of a shelf bring?', () => {
     const it = shopper();
     // The reader gives only the normal price for one, or nothing
     expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 0))).toMatchObject({ added: 1, products: [PEN] });
+  });
+  test('G7 "2 for 4.30, was 2.40 each", and the day is about the price for two', async () => {
+    const chips = (price: number, more: object = {}) => label('HOT&SPICY SAMPLE', price, { name: 'Sample Hot & Spicy Chips 72g', size: '72 G', size_from: 'label', several: 2, several_price: 4.3, offer_until: TODAY, ...more });
+    const it = shopper();
+    it.other.names['HOT&SPICY SAMPLE 72 G'] = 'Sample Hot & Spicy Chips 72g';
+    // The offer that is none, or a day that only one look gives, loses nothing
+    expect(await it.differ([chips(2.4)], [chips(2.4, { offer: 4.3, offer_until: '' })])).toMatchObject({ added: 1 });
+    expect(it.db('SELECT price, until FROM shelf')).toEqual([{ price: 240, until: '' }]);
+    // What two cost, or half of it, is never the price for one
+    for (const price of [4.3, 2.15]) expect(await it.snap('Cold Storage', chips(price)), String(price)).toEqual({ problem: 'unreadable' });
+    expect(await it.snap('Cold Storage', chips(2.4, { offer: 2.15 }))).toMatchObject({ added: 1 });
+    expect(it.db("SELECT price FROM shelf WHERE shop = 'Cold Storage'")).toEqual([{ price: 240 }]);
+    // An offer for one on the same label still counts, with its day
+    expect(await it.snap('Giant', chips(2.4, { offer: 2.2 }))).toMatchObject({ added: 1 });
+    expect(it.db("SELECT price, until FROM shelf WHERE shop = 'Giant'")).toEqual([{ price: 220, until: TODAY }]);
   });
   test('G8 an offer for everybody', async () => {
     const it = shopper();

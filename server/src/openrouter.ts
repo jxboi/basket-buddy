@@ -57,6 +57,8 @@ export interface Way {
   url?: string;
   /** How long a model that reads photos may think. Left out is up to the model. */
   effort?: 'low';
+  /** The longest answer, for a try-out that may not cost more. */
+  most?: number;
 }
 
 interface Question {
@@ -70,14 +72,14 @@ interface Question {
 }
 
 /** Asks a model through OpenRouter, always with the same privacy settings. */
-export async function chat({ key, model, zdr, url = URL }: Way, { setting, content, shape, signal, effort }: Question): Promise<{ answer: unknown; dollars: number }> {
+export async function chat({ key, model, zdr, url = URL, most = MOST_WORDS }: Way, { setting, content, shape, signal, effort }: Question): Promise<{ answer: unknown; dollars: number }> {
   const response = await fetch(url, {
     method: 'POST',
     signal,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
-      max_tokens: MOST_WORDS,
+      max_tokens: most,
       messages: [{ role: 'user', content }],
       response_format: { type: 'json_schema', json_schema: { ...shape, strict: true } },
       provider: { data_collection: 'deny', ...(zdr && { zdr: true }), require_parameters: true },

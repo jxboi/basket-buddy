@@ -64,6 +64,8 @@ export const SHELF_SHAPE = object({
       picture: { type: 'string', description: 'The name of one drawing from the list, or none when nothing fits' },
       price: { type: 'number', description: 'The normal price for one. 0 if it is not on the label' },
       offer: { type: 'number', description: 'A lower price that anybody pays for a single one now. 0 if there is none' },
+      several: { type: 'integer', description: 'How many one has to buy for a price that needs more than one, such as 2 for "2 for 4.30". 0 if there is no such price' },
+      several_price: { type: 'number', description: 'What those cost together, such as 4.30 for "2 for 4.30". It is never the price or the offer. 0 if there is none' },
       saving: { type: 'number', description: 'The amount that the label says one saves, such as 6 for "SAVE $6". It is never a price. 0 if there is none' },
       offer_until: { type: 'string', description: 'The last day that the label prints for its price or offer, as YYYY-MM-DD, also when only one price is printed. Empty if there is none' },
       by_weight: { type: 'boolean', description: 'True for loose goods priced by weight, such as per 100 g' },
@@ -87,7 +89,8 @@ The size: many labels print it apart from the name, such as "330ML" in a corner.
 The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
-The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price.
+The offer: only a lower price that everybody pays for a single one. When a price is crossed out, that one is the normal price, and the one beside it is the offer. A price for members, or for a card or an app, is none. Neither is a price that needs more than one, as in "2 for 5.00". When such a label also has a normal price for one, give that one as the price, also when it says "was".
+The price for several: a label such as "2 for 4.30, was 2.40 each" has the price 2.40, no offer, several 2 and the price for several 4.30. The big number on it is what two cost together, so it is not the price for one. Never work out what one of them costs.
 Today is ${today}. The labels print the day before the month.
 The same product can have several labels. Give each of them.
 
@@ -189,9 +192,16 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // One that is cut could lose the number that tells it from another
     const guess = (flag(label!.sure, 'sure') && inList) || (name.length > LONGEST ? '' : name);
     const sizeless = flag(label!.no_pack_size, 'no_pack_size');
-    const [normal, offer] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
+    const [normal, given] = [money(label!.price, 'price'), money(label!.offer, 'offer')];
+    const several = label!.several;
+    if (typeof several !== 'number' || !Number.isInteger(several)) return fail('several');
+    const forAll = money(label!.several_price, 'several_price');
+    // "2 for 4.30" is no price for one, and neither is the 2.15 that somebody would have to work out
+    const forSeveral = (cents: number) => several > 1 && forAll > 0 && (cents === forAll || Math.abs(cents * several - forAll) < several);
+    const offer = forSeveral(given) ? 0 : given;
     const end = text(label!.offer_until, 'offer_until');
-    const until = isDay(end) ? end : null;
+    // Without an offer for one, the day is about the price for several
+    const until = isDay(end) && !(forAll > 0 && !offer) ? end : null;
     // An end that nobody can read is no reason to doubt the offer, but one that is over is
     const offered = offer > 0 && !(until && until < today);
     const price = offered ? offer : normal;
@@ -208,12 +218,13 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     flag(label!.pack_fits, 'pack_fits');
     // The AI called a size on a bottle clear that nobody can read, and nothing else would notice that. So only a name on the label counts
     const pack = label!.name_from === 'pack';
-    if (!clear || over || pack || saved || !line || line.length > LONGEST || price <= 0) {
+    const onlySeveral = !offered && forSeveral(normal);
+    if (!clear || over || pack || saved || onlySeveral || !line || line.length > LONGEST || price <= 0) {
       // With a name that was read in part, the product is on the photo already, and only going closer helps
       const missing = !sizeClear ? 'no-size' : label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
       const problem = pack ? 'unreadable' : saved ? 'no-price' : missing ?? 'unreadable';
       problems.add(problem);
-      const why = over ? 'the offer is over' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
+      const why = over ? 'the offer is over' : onlySeveral ? 'only a price for several' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
       const reason = why ?? 'not clear';
       reasons[reason] = (reasons[reason] ?? 0) + 1;
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
