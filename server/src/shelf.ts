@@ -138,7 +138,7 @@ function withCount(name: string, size: string): [name: string, fits: boolean] {
   // Only with one of something, and not in "VIT C+ 30S"
   const along = count === 1 ? name.replace(/(?<=\p{L})\+(\d)['’]?s(?![\p{L}\p{N}/+])/giu, '+$1') : name;
   // Any other size in the name, such as "85G", still makes both doubtful
-  return [fits && sizesIn(added) === sizesIn(size) ? added.replace(/\s+/g, ' ').trim() : sizesIn(along) === '' ? along : name, fits];
+  return [fits && sizesIn(added) === sizesIn(size) ? added.replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').trim() : sizesIn(along) === '' ? along : name, fits];
 }
 
 /** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
@@ -267,7 +267,9 @@ export function nameOf({ line, guess }: Pick<Label, 'line' | 'guess'>, list: Pri
   const count = /^(\d+) pieces$/.exec(size)?.[1];
   const lost = printed.some(n => !named.includes(n) && (n !== count || extrasIn(line).split(', ').includes(n)));
   if (lost || named.some(n => !printed.includes(n)) || !saysExtras(guess, line)) return out('not the same numbers');
-  return { product: list.products.find(({ name }) => wordsIn(name) === wordsIn(guess) && packOf(name) === packOf(guess))?.name ?? guess, why: 'named' };
+  // The exact size first: "12 x 250g" and "12s 250g" can be a case and a single pack
+  const known = list.products.find(({ name }) => isSame(name, guess)) ?? list.products.find(({ name }) => wordsIn(name) === wordsIn(guess) && packOf(name) === packOf(guess));
+  return { product: known?.name ?? guess, why: 'named' };
 }
 
 /** No label has a size. */

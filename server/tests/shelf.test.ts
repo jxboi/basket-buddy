@@ -322,6 +322,10 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap('FairPrice', razor('Sample Hydro 5 Skin Protect Razor 1s', 16.95))).toMatchObject({ products: ['Sample Hydro 5 Skin Protect Razor 1s'] });
     expect(await it.snap('FairPrice', razor('Sample Hydro 5 Skin Protect Sensitive Razor 1s', 15.95))).toMatchObject({ products: ['Sample Hydro 5 Skin Protect Razor 1s'] });
   });
+  test('a case and a single pack stay two products when both are known', async () => {
+    const it = shopper({ text: `${HEAD}Sample Cheese,12 x 250g,,,${TODAY},40.00,,\nSample Cheese,12s 250g,,,${TODAY},5.50,,\n` });
+    expect(await it.snap('Giant', label('SAMPLE CHEESE 12S 250G', 6, { name: 'Sample Cheese 12s 250g' }))).toMatchObject({ products: ['Sample Cheese 12s 250g'] });
+  });
   test('G17 a thing without a pack size', async () => {
     const it = shopper();
     expect(await it.snap(POPULAR, label('Sample Roller Pen 0.7 Red', 2.9))).toEqual({ problem: 'no-size' });
@@ -417,6 +421,7 @@ describe('6. Labels with two counts', () => {
     ] as const) expect(await snap(line, size, name), line).toMatchObject({ products: [name] });
     // The name that the real AI gave says the 6 only once
     expect(await snap('SAMPLE PINK D/RZ 5S+1S', '6S', 'Sample Pink Disposable Razor 5s+1s 6s')).toMatchObject({ products: ['Sample Pink Disposable Razor 6s'] });
+    expect(await snap('SAMPLE GREY D/RZ 5S+1S', '6S', 'Sample Grey Disposable Razor (5s+1s) 6s')).toMatchObject({ products: ['Sample Grey Disposable Razor 6s'] });
     // Counts that do not fit together, or a weight beside them
     for (const [line, size] of [['SAMPLE RED D/RZ 5S+1S', '8S'], ['SAMPLE RED D/RZ 5S+1S', '5S'], ['SAMPLE RED RZR 3S+2S', '1S'], ['SAMPLE SNACK 85G+2S', '1S'], ['SAMPLE RED RZR 2S', '1S'], ['VIT C+ 30S', '80S'], ['VIT C+30S', '60S'], ['DRY+ 52S DIAPER', '32S'], ['CLEAR+ 8S PADS', '1S'], ['TEA+20S', '25S'], ['RZR + 5S + 1S', '2S'], ['RZR+2S', '8S']] as const)
       expect(await it.snap('FairPrice', label(line, 6.95, { size, size_from: 'label' })), `${line} and ${size}`).toEqual({ problem: 'no-size' });
