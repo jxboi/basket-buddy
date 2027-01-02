@@ -3,7 +3,7 @@ import { homedir, tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { BIGGEST, kindOf } from './app';
 import { dayOf } from './days';
-import { agree, type Named } from './naming';
+import { agree, agreeAtOnce, type Named } from './naming';
 import { partsFor } from './parts';
 import { byOtherName } from './product';
 import { check, type ReadItem } from './receipt';
@@ -69,6 +69,7 @@ async function main() {
       const today = dayOf(new Date());
       // A shelf is looked at twice, as in the app
       const looks = await Promise.all((where ? [false, true] : [false]).map(again => reader({ photo: { bytes, type }, list, signal: AbortSignal.timeout(30_000), ...(where && { shelf: today, again }) })));
+      const read = (performance.now() - started) / 1000;
       const { answer } = looks[0]!;
       cost = looks.reduce((sum, { dollars }) => sum + dollars, 0);
       if (where) {
@@ -86,9 +87,10 @@ async function main() {
           ];
         });
         const asked = second ? labels.filter(({ line }) => !byOtherName(line, list)) : [];
-        const both = asked.length ? await agree({ shop: where.shop, lines: asked, second: second!, list, fake: 'shelf', signal: AbortSignal.timeout(30_000) }) : null;
+        const both = asked.length ? await agreeAtOnce({ shop: where.shop, lines: asked, second: second!, list, fake: 'shelf', signal: AbortSignal.timeout(30_000) }) : null;
         forNames = both?.dollars ?? 0;
         lines = [
+          `  ${read.toFixed(1)} s for both looks, ${((performance.now() - started) / 1000 - read).toFixed(1)} s for the names`,
           ...each,
           `  The same in both looks: ${labels.length}`,
           ...(problem ? [`  The app would say: ${problem}`] : noSize(labels) ? ['  The app would say: no-size, unless it knows the product already'] : []),

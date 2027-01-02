@@ -43,10 +43,12 @@ describe('a shelf whose shop comes later', () => {
     expect((await it.shelf(null)).status).toBe(429);
   });
   test('another shop can still come until the prices are saved', async () => {
-    let go = () => {};
+    // Each label has a question of its own, and all wait
+    const waits: (() => void)[] = [];
+    const go = () => waits.splice(0).forEach(done => done());
     const slow: Second = {
       names: async ({ lines }) => {
-        await new Promise<void>(done => (go = done));
+        await new Promise<void>(done => void waits.push(done));
         return { names: [...lines], sizeless: lines.map(() => false), dollars: 0 };
       },
       same: async ({ questions }) => ({ answers: questions.map(() => ({ same: true, known: null })), dollars: 0 }),
