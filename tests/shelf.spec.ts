@@ -404,6 +404,12 @@ test.describe('Android', () => {
     await main(page, 'OK').tap();
     const menu = page.getByRole('dialog', { name: 'Your shelf' });
     await expect(menu.getByRole('button')).toHaveText(['Take a photo', 'Pick from my photos']);
+    // Clear of the button, which the line under it pushes up
+    await page.waitForTimeout(500);
+    const [above, button] = await Promise.all(['.photo-menu', '.opening .main-button'].map(at => page.locator(at).boundingBox()));
+    const gap = button!.y - above!.y - above!.height;
+    expect(gap).toBeGreaterThan(8);
+    expect(gap).toBeLessThan(20);
     await page.goBack();
     await expect(menu).toHaveCount(0);
     await heading(page, HELLO);

@@ -2751,6 +2751,10 @@ b.what > span {
   border-color: rgb(255 255 255 / .95);
   transform-origin: 50% 100%;
 }
+/* "or snap a shelf" stands under the button there, so the button is higher */
+.phone:has(.opening .or-shelf) .photo-menu {
+  bottom: calc(76 * var(--u) + max(44px, 48 * var(--u)) + (100cqh - 690 * var(--u)) * 0.05);
+}
 .photo-menu button {
   height: max(44px, 60 * var(--u));
   padding: 0 calc(22 * var(--u));

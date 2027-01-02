@@ -1336,7 +1336,7 @@
       "The street gets bigger and smaller without a jump, and at once with reduced motion",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen, and without a shop nothing is saved and there are no coins"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-complete",
@@ -1364,7 +1364,7 @@
       "The answer is gone once it is closed. It is not in My receipts or the coin jar's receipts, and puts no shop on the map",
       "Long names and long places do not touch a price and are not cut off in an odd way, at both phone sizes. With reduced motion the finished screen shows at once"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-real",
@@ -1377,7 +1377,7 @@
       "Coins of shelves come back after signing out and in, and two phones in one account add up",
       "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-rules",
