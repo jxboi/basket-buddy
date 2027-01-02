@@ -423,6 +423,7 @@ h2 {
   display: block;
   padding: 0;
   border: 0;
+  text-wrap: balance;
 }
 .answers {
   flex: none;

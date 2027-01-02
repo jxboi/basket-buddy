@@ -11,7 +11,7 @@ import { ReaderError } from './openrouter';
 import { BadAnswer, check, type Ask, type Reader } from './receipt';
 import type { Second } from './second';
 import type { Settings } from './settings';
-import { checkShelf, whereFrom } from './shelf';
+import { checkShelf, noSize, whereFrom } from './shelf';
 
 export const BIGGEST = 8 * 1024 * 1024;
 /** The most an account can keep, in bytes. A receipt takes about 2 KB. */
@@ -185,19 +185,21 @@ export function serverApp({ settings, file, book, places, reader, second = null,
         const where = book.known(typed);
         const whole = book.whole(list);
         const { answer } = await reader({ photo, list: whole, fake, signal, shelf: today });
-        const labels = checkShelf(answer, whole, today);
-        if (!labels.length) {
-          say(`A shelf had no label to read, ${took()}`);
-          return c.json({ problem: 'unreadable' });
+        const { labels, seen, problem } = checkShelf(answer, whole, today);
+        if (problem) {
+          say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear, ${took()}`);
+          return c.json({ problem });
         }
         // A new shelf has only new names, so the phone waits for them as long as it can
         const late = Bun.sleep(Math.max(0, patience - TO_ANSWER - since())).then(() => true);
         const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list, today), list, today, fake), late]);
         left.throwIfAborted();
         const shelf = book.learnShelf(where, labels, list, today);
-        say(`A shelf with ${labels.length} labels, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
+        say(`A shelf with ${seen} labels seen, ${labels.length} clear, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
         // Going closer would not help, and the same photo can be read a moment later
         if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
+        // A name without its size says nothing, and the next photo can show it
+        if (shelf.unknown === labels.length && noSize(labels)) return c.json({ problem: 'no-size' });
         return c.json(book.answerShelf(where, shelf, list, today, settings.nearKm));
       });
     });

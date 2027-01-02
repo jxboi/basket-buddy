@@ -15,7 +15,19 @@ const WORDS: Record<Kind, string> = {
   unopened: "I can't open this photo",
   'not-a-receipt': 'No receipt in the photo',
   'too-many': "That's all for today",
+  'too-many-labels': 'Too many labels',
+  'no-size': 'I need the size too',
+  'no-price': "I can't see the price",
+  'no-name': "I can't tell what it is",
   unreadable: "I can't read these labels",
+};
+/** What a better photo of a shelf shows. */
+const ADVICE: Partial<Record<Kind, string>> = {
+  'too-many-labels': 'Get about 10 in the photo',
+  'no-size': 'Show the front of the pack',
+  'no-price': 'Get the price sign in the photo',
+  'no-name': 'Show the product next to its price',
+  unreadable: 'Go a bit closer',
 };
 
 const leave = () => returnTo('', forgetPhoto);
@@ -30,7 +42,7 @@ export function Trouble() {
   return (
     <Screen name="question trouble floor" label={WORDS[kind]}>
       {kind !== 'too-many' && <button type="button" className="icon-button" aria-label="Close" onClick={leave}><CrossIcon /></button>}
-      <Says title={WORDS[kind]} {...(ofShelf && { holds: 'label', sub: kind === 'unreadable' && 'Go a bit closer' })} />
+      <Says title={WORDS[kind]} {...(ofShelf && { holds: 'label', sub: ADVICE[kind] })} />
       {kind === 'too-many' ? <MainButton onClick={leave}>Done</MainButton> : <MainButton onClick={again}>Try again</MainButton>}
     </Screen>
   );
