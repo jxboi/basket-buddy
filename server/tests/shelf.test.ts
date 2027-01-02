@@ -37,13 +37,22 @@ function shopper({ text = FILE } = {}) {
   // For receipts. It says what is printed
   const second = { names: async ({ lines }: { lines: string[] }) => ({ names: lines, dollars: 0 }), same: async () => ({ answers: [], dollars: 0 }) };
   const server = start({ text, second, shelves: true, perCode: 100, reader: async () => ({ answer: said, dollars: 0 }) });
+  const readLabels = (labels: object[]) => {
+    said = { kind: labels.length ? 'labels' : 'none', seen: labels.length, one_product: false, labels, ...about };
+  };
   /** Somebody snaps labels at a shop. */
   const snap = async (shop: string, ...labels: object[]) => {
-    said = { kind: labels.length ? 'labels' : 'none', seen: labels.length, one_product: false, labels, ...about };
+    readLabels(labels);
     const got = (await (await server.shelf(shop)).json()) as ShelfAnswer & { problem?: string };
     if (got.problem) return { problem: got.problem };
     const { tips, added, coins } = shelfResult(got, []);
     return { added, coins, products: got.items.map(i => i.product), tips: tips.map(tip) };
+  };
+  /** The current app snaps the photo first and then names the shop. */
+  const shelfAnswer = async (shop: string, ...labels: object[]) => {
+    readLabels(labels);
+    const { waiting } = (await (await server.shelf(null)).json()) as { waiting: string };
+    return (await (await server.shopOf(waiting, shop)).json()) as ShelfAnswer;
   };
   /** Somebody buys one thing, with everything on the receipt as it should be. Says the tips. */
   const buy = async (shop: string, line: string, paid: number) => {
@@ -73,7 +82,7 @@ function shopper({ text = FILE } = {}) {
     about = {};
     return got;
   };
-  return { ...server, snap, sign, blind, buy, later, db };
+  return { ...server, snap, shelfAnswer, sign, blind, buy, later, db };
 }
 
 describe('6. What does a photo of a shelf bring?', () => {
@@ -483,6 +492,33 @@ describe('6. Labels with a count and a total weight', () => {
       expect(await it.snap('Giant', label(line, 4.5, { name: 'Sample Fresh Eggs 100g', size, size_from: 'label' }))).toEqual({ problem: 'no-size' });
     }
     expect(it.db('SELECT * FROM shelf')).toEqual([]);
+  });
+});
+
+describe('6. The answer for each shelf price', () => {
+  test('G28 each accepted item says whether its shelf price was added', async () => {
+    const it = shopper();
+    const shop = 'Giant at Suntec City';
+    const glue = 'Sample Glue 20g';
+    const coffee = 'Sample Coffee 100g';
+    const chalk = 'Sample Chalk 12s';
+    await it.snap(shop, label(PEN, 4.9), label(glue, 2));
+    await it.buy('Giant', MILK, 6.5);
+
+    const answer = await it.shelfAnswer(shop, label(PEN, 5.2), label(glue, 2), label(coffee, 3.5), label(MILK, 7.05),
+      label(coffee, 3.5), label(chalk, 2), label(chalk, 3));
+    expect(answer).toMatchObject({ shop: 'Giant', place: 'Suntec City', added: 2 });
+    expect(answer.items).toEqual([
+      { product: PEN, picture: null, price: 520, added: true },
+      { product: glue, picture: null, price: 200, added: false },
+      { product: coffee, picture: null, price: 350, added: true },
+      { product: MILK, picture: null, price: 705, added: false },
+    ]);
+    expect(shelfResult(answer, [])).toMatchObject({ added: 2, coins: 2 });
+    expect(answer.prices[MILK]?.['Sheng Siong']).toMatchObject({ price: 670 });
+    expect(it.db('SELECT product, price FROM shelf ORDER BY product')).toEqual([
+      { product: coffee, price: 350 }, { product: PEN, price: 520 }, { product: glue, price: 200 },
+    ]);
   });
 });
 

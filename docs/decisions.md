@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner chose a mark for added prices when a shelf answer has a mix of added and unchanged prices. The server sends that outcome on each item and counts the same marks for the total, so the app can explain which prices were added. See [Shelf results and My shelves](shelf-results-and-history-design.md).
 - 2027-01-02: The owner chose to keep both the count and total weight from a clear label for one pack. Some egg labels put the count in the name and the weight in the corner, which led the app to ask for a size it already had. Both measurements must match before the app compares prices. See [Shelf labels with count and weight](shelf-count-and-weight-fix.md).
 - 2027-01-02: The owner moves from Claude to Codex for now. What a newcomer cannot see in the code is in `docs/hand-over.md` and `docs/lessons.md`, and the rules stay in `AGENTS.md` alone, so that no two copies drift apart.
 - 2027-01-02: The owner chose one stronger AI for shelves in place of two that have to agree, after the two lost most labels of a razor shelf. In one try, Gemini 4 Hydrogen brought 10 of 11 prices, all right, for 3.6 US cents. Two more tries brought 9 each. GPT-6.1 Terra, at a third of the cost, brought 4 and 5, so the owner kept Hydrogen. It replaces reading each photo twice, and the choice that pens count without a size, because that needed two AIs. Receipts stay with two.

@@ -330,12 +330,13 @@ flowchart TD
 - **A name that was left out** gets another chance each time a shelf shows it, unless the owner said something about it, or the two AIs left it out on a receipt.
 - **Numbers of bar codes** are not used. The AI gave long numbers that cannot be read on the labels.
 - **There is no total** to check against, as there is on a receipt. That is why only clear labels count, and why a receipt wins over a shelf from the same day or before, when it has another price. So does a price that the owner checked. A receipt does not say in which mall it is, so this goes for every shop of that name.
+- **Which prices were added.** The server answers with every accepted product and the price seen on its shelf label, and says which ones count toward “prices added”. An unchanged price or a price overruled by a receipt still appears in that answer and contributes zero to the count.
 - **The place** is the mall or the street as it was typed, and every place has its own price. Nobody knows yet how far it is, so the tip names it. FairPrice charges the same everywhere, so the app does not ask for its place. FairPrice Finest and FairPrice Xtra are asked for theirs.
 - **The suggestions** while somebody types are their own shops, those where testers have snapped a shelf in the last 28 days, and a list inside the app of common shops, malls, areas and streets in Singapore. Nothing says who was there. The list comes from a free map. That map misses some shops and still has some that closed, so it only decides what stands first. Any other shop or place can be typed.
 - **"Popular Bookstore"** is saved as "Popular", because its receipts say so. That way it stays one shop.
 
 <details>
-<summary>Examples G1 to G27, tested</summary>
+<summary>Examples G1 to G28, tested</summary>
 
 | | What is on the photo | What happens |
 |---|---|---|
@@ -366,6 +367,7 @@ flowchart TD
 | G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows. When the name and the corner give conflicting sizes: "I need the size too". Nobody notices a size that the AI itself puts into the printed name |
 | G26 | "BLUE II P D/RZ 5S+1S" with "6S" in the corner, "PG5 RZR+2S" with "1S", or "HYD 5 S.PRT" with "1S" | The corner says how many: 5 and 1 more are 6, the 2 blades come along with one razor, and "S.PRT" is a short word. So these are a pack of 6 and two single razors. The name has to say a number that comes along after a word and a plus, such as the 2 of the blades. A twin pack such as "120G+120G" is always left out. Counts that do not fit together, such as "VIT C+30S" with "60S", are left out: "I need the size too" |
 | G27 | A sample egg label says "10S" in the name and "550G" in the corner | Both count and weight are saved, including when the reader gives them separately. A 10-egg pack of 500 g is compared separately. Conflicting counts or weights and a weight printed only as part of a comparison price are left out |
+| G28 | A new price, a changed price, an unchanged price and one overruled by a receipt | The server returns all four observed prices and marks the new and changed ones as added. The total is two |
 
 </details>
 

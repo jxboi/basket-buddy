@@ -48,8 +48,8 @@ interface Trusted {
 export interface Shelf {
   /** Prices that are new, or not the ones we knew. */
   added: number;
-  /** The products that can be compared, each once. */
-  items: { product: string; picture?: PictureId; price: number }[];
+  /** The accepted shelf observations, each product once. */
+  items: { product: string; picture?: PictureId; price: number; added: boolean }[];
   /** Labels of which nobody can tell the product. */
   unknown: number;
 }
@@ -559,7 +559,6 @@ export class Book {
         if (before) before.clash ||= before.label.price !== label.price;
         else found.set(product.name, { label, product, clash: false });
       }
-      let added = 0;
       const items: Shelf['items'] = [];
       for (const { label: { line, price, until, picture }, product, clash } of found.values()) {
         if (clash) continue;
@@ -567,20 +566,21 @@ export class Book {
         if (this.doubt(product.name, { ...seen, got: today, why: '' }, list, today)) continue;
         const key = keyOf(line);
         const shown = product.picture ?? picture;
-        items.push({ product: product.name, ...(shown && { picture: shown }), price });
+        const item = { product: product.name, ...(shown && { picture: shown }), price, added: false };
+        items.push(item);
         if (isOverruled(seen, this.trusted(product.name, list, today).filter(one => one.place === undefined))) continue;
         const now = this.newest(product.name, null, list, today).find(one => atOf(one) === atOf(seen) && !isOld(one.day, today));
-        if (now?.price !== price) added++;
+        item.added = now?.price !== price;
         this.db.query('INSERT OR REPLACE INTO shelf VALUES ($product, $shop, $place, $price, $today, $until, $key)').run({ product: product.name, shop, place, price, today, until: until ?? '', key });
       }
-      return { added, items, unknown };
+      return { added: items.filter(item => item.added).length, items, unknown };
     })();
   }
 
   /** What the app gets for a shelf. */
   answerShelf(where: Where, { added, items }: Pick<Shelf, 'added' | 'items'>, list: PriceList, today: string, nearKm: number): ShelfAnswer {
     const prices = Object.fromEntries(items.map(({ product }) => [product, this.others(product, { shop: where.shop, postal: null }, list, today, nearKm).prices]));
-    return { ...where, added, items: items.map(({ product, picture, price }) => ({ product, picture: picture ?? null, price })), prices };
+    return { ...where, added, items: items.map(({ product, picture, price, added }) => ({ product, picture: picture ?? null, price, added })), prices };
   }
 
   /** What the app gets for a receipt. */

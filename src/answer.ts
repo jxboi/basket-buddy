@@ -19,8 +19,8 @@ export interface ShelfAnswer {
   place: string;
   /** How many prices are new, or not the ones from before. */
   added: number;
-  /** Each product once, with what one costs on this shelf. */
-  items: { product: string; picture: PictureId | null; price: number }[];
+  /** Each product once, with what one costs on this shelf. Older servers omit the per-item added flag. */
+  items: { product: string; picture: PictureId | null; price: number; added?: boolean }[];
   prices: Record<string, Record<string, Known>>;
 }
 

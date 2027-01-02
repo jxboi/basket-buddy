@@ -1404,6 +1404,17 @@
     "status": "passing"
   },
   {
+    "id": "shelf-price-outcomes",
+    "screen": "server",
+    "description": "The shelf server identifies the items that count toward prices added",
+    "checks": [
+      "The shelf result includes every accepted observation and says whether each item counts toward prices added, including when new, changed and unchanged prices appear together",
+      "A same-day receipt that wins over a shelf price leaves the shelf item visible and never marks it as added",
+      "The number of added items matches the existing prices-added total. Existing coin rewards, comparisons and shelf response fields still work"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "test-coins",
     "screen": "jar",
     "description": "The test control adds 1000 coins, to try the games and animals",
