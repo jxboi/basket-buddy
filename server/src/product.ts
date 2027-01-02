@@ -43,11 +43,20 @@ const NUMBERS = /(?<!\d)\d{8,}|(?:\d+|(?<!\p{L}))[.,]\d+|\d+/gu;
 export const numbersIn = (text: string) =>
   [...new Set([...text.replace(SIZE, ' ').matchAll(NUMBERS)].filter(([n]) => !/^\d{8}/.test(n)).map(([n]) => Number(n.replace(',', '.'))))].sort((a, b) => a - b).join(', ');
 
-/** What comes along, such as the 2 blades of "RZR+2CT". A size is none, as in "VIT C+30S". */
-export const extrasIn = (text: string) => [...text.replace(SIZE, ' ').matchAll(/\+\s*(\d+)(?![\d.,])/g)].map(([, n]) => n!).sort().join(', ');
+/** What comes along after a word, such as the 2 blades of "RZR+2CT". A size is none, as in "VIT C+30S", and neither is the 1 of "2+1". */
+export const extrasIn = (text: string) => [...text.replace(SIZE, ' ').matchAll(/(?<=\p{L}\s*)\+\s*(\d+)(?![\d.,])/gu)].map(([, n]) => n!).sort().join(', ');
 
-/** How many sizes are printed, also when they are the same, as in the twin pack "120G+120G". */
-export const sizeCount = (text: string) => [...text.matchAll(SIZE)].length;
+/** Whether a name has each number that comes along, and not only the same number of the model, as the 5 of "FUSION 5 RZR+5". */
+export const saysExtras = (name: string, line: string) => {
+  const count = (text: string, n: string) => (text.replace(SIZE, ' ').match(/\d+(?:[.,]\d+)*/g) ?? []).filter(one => one === n).length;
+  return extrasIn(line).split(', ').every(n => !n || count(name, n) >= count(line, n));
+};
+
+/** A twin pack such as "120G+120G". */
+export const isTwin = (text: string) => {
+  const sizes = [...text.matchAll(SIZE)];
+  return sizes.some((one, i) => i > 0 && /^\s*\+\s*$/.test(text.slice(sizes[i - 1]!.index + sizes[i - 1]![0].length, one.index)) && sizesIn(one[0]) === sizesIn(sizes[i - 1]![0]));
+};
 
 /** Brand and kind, without the size. What stands between two numbers stays, because 1.0 is not 10. */
 export const wordsIn = (name: string) =>
@@ -62,7 +71,7 @@ const nearlySame = (a: string, b: string) => {
 
 /** Whether two looks at one label read the same: the same size, the same words and the same numbers, in any order and with any signs between them. */
 export function readsAlike(a: string, b: string): boolean {
-  if (sizesIn(a) !== sizesIn(b) || sizeCount(a) !== sizeCount(b) || extrasIn(a) !== extrasIn(b)) return false;
+  if (sizesIn(a) !== sizesIn(b) || isTwin(a) !== isTwin(b) || extrasIn(a) !== extrasIn(b)) return false;
   if (plain(a) === plain(b)) return numbersIn(a) === numbersIn(b);
   const words = (text: string) => text.replace(SIZE, ' ').toLowerCase().match(/\d+(?:[.,]\d+)*|\p{L}+/gu) ?? [];
   const left = [...words(b)];

@@ -415,6 +415,14 @@ describe('6. Labels with two counts', () => {
       it.other.names[line] = name;
       expect(await it.snap('FairPrice', label(line, 9, { size, size_from: 'label', name })), line).toMatchObject({ products: [name] });
     }
+    it.other.names['SAMPLE FUSION 5 RZR+5 1S'] = 'Sample Fusion 5 Razor 1s';
+    expect(await it.snap('FairPrice', label('SAMPLE FUSION 5 RZR+5S', 30, { size: '1S', size_from: 'label', name: 'Sample Fusion 5 Razor 1s' }))).toMatchObject({ products: [] });
+    // The same size twice on one label is one size, and the 1 of "2+1" is a part of the name
+    for (const [line, size, name] of [['SAMPLE GREEN D/RZ 5S+1S SAMPLE 6S', '6S', 'Sample Green Disposable Razor 6s'], ['SAMPLE BEER 330ML 330ML', '330ML', 'Sample Beer 330ml'], ['SAMPLE MALT 1KG (1000G)', '1KG', 'Sample Malt 1kg'], ['SAMPLE COFFEE 2+1 25S', '25S', 'Sample Coffee 25s']] as const) {
+      it.other.names[line.replace('5S+1S', '6S')] = name;
+      expect(await it.snap('FairPrice', label(line, 9, { size, size_from: 'label', name })), line).toMatchObject({ products: [name] });
+    }
+    expect(await it.differ([label('SAMPLE BEER 330ML', 9)], [label('SAMPLE BEER 330ML 330ML', 9)])).toMatchObject({ added: 1 });
     // A twin pack is no single one
     it.other.names['SAMPLE MINT 120G+120G'] = 'Sample Mint 120g';
     expect(await it.snap('FairPrice', label('SAMPLE MINT 120G+120G', 7.9, { name: 'Sample Mint 120g' }))).toMatchObject({ products: [] });

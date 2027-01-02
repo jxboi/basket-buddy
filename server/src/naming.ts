@@ -1,5 +1,5 @@
 import type { PriceList } from './priceFile';
-import { extrasIn, isSame, nearest, numbersIn, sizeCount, sizesIn, wordsIn } from './product';
+import { isSame, isTwin, nearest, numbersIn, saysExtras, sizesIn, wordsIn } from './product';
 import type { Second } from './second';
 
 // What does a new short name mean? Section 2 of docs/logic.md. Change that page in the same commit.
@@ -57,10 +57,9 @@ export async function agree({ shop, lines, second, list, signal, fake }: Ask): P
     if (size !== sizesIn(line)) return { ...both, product: null, why: 'the size is not printed like that' };
     if (sizeless !== undefined) {
       // "RZR+2" comes with 2 blades, and one with 4 is another product
-      const extras = extrasIn(line);
-      if (extras && [guess, other].some(name => extras.split(', ').some(n => !numbersIn(name).split(', ').includes(n)))) return { ...both, product: null, why: 'not the same numbers' };
-      // "120G+120G" is a twin pack, and both names say only 120g
-      if (sizeCount(line) > size.split(', ').length) return { ...both, product: null, why: 'the size is printed twice' };
+      if (![guess, other].every(name => saysExtras(name, line))) return { ...both, product: null, why: 'not the same numbers' };
+      // The names of "120G+120G" mostly say only 120g, and nobody else would notice
+      if (isTwin(line)) return { ...both, product: null, why: 'a twin pack' };
     }
     if (!size) {
       if (!sizeless || !said!.sizeless?.[i]) return { ...both, product: null, why: 'no size is printed' };
