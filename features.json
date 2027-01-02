@@ -1412,7 +1412,7 @@
       "A same-day receipt that wins over a shelf price leaves the shelf item visible and never marks it as added",
       "The number of added items matches the existing prices-added total. Existing coin rewards, comparisons and shelf response fields still work"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-complete-result",
