@@ -23,7 +23,7 @@ const POPULAR = 'Popular at Bedok Mall';
 const FILE = `${HEAD}Meiji Fresh Milk,2L,,,${TODAY},6.95,6.70,\n`;
 
 const label = (line: string, price: number, more: object = {}) =>
-  ({ name_from: 'label', pack_fits: true, missing: 'nothing', saving: 0, line, article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
+  ({ name_from: 'label', pack_fits: true, missing: 'nothing', saving: 0, line, size: '', size_from: 'nowhere', article: '', clear: true, name: line, product: 0, sure: true, picture: 'none', barcode: '', no_pack_size: false, price, offer: 0, offer_until: '', by_weight: false, ...more });
 const many = (count: number) => Array.from({ length: count }, (_, i) => label(`Sample Notebook No${String.fromCharCode(65 + (i % 26))}${String.fromCharCode(65 + Math.floor(i / 26))} 80 sheets`, 3 + i / 10));
 
 const tip = (one: Found) => [`${less(one.paid - one.price)} at ${shopOf(one.shop).name}`, wayTo(one)].filter(Boolean).join(', ');
@@ -350,6 +350,21 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     // With more than one reason, going closer helps most
     expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'name' }), label(PEN, 0, { clear: false, missing: 'price' }))).toEqual({ problem: 'unreadable' });
     expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'several' }))).toEqual({ problem: 'unreadable' });
+  });
+  test('G25 the size stands apart from the name', async () => {
+    const it = shopper();
+    const beer = 'Sample Lager Beer 330ml';
+    it.other.names['SAMPLE LAGER BEER 330ML'] = beer;
+    expect(await it.snap('Giant', label('SAMPLE LAGER BEER', 1.42, { name: beer, size: '330ML', size_from: 'label' }))).toMatchObject({ added: 1, products: [beer] });
+    expect(it.other.asked).toEqual([['SAMPLE LAGER BEER 330ML']]);
+    // From a can behind the label, from nowhere, or in a unit that is not used here
+    for (const more of [{ size: '330ML', size_from: 'pack' }, { size: '330ML' }, { size: '14.2 OZ', size_from: 'label' }, {}])
+      expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER', 1.42, { name: beer, ...more })), JSON.stringify(more)).toEqual({ problem: 'no-size' });
+    // The two AIs still have to say the same size
+    expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER', 1.42, { name: 'Sample Lager Beer 500ml', size: '320ML', size_from: 'label' }))).toMatchObject({ products: [] });
+    // And with the name from a pack, the size is from that pack too
+    expect(await it.sign(POPULAR, 'Sample Corn Oil', 9, { name: 'Sample Corn Oil 2L', size: '2L', size_from: 'pack' })).toMatchObject({ products: ['Sample Corn Oil 2L'] });
+    expect(await it.sign(POPULAR, 'Sample Nut Oil', 9, { name: 'Sample Nut Oil 2L', size: '2L', size_from: 'label' })).toEqual({ problem: 'no-size' });
   });
 });
 
