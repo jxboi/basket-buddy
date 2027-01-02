@@ -1322,7 +1322,7 @@
       "\"Go close\" says \"Two or three shelves at a time\" and shows the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-complete",
@@ -1337,7 +1337,7 @@
       "The field, the list and \"Next\" stay in the upper half of the screen at 390×844 and 320×568",
       "The credit for the map data stands at the bottom and covers nothing"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-answer",
