@@ -242,7 +242,7 @@ function shelfFor(fake: string | undefined, list: PriceList, today: string) {
     'shelf-sign': [SIGN],
     unread: [FOOD.at(-1)!],
     'shelf-crowd': [], 'shelf-no-price': [],
-    'shelf-no-size': [{ ...SIGN, line: 'Samplebrand Canola Oil', clear: false, missing: 'size' }],
+    'shelf-no-size': [{ ...SIGN, line: 'Samplebrand Canola Oil', pack: false, clear: false, missing: 'size' }],
     'shelf-no-name': [{ ...SIGN, line: '', pack: false, clear: false, missing: 'name' }],
     'shelf-twice': [FOOD[0]!, FOOD[0]!, FOOD[1]!, { ...FOOD[1]!, cents: 690 }, FOOD[3]!],
     'shelf-long': [...FOOD.slice(0, 2), { picture: 'Electronics', line: 'Samplebrand Extra Long Lasting Rechargeable Batteries 12s', cents: 2490 }],
