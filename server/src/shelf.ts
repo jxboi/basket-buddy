@@ -81,7 +81,7 @@ The answer is "none", with no labels, only when there is no price label on the p
 The exception is a photo of one price sign and one product that clearly belongs to it, such as a bottle that somebody holds up in front of a big sign. When the name on that sign can be read, use it as always. When it is too small, take the whole name and the size from the front of the pack, and say that the name is from the pack. Then it is clear when every letter of that name and every digit of that size and of the price can be read, also when the product covers a part of the sign that is not the price. Give the name as the pack prints it: brand, kind and variety, and the size that the pack says it holds. Never tell a size from how big the pack looks. Labels and products far behind them are not what the photo is of, so leave those out.
 With two signs, or with two different products, nobody can tell which price belongs to which, so there is no exception.
 
-The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
+The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
 The name: give brand, kind and size in full. Never make up a size that is not printed. For a thing without a pack size, such as a pen, give everything that tells it from others of its kind, such as the tip size and the colour. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0.
 The price: what one costs for anybody. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
@@ -146,7 +146,7 @@ function withSize(name: string, size: string, same: boolean): [line: string, fit
   const several = sizesIn(size).includes(', ');
   const there = new RegExp(`(?<![\\d.,])${keyOf(size).replace(/[^\p{L}\p{N}]/gu, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(keyOf(name));
   // The name has a size already. Another one, or one from elsewhere, makes both doubtful
-  if (sizesIn(name)) return [name, same && !several && (there || sizesIn(size) === sizesIn(name))];
+  if (sizesIn(name) && (sizesIn(size) || !same)) return [name, same && !several && (there || sizesIn(size) === sizesIn(name))];
   if (!same) return [name, true];
   // Also the tip of a pen, or a unit that is not used here, so that two things never look the same
   return [there ? name : `${name} ${size}`, !several];

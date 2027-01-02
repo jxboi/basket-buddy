@@ -363,7 +363,7 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     // A size in the name that is another one in the corner, or that was seen elsewhere
     for (const more of [{ size: '500ML', size_from: 'label' }, { size: '330ML', size_from: 'pack' }, { size: '330ML' }])
       expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER 330ML', 1.42, { name: beer, ...more })), JSON.stringify(more)).toEqual({ problem: 'no-size' });
-    for (const [line, size] of [['SAMPLE LAGER BEER 330ML', '330 ml'], ['SAMPLE NOODLES 5 X 85G', '85G']] as const)
+    for (const [line, size] of [['SAMPLE LAGER BEER 330ML', '330 ml'], ['SAMPLE NOODLES 5 X 85G', '85G'], ['SAMPLE GEL PEN 0.5 3S', '0.5MM']] as const)
       expect(await it.snap(POPULAR, label(line, 1.42, { name: it.other.names[line] ?? line, size, size_from: 'label' })), line).toMatchObject({ added: 1 });
     // The tip of a pen in the corner tells two pens apart, also when the bar code is known
     const pen = (size: string, more = {}) => label('Sample Roller Pen Red', 2.9, { no_pack_size: true, size, size_from: 'label', name: `Sample Roller Pen Red ${size}`, ...more });
