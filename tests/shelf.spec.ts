@@ -57,6 +57,12 @@ test.describe('samples', () => {
     await field(page).press('Enter');
     await heading(page, 'Go close');
     await expect(main(page, 'Giant at Suntec City. Change the shop')).toBeVisible();
+    // Two products on each of two shelves, and the shop under the button, easy to tap
+    await expect(page.locator('.close-up text')).toHaveCount(4);
+    const [snap, change] = [(await main(page, 'Snap the shelf').boundingBox())!, (await main(page, /Change the shop$/).boundingBox())!];
+    expect(change.y).toBeGreaterThanOrEqual(snap.y + snap.height);
+    expect(change.y + change.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(change.height).toBeGreaterThanOrEqual(44);
   });
 
   test('shelf-complete: a few letters are enough for the shop and the place', async ({ page }) => {

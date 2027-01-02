@@ -129,26 +129,31 @@ const Board = ({ y, x, w }: { y: number; x: number; w: number }) => (
   </>
 );
 
-/** What a good photo looks like: two boards that fill the phone. */
+/** What a good photo looks like: two shelves straight on, and labels that are easy to read. */
 function CloseUp({ shelf: { goods, cols } }: { shelf: SampleShelf }) {
   const row = (r: number, y: number) => (
     <>
-      <Board y={y} x={-10} w={280} />
-      {goods.slice(r * cols, r * cols + 3).map((good, i) => <Spot key={i} good={good} x={46 + i * 78} y={y} wide={78} scale={0.6} />)}
+      {/* A bit low, behind the edge of the board, so that every one stands on it */}
+      {goods.slice(r * cols, r * cols + 2).map((good, i) => <g key={i} transform={`translate(${28.9 + i * 173} ${y - 127.5}) scale(.96)`}>{drawingOf(good.picture)}</g>)}
+      <rect y={y} width="346" height="58" fill="#A8683C" />
+      {goods.slice(r * cols, r * cols + 2).map((good, i) => {
+        const x = 86.5 + i * 173;
+        return (
+          <g key={i}>
+            <rect x={x - 52} y={y + 10} width="104" height="38" rx="5" fill="#FFFFFF" />
+            <text x={x} y={y + 37} textAnchor="middle" fill="#4A1030" fontSize="23" fontWeight="700">{amount(good.cents)}</text>
+          </g>
+        );
+      })}
     </>
   );
   return (
-    <svg className="close-up" role="img" aria-label="A phone close to two shelves" viewBox="-34 0 348 372" fill="none">
-      <ellipse cx="140" cy="370" rx="104" ry="9" fill="#4A1030" opacity=".14" />
-      <g transform="rotate(-4 140 186)">
-        <rect x="0" y="8" width="280" height="354" rx="34" fill="#4A1030" />
-        <clipPath id="glass"><path d="M12 43A23 23 0 0 1 35 20H245A23 23 0 0 1 268 43V300H12Z" /></clipPath>
-        <g clipPath="url(#glass)">
-          <rect x="0" y="0" width="280" height="320" fill="#D9A47C" />
-          <g transform="translate(16 0)">{row(0, 112)}{row(1, 250)}</g>
-        </g>
-        <circle cx="140" cy="331" r="20" stroke="#FFFFFF" strokeWidth="4" />
-        <circle cx="140" cy="331" r="13" fill="#F2455B" />
+    <svg className="close-up" role="img" aria-label="A photo of two shelves, close enough to read the labels" viewBox="0 0 346 396" fill="none">
+      <clipPath id="photo"><rect width="346" height="396" rx="28" /></clipPath>
+      <g clipPath="url(#photo)">
+        <rect width="346" height="396" fill="#D9A47C" />
+        {row(0, 140)}
+        {row(1, 338)}
       </g>
     </svg>
   );
@@ -159,13 +164,12 @@ export function ShelfClose() {
   const pick = useContext(PickShelf);
   const [line] = useState(() => visitNow(getState())?.line ?? '');
   return (
-    <Screen name="shelf-close floor" label="Snap a shelf">
+    <Screen name="shelf-close" label="Snap a shelf">
       <Close onClick={() => returnTo('')} />
       <h1>Go close</h1>
-      <p>Two or three shelves at a time</p>
       <CloseUp shelf={sampleShelf(line, getState())} />
-      <button type="button" className="shop-line" aria-label={`${line}. Change the shop`} onClick={() => go('shelf-shop')}><b>{line}</b><u>Change</u></button>
       <MainButton onClick={() => pick(line)}>Snap the shelf</MainButton>
+      <button type="button" className="shop-line" aria-label={`${line}. Change the shop`} onClick={() => go('shelf-shop')}>{line} <u>Change</u></button>
     </Screen>
   );
 }
