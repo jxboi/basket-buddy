@@ -1,7 +1,7 @@
 import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
-import { keyOf, sizesIn } from './product';
+import { keyOf, numbersIn, sizesIn } from './product';
 import type { PriceList } from './priceFile';
 import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
 
@@ -126,13 +126,16 @@ const misread = (line: string, barcode: string) => {
   return codes.length > 0 && !codes.some(fits);
 };
 
+/** A text inside a pattern, with the signs that mean something there made plain. */
+const plainly = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
+
 /** The name on a label without its article number and its bar codes. */
 function nameOn(line: string, article: string): string {
   const letters = article.replace(/[\s-]/g, '');
   let name = line;
   // A short one, a size or the tip of a pen could be a part of the name
   if (letters.length >= 5 && (letters.match(/\d/g)?.length ?? 0) >= 2 && !/\d[.,]\d/.test(article) && !sizesIn(article)) {
-    const spelled = [...letters].map(letter => letter.replace(/[^\p{L}\p{N}]/u, '\\$&')).join('[\\s-]*');
+    const spelled = [...letters].map(plainly).join('[\\s-]*');
     name = line.replace(new RegExp(`(?<![\\p{L}\\p{N}])${spelled}(?![\\p{L}\\p{N}])`, 'giu'), ' ');
   }
   const tidy = (text: string) => text.replace(new RegExp(`${CODES.source}(?:\\s*/\\s*(?:${CODES.source}|\\d+(?![\\p{L}\\d.,])))*`, 'gu'), ' ').replace(/\s+/g, ' ').trim();
@@ -144,9 +147,13 @@ function nameOn(line: string, article: string): string {
 function withSize(name: string, size: string, same: boolean): [line: string, fits: boolean] {
   if (!name || !size) return [name, true];
   const several = sizesIn(size).includes(', ');
-  const there = new RegExp(`(?<![\\d.,])${keyOf(size).replace(/[^\p{L}\p{N}]/gu, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(keyOf(name));
-  // The name has a size already. Another one, or one from elsewhere, makes both doubtful
-  if (sizesIn(name) && (sizesIn(size) || !same)) return [name, same && !several && (there || sizesIn(size) === sizesIn(name))];
+  const there = new RegExp(`(?<![\\d.,])${plainly(keyOf(size))}(?![\\p{L}\\p{N}])`, 'u').test(keyOf(name));
+  // The name has a size already. Something else in the corner, or a size from elsewhere, makes both doubtful
+  if (sizesIn(name)) {
+    const tips = numbersIn(name).split(', ');
+    const known = sizesIn(size) ? sizesIn(size) === sizesIn(name) : numbersIn(size) !== '' && numbersIn(size).split(', ').every(tip => tips.includes(tip));
+    return [name, same && !several && (there || known)];
+  }
   if (!same) return [name, true];
   // Also the tip of a pen, or a unit that is not used here, so that two things never look the same
   return [there ? name : `${name} ${size}`, !several];

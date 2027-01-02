@@ -365,6 +365,10 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
       expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER 330ML', 1.42, { name: beer, ...more })), JSON.stringify(more)).toEqual({ problem: 'no-size' });
     for (const [line, size] of [['SAMPLE LAGER BEER 330ML', '330 ml'], ['SAMPLE NOODLES 5 X 85G', '85G'], ['SAMPLE GEL PEN 0.5 3S', '0.5MM']] as const)
       expect(await it.snap(POPULAR, label(line, 1.42, { name: it.other.names[line] ?? line, size, size_from: 'label' })), line).toMatchObject({ added: 1 });
+    for (const size of ['0.7MM', '14.2 OZ']) expect(await it.snap(POPULAR, label('SAMPLE GEL PEN 0.5 3S', 1.42, { size, size_from: 'label' })), size).toEqual({ problem: 'no-size' });
+    // Whatever signs are printed, nothing breaks
+    for (const size of ["10'S", '1,5L', '330-ML', '12"', '5%', '(330ML)', '3+1', '[2]', 'a\\b', '$5', '1/2']) for (const line of ['SAMPLE THING', 'SAMPLE THING 330ML'])
+      expect(await it.snap(POPULAR, label(line, 1.42, { size, size_from: 'label', article: `AB12&34${size}` })), size).not.toEqual({ problem: 'failed' });
     // The tip of a pen in the corner tells two pens apart, also when the bar code is known
     const pen = (size: string, more = {}) => label('Sample Roller Pen Red', 2.9, { no_pack_size: true, size, size_from: 'label', name: `Sample Roller Pen Red ${size}`, ...more });
     expect(await it.snap(POPULAR, pen('0.7mm', { barcode: CODE }))).toMatchObject({ products: ['Sample Roller Pen Red 0.7mm'] });
