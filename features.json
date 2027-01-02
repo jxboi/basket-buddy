@@ -1388,7 +1388,7 @@
       "The saved product keeps both measurements and does not compare with the same count at a different weight",
       "Conflicting counts or weights and a comparison price per 100 g alone never supply a pack size"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-rules",
