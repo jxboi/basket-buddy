@@ -522,20 +522,22 @@ h2 {
 }
 .ghost {
   position: absolute;
-  inset: 0;
+  inset: 0 calc(20 * var(--u));
   display: flex;
   align-items: center;
-  padding: 0 calc(20 * var(--u));
-  overflow: hidden;
   white-space: pre;
   font-size: max(16px, 19 * var(--u));
   font-weight: 500;
 }
 .ghost i {
+  flex: none;
   visibility: hidden;
   font-style: normal;
 }
 .ghost span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   opacity: 0.6;
 }
 /* Half a row at the bottom shows that there are more */
@@ -570,7 +572,10 @@ h2 {
 }
 .credit {
   position: absolute;
-  inset: auto 12px 1cqh;
+  inset: auto 12px 0;
+  height: 6cqh;
+  display: grid;
+  place-items: center;
   text-align: center;
   font-size: 12px;
   line-height: 1.3;
@@ -595,6 +600,9 @@ h2 {
 @container (max-height: 760px) {
   .known {
     max-height: 110px;
+  }
+  .known button {
+    height: 44px;
   }
 }
 .shelf-close > .icon-button,

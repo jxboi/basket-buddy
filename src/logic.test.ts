@@ -566,7 +566,23 @@ describe('suggestions for the shop and the place', () => {
     expect(next('Ah Seng Provision')).toEqual({ line: 'Ah Seng Provision', done: true });
     expect(next('Giant at bedok')).toEqual({ line: 'Giant at Bedok', done: true });
     expect(suggest('gian', known, true)).toMatchObject({ rest: '', full: '' });
-    for (const odd of ['(', '[a', '\\', '*', 'h&', 'x at (', 'valu$']) expect(() => suggest(odd, known)).not.toThrow();
+    for (const line of ['Sheng Siong Supermarket', 'Guardian Pharmacy', 'Giant Hypermarket', 'Courts Megastore', 'Uni ']) expect(next(line)).toEqual({ line: line.trim(), done: true });
+    expect(['Giant at', 'giant  at ', 'pop at'].map(line => next(line).line)).toEqual(['Giant', 'Giant', 'Popular Bookstore']);
+  });
+  it('takes every sign, and every name letter by letter', () => {
+    for (const sign of '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~’é中 ') for (const line of [sign, `a${sign}`, `Giant at ${sign}`, `Giant at a${sign}`]) expect(() => next(line)).not.toThrow();
+    const { shops, places: malls, streets } = places;
+    for (const name of shops) for (let i = 1; i <= name.length; i++) expect([name.slice(0, i), rows(name.slice(0, i)).length > 0]).toEqual([name.slice(0, i), true]);
+    for (const name of [...malls, ...streets].filter(name => /[^A-Za-z0-9 ]/.test(name))) for (let i = 1; i < name.length; i++) expect([name.slice(0, i), rows(`Giant at ${name.slice(0, i)}`).length > 0]).toEqual([name.slice(0, i), true]);
+  });
+  it('knows a shop that is typed with other signs and spaces', () => {
+    expect(['fair price', 'fair pri', '7 eleven', '7eleven', 'mr. d', 'toysr', 'ntuc', 'ntuc fair', 'hm', 'h&'].map(line => [rows(line)[0], next(line).line])).toEqual([
+      ['FairPrice', 'FairPrice at '], ['FairPrice', 'FairPrice at '], ['7-Eleven', '7-Eleven at '], ['7-Eleven', '7-Eleven at '], ['Mr DIY', 'Mr DIY at '],
+      ['Toys R Us', 'Toys R Us at '], ['FairPrice', 'FairPrice at '], ['FairPrice', 'FairPrice at '], ['H&M', 'H&M at '], ['H&M', 'H&M at '],
+    ]);
+    expect(rows('Giant at people’s')[0]).toBe("People's Park Centre");
+    expect(suggest('h&', known).rest).toBe('M');
+    expect(suggest('fair pri', known).rest).toBe('ce');
   });
   it('spells the shop out after "at", when only one fits', () => {
     expect(['pop at ', 'fairprice at ', 'co at ', 'pop at b', 'zzz at ', 'pop '].map(line => spellOut(line, known))).toEqual(['Popular Bookstore at ', 'FairPrice at ', 'co at ', 'pop at b', 'zzz at ', 'pop ']);
