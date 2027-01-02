@@ -11,6 +11,7 @@ const heading = (page: Page, text: string | RegExp) => expect(page.getByRole('he
 const field = (page: Page) => page.getByLabel('Shop and place');
 const coins = (page: Page) => page.locator('.opening .coin-tag');
 const earnedTag = (page: Page) => page.locator('.shelf-answer .coin-tag');
+const addedPrices = (page: Page, text: string) => expect(phone(page).locator('.total > .added')).toHaveText(text, { timeout: 8_000 });
 // Receipts come first in the test control, and some names are in both lists
 const pretend = (page: Page, fake: ShelfFake) => page.locator('.test-control').getByRole('button', { name: SHELF_FAKES[fake], exact: true }).last().evaluate((el: HTMLElement) => el.click());
 /** The app ignores the second half of a double tap. */
@@ -127,9 +128,22 @@ test.describe('samples', () => {
 
   test('shelf-answer: what is cheaper elsewhere, the number of prices, and a coin for each', async ({ page }) => {
     await first(page, 'Giant at Suntec City');
-    await expect(page.locator('.shelf-answer')).toContainText('18 prices added');
+    await addedPrices(page, '18 prices added');
     await expect(page.locator('.shelf-answer')).toContainText('−$0.90');
     await expect(earnedTag(page)).toHaveText('+18');
+    const list = phone(page).getByRole('list', { name: 'Shelf items' });
+    await expect(list.getByRole('button')).toHaveCount(18);
+    await expect(phone(page).locator('.shelf-count')).toHaveText('18 items');
+    await expect(list.locator('.shelf-added')).toHaveCount(0);
+    const next = main(page, 'Snap the next shelf');
+    await page.waitForTimeout(550);
+    const position = await next.boundingBox();
+    expect(position!.y + position!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    expect(await list.evaluate(el => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop;
+    })).toBeGreaterThan(0);
+    expect(await next.boundingBox()).toEqual(position);
     await tap(page, 'Close');
     await expect(coins(page)).toHaveText('138');
   });
@@ -215,23 +229,58 @@ test.describe('testers', () => {
     await expect(page.locator('.shelf-answer')).toContainText('SongHe Thai');
     await expect(earnedTag(page)).toHaveText('+11');
     await snap(page, 'shelf', 'Snap the next shelf');
-    await expect(page.locator('.shelf-answer')).toContainText('No new prices', { timeout: 8_000 });
+    await addedPrices(page, 'No new prices');
+    await expect(phone(page).getByRole('list', { name: 'Shelf items' }).getByRole('button')).toHaveCount(11);
+    await expect(phone(page).locator('.shelf-added')).toHaveCount(0);
     await expect(earnedTag(page)).toHaveCount(0);
     await tap(page, 'Close');
     await expect(coins(page)).toHaveText('11');
   });
 
-  test('shelf-nothing-cheaper: the basket says how many prices were added', async ({ page }) => {
+  test('shelf-nothing-cheaper: the list still shows the accepted items and shelf prices', async ({ page }) => {
     await start(page, 'shelf-none', shop());
-    await heading(page, '5 prices added');
-    await expect(page.locator('.shelf-answer .receipt')).toHaveCount(0);
-    // A poke makes it jump, and it lands where it was
-    await page.waitForTimeout(700);
-    const held = page.locator('.jump > g');
-    const before = await held.boundingBox();
-    await main(page, 'The basket').tap();
-    await page.waitForTimeout(900);
-    expect(await held.boundingBox()).toEqual(before);
+    await addedPrices(page, '5 prices added');
+    const list = phone(page).getByRole('list', { name: 'Shelf items' });
+    await expect(list.getByRole('button')).toHaveCount(5);
+    await expect(list.getByRole('button').first()).toHaveText(/\$\d+\.\d{2}/);
+    await expect(list.locator('.between')).toHaveCount(0);
+    await expect(list.locator('.shelf-added')).toHaveCount(0);
+  });
+
+  test('shelf-mixed: mark the added prices, keep every price, and sort the savings first', async ({ page }) => {
+    const day = '2027-01-02';
+    await page.route(/\/shelves\/[^/]+$/, route => route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      json: {
+        shop: 'Sample Shop', place: 'Bedok Mall', added: 2,
+        items: [
+          { product: 'Sample Eggs 10s 550g', picture: 'eggs', price: 480, added: false },
+          { product: 'Sample Cheese 12s', picture: 'cheese', price: 595, added: false },
+          { product: 'Sample Bread 400g', picture: 'bread', price: 295, added: true },
+          { product: 'Sample Milk 2L', picture: 'milk', price: 695, added: true },
+        ],
+        prices: {
+          'Sample Eggs 10s 550g': { Giant: { price: 450, day } },
+          'Sample Milk 2L': { FairPrice: { price: 640, day } },
+        },
+      },
+    }));
+    await start(page, 'shelf', 'Sample Shop at Bedok Mall');
+    await addedPrices(page, '2 prices added');
+    await expect(earnedTag(page)).toHaveText('+2');
+    await expect(phone(page).locator('.shelf-count')).toHaveText('4 items');
+    const list = phone(page).getByRole('list', { name: 'Shelf items' });
+    await expect(list.locator('li')).toHaveText([
+      /Sample Milk 2L.*\$6\.95.*Added.*−\$0\.55.*FairPrice/s,
+      /Sample Eggs 10s 550g.*\$4\.80.*−\$0\.30.*Giant/s,
+      '',
+      /Sample Cheese 12s.*\$5\.95/s,
+      /Sample Bread 400g.*\$2\.95.*Added/s,
+    ]);
+    await expect(list.locator('.shelf-added')).toHaveCount(2);
+    const bread = list.getByRole('button', { name: /^Like Sample Bread/ });
+    await bread.tap();
+    await expect(bread).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('shelf-closed: a menu that was closed changes nothing', async ({ page }) => {
@@ -247,9 +296,9 @@ test.describe('testers', () => {
     await close('or snap a shelf');
     await heading(page, HELLO);
     await start(page, 'shelf-none', shop());
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
     await close('Snap the next shelf');
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
     await snap(page, 'shelf-crowd', 'Snap the next shelf');
     await heading(page, 'Too many labels');
     // What a good photo looks like comes only now
@@ -273,7 +322,7 @@ test.describe('testers', () => {
     await expect(main(page, 'Popular Bookstore')).toBeVisible();
     await field(page).fill(shop());
     await tap(page, 'Next');
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
   });
 
   for (const [fake, title, advice] of [
@@ -288,7 +337,7 @@ test.describe('testers', () => {
       await expect(page.locator('.coin-tag')).toHaveCount(0);
       await snap(page, 'shelf-none', 'Try again');
       await expect(main(page, `${line}. Change the shop`)).toBeVisible();
-      await heading(page, '5 prices added');
+      await addedPrices(page, '5 prices added');
     });
 
   test('shelf-change: another shop during the walk, and nothing is saved for the first', async ({ page }) => {
@@ -304,7 +353,7 @@ test.describe('testers', () => {
     await expect.poll(() => sent).toEqual([wrong]);
     await tap(page, `${wrong}. Change the shop`);
     await say(page, right);
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
     expect(sent).toEqual([wrong, right]);
     await page.waitForTimeout(2_000);
     const { shops } = await (await page.request.get(`${SERVER}/shops`, { headers: { Authorization: 'Bearer test' } })).json();
@@ -322,7 +371,7 @@ test.describe('testers', () => {
     await page.waitForTimeout(400);
     await main(page, `${wrong}. Change the shop`).tap();
     await say(page, right);
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
     const { shops } = await (await page.request.get(`${SERVER}/shops`, { headers: { Authorization: 'Bearer test' } })).json();
     expect(shops).toContain(right);
     expect(shops).not.toContain(wrong);
@@ -355,7 +404,7 @@ test.describe('testers', () => {
     await heading(page, "I can't read it right now");
     await pretend(page, 'shelf-none');
     await tap(page, 'Try again');
-    await heading(page, '5 prices added');
+    await addedPrices(page, '5 prices added');
   });
 
   test('shelf-long: long names and long places stay clear of the prices', async ({ page }) => {
@@ -364,12 +413,14 @@ test.describe('testers', () => {
     await page.route(/\/shelves\/[^/]+$/, route => route.fulfill({
       headers: { 'Access-Control-Allow-Origin': '*' },
       json: {
-        shop: 'Samplebrand Books', place: 'Jurong Point', added: 3, items: names.map((product, i) => ({ product, picture: null, price: 1990 + i })),
+        shop: 'Samplebrand Books', place: 'Jurong Point', added: 2, items: names.map((product, i) => ({ product, picture: null, price: 1990 + i })),
         prices: Object.fromEntries(names.map((name, i) => [name, { Popular: { price: 1000, day: new Date().toISOString().slice(0, 10), place: shops[i] } }])),
       },
     }));
     await start(page, 'shelf-long', 'Samplebrand Wholesale Supermarket at Jurong Point Shopping');
+    await addedPrices(page, '2 prices added');
     await expect(page.locator('.shelf-answer .item')).toHaveCount(3, { timeout: 8_000 });
+    await expect(phone(page).locator('.shelf-added')).toHaveCount(0);
     await page.waitForTimeout(600);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const rows = await page.locator('.shelf-answer .item').evaluateAll(items => items.map(item => {

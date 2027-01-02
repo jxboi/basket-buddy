@@ -15,7 +15,7 @@ After a successful shelf scan, show every accepted item and its shelf price in t
 
 ## Why
 
-The owner saw “3 prices added” after a shelf photo and wanted to see which products and prices those were. They also wanted somewhere to reopen the shelf items they had uploaded. The current result shows cheaper matches if there are any. The shared price book keeps observations by product and shop, with no shopper identity or scan grouping.
+The owner saw “3 prices added” after a shelf photo and wanted to see which products and prices those were. They also wanted somewhere to reopen the shelf items they had uploaded. The previous result showed only cheaper matches when it found any. The shared price book keeps observations by product and shop, with no shopper identity or scan grouping.
 
 ## Locked decisions
 
@@ -101,7 +101,7 @@ Keep advice about cheaper shops on the immediate result. A saved scan is a dated
 
 ## Verified facts
 
-- The current shelf response already returns accepted products and their prices. The client uses only the products with cheaper matches for the result list.
+- The current shelf response already returns accepted products and their prices. The former list showed only products with cheaper matches.
 - The existing shared price book cannot recover a shopper’s old scans. Its records have no uploader or scan identity, and a later observation can replace the earlier price.
 - Invited tester accounts already sync receipts and other personal app state in a private account record. The live app requires a mailbox before it offers sign-in.
 

@@ -783,9 +783,20 @@ h2 {
 .shelf-answer .coin-tag + .bubble {
   margin-top: calc(14 * var(--u) + var(--spare) * 0.2);
 }
-.total > .added {
-  font-size: max(17px, 21 * var(--u));
-  font-weight: 600;
+.shelf-answer .total > .added {
+  font-size: max(19px, 23 * var(--u));
+  font-weight: 650;
+}
+.shelf-count {
+  color: var(--brown);
+  font-size: max(15px, 18 * var(--u));
+  font-weight: 500;
+}
+.shelf-added {
+  font-weight: 550;
+}
+.shelf-answer .printing .list {
+  animation-duration: 0.48s;
 }
 
 /* ---- Camera ---- */
