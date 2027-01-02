@@ -308,7 +308,7 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     const it = shopper();
     // A second sign, a second product, or a sign that shows something else
     for (const [more, whole] of [[{}, { seen: 2 }], [{}, { one_product: false }], [{ pack_fits: false }, {}]]) expect(await it.sign('Giant', OIL, 14.5, more, whole)).toEqual({ problem: 'no-name' });
-    expect(await it.blind({ one_product: true }, label(OIL, 14.5, { name_from: 'pack' }), label('Sample Glue 20g', 2, { clear: false, missing: 'name' }))).toEqual({ problem: 'no-name' });
+    expect(await it.blind({ one_product: true }, label(OIL, 14.5, { name_from: 'pack' }), label('', 2, { clear: false, missing: 'name' }))).toEqual({ problem: 'no-name' });
     // The labels beside it count as always
     expect(await it.blind({ one_product: true }, label(OIL, 14.5, { name_from: 'pack' }), label(PEN, 5.9))).toMatchObject({ products: [PEN] });
     expect(it.db('SELECT product FROM shelf')).toEqual([{ product: PEN }]);
@@ -345,6 +345,8 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     expect(await it.snap(POPULAR)).toEqual({ problem: 'no-price' });
     expect(await it.sign(POPULAR, OIL, 0, { clear: false, missing: 'price' })).toEqual({ problem: 'no-price' });
     expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'name' }))).toEqual({ problem: 'no-name' });
+    // A name that was read in part is on the photo already
+    expect(await it.sign(POPULAR, OIL, 14.5, { clear: false, missing: 'name' })).toEqual({ problem: 'unreadable' });
     // With more than one reason, going closer helps most
     expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'name' }), label(PEN, 0, { clear: false, missing: 'price' }))).toEqual({ problem: 'unreadable' });
     expect(await it.snap(POPULAR, label('', 14.5, { clear: false, missing: 'several' }))).toEqual({ problem: 'unreadable' });

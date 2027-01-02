@@ -185,7 +185,8 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // With a second sign or a second product nobody can tell which price belongs to the pack
     const stray = label!.name_from === 'pack' && !(oneProduct && seen === 1 && flag(label!.pack_fits, 'pack_fits'));
     if (!clear || wrong || over || stray || saved || !line || line.length > LONGEST || price <= 0) {
-      const missing = MISSING[label!.missing as string];
+      // With a name that was read in part, the product is on the photo already, and only going closer helps
+      const missing = label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
       const problem = stray ? 'no-name' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
       problems.add(problem);
       const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : stray ? 'nobody can tell if the pack belongs to the price' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
