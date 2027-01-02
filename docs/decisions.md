@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner asked why a shelf takes 17 seconds, and chose that the second AI is asked about all labels at the same time. About 10 of the 17 seconds went to its one long answer, and the checks stay as they are.
 - 2027-01-02: The owner asked why a razor shelf at FairPrice brought one price, and chose that the AI reads each photo of a shelf twice and that only what both looks say counts. It costs twice as much, about 1.4 US cents. In three real tries it gave long bar code numbers that cannot be read there, so the check of their last digit threw out good labels. Once it also gave a label without a price the one beside it.
 - 2027-01-02: Claude chose, with that: numbers of bar codes are not used at all any more, and those kept before are not looked at. The count in the corner wins over "5S+1S", and over "+2S" when it is 1S.
 - 2027-01-02: The owner asked that the text on the opening screen is not the same every time. Claude chose: only the big line changes. Six lines take turns, so the same one never comes twice in a row, and a new phone starts with "I'll find where it's cheaper". Coming back to a page that stayed open also brings the next one, because phones keep pages open.

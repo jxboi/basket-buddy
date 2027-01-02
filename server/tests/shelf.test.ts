@@ -35,12 +35,12 @@ function shopper({ text = FILE } = {}) {
   let again: object | null = null;
   /** What the reader says about the whole photo. */
   let about: object = {};
-  const other = { names: {} as Record<string, string>, down: false, asked: [] as string[][], sizeless: true };
+  const other = { names: {} as Record<string, string>, down: false, broken: '', asked: [] as string[][], sizeless: true };
   const agrees = { same: false };
   const second: Second = {
     async names({ lines }) {
       other.asked.push(lines);
-      if (other.down) throw new Error('down');
+      if (other.down || lines.includes(other.broken)) throw new Error('down');
       return { names: lines.map(line => other.names[line] ?? line), sizeless: lines.map(() => other.sizeless), dollars: 0 };
     },
     same: async ({ questions }) => ({ answers: questions.map(() => ({ same: agrees.same, known: null })), dollars: 0 }),
@@ -473,12 +473,32 @@ describe('the app and the server about a shelf', () => {
     expect(it.db('SELECT * FROM shelf')).toEqual([{ product: PEN, shop: 'Popular', place: 'Bedok Mall', price: 590, day: TODAY, until: '', key: expect.any(String) }]);
     expect(it.log.join('\n')).not.toMatch(/Popular|Bedok|mei-1|Gel/);
   });
+  test('asks about all labels at the same time, and at most 12 questions', async () => {
+    const it = shopper();
+    await it.snap(POPULAR, ...many(5));
+    expect(it.other.asked.map(lines => lines.length)).toEqual([1, 1, 1, 1, 1]);
+    it.other.asked = [];
+    expect(await it.snap('Giant', ...many(30))).toMatchObject({ added: 30 });
+    expect(it.other.asked).toHaveLength(10);
+    expect(it.other.asked.flat()).toHaveLength(30);
+  });
+  test('keeps the labels that got an answer when one question breaks', async () => {
+    const it = shopper();
+    it.other.broken = 'Sample Glue 20g';
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 2))).toMatchObject({ products: [PEN] });
+    expect(it.log.join('\n')).toContain('did not name every new line');
+    // The other one is asked about again
+    it.other.broken = '';
+    it.other.asked = [];
+    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 2))).toMatchObject({ products: [PEN, 'Sample Glue 20g'] });
+    expect(it.other.asked).toEqual([['Sample Glue 20g']]);
+  });
   test('leaves the article number out of a name, but no part of the name', async () => {
     const it = shopper();
     const single = (line: string, name: string, article: string) => label(line, 2.9, { no_pack_size: true, name, article });
     it.other.names = { 'PILOT JUICE UP 0.4': 'Pilot Juice Up 0.4', 'SAMPLE PENCIL 2B': 'Sample Pencil', 'SAMPLE PENCIL NO 2B': 'Sample Pencil', 'SXN-150-07 SAMPLE SPORT PEN RED': 'Sample Sport Pen Red' };
     expect(await it.snap(POPULAR, single('PILOT LJP20S4-B/BB JUICE UP 0.4', 'Pilot Juice Up 0.4', 'LJP20S4-B/BB'), single('SAMPLE PENCIL 2B', 'Sample Pencil', '2B'))).toMatchObject({ products: ['Pilot Juice Up 0.4'] });
-    expect(it.other.asked).toEqual([['PILOT JUICE UP 0.4', 'SAMPLE PENCIL 2B']]);
+    expect(it.other.asked).toEqual([['PILOT JUICE UP 0.4'], ['SAMPLE PENCIL 2B']]);
     // In another spelling, and twice
     expect(await it.snap('Giant', single('LJP-20S4-B/BB PILOT ljp20s4 b/bb JUICE UP 0.4', 'Pilot Juice Up 0.4', 'LJP20S4-B/BB'))).toMatchObject({ products: ['Pilot Juice Up 0.4'] });
     expect(await it.snap('Giant', label('SAMPLE GLUE 20g 4 006381 333931 / 4 006381 333931', 2, { name: 'Sample Glue 20g' }))).toMatchObject({ products: ['Sample Glue 20g'] });

@@ -4,6 +4,9 @@ import type { Second } from './second';
 
 // What does a new short name mean? Section 2 of docs/logic.md. Change that page in the same commit.
 
+/** At most so many questions at the same time. With more labels, some share one. */
+const AT_ONCE = 12;
+
 /** At most so many products are shown to the second AI for one line. */
 const LIKELY = 20;
 
@@ -26,6 +29,14 @@ interface Ask {
   list: PriceList;
   signal: AbortSignal;
   fake?: string;
+}
+
+/** For the labels on a shelf. Somebody waits for all of them, so each gets questions of its own, all at the same time. */
+export async function agreeAtOnce({ lines, ...ask }: Ask): ReturnType<typeof agree> {
+  const size = Math.ceil(lines.length / AT_ONCE);
+  const groups = Array.from({ length: Math.min(AT_ONCE, Math.ceil(lines.length / (size || 1))) }, (_, i) => lines.slice(i * size, (i + 1) * size));
+  const all = await Promise.all(groups.map(group => agree({ ...ask, lines: group })));
+  return { named: all.flatMap(({ named }) => named), dollars: all.reduce((sum, { dollars }) => sum + dollars, 0), trouble: all.find(({ trouble }) => trouble !== undefined)?.trouble };
 }
 
 /** Asks the second AI, and says for each line whether both mean the same product. When it breaks, `trouble` says why. */

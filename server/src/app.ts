@@ -5,7 +5,7 @@ import type { Book, NewLine } from './book';
 import { dayOf } from './days';
 import type { Mail } from './mail';
 import type { Places } from './map';
-import { agree } from './naming';
+import { agree, agreeAtOnce } from './naming';
 import type { PriceFile, PriceList } from './priceFile';
 import { ReaderError } from './openrouter';
 import { BadAnswer, check, type Ask, type Reader } from './receipt';
@@ -112,7 +112,9 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     const started = performance.now();
     const took = () => `${((performance.now() - started) / 1000).toFixed(1)} s`;
     try {
-      const { named, trouble } = await agree({ shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
+      // Only the labels on a shelf say whether they never have a size
+      const shelf = lines.some(({ sizeless }) => sizeless !== undefined);
+      const { named, trouble } = await (shelf ? agreeAtOnce : agree)({ shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
       lines.forEach((line, i) => {
         const { product } = named[i]!;
         if (product !== undefined) book.setNamed(shop, line, product, list, today);
