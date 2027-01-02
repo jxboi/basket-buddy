@@ -71,7 +71,7 @@ function CloseUp({ shelf: { goods, cols } }: { shelf: SampleShelf }) {
   );
 }
 
-/** Only before the first shelf, and after the camera was closed: later the camera opens at once. */
+/** Each time from the opening screen, and after the camera was closed. "Snap the next shelf" opens the camera at once. */
 export function ShelfClose() {
   const pick = useContext(PickShelf);
   return (

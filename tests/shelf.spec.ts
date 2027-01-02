@@ -26,7 +26,7 @@ const say = async (page: Page, line: string) => {
   await field(page).fill(line);
   await tap(page, 'Next');
 };
-/** The first sample shelf ever. Later ones start in front of the camera. */
+/** From the opening screen, "Go close" comes before the camera each time. */
 const first = async (page: Page, line: string) => {
   await tap(page, 'or snap a shelf');
   await heading(page, 'Go close');
@@ -85,11 +85,9 @@ test.describe('samples', () => {
     await field(page).press('Enter');
     await expect(main(page, 'Giant at Suntec City. Change the shop')).toBeVisible();
     await phoneScreen(page, /shelf-answer/);
-    // Never again before a photo
+    // And each time, not only before the first shelf
     await tap(page, 'Close');
     await tap(page, 'or snap a shelf');
-    await expect(main(page, 'Take photo')).toBeVisible();
-    await tap(page, 'Close camera');
     await heading(page, 'Go close');
     await tap(page, 'Close');
     await heading(page, HELLO);
@@ -167,14 +165,16 @@ test.describe('samples', () => {
   test('shelf-hour: another day takes one tap', async ({ page }) => {
     await first(page, 'Giant at Suntec City');
     await anHourLater(page, 'basket-buddy/v1');
-    await nextOne(page, 'or snap a shelf');
+    await tap(page, 'or snap a shelf');
+    await nextOne(page, 'Snap the shelf');
     await question(page, 'Still at Giant, Suntec City?');
     await page.waitForTimeout(2_500);
     await question(page, 'Still at Giant, Suntec City?');
     await tap(page, 'Yes');
     await expect(page.locator('.shelf-answer')).toContainText('15 prices added', { timeout: 8_000 });
     await anHourLater(page, 'basket-buddy/v1');
-    await nextOne(page, 'or snap a shelf');
+    await tap(page, 'or snap a shelf');
+    await nextOne(page, 'Snap the shelf');
     await tap(page, 'Change');
     await expect(field(page)).toHaveValue('Giant at Suntec City');
     // Leaving keeps nothing
@@ -261,7 +261,8 @@ test.describe('testers', () => {
     };
     await open('Snap the next shelf');
     await tap(page, 'Close');
-    await open('or snap a shelf');
+    await tap(page, 'or snap a shelf');
+    await open('Snap the shelf');
     await snap(page, 'shelf-crowd', 'or pick from my photos');
     await heading(page, 'Too many labels');
     await open('Try again');

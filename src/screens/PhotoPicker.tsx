@@ -9,7 +9,7 @@ const android = /Android/i.test(navigator.userAgent);
 export const PickPhoto = createContext(() => go('camera', { replace: isAt('profile/menu') }));
 
 type From = 'camera' | 'album';
-/** The same for a shelf. In front of one the camera opens at once. */
+/** The same for a shelf, where the camera opens without a menu. */
 export const PickShelf = createContext((_from: From) => go('shelf-camera', isAt('shelf-answer') ? { replace: true, change: forgetShelf } : {}));
 
 /** Keep both inputs mounted. Safari needs the picker in the tap itself, even when
@@ -96,8 +96,7 @@ export function PhotoPicker({ route, children }: { route: Route; children: React
     const input = camera.current!;
     const closed = () => {
       if (!shelf.current || !isAt(from.current)) return;
-      if (from.current === '') go('shelf');
-      else if (from.current !== 'shelf') returnTo('shelf', from.current === 'trouble' ? forgetPhoto : forgetShelf);
+      if (from.current !== 'shelf') returnTo('shelf', from.current === 'trouble' ? forgetPhoto : forgetShelf);
     };
     input.addEventListener('cancel', closed);
     return () => input.removeEventListener('cancel', closed);

@@ -1330,7 +1330,7 @@
     "description": "Start from \"or snap a shelf\": the camera first, and the shop while the photo is read",
     "checks": [
       "A small line \"or snap a shelf\" stands under \"Snap my receipt\", easy to tap and calmer than the button. It fits at 390×844 and 320×568",
-      "\"Go close\" comes only before the first shelf: a picture of two shelves with two products each, \"Snap the shelf\", and for testers \"or pick from my photos\". Later \"or snap a shelf\" and \"Snap the next shelf\" open the camera in the same tap, for testers without a menu. Closing the camera without a photo leads to \"Go close\"",
+      "\"Go close\" comes each time after \"or snap a shelf\": a picture of two shelves with two products each, \"Snap the shelf\", and for testers \"or pick from my photos\". \"Snap the shelf\" and \"Snap the next shelf\" open the camera in the same tap, for testers without a menu. Closing the camera without a photo leads to \"Go close\"",
       "After the first photo, \"Checking the shops...\" gets small and \"Which shop?\" stands under it with the field ready to type. The answer waits for the shop, however long it takes. When the shop comes first, the walk goes on",
       "On another day, or after an hour, it asks \"Still at Giant, Suntec City?\" with \"Yes\" and \"Change\". Within an hour it asks nothing and shows the shop small, with \"Change\". A change counts until the prices are saved, which is right before the answer shows, and then nothing is saved for the shop before it",
       "The street gets bigger and smaller without a jump, and at once with reduced motion",
