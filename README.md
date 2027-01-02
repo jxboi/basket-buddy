@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. On a computer the app sits in a phone frame. Add `?test` to the address, before any `#`, for the test control beside it: pick which sample receipt to snap, make the next photo a bad one, start over, or start as a new shopper with no receipts. Each sample receipt earns coins once, until you start over.
+Open the address it prints. On a computer the app sits in a phone frame. Add `?test` to the address, before any `#`, for the test control beside it: pick which sample receipt to snap, make the next photo a bad one, add 1000 coins, start over, or start as a new shopper with no receipts. Each sample receipt earns coins once, until you start over.
 
 To try it on your phone, run `npm run dev -- --host` and open the "Network" address on a phone that uses the same wifi. With `?test` the test control is below the app, one scroll down.
 
