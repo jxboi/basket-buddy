@@ -1,7 +1,7 @@
 import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
-import { extrasIn, isSame, isTwin, keyOf, numbersIn, saysExtras, sizesIn } from './product';
+import { extrasIn, isSame, isTwin, keyOf, numbersIn, saysExtras, sizesIn, wordsIn } from './product';
 import type { PriceList } from './priceFile';
 import { BadAnswer, LONGEST, object, shopNames } from './receipt';
 
@@ -197,7 +197,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     // "2 for 4.30" is no price for one, and neither is the 2.15 that somebody would have to work out
     const forSeveral = (cents: number) => several > 1 && forAll > 0 && (cents === forAll || Math.abs(cents * several - forAll) < several * 5);
     // The two belong together. With only one of them, the price could be the one for several
-    const dealFits = several > 1 ? forAll > 0 : several === 0 && forAll <= 0;
+    const dealFits = several > 1 ? forAll > 0 : several >= 0 && forAll <= 0;
     // An offer that is not lower is none
     const offer = forSeveral(given) || (normal > 0 && given >= normal) ? 0 : given;
     const end = text(label!.offer_until, 'offer_until');
@@ -266,7 +266,7 @@ export function nameOf({ line, guess }: Pick<Label, 'line' | 'guess'>, list: Pri
   const count = /^(\d+) pieces$/.exec(size)?.[1];
   const lost = printed.some(n => !named.includes(n) && (n !== count || extrasIn(line).split(', ').includes(n)));
   if (lost || named.some(n => !printed.includes(n)) || !saysExtras(guess, line)) return out('not the same numbers');
-  return { product: list.products.find(({ name }) => isSame(name, guess))?.name ?? guess, why: 'named' };
+  return { product: list.products.find(({ name }) => wordsIn(name) === wordsIn(guess) && packOf(name) === packOf(guess))?.name ?? guess, why: 'named' };
 }
 
 /** No label has a size. */

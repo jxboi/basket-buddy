@@ -138,6 +138,7 @@ describe('6. What does a photo of a shelf bring?', () => {
     // Where the answer does not fit together, what two cost could stand in the place of the price for one
     for (const more of [{ several_price: 0 }, { several: 0 }, { several: 1 }]) expect(await it.snap('Cold Storage', chips(4.3, more)), JSON.stringify(more)).toEqual({ problem: 'unreadable' });
     for (const price of [1.65, 1.67, 1.7]) expect(await it.snap('Cold Storage', chips(price, { several: 3, several_price: 5 })), String(price)).toEqual({ problem: 'unreadable' });
+    expect(await it.snap('Prime', chips(2.4, { several: 1, several_price: 0 }))).toMatchObject({ added: 1 });
     expect(await it.snap('Sheng Siong', chips(2.4, { several: 0, several_price: 0, offer: 4.3 }))).toMatchObject({ added: 1 });
     expect(it.db("SELECT price FROM shelf WHERE shop = 'Sheng Siong'")).toEqual([{ price: 240 }]);
     // An offer for one on the same label still counts, with its day
@@ -310,6 +311,10 @@ describe('6. What does a photo of a shelf bring?', () => {
     expect(await it.snap(POPULAR, label(PEN, 5.9))).toMatchObject({ tips: [] });
     // It is not asked again, and waits for the owner
     expect(await it.snap('Giant', label(PEN, 4.9))).toMatchObject({ added: 0 });
+  });
+  test('G6 the same pack in two ways', async () => {
+    const [a, b] = [label('SAMPLE COLA 12X320ML', 9, { name: 'Sample Cola 12 x 320ml' }), label('SAMPLE COLA 320ML 12S', 10, { name: 'Sample Cola 320ml 12s' })];
+    expect(await shopper().snap('Giant', a, b)).toMatchObject({ added: 0 });
   });
   test('G17 a thing without a pack size', async () => {
     const it = shopper();
