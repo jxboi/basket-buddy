@@ -1423,7 +1423,7 @@
       "All-new, mixed and no-new results show separate item and added-price counts. Only added items in a mixed result have a mark, and an older server that omits the marks still shows the prices and count",
       "A long list scrolls and leaves Snap the next shelf in view. Other-shop tips, like buttons, coin awards, and the next-shelf picker still work"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-private-history",
