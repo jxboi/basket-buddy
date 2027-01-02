@@ -578,32 +578,22 @@ h2 {
 .shelf-close .main-button {
   margin-block: 0;
 }
+/* The whole line is centred, so that "Change" follows the name also when it takes two lines */
 .shop-line {
   flex: none;
   align-self: center;
   max-width: calc(100% - 44 * var(--u));
   min-height: max(48px, 56 * var(--u));
-  margin-bottom: calc(6 * var(--u) + var(--spare) * 0.05);
-  padding: 4px 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  margin: calc(4 * var(--u)) 0 calc(4 * var(--u) + var(--spare) * 0.05);
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-size: max(16px, 17 * var(--u));
   line-height: 1.2;
   font-weight: 500;
-  text-align: left;
-}
-.shop-line span {
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 .shop-line u {
-  flex: none;
+  margin-left: 4px;
 }
 .sheet.only-shutter {
   align-content: center;

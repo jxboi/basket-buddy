@@ -115,12 +115,13 @@ const Board = ({ y, x, w }: { y: number; x: number; w: number }) => (
 function CloseUp({ shelf: { goods, cols } }: { shelf: SampleShelf }) {
   const row = (r: number, y: number) => (
     <>
+      {/* A bit low, behind the edge of the board, so that every one stands on it */}
+      {goods.slice(r * cols, r * cols + 2).map((good, i) => <g key={i} transform={`translate(${28.9 + i * 173} ${y - 127.5}) scale(.96)`}>{drawingOf(good.picture)}</g>)}
       <rect y={y} width="346" height="58" fill="#A8683C" />
       {goods.slice(r * cols, r * cols + 2).map((good, i) => {
         const x = 86.5 + i * 173;
         return (
           <g key={i}>
-            <g transform={`translate(${x - 57.6} ${y - 131.5}) scale(.96)`}>{drawingOf(good.picture)}</g>
             <rect x={x - 52} y={y + 10} width="104" height="38" rx="5" fill="#FFFFFF" />
             <text x={x} y={y + 37} textAnchor="middle" fill="#4A1030" fontSize="23" fontWeight="700">{amount(good.cents)}</text>
           </g>
@@ -150,7 +151,7 @@ export function ShelfClose() {
       <h1>Go close</h1>
       <CloseUp shelf={sampleShelf(line, getState())} />
       <MainButton onClick={() => pick(line)}>Snap the shelf</MainButton>
-      <button type="button" className="shop-line" aria-label={`${line}. Change the shop`} onClick={() => go('shelf-shop')}><span>{line}</span><u>Change</u></button>
+      <button type="button" className="shop-line" aria-label={`${line}. Change the shop`} onClick={() => go('shelf-shop')}>{line} <u>Change</u></button>
     </Screen>
   );
 }

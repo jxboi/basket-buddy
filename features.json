@@ -1322,7 +1322,7 @@
       "\"Go close\" shows a picture of two shelves with two products each, \"Snap the shelf\", and under it the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-answer",

@@ -87,9 +87,8 @@ body{flex-direction:row;align-items:center;justify-content:center;gap:40px}
 .calm .photo{flex:1 1 0;min-height:0;display:grid;place-items:center;margin:calc(20 * var(--u)) calc(22 * var(--u))}
 .calm .photo svg{width:100%;height:100%;overflow:hidden}
 .calm .main-button{margin-top:0;margin-bottom:0}
-.calm .where-now{flex:none;align-self:center;max-width:calc(100% - 44 * var(--u));min-height:max(48px,56 * var(--u));margin-bottom:calc(6 * var(--u) + var(--spare) * .05);padding:4px 8px;display:flex;align-items:center;gap:10px;font-size:max(16px,17 * var(--u));line-height:1.2;font-weight:500;text-align:left}
-.where-now span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
-.where-now u{flex:none;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.calm .where-now{flex:none;align-self:center;max-width:calc(100% - 44 * var(--u));min-height:max(48px,56 * var(--u));margin:calc(4 * var(--u)) 0 calc(4 * var(--u) + var(--spare) * .05);padding:6px 8px;overflow-wrap:anywhere;text-wrap:balance;font-size:max(16px,17 * var(--u));line-height:1.2;font-weight:500}
+.where-now u{margin-left:4px;text-underline-offset:4px;text-decoration-thickness:1.5px}
 
 /* Camera */
 .camera{background:#d9a47c}
@@ -250,8 +249,10 @@ function shelfView(shelf){
 function photo(shelf){
  const goods=goodsOf(shelf),c=shelf.cols,n=2,wide=173,k=.96;
  const W=104;
- const one=([id,price],x,y)=>`<g transform="translate(${x-60*k} ${y-137*k}) scale(${k})">${art(id)}</g><rect x="${x-W/2}" y="${y+10}" width="${W}" height="38" rx="5" fill="#fff"/><text x="${x}" y="${y+37}" text-anchor="middle" fill="${P}" font-size="23" font-weight="700">${price}</text>`;
- const row=(r,y)=>`<rect y="${y}" width="346" height="58" fill="#A8683C"/>`+goods.slice(r*c,r*c+n).map((g,i)=>one(g,wide*(i+.5),y)).join('');
+ const one=([id,price],x,y)=>`<rect x="${x-W/2}" y="${y+10}" width="${W}" height="38" rx="5" fill="#fff"/><text x="${x}" y="${y+37}" text-anchor="middle" fill="${P}" font-size="23" font-weight="700">${price}</text>`;
+ // A bit low, behind the edge of the board, so that every one stands on it
+ const stand=([id],x,y)=>`<g transform="translate(${x-60*k} ${y+4-137*k}) scale(${k})">${art(id)}</g>`;
+ const row=(r,y)=>goods.slice(r*c,r*c+n).map((g,i)=>stand(g,wide*(i+.5),y)).join('')+`<rect y="${y}" width="346" height="58" fill="#A8683C"/>`+goods.slice(r*c,r*c+n).map((g,i)=>one(g,wide*(i+.5),y)).join('');
  return `<div class="photo"><svg role="img" aria-label="A photo of two shelves, close enough to read the labels" viewBox="0 0 346 396" fill="none"><clipPath id="corners"><rect width="346" height="396" rx="28"/></clipPath><g clip-path="url(#corners)"><rect width="346" height="396" fill="#D9A47C"/>${row(0,140)}${row(1,338)}</g></svg></div>`;
 }
 
@@ -276,7 +277,7 @@ const VIEWS={
   <div class="known" role="group" aria-label="Shops I know"></div><button type="button" class="main-button" data-next>Next</button></div>
   <svg class="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"></svg>`),
  before:()=>screen('calm','Snap a shelf',`${cross('opening')}<h1>Go close</h1>${photo(shelfNow())}${main('camera','Snap the shelf')}
-  <button type="button" class="where-now" data-go="shop" aria-label="${esc(s.shop)}. Change the shop"><span>${esc(s.shop)}</span><u>Change</u></button>`),
+  <button type="button" class="where-now" data-go="shop" aria-label="${esc(s.shop)}. Change the shop">${esc(s.shop)} <u>Change</u></button>`),
  camera:()=>screen('camera','Camera',`${cross('before','Close camera')}${shelfView(shelfNow())}<div class="sheet"><button type="button" class="shutter" data-go="loading" aria-label="Take photo"><i></i></button></div>`),
  loading:()=>{const two=['Sheng Siong','Giant','Cold Storage','FairPrice'].filter(n=>n!==chain(s.shop)).slice(0,2);
   return screen('loading','Checking the shops',`<div class="sky"><h1>Checking<br>the shops...</h1></div><svg class="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">${two.map((n,i)=>front(n,57+390*i)).join('')}</svg>${RUNNER}<button type="button" class="cover" data-go="answer" aria-label="Skip to the answer"></button>`)},
