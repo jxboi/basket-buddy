@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react';
-import { PickPhoto } from './PhotoPicker';
+import { PickPhoto, PickShelf } from './PhotoPicker';
 import { Animal } from '../art/Animal';
 import { Basket } from '../art/Grocery';
 import { shop, tipsFor } from '../data';
@@ -19,6 +19,7 @@ const LINES = { say: [320, 40, 700], sub: [330, 20, 500] } as const;
 
 export function Opening() {
   const pick = useContext(PickPhoto);
+  const pickShelf = useContext(PickShelf);
   useLetters();
   const state = useApp();
   const { shelves } = useAccount();
@@ -63,7 +64,7 @@ export function Opening() {
         <Basket holds={tip.grocery} pokes={pokes} />
       </button>
       <MainButton onClick={pick}>Snap my receipt</MainButton>
-      {shelves && <button type="button" className="or-shelf" onClick={() => go('shelf')}>or <u>snap a shelf</u></button>}
+      {shelves && <button type="button" className="or-shelf" onClick={pickShelf}>or <u>snap a shelf</u></button>}
     </Screen>
   );
 }

@@ -731,39 +731,32 @@ h2 {
     display: none;
   }
 }
-.shelf-close > .icon-button,
+.shelf-failed > .icon-button,
 .shelf-answer > .icon-button {
   position: absolute;
 }
-.shelf-close h1 {
+.shelf-failed h1 {
   margin-top: calc(14.4 * var(--u) + var(--spare) * 0.195);
   padding: 0 calc(68 * var(--u));
   text-align: center;
   text-wrap: balance;
-  font-size: calc(40 * var(--u));
+  font-size: calc(33 * var(--u));
   line-height: 1.08;
 }
-.shelf-close.failed h1 {
-  font-size: calc(33 * var(--u));
-}
-.shelf-close.failed p {
+.shelf-failed p {
   margin-top: calc(6 * var(--u));
   text-align: center;
   font-size: max(16px, 21 * var(--u));
   line-height: 1.25;
   font-weight: 500;
 }
-/* No line under its button */
-.shelf-close .main-button:last-child {
-  margin-bottom: calc(16 * var(--u) + var(--spare) * 0.078);
-}
 .close-up {
   flex: 1 1 0;
   min-height: 0;
   margin: calc(20 * var(--u)) calc(22 * var(--u));
 }
-.shelf-close .main-button {
-  margin-block: 0;
+.shelf-failed .main-button {
+  margin-block: 0 calc(16 * var(--u) + var(--spare) * 0.078);
 }
 /* "Change" follows the name also when it takes two lines */
 .shop-line {
