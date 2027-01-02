@@ -1415,6 +1415,41 @@
     "status": "failing"
   },
   {
+    "id": "shelf-complete-result",
+    "screen": "shelf",
+    "description": "Every successful shelf scan shows all accepted items and their shelf prices",
+    "checks": [
+      "At both phone sizes the yellow list shows each accepted product, pack size and shelf price. Cheaper matches come first by savings, with a dotted line only between the two groups",
+      "All-new, mixed and no-new results show separate item and added-price counts. Only added items in a mixed result have a mark, and an older server that omits the marks still shows the prices and count",
+      "A long list scrolls and leaves Snap the next shelf in view. Other-shop tips, like buttons, coin awards, and the next-shelf picker still work"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "shelf-private-history",
+    "screen": "profile",
+    "description": "Shoppers can reopen or remove their shelf scans from Profile",
+    "checks": [
+      "The Shelves tab shows newer scans first, grouped by day and shop or place, with a count for each scan. Opening one shows its original items and shelf prices with the date",
+      "Identical scans at the same place on the same day produce one entry regardless of label order. A changed price, different shop or another day can leave another entry. A rejected scan leaves no entry",
+      "Reloading the browser keeps the scans. Confirming removal deletes just that entry, while cancelling keeps it. Removal leaves earned coins and shared prices alone",
+      "At both phone sizes the Shelves tab, list, opened scan, removal sheet and empty state fit and work. Existing Profile tabs still work"
+    ],
+    "status": "failing"
+  },
+  {
+    "id": "shelf-history-account",
+    "screen": "account",
+    "description": "Signed-in testers can reopen and remove their private shelf scans across phones",
+    "checks": [
+      "Signing in explains that this browser's scans join the account, merges them with account scans and folds identical same-day entries together",
+      "A second signed-in phone opens the same original items and prices. A deletion syncs and an older offline copy cannot restore it",
+      "Signing out removes the account's history from this browser after it is kept in the account. Deleting the account clears its private history. Existing accounts without shelf history still load",
+      "The private history contains only the shop, place, day and accepted item details needed to reopen it. The shared price book keeps its existing anonymous records"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "test-coins",
     "screen": "jar",
     "description": "The test control adds 1000 coins, to try the games and animals",
