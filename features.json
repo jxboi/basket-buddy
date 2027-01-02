@@ -1348,7 +1348,7 @@
       "Coins of shelves come back after signing out and in, and two phones in one account add up",
       "No photo, no code and no typed shop is in the log, and nothing kept says who sent a price"
     ],
-    "status": "failing"
+    "status": "passing"
   },
   {
     "id": "shelf-rules",
@@ -1361,6 +1361,6 @@
       "The rows of sections 1 to 5 hold as before",
       "`bun run try --shelf` prints labels, what both AIs say, seconds and cost, keeps nothing, and works while `SHELVES` is off"
     ],
-    "status": "failing"
+    "status": "passing"
   }
 ]
