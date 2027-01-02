@@ -1319,10 +1319,10 @@
       "A small line \"or snap a shelf\" stands under \"Snap my receipt\", easy to tap and calmer than the button. It fits at 390×844 and 320×568",
       "\"Which shop?\" opens with the field ready to type. The field, the suggestions and \"Next\" are in the upper half of the screen, above a phone's keyboard",
       "A few letters, such as \"fai\", suggest FairPrice, and a tap fills it in. A shop that the app does not know can be typed in full. The little shop below shows the name and the place on its sign. Without a letter or a digit, \"Next\" does nothing",
-      "\"Go close\" says \"Two or three shelves at a time\" and shows the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
+      "\"Go close\" shows a picture of two shelves with two products each, \"Snap the shelf\", and under it the shop with \"Change\", which opens the line again. Within an hour the app goes straight there, and after an hour it asks for the shop again",
       "Closing, the phone's back gesture and a reload never leave a broken or empty screen"
     ],
-    "status": "passing"
+    "status": "failing"
   },
   {
     "id": "shelf-answer",

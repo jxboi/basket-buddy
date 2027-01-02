@@ -564,41 +564,36 @@ h2 {
 .shelf-answer > .icon-button {
   position: absolute;
 }
-.shelf-close h1,
-.shelf-close p {
-  text-align: center;
-}
 .shelf-close h1 {
-  margin-top: calc(20 * var(--u) + var(--spare) * 0.22);
+  margin-top: calc(14.4 * var(--u) + var(--spare) * 0.195);
+  text-align: center;
   font-size: calc(40 * var(--u));
   line-height: 1.08;
-}
-.shelf-close p {
-  margin-top: calc(6 * var(--u));
-  font-size: max(16px, 20 * var(--u));
-  line-height: 1.25;
-  font-weight: 500;
 }
 .close-up {
   flex: 1 1 0;
   min-height: 0;
-  width: 100%;
-  margin: calc(18 * var(--u) + var(--spare) * 0.1) 0;
+  margin: calc(20 * var(--u)) calc(22 * var(--u));
+}
+.shelf-close .main-button {
+  margin-block: 0;
 }
 .shop-line {
   flex: none;
-  min-height: max(52px, 60 * var(--u));
-  margin: 0 calc(22 * var(--u)) calc(10 * var(--u));
-  padding: 6px calc(22 * var(--u));
-  border-radius: 32px;
-  background: #fff;
+  align-self: center;
+  max-width: calc(100% - 44 * var(--u));
+  min-height: max(48px, 56 * var(--u));
+  margin-bottom: calc(6 * var(--u) + var(--spare) * 0.05);
+  padding: 4px 8px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
+  font-size: max(16px, 17 * var(--u));
+  line-height: 1.2;
+  font-weight: 500;
   text-align: left;
 }
-.shop-line b {
+.shop-line span {
   min-width: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -606,17 +601,9 @@ h2 {
   overflow: hidden;
   overflow-wrap: anywhere;
   text-wrap: balance;
-  font-size: max(16px, 19 * var(--u));
-  line-height: 1.2;
-  font-weight: 600;
 }
 .shop-line u {
   flex: none;
-  font-size: max(16px, 17 * var(--u));
-  font-weight: 500;
-}
-.shelf-close .main-button {
-  margin-top: 0;
 }
 .sheet.only-shutter {
   align-content: center;

@@ -82,15 +82,14 @@ body{flex-direction:row;align-items:center;justify-content:center;gap:40px}
 .known::-webkit-scrollbar{display:none}
 }
 
-/* Before the photo */
-.before h1,.before p{text-align:center}
-.before h1{margin-top:calc(20 * var(--u) + var(--spare) * .22);padding:0 calc(76 * var(--u));font-size:calc(40 * var(--u));line-height:1.08}
-.before p{margin-top:calc(6 * var(--u));font-size:max(16px,20 * var(--u));line-height:1.25;font-weight:500}
-.before .close-up{flex:1 1 0;min-height:0;width:100%;margin:calc(18 * var(--u) + var(--spare) * .1) 0 calc(18 * var(--u) + var(--spare) * .1)}
-.shop-line{flex:none;min-height:max(52px,60 * var(--u));margin:0 calc(22 * var(--u)) calc(10 * var(--u));padding:6px calc(22 * var(--u));border-radius:32px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
-.shop-line b{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance;font-size:max(16px,19 * var(--u));line-height:1.2;font-weight:600}
-.shop-line u{flex:none;font-size:max(16px,17 * var(--u));font-weight:500;text-underline-offset:4px}
-.before .main-button{margin-top:0}
+/* Before the photo: a picture, a button, and the shop as a quiet line under it */
+.calm h1{text-align:center;margin-top:calc(14.4 * var(--u) + var(--spare) * .195);padding:0 calc(76 * var(--u));font-size:calc(40 * var(--u));line-height:1.08}
+.calm .photo{flex:1 1 0;min-height:0;display:grid;place-items:center;margin:calc(20 * var(--u)) calc(22 * var(--u))}
+.calm .photo svg{width:100%;height:100%;overflow:hidden}
+.calm .main-button{margin-top:0;margin-bottom:0}
+.calm .where-now{flex:none;align-self:center;max-width:calc(100% - 44 * var(--u));min-height:max(48px,56 * var(--u));margin-bottom:calc(6 * var(--u) + var(--spare) * .05);padding:4px 8px;display:flex;align-items:center;gap:10px;font-size:max(16px,17 * var(--u));line-height:1.2;font-weight:500;text-align:left}
+.where-now span{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:balance}
+.where-now u{flex:none;text-underline-offset:4px;text-decoration-thickness:1.5px}
 
 /* Camera */
 .camera{background:#d9a47c}
@@ -247,11 +246,13 @@ function shelfView(shelf){
  const rows=[0,1,2].map(r=>{const y=100+r*150;return board(y,-600,1600)+goods.slice(r*shelf.cols,(r+1)*shelf.cols).map((g,i)=>spot(g,wide*(i+.5),y,wide,scale)).join('')}).join('');
  return `<svg class="view" role="img" aria-label="A drawn shelf with ${goods.length} price labels" viewBox="0 -14 390 496" fill="none">${rows}<path d="M6 36V15A26 26 0 0 1 32 -11H54M336 -11H358A26 26 0 0 1 384 15V36M384 446V453A26 26 0 0 1 358 479H336M54 479H32A26 26 0 0 1 6 453V446" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>`;
 }
-/** What a good photo looks like: two shelves that fill the phone. */
-function closeUp(shelf){
- const goods=goodsOf(shelf),c=shelf.cols;
- const row=(r,y)=>board(y,-10,280)+goods.slice(r*c,r*c+3).map((g,i)=>spot(g,46+i*78,y,78,.6)).join('');
- return `<svg class="close-up" role="img" aria-label="A phone close to two shelves" viewBox="-34 0 348 372" fill="none"><ellipse cx="140" cy="370" rx="104" ry="9" fill="${P}" opacity=".14"/><g transform="rotate(-4 140 186)"><rect x="0" y="8" width="280" height="354" rx="34" fill="${P}"/><clipPath id="glass"><path d="M12 43A23 23 0 0 1 35 20H245A23 23 0 0 1 268 43V300H12Z"/></clipPath><g clip-path="url(#glass)"><rect x="0" y="0" width="280" height="320" fill="#D9A47C"/><g transform="translate(16 0)">${row(0,112)}${row(1,250)}</g></g><circle cx="140" cy="331" r="20" stroke="#fff" stroke-width="4"/><circle cx="140" cy="331" r="13" fill="#F2455B"/></g></svg>`;
+/** What a good photo looks like: two shelves straight on, and labels that are easy to read. */
+function photo(shelf){
+ const goods=goodsOf(shelf),c=shelf.cols,n=2,wide=173,k=.96;
+ const W=104;
+ const one=([id,price],x,y)=>`<g transform="translate(${x-60*k} ${y-137*k}) scale(${k})">${art(id)}</g><rect x="${x-W/2}" y="${y+10}" width="${W}" height="38" rx="5" fill="#fff"/><text x="${x}" y="${y+37}" text-anchor="middle" fill="${P}" font-size="23" font-weight="700">${price}</text>`;
+ const row=(r,y)=>`<rect y="${y}" width="346" height="58" fill="#A8683C"/>`+goods.slice(r*c,r*c+n).map((g,i)=>one(g,wide*(i+.5),y)).join('');
+ return `<div class="photo"><svg role="img" aria-label="A photo of two shelves, close enough to read the labels" viewBox="0 0 346 396" fill="none"><clipPath id="corners"><rect width="346" height="396" rx="28"/></clipPath><g clip-path="url(#corners)"><rect width="346" height="396" fill="#D9A47C"/>${row(0,140)}${row(1,338)}</g></svg></div>`;
 }
 
 const leg=(x,c)=>`<g transform="translate(${x} 176)"><g class="${c}"><path d="M0 0V42" stroke="${P}" stroke-width="10" stroke-linecap="round"/><path d="M-6 46Q-6 36 4 36Q22 38 24 50Q24 54 20 54H-2Q-6 54 -6 46Z" fill="#F2455B"/></g></g>`;
@@ -274,8 +275,8 @@ const VIEWS={
   <div class="form"><input id="line" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Shop and place" placeholder="Popular bookstore at Bedok Mall" value="${esc(s.shop)}">
   <div class="known" role="group" aria-label="Shops I know"></div><button type="button" class="main-button" data-next>Next</button></div>
   <svg class="front" aria-hidden="true" viewBox="0 46 276 274" fill="none"></svg>`),
- before:()=>screen('before floor','Snap a shelf',`${cross('opening')}<h1>Go close</h1><p>Two or three shelves at a time</p>${closeUp(shelfNow())}
-  <button type="button" class="shop-line" data-go="shop" aria-label="${esc(s.shop)}. Change the shop"><b>${esc(s.shop)}</b><u>Change</u></button>${main('camera','Snap the shelf')}`),
+ before:()=>screen('calm','Snap a shelf',`${cross('opening')}<h1>Go close</h1>${photo(shelfNow())}${main('camera','Snap the shelf')}
+  <button type="button" class="where-now" data-go="shop" aria-label="${esc(s.shop)}. Change the shop"><span>${esc(s.shop)}</span><u>Change</u></button>`),
  camera:()=>screen('camera','Camera',`${cross('before','Close camera')}${shelfView(shelfNow())}<div class="sheet"><button type="button" class="shutter" data-go="loading" aria-label="Take photo"><i></i></button></div>`),
  loading:()=>{const two=['Sheng Siong','Giant','Cold Storage','FairPrice'].filter(n=>n!==chain(s.shop)).slice(0,2);
   return screen('loading','Checking the shops',`<div class="sky"><h1>Checking<br>the shops...</h1></div><svg class="street" aria-hidden="true" viewBox="0 0 780 320" fill="none">${two.map((n,i)=>front(n,57+390*i)).join('')}</svg>${RUNNER}<button type="button" class="cover" data-go="answer" aria-label="Skip to the answer"></button>`)},

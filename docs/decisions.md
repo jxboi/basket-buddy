@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner found "Go close" too messy and chose the calmer drawing: two shelves straight on with four products, no phone around them, no line of words, and the shop in small letters under the button. Claude had also drawn six products, which is closer to the 6 to 10 labels that real photos did best with. Four is calmer.
 - 2027-01-02: The owner chose that names and sizes read from a pack no longer count, and that the size fix goes live. In the second try-out the AI called a size on a bottle clear that nobody can read, and the second AI cannot notice that.
 - 2027-01-02: Claude chose, with names from the pack switched off: "Show the size on the label" and "Show the name on the label" in place of advice to show the pack, because that no longer helps.
 - 2027-01-02: Claude chose: the AI gives the size of a label in a field of its own and says where it read it, because many labels print it apart from the name. Only a size from where the name is counts. On photos of cans the AI had filled in sizes that it only knew.

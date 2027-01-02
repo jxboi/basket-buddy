@@ -65,7 +65,7 @@ How the app looks, reads and moves. The judge checks every screen against this p
 | Brown | #6B3420 | Small words on yellow |
 | White | #FFFFFF | Speech bubble, receipts, jar |
 | Sky and street | #BFE6F5, #8CCBE3 | Loading screen, sky blue also for My receipts |
-| Table and shelf | #D9A47C | Camera screen, and the drawn phone on "Go close" |
+| Table and shelf | #D9A47C | Camera screen, and the picture on "Go close" |
 | Grass and path | #BFE8CF, #F6E2B0 | Profile map, and the grass behind the receipts of a shop |
 | Dark grass | #A6DDB8 | The ground a shop stands on with its receipts |
 
@@ -95,7 +95,7 @@ Short, cheerful lines, the way a friend would talk. Never "You overpaid".
 - **Items:** the exact product, such as "Meiji Fresh Milk 2L", never only "Milk". The name is at the left, on up to two lines, evenly broken. When it does not fit, a model number is shortened first, so that "WASHER" or "FRIDGE" stays. At the right is how much less, "−$0.80", with "at Sheng Siong" under it, so it reads as one sentence. Under the name is the price that was paid, small and without a label, such as "14.90", so every row can be checked against the paper receipt. No old and new price in the row. What the receipt earned: the little jar from the opening screen with "+23", and no total.
 - **When there are savings and other purchases:** one list that scrolls. The savings come first, the biggest at the top, then a dotted line with no words, then everything else. The other items are calmer: thinner letters, smaller rows, their name and the price that was paid, no minus, and a smaller heart.
 - **Opening button:** "Snap my receipt".
-- **Snap a shelf:** "or snap a shelf" in small letters under the opening button. "Which shop?" with "Popular bookstore at Bedok Mall" as the example in the field, and "Next". "Go close" with "Two or three shelves at a time", the shop with "Change", and "Snap the shelf". The answer is the yellow list with a heart on each picture, "18 prices added" under it and "+18" by the little jar. With nothing cheaper the basket says "15 prices added". The same shelf again: "No new prices" and no jar. "Snap the next shelf" keeps the shop. When a photo brings nothing, the basket says one thing that helps: "Too many labels" with "Get about 10 in the photo", "I need the size too" with "Show the size on the label", "I can't see the price" with "Get the price sign in the photo", "I can't tell what it is" with "Show the name on the label", or "I can't read these labels" with "Go a bit closer". A label takes the place of the receipt on the street. Never push anybody to take photos in a shop.
+- **Snap a shelf:** "or snap a shelf" in small letters under the opening button. "Which shop?" with "Popular bookstore at Bedok Mall" as the example in the field, and "Next". "Go close" with a picture of two shelves and no other words, "Snap the shelf", and under it the shop with "Change" in small letters. The answer is the yellow list with a heart on each picture, "18 prices added" under it and "+18" by the little jar. With nothing cheaper the basket says "15 prices added". The same shelf again: "No new prices" and no jar. "Snap the next shelf" keeps the shop. When a photo brings nothing, the basket says one thing that helps: "Too many labels" with "Get about 10 in the photo", "I need the size too" with "Show the size on the label", "I can't see the price" with "Get the price sign in the photo", "I can't tell what it is" with "Show the name on the label", or "I can't read these labels" with "Go a bit closer". A label takes the place of the receipt on the street. Never push anybody to take photos in a shop.
 - **Camera:** "Fit the whole receipt".
 - **Loading:** "Checking the shops..."
 - **Bad photo:** “Oops, this bit is blurry”. “Oops, the end is cut off” when no whole item can be read.
@@ -190,4 +190,5 @@ The owner rejected these. Bring one back only if the owner asks.
 - The dog walking on the map, waking shops, guarding a main shop or sniffing out items: there was no point to it.
 - Shops with shutters or asleep on the map: with twenty shops it would be cluttered.
 - A drawer with "12 hidden" and a line with "+12 more" under the map: the drawer drew too much attention, and the plus button leaves room for more options.
+- A tilted phone with a red button and six groceries on "Go close", with "Two or three shelves at a time" and the shop in a white box: too messy.
 - Other coin jar ideas: a still jar, a jar to shake, a shelf of jars to fill.
