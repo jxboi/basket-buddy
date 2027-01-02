@@ -2,6 +2,8 @@
 
 Things only the owner can settle. None of them stops the first slice.
 
+- **The egg shelf fix awaits the Mac Mini update.** The app now accepts a count and a total weight from the same label in local tests. The live reader needs the updated server from `main`. The steps are under “To get newer code later” in [mac-mini.md](mac-mini.md).
+
 - **The first real shelves of your testers.** You chose one stronger AI for shelves. It was tried on two photos only, and every price it counted was right. So look at "Automatic" on your page for names now and then, and undo a wrong one: its prices go too. To turn shelves off, take `SHELVES=on` out of `.env` and run `bun run restart`, see step 16 in [mac-mini.md](mac-mini.md).
 - **Does the phone's own menu open for a shelf on your iPhone?** Tap "or snap a shelf". The camera and your photos should be offered, as for a receipt. It was only tried in a test browser.
 - **May the verifier and the judge run on a cheaper model?** It would use less of your plan, but they may miss more. They stay as they are until you say so.
