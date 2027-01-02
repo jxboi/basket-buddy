@@ -155,6 +155,8 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
   const seen = Math.max(counted as number, labels.length);
   const unclear: string[] = [];
   const problems = new Set<Problem>();
+  /** A pack beside a price that may not be its own. */
+  let doubtful = false;
   const clearOnes = (kind === 'none' ? [] : labels).flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
     const line = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
@@ -189,6 +191,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
       const missing = label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
       const problem = stray ? 'no-name' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
       problems.add(problem);
+      doubtful ||= stray;
       const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : stray ? 'nobody can tell if the pack belongs to the price' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
       return [];
@@ -196,7 +199,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
   if (clearOnes.length) return { labels: clearOnes, seen, unclear };
-  const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : problems.size === 1 ? [...problems][0]! : 'unreadable';
+  const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : doubtful ? 'no-name' : problems.size === 1 ? [...problems][0]! : 'unreadable';
   return { labels: [], seen, unclear, problem };
 }
 
