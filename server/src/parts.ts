@@ -25,5 +25,7 @@ export function partsFor(settings: Settings, say: (text: string) => void, now = 
     return { reader: fakeReader(now), second: why ? null : fakeSecond, file, locate: fakeMap };
   }
   const file = new PriceFile(join(settings.data, 'prices.csv'), text => readPrices(text, today()), say);
-  return { reader: openRouter(settings), second: why ? null : secondFrom({ ...settings, model: settings.namesModel }), file, locate: settings.map && oneMap(settings.map) };
+  // Somebody stands in the shop while a shelf is read, so the model may not think for long
+  const [receipts, shelves] = [openRouter(settings), openRouter({ ...settings, model: settings.shelfModel, effort: 'low', most: 8_000 })];
+  return { reader: ask => (ask.shelf ? shelves : receipts)(ask), second: why ? null : secondFrom({ ...settings, model: settings.namesModel }), file, locate: settings.map && oneMap(settings.map) };
 }

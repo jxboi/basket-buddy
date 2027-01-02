@@ -6,6 +6,9 @@ import { invite, sendPhoto, sendShelf, sendShop } from './tester';
 /** From the tap to the answer, in milliseconds. The walk ends within 30 seconds. */
 const PATIENCE = 29_000;
 
+/** The same for a shelf, whose walk has no end. Meanwhile somebody types the shop. */
+const FOR_SHELF = 50_000;
+
 /** A photo of a shelf that brings nothing, and why. The server says it in the same words. */
 export const SHELF_TROUBLES = ['too-many-labels', 'no-size', 'no-price', 'no-name', 'unreadable'] as const;
 export type ShelfTrouble = (typeof SHELF_TROUBLES)[number];
@@ -61,16 +64,12 @@ export const readPhoto = (taken: Blob, left: AbortSignal): Promise<Outcome> =>
 /** What the server read on a shelf waits there under this name until it gets the shop. */
 export interface ShelfRead {
   waiting: string;
-  /** What is left of the patience, in milliseconds. The time that somebody takes to type does not count. */
-  patience: number;
 }
-export function readShelf(taken: Blob, left: AbortSignal): Promise<ShelfRead | Failed> {
-  const started = performance.now();
-  return asked<ShelfRead>(signal => sendShelf(taken, signal), ({ waiting }) => (typeof waiting === 'string' ? { waiting, patience: PATIENCE - (performance.now() - started) } : null), left);
-}
+export const readShelf = (taken: Blob, left: AbortSignal): Promise<ShelfRead | Failed> =>
+  asked<ShelfRead>(signal => sendShelf(taken, signal), ({ waiting }) => (typeof waiting === 'string' ? { waiting } : null), left, FOR_SHELF);
 /** With the shop come the answer and the prices. Aborting it in time saves nothing, so that another shop can follow. */
-export const nameShop = ({ waiting, patience }: ShelfRead, line: string, left: AbortSignal): Promise<{ shelf: ShelfAnswer } | Failed> =>
-  asked<{ shelf: ShelfAnswer }>(signal => sendShop(waiting, line, signal), said => (isShelf(said) ? { shelf: said } : null), left, patience);
+export const nameShop = ({ waiting }: ShelfRead, line: string, left: AbortSignal): Promise<{ shelf: ShelfAnswer } | Failed> =>
+  asked<{ shelf: ShelfAnswer }>(signal => sendShop(waiting, line, signal), said => (isShelf(said) ? { shelf: said } : null), left);
 
 /** A receipt stays readable at this size, and is quick to send. */
 const LONGEST = 2000;

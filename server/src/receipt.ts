@@ -49,17 +49,12 @@ export interface Ask {
   fake?: string;
   /** The photo is of price labels on a shelf, and this is today. The answer then has the shape of `SHELF_SHAPE`. */
   shelf?: string;
-  /** The second look at the same shelf. */
-  again?: boolean;
 }
 
 /** Looks at a photo and answers in the shape of `SHAPE`. What comes back is never trusted: `check` looks at it first. */
 export type Reader = (ask: Ask) => Promise<{ answer: unknown; dollars: number }>;
 
 export const object = (properties: Record<string, object>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
-
-/** Both AIs are asked this about a label, and only when both say so can a product without a size count. */
-export const SIZELESS = 'True only for a kind of thing that never has a pack size, such as one pen, one toy or one book. False for food, drinks, medicine, toiletries and cleaning things, and for everything sold by weight, by volume or as several in a pack, also when the size is just not printed';
 
 /** The fixed shape of an answer. */
 export const SHAPE = object({

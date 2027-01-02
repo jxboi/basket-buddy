@@ -55,6 +55,10 @@ export interface Way {
   zdr: boolean;
   /** For tests, which have a stand-in. */
   url?: string;
+  /** How long a model that reads photos may think. Left out is up to the model. */
+  effort?: 'low';
+  /** The longest answer. What is longer breaks off, so that no photo costs much more than others. */
+  most?: number;
 }
 
 interface Question {
@@ -68,14 +72,14 @@ interface Question {
 }
 
 /** Asks a model through OpenRouter, always with the same privacy settings. */
-export async function chat({ key, model, zdr, url = URL }: Way, { setting, content, shape, signal, effort }: Question): Promise<{ answer: unknown; dollars: number }> {
+export async function chat({ key, model, zdr, url = URL, most = MOST_WORDS }: Way, { setting, content, shape, signal, effort }: Question): Promise<{ answer: unknown; dollars: number }> {
   const response = await fetch(url, {
     method: 'POST',
     signal,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
-      max_tokens: MOST_WORDS,
+      max_tokens: most,
       messages: [{ role: 'user', content }],
       response_format: { type: 'json_schema', json_schema: { ...shape, strict: true } },
       provider: { data_collection: 'deny', ...(zdr && { zdr: true }), require_parameters: true },
@@ -98,12 +102,13 @@ export async function chat({ key, model, zdr, url = URL }: Way, { setting, conte
   }
 }
 
-export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf, again }) => {
+export const openRouter = (way: Way): Reader => ({ photo, list, signal, shelf }) => {
   const image = `data:${photo.type};base64,${Buffer.from(photo.bytes).toString('base64')}`;
   return chat(way, {
-    setting: 'MODEL',
-    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf, again) : words(list) }, { type: 'image_url', image_url: { url: image } }],
+    setting: shelf ? 'SHELF_MODEL' : 'MODEL',
+    content: [{ type: 'text', text: shelf ? shelfWords(productLine(list), shelf) : words(list) }, { type: 'image_url', image_url: { url: image } }],
     shape: shelf ? { name: 'shelf', schema: SHELF_SHAPE } : { name: 'receipt', schema: SHAPE },
     signal,
+    ...(way.effort && { effort: way.effort }),
   });
 };

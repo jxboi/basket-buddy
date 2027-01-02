@@ -4,7 +4,9 @@ export interface Settings {
   reader: 'openrouter' | 'fake';
   key: string;
   model: string;
-  /** The second opinion about short names. Empty for none. */
+  /** The one model that reads shelves, and names what is on them by itself. */
+  shelfModel: string;
+  /** The second opinion about short names on receipts. Empty for none. */
   namesModel: string;
   /** Only providers that keep nothing at all. */
   zdr: boolean;
@@ -77,6 +79,7 @@ export function settingsFrom(env: Record<string, string | undefined>): Settings 
     reader,
     key,
     model: text('MODEL', 'google/gemini-3.5-flash-lite'),
+    shelfModel: text('SHELF_MODEL', 'google/gemini-4-hydrogen'),
     // Left out is not the same as empty: an .env from before does not have it yet
     namesModel: text('NAMES_MODEL', env.NAMES_MODEL === undefined ? 'anthropic/claude-haiku-5.5' : ''),
     zdr: zdr === 'on',

@@ -349,8 +349,7 @@ test.describe('testers', () => {
   test('shelf-trouble: a broken server adds nothing', async ({ page }) => {
     await start(page, 'broken', shop());
     await heading(page, "I can't read it right now");
-    // The same photo goes again, also when only the second AI was down
-    await pretend(page, 'shelf-down');
+    // The same photo goes again
     await tap(page, 'Try again');
     await expect(phone(page)).toHaveClass(/wait/);
     await heading(page, "I can't read it right now");

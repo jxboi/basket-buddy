@@ -5,13 +5,13 @@ import type { Book, NewLine } from './book';
 import { dayOf } from './days';
 import type { Mail } from './mail';
 import type { Places } from './map';
-import { agree, agreeAtOnce } from './naming';
+import { agree } from './naming';
 import type { PriceFile, PriceList } from './priceFile';
 import { ReaderError } from './openrouter';
 import { BadAnswer, check, type Ask, type Reader } from './receipt';
 import type { Second } from './second';
 import type { Settings } from './settings';
-import { bothSay, checkShelf, noSize, whereFrom, type Label } from './shelf';
+import { checkShelf, nameOf, noSize, whereFrom, type Label } from './shelf';
 import type { Where } from '../../src/shopLine';
 
 export const BIGGEST = 8 * 1024 * 1024;
@@ -19,7 +19,9 @@ export const BIGGEST = 8 * 1024 * 1024;
 const MOST_KEPT = 4 * 1024 * 1024;
 /** How long reading may take, in milliseconds. */
 const PATIENCE = 30_000;
-/** How long the phone waits for the names of new lines, in milliseconds. With the places of the shops it stays under 5 seconds. */
+/** The same for a shelf, which is read by a stronger model. Meanwhile somebody types the shop. The phone waits a little longer. */
+const FOR_SHELF = 48_000;
+/** How long the phone waits for the names of new lines on a receipt, in milliseconds. With the places of the shops it stays under 5 seconds. */
 const FOR_NAMES = 3_800;
 /** The app gives up soon after its answer is due, so it gets one before that. */
 const TO_ANSWER = 2_000;
@@ -40,6 +42,7 @@ interface Parts {
   /** Only ever gets what happened and how long it took: no photo, no code, and nothing from the receipt. */
   say?: (text: string) => void;
   patience?: number;
+  forShelf?: number;
   forShop?: number;
 }
 
@@ -52,9 +55,6 @@ interface Read {
   out: string;
   /** The day of the photo. */
   today: string;
-  /** What is left for the names, in milliseconds. The time that somebody takes to type does not count. */
-  forNames: number;
-  fake: string | undefined;
 }
 
 /** What it is, from its first bytes. What the sender calls it does not count. */
@@ -78,7 +78,7 @@ const counted = (reasons: Record<string, number>) => {
 
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
-export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE, forShop = FOR_SHOP }: Parts) {
+export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE, forShelf = FOR_SHELF, forShop = FOR_SHOP }: Parts) {
   const app = new Hono();
   const mayUse = (origin: string) => origin === settings.app || isLocal(origin);
 
@@ -130,9 +130,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     const started = performance.now();
     const took = () => `${((performance.now() - started) / 1000).toFixed(1)} s`;
     try {
-      // Only the labels on a shelf say whether they never have a size
-      const shelf = lines.some(({ sizeless }) => sizeless !== undefined);
-      const { named, trouble } = await (shelf ? agreeAtOnce : agree)({ shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
+      const { named, trouble } = await agree({ shop, lines, second, list: whole, fake, signal: AbortSignal.timeout(PATIENCE) });
       lines.forEach((line, i) => {
         const { product } = named[i]!;
         if (product !== undefined) book.setNamed(shop, line, product, list, today);
@@ -149,7 +147,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
   };
 
   /** What both kinds of photos have in common: who may send one, what it is, how many there were today, and what happens when it goes wrong. */
-  const withPhoto = async (c: Context, work: (ask: Omit<Ask, 'list'> & { list: PriceList; code: string; today: string; since: () => number; took: () => string; left: AbortSignal }) => Promise<Response>) => {
+  const withPhoto = async (c: Context, most: number, work: (ask: Omit<Ask, 'list'> & { list: PriceList; code: string; today: string; since: () => number; took: () => string; left: AbortSignal }) => Promise<Response>) => {
     const code = enter(c);
     if (typeof code === 'number') return c.body(null, code);
 
@@ -173,14 +171,14 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     try {
       const list = file.now();
       book.settle(list, today);
-      return await work({ photo: { bytes, type }, list, code, fake, today, since, took, left, signal: AbortSignal.any([left, AbortSignal.timeout(patience)]) });
+      return await work({ photo: { bytes, type }, list, code, fake, today, since, took, left, signal: AbortSignal.any([left, AbortSignal.timeout(most)]) });
     } catch (error) {
       say(`A photo could not be read, ${took()}: ${reason(error, left)}`);
       return c.json({ problem: 'failed' }, 502);
     }
   };
 
-  app.post('/receipts', c => withPhoto(c, async ({ photo, list, fake, signal, today, since, took, left }) => {
+  app.post('/receipts', c => withPhoto(c, patience, async ({ photo, list, fake, signal, today, since, took, left }) => {
     const whole = book.whole(list);
     const { answer } = await reader({ photo, list: whole, fake, signal });
     const read = check(answer, whole, today);
@@ -215,21 +213,24 @@ export function serverApp({ settings, file, book, places, reader, second = null,
     };
 
     /** The names and the prices, once the shop is known. */
-    const finish = async (c: Context, typed: Where, { labels, seen, out, today, forNames, fake }: Read, onSaved = () => {}) => {
-      const started = performance.now();
+    const finish = (c: Context, typed: Where, { labels, seen, out, today }: Read, onSaved = () => {}) => {
       const left = c.req.raw.signal;
       const list = file.now();
       const where = book.known(typed);
-      // A new shelf has only new names, so the phone waits for them as long as it can
-      const late = Bun.sleep(Math.max(0, forNames)).then(() => true);
-      const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list), list, today, fake), late]);
       // Whoever has left, or taps "Change", did not mean this shop
       left.throwIfAborted();
       onSaved();
+      const lines = book.unnamedLabels(where.shop, labels, list);
+      const reasons: Record<string, number> = {};
+      for (const line of lines) {
+        const { product, why } = nameOf(line, book.whole(list));
+        if (product === null) reasons[why] = (reasons[why] ?? 0) + 1;
+        book.setNamed(where.shop, line, product, list, today, true);
+      }
+      const dropped = Object.values(reasons).reduce((sum, n) => sum + n, 0);
+      if (lines.length) say(`New names: ${lines.length - dropped} known, ${dropped} left out${counted(reasons)}`);
       const shelf = book.learnShelf(where, labels, list, today);
-      say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added, ${((performance.now() - started) / 1000).toFixed(1)} s after the shop`);
-      // Going closer would not help, and the same photo can be read a moment later
-      if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
+      say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added`);
       // A name without its size says nothing, and the next photo can show it
       if (shelf.unknown === labels.length && noSize(labels)) return c.json({ problem: 'no-size' });
       return c.json(book.answerShelf(where, shelf, list, today, settings.nearKm));
@@ -240,19 +241,17 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       const header = c.req.header('X-Shop');
       const typed = header === undefined ? null : whereFrom(header, file.now());
       if (header !== undefined && !typed) return c.json({ problem: 'no-shop' }, 400);
-      return withPhoto(c, async ({ photo, list, code, fake, signal, today, since, took, left }) => {
+      return withPhoto(c, forShelf, async ({ photo, list, code, fake, signal, today, took, left }) => {
         const whole = book.whole(list);
-        // Each look makes other mistakes, so only what both say counts
-        const looks = await Promise.all([false, true].map(again => reader({ photo, list: whole, fake, signal, shelf: today, again })));
-        const [one, two] = looks.map(({ answer }) => checkShelf(answer, whole, today));
-        const { labels, seen, reasons, problem } = bothSay(one!, two!);
+        const { answer } = await reader({ photo, list: whole, fake, signal, shelf: today });
+        const { labels, seen, reasons, problem } = checkShelf(answer, whole, today);
         const out = counted(reasons);
         if (problem) {
           say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear${out}, ${took()}`);
           return c.json({ problem });
         }
         left.throwIfAborted();
-        const read: Read = { code, labels, seen, out, today, fake, forNames: patience - TO_ANSWER - since() };
+        const read: Read = { code, labels, seen, out, today };
         if (typed) return finish(c, typed, read);
         say(`A shelf was read: ${seen} labels seen, ${labels.length} clear, ${took()}`);
         return c.json({ waiting: keep(read) });
@@ -269,7 +268,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
       const typed = whereFrom(c.req.header('X-Shop'), file.now());
       if (!typed) return c.json({ problem: 'no-shop' }, 400);
       try {
-        return await finish(c, typed, read, () => {
+        return finish(c, typed, read, () => {
           if (!waiting.delete(id)) throw new Error('Saved already');
         });
       } catch (error) {

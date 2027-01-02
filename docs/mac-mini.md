@@ -108,7 +108,7 @@ For the owner. The builder keeps this page true and tries every command that doe
     bun run try --shelf "Popular at Bedok Mall" ~/shelves
     ```
 
-    It prints each label with its price, what both AIs say, the seconds and the cost, and keeps nothing. Compare it with the photos. When the prices are right, add `SHELVES=on` to `.env` and run `bun run restart`. `/health` then also shows `"shelves":true`.
+    It prints each label with its price, what the AI says, the seconds and the cost, and keeps nothing. Compare it with the photos. When the prices are right, add `SHELVES=on` to `.env` and run `bun run restart`. `/health` then also shows `"shelves":true`.
 
 **To get newer code later:** in `basket-buddy/server`, run `git pull && bun install && bun run restart`. Your settings and prices stay.
 

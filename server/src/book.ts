@@ -93,8 +93,6 @@ export interface NewLine {
   key: string;
   line: string;
   guess: string;
-  /** Only from a shelf: the first AI says that such a thing never has a pack size. */
-  sizeless?: boolean;
 }
 
 /** What the owner did last, with all that is needed to take it back. Only in memory, so what was skipped is gone from the disk. */
@@ -141,12 +139,17 @@ export class Book {
     table('doubted', 'product TEXT, shop TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'product, shop, postal, day, price, got, why');
     table('names', 'shop TEXT, key TEXT, line TEXT, state TEXT, guess TEXT, product TEXT, seen INTEGER', 'shop, key');
     table('automatic', 'shop TEXT, key TEXT, day TEXT', 'shop, key');
+    // Left out on a shelf, and never looked at by the owner. Only these can still get a name, when a shelf shows them again
+    const first = !this.db.query("SELECT 1 FROM sqlite_master WHERE name = 'dropped'").get();
+    table('dropped', 'shop TEXT, key TEXT', 'shop, key');
     // Also the prices of automatic names, so that they can be taken back with their name
     table('waiting', 'shop TEXT, key TEXT, postal TEXT, price INTEGER, day TEXT, got TEXT, why TEXT', 'shop, key, postal, day, price, got, why');
     table('branches', 'shop TEXT, postal TEXT, lat REAL, lon REAL, tried TEXT', 'shop, postal');
     // From photos of shelves. Each keeps the line of its label, so that it goes when that name is undone. `until` is the last day of an offer, or empty
     table('shelf', 'product TEXT, shop TEXT, place TEXT, price INTEGER, day TEXT, until TEXT, key TEXT', 'product, shop, place');
     table('photos', 'code TEXT, day TEXT, sent INTEGER', 'code, day');
+    // Before there was a list of them. Only names that no receipt ever had are from a shelf, so the others stay as they are
+    if (first) this.db.run("INSERT INTO dropped SELECT shop, key FROM names WHERE state = 'left' AND seen = 0");
   }
 
   // ---- Names: section 2 of docs/logic.md
@@ -185,13 +188,23 @@ export class Book {
     return [...lines.values()];
   }
 
+  /** It was left out on a shelf, and the owner has said nothing about it. */
+  private isDropped({ shop, key, state }: Pick<NameRow, 'shop' | 'key' | 'state'>): boolean {
+    return state === 'left' && this.db.query('SELECT 1 FROM dropped WHERE shop = $shop AND key = $key').get({ shop, key }) !== null;
+  }
+
   /** What came of a new line: a product that both AIs mean, or null when it is left out. Whatever the owner said meanwhile stays. */
-  setNamed(shop: string, { key, line, guess }: NewLine, product: string | null, list: PriceList, today: string) {
+  setNamed(shop: string, { key, line, guess }: NewLine, product: string | null, list: PriceList, today: string, shelf = false) {
     this.db.transaction(() => {
       const row = this.nameRow(shop, key) ?? { shop, key, line, state: 'waiting', guess, product: '', seen: 0 };
       const all = this.whole(list);
-      if (row.state !== 'waiting' || this.productFor(shop, line, all)) return;
-      if (product === null) return this.setName({ ...row, guess: row.guess || guess, state: 'left' });
+      if ((row.state !== 'waiting' && !this.isDropped(row)) || this.productFor(shop, line, all)) return;
+      if (product === null) {
+        this.setName({ ...row, guess: row.guess || guess, state: 'left' });
+        if (shelf) this.db.query('INSERT OR IGNORE INTO dropped VALUES ($shop, $key)').run({ shop, key });
+        return;
+      }
+      this.db.query('DELETE FROM dropped WHERE shop = $shop AND key = $key').run({ shop, key });
       const known = all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
       const waited = this.takeWaiting(shop, key);
       this.setName({ ...row, guess, state: 'automatic', product: known });
@@ -285,6 +298,8 @@ export class Book {
       const all = this.whole(list);
       const known = product === null ? '' : all.products.find(p => typed(p.name) === typed(product))?.name ?? product;
       const waited = this.takeWaiting(shop, key);
+      // From now on it is his, also after he takes this back
+      this.db.query('DELETE FROM dropped WHERE shop = $shop AND key = $key').run({ shop, key });
       this.setName({ ...name, state: product === null ? 'skipped' : 'approved', product: known });
       const step: Step = { id: crypto.randomUUID(), name, waited, wrote: [] };
       this.steps = [...this.steps, step].slice(-STEPS);
@@ -518,10 +533,11 @@ export class Book {
   unnamedLabels(shop: string, labels: Label[], list: PriceList): NewLine[] {
     const all = this.whole(list);
     const lines = new Map<string, NewLine>();
-    for (const { line, guess, sizeless } of labels) {
+    for (const { line, guess } of labels) {
       const key = keyOf(line);
-      if (lines.has(key) || this.productFor(shop, line, all) || (this.nameRow(shop, key)?.state ?? 'waiting') !== 'waiting') continue;
-      lines.set(key, { key, line, guess, sizeless });
+      const row = this.nameRow(shop, key);
+      if (lines.has(key) || this.productFor(shop, line, all) || (row && row.state !== 'waiting' && !this.isDropped(row))) continue;
+      lines.set(key, { key, line, guess });
     }
     return [...lines.values()];
   }
