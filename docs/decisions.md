@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner chose the yellow list for every shelf with accepted items, so the shopper can check the prices even when there are no savings or coins. The shelf-answer checks now require the shelf price and heart on each item, with the cheaper shop for a saving, and keep the yellow list for “No new prices”.
 - 2027-01-02: The owner chose a mark for added prices when a shelf answer has a mix of added and unchanged prices. The server sends that outcome on each item and counts the same marks for the total, so the app can explain which prices were added. See [Shelf results and My shelves](shelf-results-and-history-design.md).
 - 2027-01-02: The owner chose to keep both the count and total weight from a clear label for one pack. Some egg labels put the count in the name and the weight in the corner, which led the app to ask for a size it already had. Both measurements must match before the app compares prices. See [Shelf labels with count and weight](shelf-count-and-weight-fix.md).
 - 2027-01-02: The owner moves from Claude to Codex for now. What a newcomer cannot see in the code is in `docs/hand-over.md` and `docs/lessons.md`, and the rules stay in `AGENTS.md` alone, so that no two copies drift apart.

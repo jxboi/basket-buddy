@@ -114,7 +114,7 @@ export function ShelfCamera() {
 export function ShelfAnswer() {
   const pick = useContext(PickShelf);
   const [result] = useState(() => shelf.result!);
-  const { tips, added, coins } = result;
+  const { list, added, coins } = result;
   const words = added ? `${added} ${added === 1 ? 'price' : 'prices'} added` : 'No new prices';
   const top = (
     <>
@@ -123,11 +123,11 @@ export function ShelfAnswer() {
     </>
   );
   const next = <MainButton onClick={pick}>Snap the next shelf</MainButton>;
-  if (!tips.length) return <Screen name={`question trouble items floor shelf-answer${coins ? '' : ' no-coins'}`} label={words}>{top}<Says title={words} holds={result.holds ?? 'label'} asking={false} />{next}</Screen>;
+  if (!list.items.length && !list.rest.length) return <Screen name={`question trouble items floor shelf-answer${coins ? '' : ' no-coins'}`} label={words}>{top}<Says title={words} holds="label" asking={false} />{next}</Screen>;
   return (
-    <Screen name={`items floor shelf-answer${coins ? '' : ' no-coins'}`} label="What's cheaper">
+    <Screen name={`items floor shelf-answer${coins ? '' : ' no-coins'}`} label="Shelf result">
       {top}
-      <ResultList from={result.shop} result={{ paid: 0, items: tips, rest: [] }} printing added={words} />
+      <ResultList from={result.shop} result={list} printing shelf={{ added: words, marked: result.marked, place: result.place }} />
       {next}
     </Screen>
   );

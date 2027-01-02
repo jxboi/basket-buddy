@@ -319,7 +319,7 @@ flowchart TD
   class out side
 ```
 
-- **The answer** is what is cheaper at another shop, and how many prices were added. It is a tip as in section 4, and gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
+- **The answer** lists all accepted items and their shelf prices, with cheaper matches first. It shows the number of items and prices added. When some prices were added, the app marks which ones if the server sent that detail. The answer is gone when it is closed. The photo is no receipt: it is not in My receipts, and puts no shop on the map.
 - **The shop** is asked once for each visit. For an hour after it was typed, or after the last shelf that worked, the app takes the same one. After that it asks "Still at Giant, Suntec City?". The prices are saved right before the answer shows. Until then the shop can be changed, and the prices go only to the last one. Without a shop nothing is saved, and what was read is forgotten after an hour. A photo that brings nothing says so at once, also before the shop is typed.
 - **The name on the pack** does not count, also not on a photo of one price sign with the product held up to it. In a test the AI read a size on a bottle that nobody can read, and was sure of it.
 - **When no label is clear** the app says what would help, one thing at a time: fewer labels, the size, the price, the name, or going closer. Nothing is kept, and there are no coins.

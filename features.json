@@ -1359,8 +1359,8 @@
     "description": "What is cheaper elsewhere, and a coin for each price",
     "checks": [
       "On the samples a drawn shelf stands in for the camera, and nothing leaves the phone. Its answer after Giant shows what is cheaper, \"18 prices added\" and \"+18\", and the jar has 18 more afterwards",
-      "Each item has the saving and the shop, and a heart that puts it under Likes. \"Snap the next shelf\" keeps the shop and starts again with a photo",
-      "With nothing cheaper the basket says how many prices were added, and there is no empty yellow list. The same shelf again says \"No new prices\", with no jar and no coins",
+      "Each item has its shelf price and a heart that puts it under Likes. A saving comes with the cheaper shop. \"Snap the next shelf\" keeps the shop and starts again with a photo",
+      "With nothing cheaper the yellow list shows the accepted items and the count of prices added. The same shelf again keeps that list and says \"No new prices\", with no jar and no coins",
       "The answer is gone once it is closed. It is not in My receipts or the coin jar's receipts, and puts no shop on the map",
       "Long names and long places do not touch a price and are not cut off in an odd way, at both phone sizes. With reduced motion the finished screen shows at once"
     ],

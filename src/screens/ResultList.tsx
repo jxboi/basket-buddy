@@ -42,6 +42,7 @@ interface RowProps {
   letters: number;
   /** What it cost on the receipt, for a small line under the name. */
   paid?: number;
+  shelfPrice?: { added: boolean };
 }
 const GAP = 12;
 /** What a shop with a long name always keeps. */
@@ -52,7 +53,7 @@ const PLACE = 118;
 const TAG = 20;
 
 /** The name on two lines, with what was paid under it, and beside them how much and where. Real names have any length, so they are measured. */
-export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
+export function NameAndMoney({ item, money, room, letters, paid, shelfPrice }: RowProps) {
   useLetters();
   const at = item.shop === NO_SHOP ? '' : seenShop(item.shop).name;
   const known = isShort(item.shop);
@@ -73,11 +74,12 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
   const lines = real ? twoLines(title, title.includes(' ') ? first : second, second, width) : [];
   // With three lines at the right the shop stands beside both lines of the name, or beside the second one and the price
   const under = width(lines[1] || lines[0] || '');
-  const beside = !real ? 0 : priced ? Math.max(under, widthOf(16, 400)(amount(paid))) : way && !known ? Math.max(...lines.map(width)) : under;
+  const price = priced ? shelfPrice ? dollars(paid) + (shelfPrice.added ? ' · Added' : '') : amount(paid) : '';
+  const beside = !real ? 0 : priced ? Math.max(under, widthOf(16, 400)(price)) : way && !known ? Math.max(...lines.map(width)) : under;
   const name = real ? <b className="what">{lines.filter(Boolean).map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}</b> : <TwoLines name={titleFor(item)} />;
   return (
     <>
-      {priced ? <span className="bought">{name} <span className="was">{amount(paid)}</span></span> : name}{' '}
+      {priced ? <span className="bought">{name} {shelfPrice ? <ShelfPrice paid={paid} added={shelfPrice.added} /> : <span className="was">{price}</span>}</span> : name}{' '}
       {/* The shop gives way to the second line of the name */}
       <span className={item.far ? 'money far' : 'money'}><b>{money}</b>{at && <> <span className="where" style={real ? { maxWidth: `calc(${(room - GAP - beside).toFixed(1)} * var(--u))` } : undefined}>at {at}</span></>}{way && <> <span className="way">{way}</span></>}</span>
     </>
@@ -87,14 +89,19 @@ export function NameAndMoney({ item, money, room, letters, paid }: RowProps) {
 /** Beside the drawing of an item in the list. */
 const BESIDE = 244;
 
+function ShelfPrice({ paid, added }: { paid: number; added: boolean }) {
+  return <span className="was">{dollars(paid)}{added && <b className="shelf-added"> · Added</b>}</span>;
+}
+
 /** All of a name that may be shortened. */
 const spoken = ({ old, paid, ...item }: Other, foreign?: string) =>
   [`Like ${titleFor(item)}`, `paid ${money(paid, foreign)}`, old && `${amount(old.price)} at ${seenShop(old.shop).name} on ${shortDate(old.seen)}`].filter(Boolean).join(', ');
 
-function Rest({ item, purchases, heart }: { item: Other; purchases: boolean; heart: ReactNode }) {
+function Rest({ item, purchases, heart, shelf }: { item: Other; purchases: boolean; heart: ReactNode; shelf?: { inline: boolean; added: boolean } }) {
   useLetters();
   const title = titleFor(item);
-  const room = BESIDE - GAP - widthOf(18, 500)(amount(item.paid));
+  const price = shelf ? dollars(item.paid) : amount(item.paid);
+  const room = shelf?.inline ? BESIDE : BESIDE - GAP - widthOf(18, 500)(price);
   const width = widthOf(18, purchases ? 600 : 500);
   const lines = item.name === undefined ? [title] : item.old || width(title) <= room ? [oneLine(title, room, width)] : twoLines(title, room, room, width);
   return (
@@ -102,9 +109,10 @@ function Rest({ item, purchases, heart }: { item: Other; purchases: boolean; hea
       <span className="pic"><Grocery id={pictureFor(item)} />{heart}</span>
       <span className={item.name === undefined ? 'what' : 'what real'}>
         {item.name === undefined ? title : lines.map((line, i) => <span key={i}>{i > 0 && ' '}{line}</span>)}
-        {item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{seenShop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
+        {shelf?.inline && <ShelfPrice paid={item.paid} added={shelf.added} />}
+        {!shelf && item.old && <> <span className="where">{amount(item.old.price)} at <span className="cut">{seenShop(item.old.shop).name}</span> on {shortDate(item.old.seen)}</span></>}
       </span>{' '}
-      <span className="paid">{amount(item.paid)}</span>
+      {!shelf?.inline && <span className="paid">{price}</span>}
     </>
   );
 }
@@ -126,19 +134,19 @@ const LEAST_PURCHASE = 61;
  * How tall an item with a saving is, in a list that shows `most` at once. When not all fit, the last one in view
  * is cut in half, so it is clear that there is more. They get a little taller or lower for that.
  */
-function itemHeight(most: number, savings: number, rest: number, least: number, ideal: number, line: number) {
+function itemHeight(most: number, savings: number, rest: number, least: number, ideal: number, line: number, smaller: number) {
   const all = savings + rest;
-  const whole = (most - line) / (savings + rest * SMALLER);
+  const whole = (most - line) / (savings + rest * smaller);
   if (whole >= least) return Math.min(ideal, whole);
   // With this many in full above the one that is cut
   const heights = Array.from({ length: Math.max(1, all - 1) }, (_, i) => i + 1).map(n =>
-    n < savings ? most / (n + 0.5) : (most - line) / (savings + (n - savings + 0.5) * SMALLER));
+    n < savings ? most / (n + 0.5) : (most - line) / (savings + (n - savings + 0.5) * smaller));
   const fit = heights.filter(height => height >= least);
   return (fit.length ? fit : heights.slice(0, 1)).reduce((a, b) => (Math.abs(b - ideal) < Math.abs(a - ideal) ? b : a), Infinity);
 }
 
 /** How tall a row is on this phone, and how much of the list shows at most. */
-function useRoom(savings: number, rest: number, away: boolean) {
+function useRoom(savings: number, rest: number, away: boolean, inlineShelfPrice: boolean) {
   const list = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ item: ITEM, rest: ITEM * SMALLER, line: LINE, most: Infinity });
   useLayoutEffect(() => {
@@ -151,20 +159,22 @@ function useRoom(savings: number, rest: number, away: boolean) {
       const footer = below ? Math.ceil(below.getBoundingClientRect().height) + 1 : 0;
       const most = Math.max(0, el.parentElement!.clientHeight - around - footer);
       if (!savings) {
-        const least = LEAST_PURCHASE * u;
+        const least = (inlineShelfPrice ? 68 : LEAST_PURCHASE) * u;
         const row = most >= rest * least ? Math.min(PURCHASE * u, most / rest) : most / (Math.max(1, Math.floor(most / least - 0.5)) + 0.5);
         return setRoom({ item: 0, rest: row, line: 0, most });
       }
       const line = rest ? LINE * u : 0;
-      const item = itemHeight(most, savings, rest, (away ? LEAST_FAR : LEAST) * u, ITEM * u, line);
-      setRoom({ item, rest: item * SMALLER, line, most });
+      const smaller = inlineShelfPrice ? 76 / ITEM : SMALLER;
+      const least = away ? LEAST_FAR : inlineShelfPrice ? 80 : LEAST;
+      const item = itemHeight(most, savings, rest, least * u, ITEM * u, line, smaller);
+      setRoom({ item, rest: item * smaller, line, most });
     };
     measure();
     const watch = new ResizeObserver(measure);
     watch.observe(el.parentElement!);
     if (el.nextElementSibling) watch.observe(el.nextElementSibling);
     return () => watch.disconnect();
-  }, [savings, rest, away]);
+  }, [savings, rest, away, inlineShelfPrice]);
   return [list, room] as const;
 }
 
@@ -180,7 +190,10 @@ function note({ foreign, unknown, newPrices = 0 }: Result, again: boolean) {
  * Each item can be liked, and `from` is the shop on the receipt.
  * With `printing` it comes out like a receipt from a till, and with `pegged` it hangs from a red peg.
  */
-export function ResultList({ result, from, printing = false, pegged = false, again = false, retry, added }: { result: Result; from: ShopId; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean; /** For a shelf: the line under the list, in place of a sum. */ added?: string }) {
+export function ResultList({ result, from, printing = false, pegged = false, again = false, retry, shelf }: {
+  result: Result; from: ShopId; retry?: () => void; again?: boolean; printing?: boolean; pegged?: boolean;
+  shelf?: { added: string; marked: ReadonlySet<string>; place: string };
+}) {
   const { paid, rest, cut, compared } = result;
   // Receipts from before 31 December 2026 were kept in the order of the shops
   const items = biggestFirst(result.items);
@@ -195,16 +208,19 @@ export function ResultList({ result, from, printing = false, pegged = false, aga
   const [popped, setPopped] = useState<string | null>(null);
   const like = (item: Found | Other) => {
     setPopped(nameFor(item));
-    update(s => toggleLike(s, { ...item, ...priceOf(item, from, result.foreign) }));
+    const price = priceOf(item, from, result.foreign);
+    if (shelf?.place && !('shop' in item)) price.place = shelf.place;
+    update(s => toggleLike(s, { ...item, ...price }));
   };
   const heart = (item: About) => <Heart liked={isLiked(state, item)} className={isLiked(state, item) && popped === nameFor(item) ? 'heart pop' : 'heart'} />;
   const purchases = !items.length;
-  const [list, room] = useRoom(items.length, rest.length, items.some(item => wayTo(item) !== ''));
+  const inlineShelfPrice = Boolean(shelf && (!purchases || shelf.marked.size));
+  const [list, room] = useRoom(items.length, rest.length, items.some(item => wayTo(item) !== ''), inlineShelfPrice);
   const content = items.length * room.item + room.line + rest.length * room.rest;
   const high = Math.min(content, room.most);
   const long = content > high + 1;
 
-  const total = added !== undefined ? <><span className="fold" aria-hidden="true" /><b className="added">{added}</b></> : (
+  const total = shelf ? <><span className="fold" aria-hidden="true" /><span className="shelf-count">{itemCount(count)}</span><b className="added">{shelf.added}</b></> : (
     <>
       <span className="fold" aria-hidden="true" />
       {purchases ? (
@@ -224,30 +240,33 @@ export function ResultList({ result, from, printing = false, pegged = false, aga
   return (
     <div className={`room${printing ? ' printing' : ''}${pegged ? ' pegged' : ''}`}>
       <div ref={list} className={`list${purchases ? ' purchases' : ''}${long ? ' long' : ''}`}>
-        <ul aria-label={purchases ? 'What you bought' : rest.length ? 'The whole receipt, what costs less elsewhere first' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
+        <ul aria-label={shelf ? 'Shelf items' : purchases ? 'What you bought' : rest.length ? 'The whole receipt, what costs less elsewhere first' : 'Items that cost less elsewhere'} tabIndex={long ? 0 : undefined} style={{ height: high }}>
           {items.map((item, i) => {
             const { id, shop: at, paid, price } = item;
             const way = wayTo(item);
+            const added = shelf?.marked.has(id) ?? false;
             return (
               <li key={`${id} ${i}`} style={{ height: room.item }}>
                 <button
                   type="button" className="item" aria-pressed={isLiked(state, item)} onClick={() => like(item)}
-                  aria-label={`Like ${titleFor(item)}, paid ${dollars(paid)}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
+                  aria-label={`Like ${titleFor(item)}, ${shelf ? 'shelf price' : 'paid'} ${dollars(paid)}${added ? ', added' : ''}, ${dollars(paid - price)} less at ${seenShop(at).name}${way && `, ${way}`}`}
                 >
                   <span className="pic"><Grocery id={pictureFor(item)} />{heart(item)}</span>
-                  <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} paid={paid} />
+                  <NameAndMoney item={item} money={less(paid - price)} room={BESIDE} letters={pegged ? 18 : 19} paid={paid} shelfPrice={shelf && { added }} />
                 </button>
               </li>
             );
           })}
           {!purchases && rest.length > 0 && <li className="between" aria-hidden="true" style={{ height: room.line }} />}
           {rest.map((item, i) => {
-            const bought = purchases && item.printed ? { ...item, name: item.printed } : item;
+            const bought = !shelf && purchases && item.printed ? { ...item, name: item.printed } : item;
+            const added = shelf?.marked.has(item.id) ?? false;
+            const label = shelf ? `Like ${titleFor(item)}, shelf price ${dollars(item.paid)}${added ? ', added' : ''}` : spoken(bought, result.foreign);
             return (
               <li key={`other ${i}`} style={{ height: room.rest }}>
                 {/* The like is about the product, also where the row shows the printed words */}
-                <button type="button" className="other" aria-pressed={isLiked(state, item)} aria-label={spoken(bought, result.foreign)} onClick={() => like(item)}>
-                  <Rest item={bought} purchases={purchases} heart={heart(item)} />
+                <button type="button" className="other" aria-pressed={isLiked(state, item)} aria-label={label} onClick={() => like(item)}>
+                  <Rest item={bought} purchases={purchases} heart={heart(item)} shelf={shelf && { inline: inlineShelfPrice, added }} />
                 </button>
               </li>
             );
