@@ -1,7 +1,7 @@
 import { PICTURES, type PictureId } from '../../src/data';
 import { readLine, type Where } from '../../src/shopLine';
 import { isDay } from './days';
-import { sizesIn } from './product';
+import { keyOf, sizesIn } from './product';
 import type { PriceList } from './priceFile';
 import { BadAnswer, LONGEST, object, shopNames, SIZELESS } from './receipt';
 
@@ -140,6 +140,18 @@ function nameOn(line: string, article: string): string {
   return /\d/.test(tidy(name)) ? tidy(name) : tidy(line);
 }
 
+/** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
+function withSize(name: string, size: string, same: boolean): [line: string, fits: boolean] {
+  if (!name || !size) return [name, true];
+  const several = sizesIn(size).includes(', ');
+  const there = new RegExp(`(?<![\\d.,])${keyOf(size).replace(/[^\p{L}\p{N}]/gu, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(keyOf(name));
+  // The name has a size already. Another one, or one from elsewhere, makes both doubtful
+  if (sizesIn(name)) return [name, same && !several && (there || sizesIn(size) === sizesIn(name))];
+  if (!same) return [name, true];
+  // Also the tip of a pen, or a unit that is not used here, so that two things never look the same
+  return [there ? name : `${name} ${size}`, !several];
+}
+
 /** Turns what a reader said into the clear labels, or throws when it is not in the right shape. */
 export function checkShelf(answer: unknown, list: PriceList, today: string): Checked {
   const fail = (what: string): never => {
@@ -163,9 +175,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
   const clearOnes = (kind === 'none' ? [] : labels).flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
     const named = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
-    // Many labels print the size in a corner. It counts only from where the name is, and never when the AI just knows it
-    const size = whole(label!.size, 'size');
-    const line = named && !sizesIn(named) && sizesIn(size) && label!.size_from === label!.name_from ? `${named} ${size}` : named;
+    const [line, sizeClear] = withSize(named, whole(label!.size, 'size'), label!.size_from === label!.name_from);
     const barcode = text(label!.barcode, 'barcode');
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
@@ -182,7 +192,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const choice = label!.picture;
     const picture = typeof choice === 'string' && Object.hasOwn(PICTURES, choice) ? PICTURES[choice as keyof typeof PICTURES] : undefined;
     // Clear, and still something that it could not read, is not clear
-    const clear = flag(label!.clear, 'clear') && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
+    const clear = flag(label!.clear, 'clear') && sizeClear && label!.missing === 'nothing' && !flag(label!.by_weight, 'by_weight');
     // With one price only, the day is about that one, and nobody knows what it costs after it
     const over = !offer && until !== null && until < today;
     const wrong = misread(printed, whole(label!.barcode, 'barcode'));
@@ -194,7 +204,7 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
     const stray = label!.name_from === 'pack' && !(oneProduct && seen === 1 && flag(label!.pack_fits, 'pack_fits'));
     if (!clear || wrong || over || stray || saved || !line || line.length > LONGEST || price <= 0) {
       // With a name that was read in part, the product is on the photo already, and only going closer helps
-      const missing = label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
+      const missing = !sizeClear ? 'no-size' : label!.missing === 'name' && line ? undefined : MISSING[label!.missing as string];
       const problem = stray ? 'no-name' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
       problems.add(problem);
       doubtful ||= stray;

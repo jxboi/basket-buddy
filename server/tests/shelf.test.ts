@@ -358,8 +358,19 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     expect(await it.snap('Giant', label('SAMPLE LAGER BEER', 1.42, { name: beer, size: '330ML', size_from: 'label' }))).toMatchObject({ added: 1, products: [beer] });
     expect(it.other.asked).toEqual([['SAMPLE LAGER BEER 330ML']]);
     // From a can behind the label, from nowhere, or in a unit that is not used here
-    for (const more of [{ size: '330ML', size_from: 'pack' }, { size: '330ML' }, { size: '14.2 OZ', size_from: 'label' }, {}])
+    for (const more of [{ size: '330ML', size_from: 'pack' }, { size: '330ML' }, { size: '14.2 OZ', size_from: 'label' }, { size: '330ML / 500ML', size_from: 'label' }, {}])
       expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER', 1.42, { name: beer, ...more })), JSON.stringify(more)).toEqual({ problem: 'no-size' });
+    // A size in the name that is another one in the corner, or that was seen elsewhere
+    for (const more of [{ size: '500ML', size_from: 'label' }, { size: '330ML', size_from: 'pack' }, { size: '330ML' }])
+      expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER 330ML', 1.42, { name: beer, ...more })), JSON.stringify(more)).toEqual({ problem: 'no-size' });
+    for (const [line, size] of [['SAMPLE LAGER BEER 330ML', '330 ml'], ['SAMPLE NOODLES 5 X 85G', '85G']] as const)
+      expect(await it.snap(POPULAR, label(line, 1.42, { name: it.other.names[line] ?? line, size, size_from: 'label' })), line).toMatchObject({ added: 1 });
+    // The tip of a pen in the corner tells two pens apart, also when the bar code is known
+    const pen = (size: string, more = {}) => label('Sample Roller Pen Red', 2.9, { no_pack_size: true, size, size_from: 'label', name: `Sample Roller Pen Red ${size}`, ...more });
+    expect(await it.snap(POPULAR, pen('0.7mm', { barcode: CODE }))).toMatchObject({ products: ['Sample Roller Pen Red 0.7mm'] });
+    expect(await it.snap('Giant', pen('0.5mm'))).toMatchObject({ products: ['Sample Roller Pen Red 0.5mm'], tips: [] });
+    expect(await it.snap('Giant', pen('0.3mm', { barcode: CODE, name: '' }))).toMatchObject({ products: [] });
+    expect(await it.snap('Giant', pen('0.38mm', { name: 'Sample Roller Pen Red' }))).toMatchObject({ products: [] });
     // The two AIs still have to say the same size
     expect(await it.snap(POPULAR, label('SAMPLE LAGER BEER', 1.42, { name: 'Sample Lager Beer 500ml', size: '320ML', size_from: 'label' }))).toMatchObject({ products: [] });
     // And with the name from a pack, the size is from that pack too

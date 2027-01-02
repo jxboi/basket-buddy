@@ -356,7 +356,7 @@ flowchart TD
 | G22 | A whole wall, with 15 labels or more | The clear ones count. When none is clear: "Too many labels. Get about 10 in the photo" |
 | G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the front of the pack". Not when another label counts. Also not when no size is printed at all and its bar code says what it is, or the first AI takes it for a thing without a pack size |
 | G24 | No price label on the photo, or one that misses only its price or its whole name | "I can't see the price. Get the price sign in the photo", or "I can't tell what it is. Show the product next to its price" |
-| G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows: "I need the size too" |
+| G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows, or one that is not the same in the name and in the corner: "I need the size too". The tip of a pen in a corner belongs to its name in the same way |
 
 </details>
 
