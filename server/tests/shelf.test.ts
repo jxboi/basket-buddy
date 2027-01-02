@@ -45,8 +45,8 @@ function shopper({ text = FILE } = {}) {
     readLabels(labels);
     const got = (await (await server.shelf(shop)).json()) as ShelfAnswer & { problem?: string };
     if (got.problem) return { problem: got.problem };
-    const { tips, added, coins } = shelfResult(got, []);
-    return { added, coins, products: got.items.map(i => i.product), tips: tips.map(tip) };
+    const { list, added, coins } = shelfResult(got, []);
+    return { added, coins, products: got.items.map(i => i.product), tips: list.items.map(tip) };
   };
   /** The current app snaps the photo first and then names the shop. */
   const shelfAnswer = async (shop: string, ...labels: object[]) => {
