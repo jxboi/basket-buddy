@@ -20,8 +20,6 @@ export function Opening() {
   const pick = useContext(PickPhoto);
   useLetters();
   const state = useApp();
-  // What the app does comes first, in other words each time
-  const hello = { grocery: 'receipt', say: useHello(), sub: '' } as const;
   const { shelves } = useAccount();
   const [pokes, setPokes] = useState(0);
   // Once, right after signing in
@@ -29,8 +27,11 @@ export function Opening() {
   useEffect(() => void (greeting.say = ''), []);
   // The tips have invented prices, so a tester never sees them
   const tips = TESTER ? [] : tipsFor(state.off);
+  const tipping = pokes > 0 && tips.length > 0;
+  // What the app does comes first, in other words each time
+  const hello = { grocery: 'receipt', say: useHello(!tipping && !welcome), sub: '' } as const;
   // Each poke brings a tip, and they go round. With no tip left, the receipt only jumps.
-  const tip = pokes && tips.length ? tips[(pokes - 1) % tips.length]! : hello;
+  const tip = tipping ? tips[(pokes - 1) % tips.length]! : hello;
   /** With the names the shopper gave. A long one gets shorter, so that the lines stay as many. */
   const written = (line: 'say' | 'sub') => {
     const [room, size, weight] = LINES[line];

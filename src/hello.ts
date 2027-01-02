@@ -33,15 +33,22 @@ const after = (line: number) => (line + 1) % HELLOS.length;
 /** Starts with the first line again. */
 export const resetHello = () => keep(0);
 
-/** The next line each time the screen opens, and also when somebody comes back to a page that stayed open. */
-export function useHello(): string {
+/**
+ * The next line each time the screen opens, and also when somebody comes back to a page that stayed open. While
+ * other words stand in its place, it is not `shown` and waits.
+ */
+export function useHello(shown: boolean): string {
   const [line, setLine] = useState(read);
-  useEffect(() => keep(after(line)), [line]);
   useEffect(() => {
-    // While nobody looks, so that the words never change before their eyes
-    const change = () => document.hidden && setLine(after);
-    document.addEventListener('visibilitychange', change);
-    return () => document.removeEventListener('visibilitychange', change);
-  }, []);
+    if (!shown) return;
+    const look = () => {
+      // It changes while nobody looks, so never before their eyes, and counts only once it was seen
+      if (document.hidden) setLine(after(line));
+      else keep(after(line));
+    };
+    if (!document.hidden) look();
+    document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, [line, shown]);
   return HELLOS[line]!;
 }

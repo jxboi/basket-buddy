@@ -141,10 +141,18 @@ test('opening-lines: other words each time, and the first ones on a new start', 
   await heading(page, HELLOS[2]);
   await look(false);
   await heading(page, HELLOS[2]);
+  // Closed from there, as phones do: the line that nobody saw yet comes next
+  await look(true);
+  await heading(page, HELLOS[3]);
+  await page.reload();
+  await heading(page, HELLOS[3]);
+  // A tip stays, and no line is skipped for it
   await basket.tap();
   await look(true);
   await look(false);
   await heading(page, 'Psst! Eggs are $8.50 today');
+  await page.reload();
+  await heading(page, HELLOS[4]);
 
   await choose(page, 'Start as a new shopper');
   await heading(page, HELLOS[0]);
