@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner asked that the text on the opening screen is not the same every time. Claude chose: only the big line changes. Six lines take turns, so the same one never comes twice in a row, and a new phone starts with "I'll find where it's cheaper". Coming back to a page that stayed open also brings the next one, because phones keep pages open.
 - 2027-01-02: The owner asked that a few letters are enough for the shop and the place, with a list to choose from when several fit, and chose mock-up 58. The list comes only after the first letter, and "at" stands after every shop, FairPrice too.
 - 2027-01-02: The owner asked for real shops and places from the web. Claude chose Overture Maps, which is free and open, and no scraping of websites. The list is a file in the app, so it answers at once and costs nothing. Streets are in it, and no block numbers.
 - 2027-01-02: Claude chose: the map data only decides what stands first, because it misses some shops and has some that closed. Its credit stands on "Which shop?", because the licence of the area names asks for it.
