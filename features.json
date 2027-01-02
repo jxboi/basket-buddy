@@ -1380,6 +1380,17 @@
     "status": "passing"
   },
   {
+    "id": "shelf-count-and-weight",
+    "screen": "shelf",
+    "description": "A shelf label can give the count and total weight of the same pack",
+    "checks": [
+      "The shelf accepts a clear sample 10-egg, 550 g label when the reader reports the count in the name and the total weight separately, or both in the size field",
+      "The saved product keeps both measurements and does not compare with the same count at a different weight",
+      "Conflicting counts or weights and a comparison price per 100 g alone never supply a pack size"
+    ],
+    "status": "failing"
+  },
+  {
     "id": "shelf-rules",
     "screen": "server",
     "description": "Section 6 of docs/logic.md holds in the running server",

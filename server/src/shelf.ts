@@ -52,7 +52,7 @@ export const SHELF_SHAPE = object({
     items: object({
       name_from: { type: 'string', enum: ['label', 'pack'], description: '"pack" only when the name on the one price sign cannot be read, and the line is read from the one product that belongs to it. Else "label"' },
       line: { type: 'string', description: 'Every word of the name on the label, copied letter for letter, such as "BLUE II P D/RZ GILLETTE 6S", with the brand and the size. Short forms stay short. From the pack only when name_from is "pack". Without the article number and the digits of bar codes' },
-      size: { type: 'string', description: 'The size of what the price buys, exactly as printed, such as "330ML", wherever it stands. Empty when none is printed there' },
+      size: { type: 'string', description: 'The size of what the price buys, exactly as printed, such as "330ML" or "10S 550G" when both the count and total weight are printed. Empty when none is printed there' },
       size_from: { type: 'string', enum: ['label', 'pack', 'nowhere'], description: 'Where you read that size. "nowhere" when it is not printed, or when you only know it' },
       article: { type: 'string', description: 'The article number of the maker, such as "SXN-150-07" or "LJP-20S4-B/BB", which many labels print above or before the name. Empty if there is none' },
       clear: { type: 'boolean', description: 'True only when every letter of the name and every digit of the size and the price can be read for certain' },
@@ -67,7 +67,7 @@ export const SHELF_SHAPE = object({
       several_price: { type: 'number', description: 'What those cost together, such as 4.30 for "2 for 4.30". It is never the price or the offer. 0 if there is none' },
       saving: { type: 'number', description: 'The amount that the label says one saves, such as 6 for "SAVE $6". It is never a price. 0 if there is none' },
       offer_until: { type: 'string', description: 'The last day that the label prints for its price or offer, as YYYY-MM-DD, also when only one price is printed. Empty if there is none' },
-      by_weight: { type: 'boolean', description: 'True for loose goods priced by weight, such as per 100 g' },
+      by_weight: { type: 'boolean', description: 'True only for loose goods sold by weight. False for a priced pack that also shows a comparison price per 100 g' },
     }),
   },
 });
@@ -84,6 +84,7 @@ With two signs, or with two different products, nobody can tell which price belo
 The line: copy the whole name as the label prints it, from the first line to the last, such as "HYD 5 S.PRT S/RAZOR SCHICK". Leave no word out, also not the brand on a line of its own, and never write a short form out in full: "RZR" stays "RZR". What it stands for goes into the name, and only there.
 
 The size: many labels print it apart from the name, such as "330ML" in a corner. Give it exactly as it stands there, and say where you read it. When it is a part of the printed name, give it here once more. It is the size of what the price buys: not of a whole case when the price is for one bottle, and not the amount that a price for comparing is for, as in "$0.32 / 100G". Never work it out, never turn it into another unit, and never fill it in because you know the product or see it on a can behind the label. Then it is empty, and from nowhere. The name must not have a size either that is not printed.
+When a label gives both a count and a total pack weight, such as "10S" and "550G" for eggs, copy both into the size and keep both in the full name. That is ten eggs weighing 550 g together. Do not write "10 x 550g", which says that each one weighs 550 g.
 The name: what the line stands for, in full words, such as "Schick Hydro 5 Skin Protect Razor 1s" and not "HYD 5 S.PRT". Give brand, kind and size in full, also a size that is only a count, such as "1s" or "5s". Never make up a size that is not printed. Give every number that the label prints in the name, such as the 5 of "HYD 5" and the 2 of "RZR+2CT", and no other number. Leave it empty when you cannot tell.
 The product: pick one from the list below only when brand, kind and size all fit, else 0. When you pick one, give its name word for word as in the list.
 The price: what one costs for anybody, and only as printed on that same label. A label without a price, such as one that says "Temporarily Out of Stock", has the price 0, misses the price, and is not clear. Never give it the price of a label beside it. An amount that one saves, as in "SAVE $6", is never a price, and neither is a normal price that you would have to work out from it. Many labels have a small price for 100 g or for one piece of a pack: that is not it.
@@ -105,6 +106,9 @@ const MISSING: Record<string, Problem | undefined> = { name: 'no-name', size: 'n
 
 /** A bar code in a text, also in groups such as "4 902505 214813", the ways that they are printed. */
 const CODES = /(?<!\d)(?:\d[ -]?\d{6}[ -]?\d{6}|\d[ -]\d{5}[ -]\d{5}[ -]\d|\d{4}[ -]\d{4}|\d{8,})(?!\d)/g;
+
+/** A weight that belongs to a comparison price, such as "$0.32 / 100G". */
+const PER_WEIGHT = /(?:\$\s*\d+(?:[.,]\d+)?\s*\/|(?:\$\s*\d+(?:[.,]\d+)?\s*)?\bper\b|^\/)\s*(\d+(?:[.,]\d+)?\s*(?:kg|mg|g))\b/giu;
 
 /** A text inside a pattern, with the signs that mean something there made plain. */
 const plainly = (text: string) => text.replace(/[\\^$.*+?()[\]{}|/]/g, '\\$&');
@@ -143,18 +147,34 @@ function withCount(name: string, size: string): [name: string, fits: boolean] {
 
 /** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
 function withSize(name: string, size: string, same: boolean): [line: string, fits: boolean] {
-  if (!name || !size) return [name, true];
-  const several = sizesIn(size).includes(', ');
+  if (!name) return [name, true];
+  const named = sizesIn(name);
+  const separate = sizesIn(size);
+  const inName = named.split(', ').filter(Boolean);
+  const apart = separate.split(', ').filter(Boolean);
+  const measurements = [...new Set([...inName, ...apart])];
+  // A pack can say how many it contains and how much they weigh together.
+  if (measurements.some(one => /^\d+ pieces$/.test(one)) && measurements.some(one => /^[\d.]+ g$/.test(one))) {
+    const alternatives = /\d\s*(?:kg|mg|g|s)\s*\/\s*\d/iu;
+    if (measurements.length !== 2 || (size && !same) || alternatives.test(name) || alternatives.test(size)) return [name, false];
+    if (apart.length) {
+      const missing = apart.filter(one => !inName.includes(one));
+      const added = missing.length === apart.length ? size : missing.join(' ');
+      return [added ? `${name} ${added}` : name, true];
+    }
+  }
+  if (!size) return [name, true];
+  const several = apart.length > 1;
   const there = new RegExp(`(?<![\\d.,])${plainly(keyOf(size))}(?![\\p{L}\\p{N}])`, 'u').test(keyOf(name));
   // The name has a size already. Something else in the corner, or a size from elsewhere, makes both doubtful
-  if (sizesIn(name)) {
+  if (named) {
     const tips = numbersIn(name).split(', ');
-    const known = sizesIn(size) ? sizesIn(size) === sizesIn(name) : numbersIn(size) !== '' && numbersIn(size).split(', ').every(tip => tips.includes(tip));
+    const known = separate ? separate === named : numbersIn(size) !== '' && numbersIn(size).split(', ').every(tip => tips.includes(tip));
     return [name, same && !several && (there || known)];
   }
   if (!same) return [name, true];
   // Also the tip of a pen, or a unit that is not used here, so that two things never look the same
-  return [there && !sizesIn(size) ? name : `${name} ${size}`, !several];
+  return [there && !separate ? name : `${name} ${size}`, !several];
 }
 
 /** Turns what a reader said into the clear labels, or throws when it is not in the right shape. */
@@ -178,12 +198,19 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
   const problems = new Set<Problem>();
   const clearOnes = (kind === 'none' ? [] : labels).flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
-    const named = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
-    const size = whole(label!.size, 'size');
+    const named = nameOn(printed.replace(PER_WEIGHT, ' '), typeof label!.article === 'string' ? label!.article : '');
+    const size = whole(label!.size, 'size').replace(PER_WEIGHT, '').trim();
+    const apart = sizesIn(size).split(', ');
+    const inName = sizesIn(named).split(', ');
+    // A comparison price can repeat a number, but it cannot supply the weight of the pack.
+    const priceAsSize = [...printed.matchAll(PER_WEIGHT)].some(([, weight]) => {
+      const unit = sizesIn(weight!);
+      return apart.includes(unit) && !inName.includes(unit);
+    });
     const same = label!.size_from === label!.name_from;
     const [together, countFits] = same ? withCount(named, size) : [named, true];
     const [line, sizeFits] = withSize(together, size, same);
-    const sizeClear = countFits && sizeFits;
+    const sizeClear = countFits && sizeFits && !priceAsSize;
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
     // It can say "5S+1S" too
@@ -241,12 +268,12 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
 /** Several shavers that the shop counts as one pack, such as "(4+2)" with "1S". Nobody can compare that with a single one. */
 const isBundle = (line: string) => sizesIn(line) === '1 pieces' && /\d\s*\+\s*\d+(?![\p{L}\p{N}])/u.test(line);
 
-/** The size, with "320ML 12S" written as "12 x 320ml". */
+/** For drinks, "320ML 12S" is a case of "12 x 320ml". A count beside a weight gives the total pack weight. */
 function packOf(text: string): string {
   const sizes = sizesIn(text).split(', ');
   const count = sizes.find(size => / pieces$/.test(size) && !size.includes(' x '));
   const [one, ...more] = sizes.filter(size => size !== count);
-  return count && one && !more.length && !one.includes(' x ') && !/^1 pieces$/.test(count) ? `${count.replace(' pieces', '')} x ${one}` : sizes.join(', ');
+  return count && one && !more.length && /^[\d.]+ ml$/.test(one) && count !== '1 pieces' ? `${count.replace(' pieces', '')} x ${one}` : sizes.join(', ');
 }
 
 /**
@@ -267,7 +294,7 @@ export function nameOf({ line, guess }: Pick<Label, 'line' | 'guess'>, list: Pri
   const count = /^(\d+) pieces$/.exec(size)?.[1];
   const lost = printed.some(n => !named.includes(n) && (n !== count || extrasIn(line).split(', ').includes(n)));
   if (lost || named.some(n => !printed.includes(n)) || !saysExtras(guess, line)) return out('not the same numbers');
-  // The exact size first: "12 x 250g" and "12s 250g" can be a case and a single pack
+  // The exact size first. Only the drink case shorthand can give another match.
   const known = list.products.find(({ name }) => isSame(name, guess)) ?? list.products.find(({ name }) => wordsIn(name) === wordsIn(guess) && packOf(name) === packOf(guess));
   return { product: known?.name ?? guess, why: 'named' };
 }

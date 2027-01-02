@@ -407,6 +407,42 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     // A size from a pack behind the label does not count
     expect(await it.snap(POPULAR, label('Sample Corn Oil', 9, { name: 'Sample Corn Oil 2L', size: '2L', size_from: 'pack' }))).toEqual({ problem: 'no-size' });
   });
+  test('G27 keeps the count and the total weight from the same label', async () => {
+    const it = shopper();
+    const name = 'Sample Fresh Eggs 10s 550g';
+    for (const [shop, line, size, price] of [
+      ['Giant', 'SAMPLE FRESH EGGS 10S', '550G', 4.5],
+      ['Sheng Siong', 'SAMPLE FRESH EGGS 550G', '10S', 4.8],
+      ['FairPrice', 'SAMPLE FRESH EGGS', '10S 550G', 4.9],
+      ['Cold Storage', 'SAMPLE FRESH EGGS 10S 550G', '550G 10S', 5.1],
+    ] as const) {
+      expect(await it.snap(shop, label(line, price, { name, size, size_from: 'label' })), shop).toMatchObject({ added: 1, products: [name] });
+    }
+    expect(await it.snap(POPULAR, label('SAMPLE FRESH EGGS 10S', 3.9, { name: 'Sample Fresh Eggs 10s 500g', size: '500G', size_from: 'label' }))).toMatchObject({ added: 1, tips: [] });
+    expect(await it.snap(POPULAR, label('SAMPLE FRESH EGGS 10S 550G', 5.2, { name, size: '550G', size_from: 'label' }))).toMatchObject({ tips: ['−$0.70 at Giant'] });
+    expect(it.db('SELECT DISTINCT product FROM shelf ORDER BY product')).toEqual([{ product: 'Sample Fresh Eggs 10s 500g' }, { product: name }]);
+  });
+  test('G27 conflicting measurements and comparison prices cannot supply a pack size', async () => {
+    const it = shopper();
+    const name = 'Sample Fresh Eggs 10s 550g';
+    for (const [line, size] of [
+      ['SAMPLE FRESH EGGS 10S', '15S 550G'],
+      ['SAMPLE FRESH EGGS 550G', '10S 900G'],
+      ['SAMPLE FRESH EGGS 10S 550G 900G', '550G'],
+      ['SAMPLE FRESH EGGS 10S', '550G/900G'],
+    ] as const) {
+      expect(await it.snap('Giant', label(line, 4.5, { name, size, size_from: 'label' })), size).toEqual({ problem: 'no-size' });
+    }
+    expect(await it.snap('Giant', label('SAMPLE FRESH EGGS 10S', 4.5, { name, size: '550G', size_from: 'pack' }))).toEqual({ problem: 'no-size' });
+    expect(await it.snap('Giant', label('SAMPLE FRESH EGGS 10S', 4.5, { name: 'Sample Fresh Eggs 10 x 550g', size: '550G', size_from: 'label' }))).toMatchObject({ added: 0, products: [] });
+    for (const [line, size] of [
+      ['SAMPLE FRESH EGGS', 'per 100g'],
+      ['SAMPLE FRESH EGGS $0.80/100g', '100G'],
+    ] as const) {
+      expect(await it.snap('Giant', label(line, 4.5, { name: 'Sample Fresh Eggs 100g', size, size_from: 'label' }))).toEqual({ problem: 'no-size' });
+    }
+    expect(it.db('SELECT * FROM shelf')).toEqual([]);
+  });
 });
 
 describe('6. Labels with two counts', () => {

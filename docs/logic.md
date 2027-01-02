@@ -325,6 +325,7 @@ flowchart TD
 - **When no label is clear** the app says what would help, one thing at a time: fewer labels, the size, the price, the name, or going closer. Nothing is kept, and there are no coins.
 - **One strong AI** reads the photo once and says what each label stands for. There is no second AI as on receipts. In a test, two weaker ones lost most good labels, because they worded the names differently.
 - **What is checked without an AI:** the name has to have the size of the label, and every number that is printed there, such as the 5 of "HYD 5", and no other number. So a wrong size or number is left out. A name that the AI is not sure of is left out too. A wrong word that it is sure of, such as another flavour, is not noticed. The owner can take a name back on his page.
+- **A count and a total weight can both describe one pack.** A label can say "10S" in the name and "550G" in the corner. Keep both from the label, and compare only with a pack of the same count and total weight. A price per 100 g gives neither the pack price nor the pack weight. A label that says "10 × 550 g" gives the weight of each piece, so it is a different size.
 - **Shops of every kind count,** not only those that sell groceries. Something without a printed size is left out, also a pen. So is a name of more than 60 letters. Article numbers, such as SXN-150, and bar codes are no part of a name.
 - **A name that was left out** gets another chance each time a shelf shows it, unless the owner said something about it, or the two AIs left it out on a receipt.
 - **Numbers of bar codes** are not used. The AI gave long numbers that cannot be read on the labels.
@@ -334,7 +335,7 @@ flowchart TD
 - **"Popular Bookstore"** is saved as "Popular", because its receipts say so. That way it stays one shop.
 
 <details>
-<summary>Examples G1 to G26, tested</summary>
+<summary>Examples G1 to G27, tested</summary>
 
 | | What is on the photo | What happens |
 |---|---|---|
@@ -362,8 +363,9 @@ flowchart TD
 | G22 | A whole wall, with 15 labels or more | The clear ones count. When none is clear: "Too many labels. Get about 10 in the photo" |
 | G23 | The size cannot be read, or no label on the photo has one | "I need the size too. Show the size on the label". Not when another label counts |
 | G24 | No price label on the photo, or one that misses only its price or its whole name | "I can't see the price. Get the price sign in the photo", or "I can't tell what it is. Show the name on the label" |
-| G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows, or one that is not the same in the name and in the corner: "I need the size too". Nobody notices a size that the AI itself puts into the printed name |
+| G25 | "THAI SINGHA BEER" on top of a label, and "330ML" in its corner | Both belong together, so it is the 330 ml bottle. A size from a pack behind the label does not count, and neither does one that the AI only knows. When the name and the corner give conflicting sizes: "I need the size too". Nobody notices a size that the AI itself puts into the printed name |
 | G26 | "BLUE II P D/RZ 5S+1S" with "6S" in the corner, "PG5 RZR+2S" with "1S", or "HYD 5 S.PRT" with "1S" | The corner says how many: 5 and 1 more are 6, the 2 blades come along with one razor, and "S.PRT" is a short word. So these are a pack of 6 and two single razors. The name has to say a number that comes along after a word and a plus, such as the 2 of the blades. A twin pack such as "120G+120G" is always left out. Counts that do not fit together, such as "VIT C+30S" with "60S", are left out: "I need the size too" |
+| G27 | A sample egg label says "10S" in the name and "550G" in the corner | Both count and weight are saved, including when the reader gives them separately. A 10-egg pack of 500 g is compared separately. Conflicting counts or weights and a weight printed only as part of a comparison price are left out |
 
 </details>
 
