@@ -52,7 +52,7 @@ test.describe('samples', () => {
     // A few letters are enough to find a shop that the app knows
     await field(page).fill('fai');
     await tap(page, 'FairPrice');
-    await expect(field(page)).toHaveValue('FairPrice');
+    await expect(field(page)).toHaveValue('FairPrice at ');
     await field(page).fill('Giant at Suntec City');
     await field(page).press('Enter');
     await heading(page, 'Go close');
@@ -63,6 +63,49 @@ test.describe('samples', () => {
     expect(change.y).toBeGreaterThanOrEqual(snap.y + snap.height);
     expect(change.y + change.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     expect(change.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test('shelf-complete: a few letters are enough for the shop and the place', async ({ page }) => {
+    const rows = page.getByRole('group', { name: 'Suggestions' }).getByRole('button');
+    await tap(page, 'or snap a shelf');
+    await expect(rows).toHaveCount(0);
+    await field(page).pressSequentially('pop');
+    await expect(rows).toHaveText(['Popular Bookstore']);
+    await expect(page.locator('.ghost span')).toHaveText('ular Bookstore');
+    await field(page).pressSequentially(' at ');
+    await expect(field(page)).toHaveValue('Popular Bookstore at ');
+    await expect(rows).toHaveCount(0);
+    await field(page).pressSequentially('be');
+    await expect(main(page, 'Bedok Mall')).toBeVisible();
+    // The list and "Next" stay above the keyboard of a phone
+    const next = (await main(page, 'Next').boundingBox())!;
+    expect(next.y + next.height).toBeLessThan(page.viewportSize()!.height / 2);
+    // The list scrolls inside itself
+    await rows.last().scrollIntoViewIfNeeded();
+    expect(await page.locator('.known').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    // Taking letters out fills nothing in
+    await field(page).press('Backspace');
+    await expect(page.locator('.ghost')).toHaveCount(0);
+    await field(page).pressSequentially('edok m');
+    await tap(page, 'Bedok Mall');
+    await expect(field(page)).toHaveValue('Popular Bookstore at Bedok Mall');
+    await expect(rows).toHaveCount(0);
+    await tap(page, 'Next');
+    await heading(page, 'Go close');
+    await tap(page, 'Popular Bookstore at Bedok Mall. Change the shop');
+    await expect(rows).toHaveCount(0);
+    // The first "Next" brings the "at", and the second goes on without a place
+    await field(page).fill('');
+    await field(page).pressSequentially('fairp');
+    await field(page).press('Enter');
+    await expect(field(page)).toHaveValue('FairPrice at ');
+    await field(page).press('Enter');
+    await heading(page, 'Go close');
+    await expect(main(page, 'FairPrice. Change the shop')).toBeVisible();
+    // The same shop again stays as it is
+    await tap(page, 'FairPrice. Change the shop');
+    await tap(page, 'Next');
+    await heading(page, 'Go close');
   });
 
   test('shelf-answer: what is cheaper elsewhere, the number of prices, and a coin for each', async ({ page }) => {
@@ -109,6 +152,7 @@ test.describe('samples', () => {
     await tap(page, 'or snap a shelf');
     await heading(page, 'Which shop?');
     await expect(field(page)).toHaveValue('');
+    await field(page).pressSequentially('gi');
     await expect(main(page, 'Giant at Suntec City')).toBeVisible();
   });
 

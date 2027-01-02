@@ -41,6 +41,13 @@ For testers, “Snap my receipt” explains what happens to a photo the first ti
 
 `bun run try <folder>` reads every photo in a folder, `bun run try --shelf "Popular at Bedok Mall" <folder>` does it for photos of shelves, and all settings are explained in `server/.env.example`. Setting up the real server is in [docs/mac-mini.md](docs/mac-mini.md).
 
+## Map data
+
+The shops, malls, areas and streets that "Which shop?" suggests are in `src/places.json`. `python3 scripts/places.py` brings the streets and the branches of each chain up to date, and says at its top how to add a mall or a chain.
+
+- Shops, malls and streets: [Overture Maps](https://overturemaps.org), places theme, under [CDLA Permissive 2.0](https://cdla.dev/permissive-2-0/). Some come from Foursquare, Copyright 2024 Foursquare Labs, Inc., under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). They were filtered and shortened.
+- Areas: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, from the divisions theme of Overture Maps. So `src/places.json` is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ## Publish it
 
 Every push to `main` publishes the app to GitHub Pages at https://jxboi.github.io/basket-buddy/, through `.github/workflows/pages.yml`. With the test control: https://jxboi.github.io/basket-buddy/?test. In the repository's settings, under Pages, the source must be "GitHub Actions". The variable `API_URL` tells the app where the server is. Without it everybody gets the samples.

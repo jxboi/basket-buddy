@@ -1,3 +1,4 @@
+import { asPrinted } from './suggest';
 import { FAKE_IDS, SHELF_FAKE_IDS, type Fake, type ShelfFake } from './fakes';
 
 // An invite link, `?try=CODE`, turns on real receipts. Without a code the app never sends anything.
@@ -71,7 +72,7 @@ export const sendPhoto = (photo: Blob, signal: AbortSignal) =>
 
 /** A photo of a shelf, with the shop that somebody typed. It is not in the address, because addresses end up in logs. */
 export const sendShelf = (photo: Blob, line: string, signal: AbortSignal) =>
-  ask(`/shelves${pretend.on ? `?fake=${pretend.shelf}` : ''}`, { method: 'POST', body: photo, signal }, { 'X-Shop': encodeURIComponent(line) });
+  ask(`/shelves${pretend.on ? `?fake=${pretend.shelf}` : ''}`, { method: 'POST', body: photo, signal }, { 'X-Shop': encodeURIComponent(asPrinted(line)) });
 
 /** The shops and places that testers snapped before, to suggest them. Without an answer there are none. */
 export async function knownShops(signal: AbortSignal): Promise<string[]> {

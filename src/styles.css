@@ -510,26 +510,75 @@ h2 {
   outline: 3px solid var(--plum);
   outline-offset: -3px;
 }
-.known {
-  height: 96px;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 8px;
-  overflow: hidden;
+/* The grey letters lie under the field, and start where the typed ones end */
+.shelf-shop .typing {
+  position: relative;
+  border-radius: 40px;
+  background: #fff;
 }
-.known button {
+.shelf-shop .typing input {
+  position: relative;
+  background: none;
+}
+.ghost {
+  position: absolute;
+  inset: 0 calc(20 * var(--u));
+  display: flex;
+  align-items: center;
+  white-space: pre;
+  font-size: max(16px, 19 * var(--u));
+  font-weight: 500;
+}
+.ghost i {
   flex: none;
-  max-width: 100%;
-  height: 44px;
-  padding: 0 13px;
+  visibility: hidden;
+  font-style: normal;
+}
+.ghost span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.6;
+}
+/* Half a row at the bottom shows that there are more */
+.known {
+  max-height: 168px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-radius: 22px;
   background: #fff6e6;
-  font-size: 16px;
+}
+.known button {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 calc(20 * var(--u));
+  font-size: max(16px, 18 * var(--u));
   font-weight: 500;
+  text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.known button + button {
+  border-top: 1px solid #f3dcd6;
+}
+.known button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 22px;
+}
+.known b {
+  font-weight: 700;
+}
+.credit {
+  position: absolute;
+  inset: auto 12px 0;
+  height: 6cqh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.3;
 }
 .shelf-shop .main-button {
   margin: 0;
@@ -547,17 +596,13 @@ h2 {
   width: min(62cqw, 44cqh);
   transform: translateX(-50%);
 }
-@container (max-height: 580px) {
+/* In Safari a phone has less room above its keyboard */
+@container (max-height: 760px) {
   .known {
-    height: 44px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin: 0 calc(-22 * var(--u));
-    padding: 0 calc(22 * var(--u));
+    max-height: 110px;
   }
-  .known::-webkit-scrollbar {
-    display: none;
+  .known button {
+    height: 44px;
   }
 }
 .shelf-close > .icon-button,

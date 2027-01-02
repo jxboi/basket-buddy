@@ -3,6 +3,7 @@
 Things only the owner can settle. None of them stops the first slice.
 
 - **The first real shelves of your testers.** In the third try-out no wrong name or price got through, and you chose to turn shelves on. No photo really taken close was tried before, so look at "Automatic" on your page for names now and then, and undo a wrong one: its prices go too. To turn shelves off, take `SHELVES=on` out of `.env` and run `bun run restart`, see step 16 in [mac-mini.md](mac-mini.md).
+- **Does the grey text fit the letters on your iPhone?** On "Which shop?" type "pop". The grey "ular Bookstore" should follow without a gap, and the list should scroll under your finger while the keyboard stays up. It was only tried in a test browser.
 - **Does the keyboard leave "Next" free on your iPhone?** When you tap "or snap a shelf", the keyboard should come up by itself, with the field, the shops and "Next" above it. It was only tried with a stand-in.
 - **Are the mini games too easy or too hard on your iPhone?** They were only tried in a test browser. Chop chop! and Durian down! are the newest. Three more that you played, Trolley dash, Three alike and Make a melon, are kept with the project's files, in case you want them later.
 - **Try renaming a shop on your iPhone.** The sheet follows the height of the keyboard, but this was only tested with a stand-in. Check that the keyboard comes up by itself, and that the field and "Save" stay visible above it, also with "On the receipt" under the field.
