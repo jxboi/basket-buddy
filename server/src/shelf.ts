@@ -34,6 +34,8 @@ export interface Checked {
   seen: number;
   /** The names on the labels that do not count, each with the reason. */
   unclear: string[];
+  /** How many do not count for each reason, for the log. */
+  reasons: Record<string, number>;
   /** Only when there is no clear label. */
   problem?: Problem;
 }
@@ -103,8 +105,8 @@ const MISSING: Record<string, Problem | undefined> = { name: 'no-name', size: 'n
 /** The last digit of a bar code is worked out from the others. */
 const fits = (digits: string) => [...digits].reverse().reduce((sum, digit, i) => sum + Number(digit) * (i % 2 ? 3 : 1), 0) % 10 === 0;
 
-/** As many digits as a bar code can have. */
-const WHOLE = /^(?:\d{8}|\d{12,13})$/;
+/** As many digits as a bar code has. With 8 it could be one, but FairPrice prints a number of its own with 8 on every label, and its last digit says nothing. */
+const WHOLE = /^\d{12,13}$/;
 
 /** The number of a bar code, or null. Its last digit is worked out from the others, so most wrongly read ones are noticed. One that starts with 2 is a number of the shop's own. */
 export function barcodeOf(text: string): string | null {
@@ -112,8 +114,7 @@ export function barcodeOf(text: string): string | null {
   if (!WHOLE.test(digits)) return null;
   const whole = digits.padStart(13, '0');
   if (!fits(digits) || /^0+$/.test(whole)) return null;
-  const own = digits.length === 8 ? /^[02]/.test(digits) : /^(?:2|02|04)/.test(whole);
-  return own ? null : whole;
+  return /^(?:2|02|04)/.test(whole) ? null : whole;
 }
 
 /** A bar code in a text, also in groups such as "4 902505 214813", the ways that they are printed. */
@@ -141,6 +142,17 @@ function nameOn(line: string, article: string): string {
   const tidy = (text: string) => text.replace(new RegExp(`${CODES.source}(?:\\s*/\\s*(?:${CODES.source}|\\d+(?![\\p{L}\\d.,])))*`, 'gu'), ' ').replace(/\s+/g, ' ').trim();
   // Without any number left, only the article number may tell one tip from another. Then it stays, and the label does not count
   return /\d/.test(tidy(name)) ? tidy(name) : tidy(line);
+}
+
+/** What a name says beside the count in the corner: "5S+1S" is the 6S there, and "+2S" comes along, such as blades with a razor. So the corner is the only count. */
+function withCount(name: string, size: string): string {
+  const pieces = (text: string) => Number(/^(\d+) pieces$/.exec(sizesIn(text))?.[1]);
+  const count = pieces(size);
+  if (!count || !name.includes('+')) return name;
+  const added = name.replace(/(?<![\p{L}\d.,+])(\d+)\s*['’]?s\s*\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, (sum, a: string, b: string) => (Number(a) + Number(b) === count ? size : sum));
+  const along = name.replace(/(?<=\p{L}\s*)\+\s*(\d+)\s*['’]?s(?![\p{L}\p{N}/+])/giu, '+$1');
+  // Any other size in the name, such as "85G" or the 5 of a "5S+1S" that is no 6S, still makes both doubtful
+  return sizesIn(added) === sizesIn(size) ? added : sizesIn(along) === '' ? along : name;
 }
 
 /** The name with the size that stands apart from it, as in a corner, and whether the two fit. It counts only from where the name is, and never when the AI just knows it. */
@@ -176,11 +188,14 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
   if (!Array.isArray(labels) || labels.length > 300) return fail('labels');
   const seen = Math.max(counted as number, labels.length);
   const unclear: string[] = [];
+  const reasons: Record<string, number> = {};
   const problems = new Set<Problem>();
   const clearOnes = (kind === 'none' ? [] : labels).flatMap((label: Record<string, unknown> | null): Label[] => {
     const printed = whole(label?.line, 'line');
     const named = nameOn(printed, typeof label!.article === 'string' ? label!.article : '');
-    const [line, sizeClear] = withSize(named, whole(label!.size, 'size'), label!.size_from === label!.name_from);
+    const size = whole(label!.size, 'size');
+    const same = label!.size_from === label!.name_from;
+    const [line, sizeClear] = withSize(same ? withCount(named, size) : named, size, same);
     const barcode = text(label!.barcode, 'barcode');
     if (typeof label!.product !== 'number') return fail('product');
     const inList = list.products[label!.product - 1]?.name;
@@ -214,14 +229,16 @@ export function checkShelf(answer: unknown, list: PriceList, today: string): Che
       const problem = pack ? 'unreadable' : saved ? 'no-price' : wrong ? 'unreadable' : missing ?? 'unreadable';
       problems.add(problem);
       const why = wrong ? 'the bar code does not fit, so it was misread' : over ? 'the offer is over' : pack ? 'the name is from the pack' : saved ? 'what one saves is no price' : { 'no-name': 'no name', 'no-size': 'no size', 'no-price': 'no price' }[problem as string];
+      const reason = why ?? 'not clear';
+      reasons[reason] = (reasons[reason] ?? 0) + 1;
       unclear.push(`${line || 'no name'}${why ? ` (${why})` : ''}`);
       return [];
     }
     return [{ line, guess, sizeless, barcode: barcodeOf(barcode), price, until: offered || !offer ? until : null, ...(picture && { picture }) }];
   });
-  if (clearOnes.length) return { labels: clearOnes, seen, unclear };
+  if (clearOnes.length) return { labels: clearOnes, seen, unclear, reasons };
   const problem = seen >= CROWD ? 'too-many-labels' : kind === 'none' ? 'no-price' : problems.size === 1 ? [...problems][0]! : 'unreadable';
-  return { labels: [], seen, unclear, problem };
+  return { labels: [], seen, unclear, reasons, problem };
 }
 
 /** Labels for things that have a size, and none is printed. */

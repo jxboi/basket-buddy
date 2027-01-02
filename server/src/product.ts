@@ -17,7 +17,8 @@ const UNITS: [RegExp, number, string][] = [
   [/^(?:l|lt|ltrs?|lit(?:er|re)s?)$/, 1000, 'ml'], [/^cl$/, 10, 'ml'], [/^mls?$/, 1, 'ml'],
   [/^/, 1, 'pieces'],
 ];
-const PIECES = "['’]?s|pcs?|pieces?|packs?|pkts?|bags?|sachets?|rolls?|sheets?";
+// "5 S.PRT" on a label is a short word and not 5 pieces
+const PIECES = "['’]?(?:(?<=\\S)s|s(?!\\.\\p{L}))|pcs?|pieces?|packs?|pkts?|bags?|sachets?|rolls?|sheets?";
 const MEASURE = 'kgs?|kilos?|gr|gms?|grams?|g|mg|ltrs?|lit(?:er|re)s?|lt|cl|mls?|l';
 const NUMBER = '\\d*\\.?\\d+';
 const TIMES = '\\s*[x×*]\\s*';

@@ -52,6 +52,12 @@ export function kindOf(bytes: Uint8Array): string | null {
 const GUESSES = 10;
 const HOUR = 3_600_000;
 
+/** For the log: how many for each reason, such as " (9 no size, 1 not clear)". */
+const counted = (reasons: Record<string, number>) => {
+  const all = Object.entries(reasons).map(([why, n]) => `${n} ${why}`).join(', ');
+  return all && ` (${all})`;
+};
+
 const isLocal = (origin: string) => /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
 
 export function serverApp({ settings, file, book, places, reader, second = null, accounts = null, now = () => new Date(), say = () => {}, patience = PATIENCE }: Parts) {
@@ -111,8 +117,10 @@ export function serverApp({ settings, file, book, places, reader, second = null,
         const { product } = named[i]!;
         if (product !== undefined) book.setNamed(shop, line, product, list, today);
       });
+      const reasons: Record<string, number> = {};
+      for (const { product, why } of named) if (product === null) reasons[why] = (reasons[why] ?? 0) + 1;
       if (trouble) say(`The second AI did not name every new line, ${took()}: ${reason(trouble)}`);
-      else say(`New names: ${named.filter(n => n.product).length} known, ${named.filter(n => n.product === null).length} left out, ${took()}`);
+      else say(`New names: ${named.filter(n => n.product).length} known, ${named.filter(n => n.product === null).length} left out${counted(reasons)}, ${took()}`);
       return trouble !== undefined;
     } catch (error) {
       say(`New names could not be kept, ${took()}: ${reason(error)}`);
@@ -185,9 +193,10 @@ export function serverApp({ settings, file, book, places, reader, second = null,
         const where = book.known(typed);
         const whole = book.whole(list);
         const { answer } = await reader({ photo, list: whole, fake, signal, shelf: today });
-        const { labels, seen, problem } = checkShelf(answer, whole, today);
+        const { labels, seen, reasons, problem } = checkShelf(answer, whole, today);
+        const out = counted(reasons);
         if (problem) {
-          say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear, ${took()}`);
+          say(`A shelf brought nothing (${problem}): ${seen} labels seen, 0 clear${out}, ${took()}`);
           return c.json({ problem });
         }
         // A new shelf has only new names, so the phone waits for them as long as it can
@@ -195,7 +204,7 @@ export function serverApp({ settings, file, book, places, reader, second = null,
         const missing = await Promise.race([nameLines(where.shop, book.unnamedLabels(where.shop, labels, list, today), list, today, fake), late]);
         left.throwIfAborted();
         const shelf = book.learnShelf(where, labels, list, today);
-        say(`A shelf with ${seen} labels seen, ${labels.length} clear, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
+        say(`A shelf with ${seen} labels seen, ${labels.length} clear${out}, ${shelf.items.length} known, ${shelf.added} prices added, ${took()}`);
         // Going closer would not help, and the same photo can be read a moment later
         if (missing && !shelf.items.length) return c.json({ problem: 'failed' }, 502);
         // A name without its size says nothing, and the next photo can show it

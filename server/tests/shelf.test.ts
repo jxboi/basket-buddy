@@ -286,7 +286,7 @@ describe('6. What does a photo of a shelf bring?', () => {
     const [wrong, other] = ['4006381333932', '4902778146457'];
     // As the number of the label, or read along with the name
     expect(await it.snap(POPULAR, label(PEN, 5.9, { barcode: wrong }), label('Sample Glue 20g', 2, { line: `Sample Glue 20g ${other}` }), label('Sample Ruler 1s', 2))).toMatchObject({ products: ['Sample Ruler 1s'] });
-    const ways = [{ barcode: '036000291453' }, { barcode: '96385075' }, { barcode: '4 006381 333932' }, { barcode: `${wrong} 40063` }, { barcode: `${wrong}/${wrong}` }, { line: `${PEN} 4 006381 333932` }, { line: `${PEN} 4-006381-333932` }, { line: `${PEN} 0 36000 29145 3` }, { line: `${PEN} 9638 5075` }];
+    const ways = [{ barcode: '036000291453' }, { barcode: '4 006381 333932' }, { barcode: `${wrong} 40063` }, { barcode: `${wrong}/${wrong}` }, { line: `${PEN} 4 006381 333932` }, { line: `${PEN} 4-006381-333932` }, { line: `${PEN} 0 36000 29145 3` }];
     for (const way of ways) expect(await it.snap(POPULAR, label(PEN, 5.9, way)), JSON.stringify(way)).toEqual({ problem: 'unreadable' });
     // With several, one that fits is enough. A number that goes on in the next line says nothing
     expect(await it.snap(POPULAR, label(PEN, 5.9, { line: `${PEN} ${wrong}/${CODE}/40063` }), label('Sample Glue 20g', 2, { line: 'Sample Glue 20g 4006381333/931' }))).toMatchObject({ added: 2, products: [PEN, 'Sample Glue 20g'] });
@@ -330,9 +330,9 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
     expect(await it.snap('Giant', label('Sample Canola Oil', 14.5))).toEqual({ problem: 'no-size' });
     expect(await it.snap('Giant', label('Sample Canola Oil', 14.5)), 'again').toEqual({ problem: 'no-size' });
     expect(await it.snap('Giant', label('Sample Canola Oil', 14.5), label(PEN, 5.9))).toMatchObject({ products: [PEN] });
-    expect(await it.snap('Giant', label('S. CANOLA', 14.5, { barcode: '96385074' }), label(OIL, 14.5, { barcode: '96385074' }))).toMatchObject({ products: [OIL] });
+    expect(await it.snap('Giant', label('S. CANOLA', 14.5, { barcode: CODE }), label(OIL, 14.5, { barcode: CODE }))).toMatchObject({ products: [OIL] });
     // The number of its bar code says what it is
-    expect(await it.snap('Giant', label('S. CANOLA OIL', 14.5, { barcode: '96385074' }))).toMatchObject({ products: [OIL] });
+    expect(await it.snap('Giant', label('S. CANOLA OIL', 14.5, { barcode: CODE }))).toMatchObject({ products: [OIL] });
   });
   test('G24 the price or the name is missing', async () => {
     const it = shopper();
@@ -376,6 +376,41 @@ describe('6. Photos of one sign with its product, and what a photo misses', () =
   });
 });
 
+describe('6. Labels with a number of the shop, and with two counts', () => {
+  test('G26 a number of the shop with 8 digits', async () => {
+    const it = shopper();
+    for (const [i, number] of ['13210097', '13047764', '1321 0086'].entries()) {
+      const line = `Sample Shaver Gel ${i + 1}00g`;
+      expect(await it.snap('FairPrice', label(line, 5.9, { barcode: number })), number).toMatchObject({ products: [line] });
+      expect(await it.snap('FairPrice', label(`Sample Shaver Foam ${i + 1}00g`, 5.9, { line: `Sample Shaver Foam ${i + 1}00g ${number}` })), number).toMatchObject({ added: 1 });
+    }
+    // It says nothing about what the product is, also when it looks like a real one
+    expect(it.db('SELECT * FROM barcodes')).toEqual([]);
+    expect(await it.snap('Giant', label('S. SHAVER GEL 100g', 5.9, { barcode: '13047764', name: '' }))).toMatchObject({ products: [] });
+  });
+  test('G27 two counts on one label', async () => {
+    const it = shopper();
+    const snap = (line: string, size: string, name: string) => {
+      it.other.names[`${line.replace('5S+1S', '6S').replace('+2S', '+2')}${line.includes('5S+1S') ? '' : ` ${size}`}`] = name;
+      return it.snap('FairPrice', label(line, 6.95, { size, size_from: 'label', name }));
+    };
+    for (const [line, size, name] of [
+      ['SAMPLE BLUE D/RZ 5S+1S', '6S', 'Sample Blue Disposable Razor 6s'],
+      ['SAMPLE RZR+2S BLADES', '1S', 'Sample Razor with 2 Blades 1s'],
+      ['HYD 5 S.PRT S/RAZOR', '1S', 'Sample Hydro 5 Skin Protect Razor 1s'],
+    ] as const) expect(await snap(line, size, name), line).toMatchObject({ products: [name] });
+    // Counts that do not fit together, or a weight beside them
+    for (const [line, size] of [['SAMPLE RED D/RZ 5S+1S', '8S'], ['SAMPLE RED RZR 3S+2S', '1S'], ['SAMPLE SNACK 85G+2S', '1S'], ['SAMPLE RED RZR 2S', '1S']] as const)
+      expect(await it.snap('FairPrice', label(line, 6.95, { size, size_from: 'label' })), `${line} and ${size}`).toEqual({ problem: 'no-size' });
+    // The log says how many were left out and why, and never a name
+    await it.snap('FairPrice', label('SAMPLE RED D/RZ 5S+1S', 6.95, { size: '8S', size_from: 'label' }), label('SAMPLE RED', 1, { clear: false }), label('Sample Crackers', 2));
+    expect(it.log.slice(-2).join('\n')).toMatch(/0 known, 1 left out \(1 no size is printed\)[^]*3 labels seen, 1 clear \(1 no size, 1 not clear\), 0 known/);
+    expect(it.log.join('\n')).not.toMatch(/SAMPLE|Sample/);
+    // A count from the pack behind it does not help
+    expect(await it.snap('FairPrice', label('SAMPLE RED D/RZ 5S+1S', 6.95, { size: '6S', size_from: 'pack' }))).toEqual({ problem: 'no-size' });
+  });
+});
+
 describe('the app and the server about a shelf', () => {
   test('is off until the setting says so', async () => {
     const it = start();
@@ -415,7 +450,7 @@ describe('the app and the server about a shelf', () => {
     expect(it.log.join('\n')).not.toMatch(/Popular|Bedok|mei-1|Gel/);
   });
   test('reads a bar code only when its last digit fits', () => {
-    expect([CODE, '4006381 333931', '036000291452', '96385074'].map(barcodeOf)).toEqual([CODE, CODE, '0036000291452', '0000096385074']);
+    expect([CODE, '4006381 333931', '036000291452'].map(barcodeOf)).toEqual([CODE, CODE, '0036000291452']);
     // One digit wrong, too short, and two numbers of a shop's own
     expect(['4006381333932', '40063813', '', '2000000000008', '0000000000000'].map(barcodeOf)).toEqual([null, null, null, null, null]);
   });

@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: The owner asked why a razor shelf at FairPrice brought one price, and chose to fix it and try it on that photo before it goes live. Claude chose: a number of 8 digits is no bar code, because FairPrice prints one of its own on each label and the check called 9 of 12 labels misread. Real bar codes of 8 digits are rare and are lost with it. And the count in the corner wins over "5S+1S" or "+2S" in the name when they fit together.
 - 2027-01-02: The owner asked that a few letters are enough for the shop and the place, with a list to choose from when several fit, and chose mock-up 58. The list comes only after the first letter, and "at" stands after every shop, FairPrice too.
 - 2027-01-02: The owner asked for real shops and places from the web. Claude chose Overture Maps, which is free and open, and no scraping of websites. The list is a file in the app, so it answers at once and costs nothing. Streets are in it, and no block numbers.
 - 2027-01-02: Claude chose: the map data only decides what stands first, because it misses some shops and has some that closed. Its credit stands on "Which shop?", because the licence of the area names asks for it.
