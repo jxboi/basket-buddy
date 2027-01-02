@@ -35,13 +35,14 @@ function shopper({ text = FILE } = {}) {
   let again: object | null = null;
   /** What the reader says about the whole photo. */
   let about: object = {};
-  const other = { names: {} as Record<string, string>, down: false, broken: '', asked: [] as string[][], sizeless: true };
+  const other = { names: {} as Record<string, string>, down: false, broken: '', breaks: 0, silent: false, asked: [] as string[][], sizeless: true };
   const agrees = { same: false };
   const second: Second = {
     async names({ lines }) {
       other.asked.push(lines);
-      if (other.down || lines.includes(other.broken)) throw new Error('down');
-      return { names: lines.map(line => other.names[line] ?? line), sizeless: lines.map(() => other.sizeless), dollars: 0 };
+      const breaks = lines.includes(other.broken) && other.breaks-- > 0;
+      if (other.down || (breaks && !other.silent)) throw new Error('down');
+      return { names: breaks ? [] : lines.map(line => other.names[line] ?? line), sizeless: lines.map(() => other.sizeless), dollars: 0 };
     },
     same: async ({ questions }) => ({ answers: questions.map(() => ({ same: agrees.same, known: null })), dollars: 0 }),
   };
@@ -482,16 +483,26 @@ describe('the app and the server about a shelf', () => {
     expect(it.other.asked).toHaveLength(10);
     expect(it.other.asked.flat()).toHaveLength(30);
   });
-  test('keeps the labels that got an answer when one question breaks', async () => {
+  test('asks once more when one question breaks', async () => {
     const it = shopper();
-    it.other.broken = 'Sample Glue 20g';
-    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 2))).toMatchObject({ products: [PEN] });
-    expect(it.log.join('\n')).toContain('did not name every new line');
-    // The other one is asked about again
-    it.other.broken = '';
-    it.other.asked = [];
-    expect(await it.snap(POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 2))).toMatchObject({ products: [PEN, 'Sample Glue 20g'] });
-    expect(it.other.asked).toEqual([['Sample Glue 20g']]);
+    for (const silent of [false, true]) {
+      Object.assign(it.other, { broken: 'Sample Glue 20g', breaks: 1, silent, asked: [] });
+      expect(await it.snap(silent ? 'Giant' : POPULAR, label(PEN, 5.9), label('Sample Glue 20g', 2))).toMatchObject({ added: 2 });
+      expect(it.other.asked).toEqual([[PEN], ['Sample Glue 20g'], ['Sample Glue 20g']]);
+    }
+  });
+  test('counts nothing while a label has no answer, because it may be the same product with another price', async () => {
+    for (const silent of [false, true]) {
+      const it = shopper();
+      const [one, two] = [label('Sample Gel Pen 0.5 3s', 4.9), label('SMPL GEL PEN 0.5 3S', 5.9, { name: 'Sample Gel Pen 0.5 3s' })];
+      it.other.names = { 'SMPL GEL PEN 0.5 3S': 'Sample Gel Pen 0.5 3s' };
+      Object.assign(it.other, { broken: 'SMPL GEL PEN 0.5 3S', breaks: 2, silent });
+      expect(await it.snap(POPULAR, one, two)).toEqual({ problem: 'failed' });
+      expect(it.log.join('\n')).toContain('did not name every new line');
+      // With all answers, neither counts
+      expect(await it.snap(POPULAR, one, two)).toMatchObject({ added: 0 });
+      expect((await it.snap('Giant', label('Sample Gel Pen 0.5 3s', 6)) as { tips: string[] }).tips).toEqual([]);
+    }
   });
   test('leaves the article number out of a name, but no part of the name', async () => {
     const it = shopper();

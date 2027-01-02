@@ -31,12 +31,28 @@ interface Ask {
   fake?: string;
 }
 
-/** For the labels on a shelf. Somebody waits for all of them, so each gets questions of its own, all at the same time. */
+/**
+ * For the labels on a shelf. Somebody waits for all of them, so each gets questions of its own, all at the same time.
+ * What breaks is asked once more. When a label still has no answer, none has one: it may be the same product as another
+ * label with another price, and then neither counts.
+ */
 export async function agreeAtOnce({ lines, ...ask }: Ask): ReturnType<typeof agree> {
-  const size = Math.ceil(lines.length / AT_ONCE);
-  const groups = Array.from({ length: Math.min(AT_ONCE, Math.ceil(lines.length / (size || 1))) }, (_, i) => lines.slice(i * size, (i + 1) * size));
-  const all = await Promise.all(groups.map(group => agree({ ...ask, lines: group })));
-  return { named: all.flatMap(({ named }) => named), dollars: all.reduce((sum, { dollars }) => sum + dollars, 0), trouble: all.find(({ trouble }) => trouble !== undefined)?.trouble };
+  const size = Math.max(1, Math.ceil(lines.length / AT_ONCE));
+  const groups = Array.from({ length: Math.ceil(lines.length / size) }, (_, i) => lines.slice(i * size, (i + 1) * size));
+  const isOpen = ({ named }: Awaited<ReturnType<typeof agree>>) => named.some(({ product }) => product === undefined);
+  const all = await Promise.all(
+    groups.map(async group => {
+      const one = await agree({ ...ask, lines: group });
+      if (!isOpen(one) || ask.signal.aborted) return one;
+      const again = await agree({ ...ask, lines: group });
+      return { ...again, dollars: one.dollars + again.dollars };
+    }),
+  );
+  const named = all.flatMap(one => one.named);
+  const dollars = all.reduce((sum, one) => sum + one.dollars, 0);
+  const open = all.find(isOpen);
+  if (!open) return { named, dollars };
+  return { named: named.map(one => ({ ...one, product: undefined, why: 'no answer' })), dollars, trouble: open.trouble ?? new Error('no answer for a label') };
 }
 
 /** Asks the second AI, and says for each line whether both mean the same product. When it breaks, `trouble` says why. */

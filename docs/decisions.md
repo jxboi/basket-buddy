@@ -2,6 +2,7 @@
 
 Newest first. One line each: date, choice, reason.
 
+- 2027-01-02: Claude chose, for that: when one of the questions breaks twice, no new name of the photo counts, as before with one question for all. Otherwise one of two labels for the same product, with two prices, could count.
 - 2027-01-02: The owner asked why a shelf takes 17 seconds, and chose that the second AI is asked about all labels at the same time. About 10 of the 17 seconds went to its one long answer, and the checks stay as they are.
 - 2027-01-02: The owner went through every tap of snapping a shelf and chose, from eight questions: the shop is asked while the photo is read, "Still at ...?" on another day, "Go close" only before the first shelf and after a photo that failed, the camera at once without the iPhone's menu, one shelf at a time, no place for FairPrice, a tap on a place is enough, and one screen after a failed photo. Another day in the same shop now takes 4 taps and no typing, in place of 7 taps and about 4 letters. The drawing is `59-simpler-shelf.html`. This changes the choices below about the shop first, "Go close" before every photo, and "at" after FairPrice.
 - 2027-01-02: Claude chose, for that: what was read waits for the shop in the server's memory and not on the phone, because a phone could send other prices. It waits an hour at most, like the visit.
