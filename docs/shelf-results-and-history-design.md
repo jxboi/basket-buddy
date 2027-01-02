@@ -2,6 +2,8 @@
 
 After a successful shelf scan, show every accepted item and its shelf price in the yellow results list. Keep savings easy to spot and “Snap the next shelf” in view. Add Profile → Shelves for revisiting scans by shop and day. The shopper’s browser keeps the history, with a private account copy for signed-in testers.
 
+[Interactive phone mock-up](shelf-results-and-history-visual.html). Tap “Snap the next shelf” to cycle through sample results. Open Profile → Shelves to revisit or remove a scan.
+
 ## Terms
 
 | Term | Meaning | Avoid |
